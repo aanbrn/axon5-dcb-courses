@@ -6,6 +6,7 @@ import io.github.aanbrn.courses.contracts.commands.RegisterStudentRejection
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeResult
 import io.github.aanbrn.courses.contracts.events.CourseCreated
 import io.github.aanbrn.courses.contracts.events.StudentRegistered
 import io.github.aanbrn.courses.contracts.kernel.Capacity
@@ -360,6 +361,25 @@ class JsonRoundTripTest {
         json shouldContain """"@type":"Rejected""""
         json shouldContain """"code":"student-already-registered""""
         mapper.readValue(json, RegisterStudentResult::class.java) shouldBe rejected
+    }
+
+    @Test
+    fun `the unsubscribed result is written as its type name alone and reads back as the same singleton`() {
+        val json = mapper.writeValueAsString(UnsubscribeResult.Unsubscribed)
+
+        json shouldBe """{"@type":"Unsubscribed"}"""
+        val result = mapper.readValue(json, UnsubscribeResult::class.java)
+        (result === UnsubscribeResult.Unsubscribed) shouldBe true
+    }
+
+    @Test
+    fun `a not-subscribed rejection carries its type name and code and round trips unchanged`() {
+        val rejected = UnsubscribeResult.Rejected(RejectionCode("not-subscribed"))
+
+        val json = mapper.writeValueAsString(rejected)
+
+        json shouldBe """{"@type":"Rejected","code":"not-subscribed"}"""
+        mapper.readValue(json, UnsubscribeResult::class.java) shouldBe rejected
     }
 
     private fun Throwable.invalidFormat(): InvalidFormatException =
