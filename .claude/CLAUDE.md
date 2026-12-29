@@ -149,7 +149,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Format Kotlin and `*.kts` with ktfmt (catalog key `ktfmt`) in kotlinlang style through Spotless: 4-space indent,
 - Start every Kotlin file with `// SPDX-License-Identifier: MIT`. Spotless adds it from
 - REUSE reads any SPDX tag text as a tag. SPDX text in a string literal, or in prose outside the paths that `REUSE.toml`
-- Spotless also formats JSON, JSON5, YAML and Markdown with Prettier (`.prettierrc.yaml`: `printWidth: 120`,
+- Spotless also formats JSON, JSON5, YAML and Markdown with Prettier (`.prettierrc.yaml`: `tabWidth: 2`,
 - Use one line width for every formatter, as the Maximum line width row of the Key Decisions decides: `maxLineWidth`
 - Fix formatting with `mise x -- ./gradlew spotlessApply --console=plain`. `spotlessCheck` gates every change. The
 - Use trailing commas in multi-line argument and parameter lists. ktfmt keeps them, and the sources use them throughout.

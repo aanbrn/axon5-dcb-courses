@@ -247,6 +247,38 @@ assert_code "--skip of every step" 2
 assert_eq "usage errors call no tool" "$(called_tools "$D")" ""
 
 # ---------------------------------------------------------------------------------------------------------------------
+# --staged: typos and vale over the staged files only, as the pre-commit hook runs them
+
+D=$TMP/staged
+make_env "$D"
+run_lint "$D" --staged typos vale
+assert_code "--staged with nothing staged" 0
+assert_eq "--staged with nothing staged: no tool is called" "$(called_tools "$D")" ""
+printf 'edit\n' >>"$D/repo/README.md"
+printf '# New\n' >"$D/repo/docs/new page.md"
+printf 'plain\n' >"$D/repo/notes.txt"
+git -C "$D/repo" add README.md 'docs/new page.md' notes.txt
+git -C "$D/repo" mv docs/a.md docs/moved.md
+git -C "$D/repo" rm -q governance/gsd-version
+printf '\n' >>"$D/repo/renovate.json5"
+run_lint "$D" --staged typos vale
+assert_code "--staged" 0
+assert_calls "$D" "--staged: typos gets the staged files, a renamed one included, the deleted and the unstaged not" \
+  '^typos --isolated --config _typos\.toml --force-exclude README\.md docs/moved\.md docs/new page\.md notes\.txt \[token=\]$'
+assert_calls "$D" "--staged: vale gets the Markdown files among them" \
+  '^vale --no-global --config \.vale\.ini README\.md docs/moved\.md docs/new page\.md \[token=\]$'
+touch "$D/fail-typos"
+run_lint "$D" --staged typos vale
+assert_code "--staged with a finding" 1
+assert_out "--staged with a finding: the summary names the step" 'failed steps: typos$'
+run_lint "$D" --staged typos reuse
+assert_code "--staged with another step" 2
+assert_out "--staged with another step: says which" 'only the steps typos and vale, not reuse'
+run_lint "$D" --staged
+assert_code "--staged without a step" 2
+assert_eq "--staged usage errors call no tool" "$(called_tools "$D")" ""
+
+# ---------------------------------------------------------------------------------------------------------------------
 # One failing tool: every later step still runs, and the run names the failure
 
 D=$TMP/fail

@@ -111,9 +111,9 @@ the checks that enforce a rule are named where they exist.
   overrides (`.planning/**` and `.claude/CLAUDE.md`), sits between `REUSE-IgnoreStart` and `REUSE-IgnoreEnd` comments,
   never rewritten and never overridden by a new path entry, so the source keeps its own authoritative header
   (`build-logic/src/main/kotlin/courses.formatting.gradle.kts`, `REUSE.toml`).
-- Spotless also formats JSON, JSON5, YAML and Markdown with Prettier (`.prettierrc.yaml`: `printWidth: 120`,
-  `tabWidth: 2`, `proseWrap: preserve`), TOML with taplo (`.taplo.toml`) and shell with shfmt (2-space indent). Plain
-  text files get whitespace and final-newline checks only.
+- Spotless also formats JSON, JSON5, YAML and Markdown with Prettier (`.prettierrc.yaml`: `tabWidth: 2`,
+  `proseWrap: preserve`), TOML with taplo (`.taplo.toml`) and shell with shfmt (2-space indent). Plain text files get
+  whitespace and final-newline checks only.
 - Use one line width for every formatter, as the Maximum line width row of the Key Decisions decides: `maxLineWidth`
   (120) in `build-logic/src/main/kotlin/courses.formatting.gradle.kts`. detekt `MaxLineLength` (140,
   `config/detekt/detekt.yml`) is only a backstop.

@@ -76,7 +76,7 @@ style:
   # only from Kotlin language version 2.4.
   CollapseAnnotationUseSiteTargets:
     active: true
-  # A backstop above the 120-column formatter limit: it flags only lines no formatter can break,
+  # A backstop above the line width of the formatters: it flags only lines no formatter can break,
   # such as long string literals and URLs.
   MaxLineLength:
     maxLineLength: 140

@@ -340,8 +340,8 @@ mise x -- scripts/lint.sh
   [UP-0038](upstream/0038-libintl-setlocale-crash-after-fork.md) out of the shell scripts. Name steps
   to run only those, for example `mise x -- scripts/lint.sh typos vale`; they still run in the order above.
   `--skip <step>` runs every step except the named one (repeatable, and not combined with step names); the output and
-  the summary name each excluded step. `--list` prints the step ids and `--print-tools` prints the mise tools the job
-  installs.
+  the summary name each excluded step. `--staged` checks only the staged files and takes the steps `typos` and `vale`.
+  `--list` prints the step ids and `--print-tools` prints the mise tools the job installs.
 - **Local fallbacks.** Three checks cannot always run on a developer machine, and each one prints a notice and appears in
   the summary. Without a GitHub token (`GH_TOKEN`, `GITHUB_TOKEN` or `gh auth token`), `zizmor` runs with `--offline`
   and skips its online audits. Without docker or its compose plugin, `compose` is skipped. While tracked files differ
@@ -455,8 +455,8 @@ lint run downloads nothing.
   warning or off.
 - **A finding.** When the hook or the lint script reports a Vale or typos finding, ask Claude Code to resolve it. The
   verify-before-commit skill holds the order of the fixes, and never a switched-off file or block.
-- **Line width.** Prettier keeps the line breaks of Markdown prose (`proseWrap: preserve`), so no gate holds prose to 120
-  columns. Wrap new prose by hand like the text around it, or reflow a whole file once with the Prettier option
+- **Line width.** Prettier keeps the line breaks of Markdown prose (`proseWrap: preserve`), so no gate holds prose to the
+  line width. Wrap new prose by hand like the text around it, or reflow a whole file once with the Prettier option
   `--prose-wrap always`, whose result Spotless keeps.
 - **Governance.** `.vale.ini`, the vendored Google style, the project rules in `config/vale/styles/Courses` and
   `_typos.toml` are governed paths (ADR-0019), so a change needs the `governance-approved` label. Adding a term to the
