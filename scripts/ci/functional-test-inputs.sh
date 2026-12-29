@@ -8,8 +8,8 @@
 # minutes in four lanes, while most pull requests (documentation, upstream records, domain code) change nothing it
 # reads. The job still has to end with `success`: the required `ci-success` context counts a job that was skipped as a
 # whole as a failure (docs/adr/0001-workflow-permissions-and-required-checks.md), so the skip happens step by step
-# inside a job that always runs. docs/adr/0010-test-levels-as-jvm-test-suites.md records the decision (amendment of
-# 2026-12-01), the parallel suite (the two amendments of 2026-12-02) and the mise comparison (the second of them).
+# inside a job that always runs. docs/adr/0033-ci-execution-of-the-build-logic-testkit-suite.md records the decision,
+# the parallel suite and the mise comparison.
 #
 # The base. For a `pull_request` event actions/checkout checks out a merge commit of the pull request into its base
 # branch. Its first parent is that base, and `fetch-depth: 2` is enough to have both parents. Comparing HEAD with its
@@ -27,10 +27,11 @@
 #      init script lives there and the job runs the other scripts of that directory.
 #   3. The environment of the job itself: the workflow, the local maven-central-mirror action, and every mise
 #      configuration, lock and rc location that mise reads at the root, which decide the shfmt and taplo the job
-#      installs. Node.js and the JDK come from .nvmrc and .java-version (groups 2 and 1). Of mise.toml and mise.lock
-#      the job reads only `min_version`, `[settings]`, `[env]` and the entries of the two tools it installs, so a change
-#      of either file counts only when it changes more than the `[tools]` entries of other tools (below).
-#      .mise/locks holds the sidecar lock files of npm and pipx tools the job never installs and is no input.
+#      installs. governance/governed-paths.txt lists these locations. Node.js and the JDK come from .nvmrc and
+#      .java-version (groups 2 and 1). Of mise.toml and mise.lock the job reads only `min_version`, `[settings]`,
+#      `[env]` and the entries of the two tools it installs, so a change of either file counts only when it changes more
+#      than the `[tools]` entries of other tools (below). .mise/locks holds the sidecar lock files of npm and pipx tools
+#      the job never installs and is no input.
 #
 # The mise comparison. For each of mise.toml and mise.lock that the merge changes, the script writes the base and head
 # versions to a temporary directory and compares them with `python3 -I` and the standard library's tomllib, after
@@ -45,9 +46,10 @@
 # that to stay cacheable), and scripts/ci/test-functional-test-inputs.sh then fails until the file is listed here.
 #
 # What it never does: skip on an event other than `pull_request`, skip when HEAD is not a merge commit with both
-# parents present, print file names outside a `::stop-commands::` block under Actions (a changed file name is text a
-# pull request author controls and could look like a workflow command), or write anything but `skip=true` or
-# `skip=false` to GITHUB_OUTPUT. A git failure fails the step, which fails the job and never skips the suite.
+# parents present, print a file name or an entry of the governed list outside a `::stop-commands::` block under Actions
+# (it is text a pull request author controls and could look like a workflow command), or write anything but `skip=true`
+# or `skip=false` to GITHUB_OUTPUT. A git failure or a governed list that it cannot use fails the step, which fails the
+# job and never skips the suite.
 #
 # Usage: functional-test-inputs.sh   (no arguments; run inside the checkout, it acts on the repository of the current
 #                                     directory)
@@ -57,11 +59,19 @@
 #   GITHUB_OUTPUT      the file that receives `skip=true` or `skip=false`; nothing is written when it is empty
 #   GITHUB_ACTIONS     when `true`, the decision also prints annotations and the listings sit in a stop-commands block
 #
-# Exit codes: 0 for every decision; 2 for a usage error; any other status is a failed git command.
+# Exit codes: 0 for every decision; 2 for a usage error; any other status is a failed git command or an unusable
+# governed list.
 set -euo pipefail
 
+# The grammar of the governed list asks for byte-wise comparison.
+export LC_ALL=C
+
+SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/../governance/governed-paths.sh"
+
 # Git pathspecs: files, or directories whose whole content counts.
-readonly INPUTS=(
+INPUTS=(
   # 1. The suite and the build that compiles and runs it.
   build-logic
   settings.gradle.kts
@@ -85,23 +95,11 @@ readonly INPUTS=(
   .nvmrc
   renovate.json5
   scripts/ci
+  scripts/governance/governed-paths.sh
 
-  # 3. The environment of the job: the workflow, its local action and the mise configuration, lock and rc files.
-  # mise.toml and mise.lock are compared apart (see JOB_TOOLS), and changed names below .mise/locks are dropped.
+  # 3. The environment of the job: the workflow, its local action and, added below, the mise locations.
   .github/workflows/ci.yml
   .github/actions/maven-central-mirror
-  .mise
-  .mise.toml
-  mise.local.toml
-  .mise.local.toml
-  mise
-  .config/mise.toml
-  .config/mise.local.toml
-  .config/mise
-  .tool-versions
-  .miserc.toml
-  .miserc.local.toml
-  .config/miserc.toml
 )
 
 # The tools the job installs: equal to the `install_args` of the mise-action step of the functional-test job in
@@ -173,6 +171,29 @@ print_files() {
   fi
 }
 
+# The mise locations are the entries of the governed list that have mise in their name, and .tool-versions. An entry
+# that names a file, or a directory with `/**`, becomes a pathspec, and any other `**` stops the script, because a
+# literal pathspec cannot match it. mise.toml and mise.lock are compared apart (see JOB_TOOLS).
+governed=$(governed_globs "$SCRIPT_DIR/../../governance/governed-paths.txt")
+if [[ -z $governed ]]; then
+  echo "functional-test-inputs: governed-paths.sh gave no answer" >&2
+  exit 1
+fi
+while IFS= read -r entry; do
+  case $entry in
+  mise.toml | mise.lock | '.mise/locks/**') ;;
+  *mise* | .tool-versions)
+    if [[ ${entry%'/**'} == *'**'* ]]; then
+      echo "functional-test-inputs: a mise entry of the governed list is neither a file nor a directory with /**:" >&2
+      print_files "$entry" >&2
+      exit 1
+    fi
+    INPUTS+=("${entry%'/**'}")
+    ;;
+  esac
+done <<<"$governed"
+readonly INPUTS
+
 cd "$(git rev-parse --show-toplevel)"
 
 event=${GITHUB_EVENT_NAME:-}
@@ -197,9 +218,7 @@ fi
 # deletion there, and forced path quoting keeps every name on one line.
 diff_names=(git --literal-pathspecs -c core.quotePath=true diff --no-renames --name-only HEAD^1 HEAD)
 changed=$("${diff_names[@]}")
-# The sidecar lock files of the npm and pipx tools under .mise/locks are no input. A quoted name below it fails this
-# prefix match and still counts, which is the safe side.
-changed_inputs=$("${diff_names[@]}" -- "${INPUTS[@]}" | { grep -v '^\.mise/locks/' || true; })
+changed_inputs=$("${diff_names[@]}" -- "${INPUTS[@]}")
 changed_count=$(grep -c . <<<"$changed" || true)
 
 # compare_mise_file <file>: sets mise_counts to `true` when the merge's change of the file counts as an input, which is
