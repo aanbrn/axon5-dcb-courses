@@ -2,6 +2,7 @@
 package io.github.aanbrn.courses.architecture
 
 import com.lemonappdev.konsist.api.Konsist
+import io.github.aanbrn.courses.architecture.catalogue.Requirements
 import io.github.aanbrn.courses.coderules.ArchitectureScopes
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -389,8 +390,9 @@ class EventModelPageArchitectureTest {
         /** The link of each generated catalogue, with the pattern of the names in a page that must be a row of it. */
         val CATALOGUE_KEYS: Map<String, Regex> =
             mapOf(
+                // Stricter than `RejectionCode`, which allows one word: a code span of one word is ordinary text.
                 "../catalogues/rejection-codes.md" to Regex("""`([a-z0-9]+(?:-[a-z0-9]+)+)`"""),
-                "../catalogues/business-rules.md" to Regex("""\b([A-Z]+-[0-9]{2})\b"""),
+                "../catalogues/business-rules.md" to Regex("""\b(${Requirements.ID_FORMAT.pattern})\b"""),
             )
         val CAMEL_CASE_BOUNDARY = Regex("(?<=[a-z0-9])(?=[A-Z])")
 

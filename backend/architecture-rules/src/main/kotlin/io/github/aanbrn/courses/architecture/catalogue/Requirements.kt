@@ -28,7 +28,7 @@ data class RequirementSection(val title: String, val requirements: List<Requirem
  */
 object Requirements {
     /** The format of a requirement ID: upper-case letters, a hyphen and two digits. */
-    val ID_FORMAT = Regex("^[A-Z]+-[0-9]{2}$")
+    val ID_FORMAT = Regex("[A-Z]+-[0-9]{2}")
 
     private val LINE = Regex("""^- (?:\[([ xX])] )?\*\*([^*]+)\*\*: (.*)$""")
     private val SECTION_HEADING = Regex("""^### (.+)$""")
