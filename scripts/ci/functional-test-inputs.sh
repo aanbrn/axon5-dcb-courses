@@ -172,8 +172,9 @@ print_files() {
 }
 
 # The mise locations are the entries of the governed list that have mise in their name, and .tool-versions. An entry
-# that names a file, or a directory with `/**`, becomes a pathspec, and any other `**` stops the script, because a
-# literal pathspec cannot match it. mise.toml and mise.lock are compared apart (see JOB_TOOLS).
+# that names a file, or a directory with `/**`, becomes a pathspec. Any other `**`, which a literal pathspec cannot
+# match, stops the script, and so does an entry that starts with `/` or has a `..` segment, which git can reject with a
+# line of its own that quotes the entry. mise.toml and mise.lock are compared apart (see JOB_TOOLS).
 governed=$(governed_globs "$SCRIPT_DIR/../../governance/governed-paths.txt")
 if [[ -z $governed ]]; then
   echo "functional-test-inputs: governed-paths.sh gave no answer" >&2
@@ -183,8 +184,9 @@ while IFS= read -r entry; do
   case $entry in
   mise.toml | mise.lock | '.mise/locks/**') ;;
   *mise* | .tool-versions)
-    if [[ ${entry%'/**'} == *'**'* ]]; then
-      echo "functional-test-inputs: a mise entry of the governed list is neither a file nor a directory with /**:" >&2
+    if [[ ${entry%'/**'} == *'**'* || $entry == /* || /$entry/ == */../* ]]; then
+      echo "functional-test-inputs: a mise entry of the governed list is not a file, or a directory with /**, on a" \
+        "relative path without '..':" >&2
       print_files "$entry" >&2
       exit 1
     fi
