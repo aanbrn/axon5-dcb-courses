@@ -57,7 +57,7 @@ contributions, and the order of the moves. Each part cites the owner of the rule
 ### One agent for changes
 
 Contributors prepare changes through Claude Code, the only supported agent. Codex keeps the reviewer role that
-ADR-0004 decides, and reads `AGENTS.md`, whose content ADR-0004 owns.
+ADR-0055 decides, and reads `AGENTS.md`, whose content ADR-0055 owns.
 
 ### What documentation for people holds
 
