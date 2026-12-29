@@ -367,7 +367,8 @@ in the root package.
   `KotlinScriptArguments.kt`, `ArchitectureScopes.kt`, `backend/architecture-rules/build.gradle.kts`. Depends on E2, E6.
   Size M+S. Label. Qodana. ~0.7M.
 
-**E9. Quick (2 todos): Rename courses.kotlin-library to courses.kotlin-jvm and guard the detekt wiring copy**
+**E9. Quick (2 todos): Rename courses.kotlin-library to courses.kotlin-jvm and guard the detekt wiring copy** — done on
+2026-12-29: quick task 261229-knc
 
 - Todos: "Rename courses.kotlin-library to courses.kotlin-jvm and move its gates out", "Guard the detekt wiring that
   build-logic/build.gradle.kts copies".

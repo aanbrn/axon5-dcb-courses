@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-25"
+date: "2026-12-29"
 decision-makers: ["repository author"]
 ---
 
@@ -114,7 +114,7 @@ plan of quick task 261205-dbi, which put shared helpers into the test fixtures o
 of another through `implementation(testFixtures(...))` and needed a Dokka workaround because the first module's `main`
 would have been empty. Review caught it; the build did not.
 
-The build now does. `checkTestFixtures`, registered by `courses.kotlin-library` in every Kotlin module and run by
+The build now does. `checkTestFixtures`, registered by `courses.test-suites` in every Kotlin module and run by
 `check`, resolves the compile and runtime classpaths of `main` and fails when either reaches a variant with a
 test-fixtures capability. The failure names the classpath, the edge and the capability. It also fails a module whose
 `testFixtures` source set holds code while `main` holds none. The test configurations (`testImplementation`, the
@@ -225,3 +225,7 @@ projects. The empty-`main` flag is included because it is cheap and catches the 
   CI-runtime reasons and not for test-level reasons (ADR-0029, Rule 1).
 - The update of 2026-12-25 (quick task 261225-mhx) adds the case of a fixed value to the isolation rule, for the test of
   the longest course name key.
+- The update of 2026-12-29 (quick task 261229-knc) changed no decision. `checkTestFixtures` moved from
+  `courses.kotlin-library`, now `courses.kotlin-jvm`, to `courses.test-suites`, which declares the suites that consume
+  the fixtures. `:doctor` was the one module that applied only the first plugin. It applies the second one now, so every
+  Kotlin module still has the check.
