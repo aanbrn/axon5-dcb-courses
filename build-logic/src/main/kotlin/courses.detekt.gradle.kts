@@ -3,58 +3,68 @@ import dev.detekt.gradle.Detekt
 import io.github.aanbrn.courses.buildlogic.detekt.DetektCompilerErrorGate
 import io.github.aanbrn.courses.buildlogic.detekt.StaleSuppressionCheck
 import io.github.aanbrn.courses.buildlogic.detekt.StaleSuppressionVariants
-import io.github.aanbrn.courses.buildlogic.readJavaMajorVersion
-import io.github.aanbrn.courses.buildlogic.testfixtures.TestFixturesCheck
-import io.github.aanbrn.courses.buildlogic.testfixtures.testFixturesConsumers
 import org.gradle.language.base.plugins.LifecycleBasePlugin
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
-    `java-library`
     id("org.jetbrains.kotlin.jvm")
     id("dev.detekt")
-    id("org.jetbrains.dokka")
-    id("courses.licences")
 }
 
-// Every `implementation` and `*Implementation` configuration (main, test, and the test suites and
-// fixtures later phases add) is aligned through the `:platform` module (INFRA-11).
-val platformProject = dependencies.project(":platform")
+// The detekt gates of a Kotlin module (ADR-0035): the analysis of every compilation with the one shared rule set, and
+// the check that every suppression of a detekt rule still silences a finding.
 
-configurations
-    .matching { it.name == "implementation" || it.name.endsWith("Implementation") }
-    .configureEach { this.dependencies.add(project.dependencies.platform(platformProject)) }
-
-// `.java-version` is the only place the JDK version lives (INFRA-09).
-val javaLanguageVersion: Provider<JavaLanguageVersion> =
-    providers.fileContents(layout.settingsDirectory.file(".java-version")).asText.map { text ->
-        JavaLanguageVersion.of(readJavaMajorVersion(text))
-    }
-
-kotlin {
-    jvmToolchain { languageVersion.set(javaLanguageVersion) }
-    compilerOptions {
-        allWarningsAsErrors.set(true)
-        freeCompilerArgs.addAll("-Xjsr305=strict", "-Xjspecify-annotations=strict")
-    }
-}
-
-tasks.withType<Test>().configureEach {
-    useJUnitPlatform()
-    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
-}
+val repositoryRoot: Directory = layout.settingsDirectory
 
 // Strict analysis without a baseline; the overrides live in one shared file. detekt runs with type resolution on every
-// Kotlin compilation of the module (main, test, and the fixtures and suites that `courses.test-suites`,
-// `courses.architecture-tests` or `java-test-fixtures` add), and `check` depends on each of those tasks, so rules that
-// need type information gate the build. The plain task, which the plugin wires into `check` itself, gets no sources and
-// reports NO-SOURCE, so nothing is analysed twice. A task whose analysis reports compiler errors fails too, through
-// `DetektCompilerErrorGate` below, because those errors silently weaken the rules that need type information.
+// Kotlin compilation of the module, and `check` depends on each of those tasks, so rules that need type information
+// gate the build. The plain task, which the detekt plugin wires into `check` itself, gets no sources and reports
+// NO-SOURCE, so nothing is analysed twice. A task whose analysis reports compiler errors fails too, through
+// `DetektCompilerErrorGate`, because those errors silently weaken the rules that need type information.
+//
+// The task of a compilation is looked up by the plugin's naming (`detekt` plus the compilation name; the plugin's
+// constant for it is internal), and `tasks.named` makes a renamed task fail configuration instead of silently dropping
+// the gate. `configureEach` reaches the suites and fixtures that other conventions register later.
+//
+// build-logic needs the same wiring for its own sources and cannot apply a plugin that it builds, so
+// `build-logic/build.gradle.kts` holds a verbatim copy of the region. `QualityGatesFunctionalTest` fails when the two
+// regions differ, comments included, so a change goes into both. It compares nothing outside them: a line elsewhere
+// that sets a value of detekt again goes unnoticed.
+// region DetektWiring
 detekt {
     buildUponDefaultConfig.set(true)
-    config.setFrom(layout.settingsDirectory.file("config/detekt/detekt.yml"))
+    config.setFrom(repositoryRoot.file("config/detekt/detekt.yml"))
     source.setFrom()
 }
+
+kotlin.target.compilations.configureEach {
+    val typeResolvedDetekt = tasks.named<Detekt>("detekt" + name.replaceFirstChar { it.uppercase() })
+    tasks.named("check") { dependsOn(typeResolvedDetekt) }
+    typeResolvedDetekt.configure { DetektCompilerErrorGate.attachTo(this) }
+}
+
+/** Gives this detekt task the type resolution of [typeResolved]: its classpath and its compiler options. */
+fun Detekt.takeTypeResolutionFrom(typeResolved: Provider<Detekt>) {
+    libraries.from(typeResolved.map { it.libraries })
+    friendPaths.from(typeResolved.map { it.friendPaths })
+    apiVersion.convention(typeResolved.flatMap { it.apiVersion })
+    languageVersion.convention(typeResolved.flatMap { it.languageVersion })
+    jvmTarget.convention(typeResolved.flatMap { it.jvmTarget })
+    jdkHome.convention(typeResolved.flatMap { it.jdkHome })
+    optIn.convention(typeResolved.flatMap { it.optIn })
+    noJdk.convention(typeResolved.flatMap { it.noJdk })
+    // `freeCompilerArgs` is @Incubating in detekt, and Qodana's UnstableApiUsage gate allows no suppression, so the
+    // property is read and set by name.
+    setProperty(
+        "freeCompilerArgs",
+        typeResolved.flatMap { task ->
+            (task.property("freeCompilerArgs") as ListProperty<*>).map { arguments -> arguments.map { it.toString() } }
+        },
+    )
+    multiPlatformEnabled.convention(typeResolved.flatMap { it.multiPlatformEnabled })
+}
+
+// endregion
 
 // A suppression of a detekt rule that no longer silences a finding is caught by nothing else: Qodana ignores detekt
 // ids, detekt has no unused-suppression rule, and detekt drops suppressed findings before any extension can see them.
@@ -88,19 +98,11 @@ val staleSuppressionCompiler =
 
 dependencies { staleSuppressionCompiler(libs.kotlin.compiler.embeddable) }
 
-/** The value of the `freeCompilerArgs` property of a detekt task, read by name. */
-fun compilerArgsOf(task: Task): Provider<List<String>> =
-    (task.property("freeCompilerArgs") as ListProperty<*>).map { arguments -> arguments.map { it.toString() } }
-
-// The type-resolved task of each compilation is looked up by the plugin's naming (`detekt` plus the compilation name;
-// the plugin's constant for it is internal), and `tasks.named` makes a renamed task fail configuration instead of
-// silently dropping the gate. `configureEach` reaches the suites that the conventions applying this one register later.
 kotlin.target.compilations.configureEach {
     val compilation = this
     val compilationName = name
     val suffix = compilationName.replaceFirstChar { it.uppercase() }
     val typeResolvedDetekt = tasks.named<Detekt>("detekt$suffix")
-    tasks.named("check") { dependsOn(typeResolvedDetekt) }
 
     // The detekt plugin hands detekt a Kotlin language and API version only when the compile task sets one, and the
     // modules set none, so detekt's own compiler analyses the code at its own version, which can be older than the
@@ -112,12 +114,6 @@ kotlin.target.compilations.configureEach {
     val effectiveLanguageVersion: Provider<KotlinVersion> =
         compileOptions.flatMap { it.languageVersion }.orElse(KotlinVersion.DEFAULT)
     typeResolvedDetekt.configure {
-        // detekt prints a header and stays green when its own analysis hits compiler errors, so rules that need type
-        // resolution can miss findings unnoticed; the gate fails the task instead. The suppression variants below are
-        // not gated: they repeat the declarations of a file, one copy per suppression id, so detekt reports
-        // redeclarations in them by design. The type-resolved task of the same compilation, which has the same
-        // classpath and the same options, is gated and covers every error that is not a property of the copies.
-        DetektCompilerErrorGate.attachTo(this)
         // UPSTREAM: UP-0035 the detekt plugin forwards no language or API version when the compile task sets none.
         languageVersion.convention(effectiveLanguageVersion.map { it.version })
         apiVersion.convention(
@@ -149,25 +145,18 @@ kotlin.target.compilations.configureEach {
             manifest.set(workDirectory.map { it.file("manifest.json") })
         }
 
+    // The copies repeat the declarations of their file, one copy per suppression id, so detekt reports redeclarations
+    // in them by design, and this task stays without `DetektCompilerErrorGate`. The type-resolved task of the same
+    // compilation, which has the same classpath and the same options, is gated and covers every error that is not a
+    // property of the copies.
     val variantAnalysis =
         tasks.register<Detekt>("detektStaleSuppression$suffix") {
             description = "Analyses the $compilationName suppression variants with type resolution."
             setSource(variants.flatMap { it.variantsDirectory })
-            libraries.from(typeResolvedDetekt.map { it.libraries })
-            friendPaths.from(typeResolvedDetekt.map { it.friendPaths })
-            apiVersion.convention(typeResolvedDetekt.flatMap { it.apiVersion })
-            languageVersion.convention(typeResolvedDetekt.flatMap { it.languageVersion })
-            jvmTarget.convention(typeResolvedDetekt.flatMap { it.jvmTarget })
-            jdkHome.convention(typeResolvedDetekt.flatMap { it.jdkHome })
-            optIn.convention(typeResolvedDetekt.flatMap { it.optIn })
-            noJdk.convention(typeResolvedDetekt.flatMap { it.noJdk })
-            // `freeCompilerArgs` is @Incubating in detekt, and Qodana's UnstableApiUsage gate allows no suppression,
-            // so the property is read and set by name.
-            setProperty("freeCompilerArgs", typeResolvedDetekt.flatMap { compilerArgsOf(it) })
-            multiPlatformEnabled.convention(typeResolvedDetekt.flatMap { it.multiPlatformEnabled })
+            takeTypeResolutionFrom(typeResolvedDetekt)
             // A variant is meant to produce findings; the verifier reads them from the report. The extra config file
             // switches off the console report, so a green build does not print them; the real tasks never load it.
-            config.setFrom(detekt.config, layout.settingsDirectory.file("config/detekt/stale-suppression-variants.yml"))
+            config.setFrom(detekt.config, repositoryRoot.file("config/detekt/stale-suppression-variants.yml"))
             ignoreFailures.set(true)
             reports.checkstyle.required.set(true)
             reports.checkstyle.outputLocation.set(workDirectory.map { it.file("detekt.xml") })
@@ -187,50 +176,3 @@ kotlin.target.compilations.configureEach {
         }
     checkStaleSuppressions { dependsOn(verifier) }
 }
-
-// Test fixtures hold only test helpers that tests of other modules consume (ADR-0010). Code that any `main` needs lives
-// in `main` and is consumed with a plain project dependency, and a module whose only code is test fixtures is a design
-// error. Every production configuration (`api`, `implementation`, `compileOnly`, `compileOnlyApi`, `runtimeOnly`) feeds
-// the compile or the runtime classpath of `main`, so reading the resolved graph of those two classpaths catches a
-// test-fixtures variant whatever spelling declared it: the `testFixtures(...)` helper, `requireCapability`, a variable,
-// a bundle, a convention, or fixtures that reach `main` through the `api` of another module. The task takes the graph
-// as sorted strings from lazy providers, so nothing resolves at configuration time, and it runs per module, so it is
-// safe under the configuration cache and isolated projects. It is part of `check` and named on the CI command. It reads
-// only `main`: a second production source set must be added here when one appears.
-val checkTestFixtures =
-    tasks.register<TestFixturesCheck>("checkTestFixtures") {
-        group = LifecycleBasePlugin.VERIFICATION_GROUP
-        description =
-            "Fails when main consumes test fixtures or a module has test fixtures and no main code (ADR-0010)."
-        val classpathNames =
-            listOf(JavaPlugin.COMPILE_CLASSPATH_CONFIGURATION_NAME, JavaPlugin.RUNTIME_CLASSPATH_CONFIGURATION_NAME)
-        for (classpathName in classpathNames) {
-            productionConsumers.addAll(
-                configurations
-                    .named(classpathName)
-                    .flatMap { it.incoming.resolutionResult.rootComponent }
-                    .map { root -> testFixturesConsumers(classpathName, root) },
-            )
-        }
-        mainSources.from(
-            sourceSets.named(SourceSet.MAIN_SOURCE_SET_NAME).map { it.java },
-            kotlin.sourceSets.named(SourceSet.MAIN_SOURCE_SET_NAME).map { it.kotlin },
-        )
-        projectPath.set(project.path)
-        report.set(layout.buildDirectory.file("reports/testFixtures/test-fixtures.txt"))
-    }
-
-pluginManager.withPlugin("java-test-fixtures") {
-    checkTestFixtures {
-        testFixturesSources.from(
-            sourceSets.named("testFixtures").map { it.java },
-            kotlin.sourceSets.named("testFixtures").map { it.kotlin },
-        )
-    }
-}
-
-tasks.named("check") { dependsOn(checkTestFixtures) }
-
-dokka { dokkaPublications.html { failOnWarning.set(true) } }
-
-tasks.named("check") { dependsOn(tasks.named("dokkaGeneratePublicationHtml")) }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-plugins { id("courses.kotlin-library") }
+plugins { id("courses.test-suites") }
 
 dependencies {
     // The probe reaches Docker through the Testcontainers library itself, the way every test does, so it shares the

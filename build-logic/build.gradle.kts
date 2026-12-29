@@ -23,7 +23,7 @@ dependencies {
 
 // The compiler front end of the stale-suppression worker is for compiling alone: a second Kotlin compiler on the
 // plugin classpath can clash with the embedded one of Gradle and with the Kotlin Gradle plugin, so its runtime is the
-// per-module configuration that `courses.kotlin-library` puts on the classpath of the isolated worker. It is not
+// per-module configuration that `courses.detekt` puts on the classpath of the isolated worker. It is not
 // `compileOnly` either. The `kotlin-dsl` plugin generates the accessors of the precompiled script plugins in a build of
 // its own, which loads the main classpath as it was when that plugin applied, and the Kotlin Gradle plugin of that
 // build warns when it finds a compiler there. The addition to the source set below reaches the compilation, detekt and
@@ -44,21 +44,53 @@ sourceSets.main { compileClasspath = files(suppressionCompiler) + compileClasspa
 // reaches every compilation: main with the bodies of the precompiled script plugins, test and functionalTest. The
 // kotlin-dsl plugin keeps its own Kotlin language and API version (2.2, the settings of Kotlin DSL scripts), so the
 // compiler does not report the unnecessary `!!`, the unnecessary `?.` or the impossible cast here, and detekt is the
-// gate for them. See ADR-0018.
+// gate for them. See ADR-0035.
 kotlin { compilerOptions { allWarningsAsErrors.set(true) } }
 
-// build-logic is analysed under the same rules as every module (INFRA-12): the strict detekt
-// configuration is shared and Dokka fails the build on warnings.
+// build-logic is analysed under the same rules as every module (INFRA-12): the strict detekt configuration is shared
+// and Dokka fails the build on warnings. A build cannot apply a plugin that it builds, so the region below is a
+// verbatim copy of the one in `src/main/kotlin/courses.detekt.gradle.kts`, which says what it wires and why.
+// `QualityGatesFunctionalTest` fails when the two regions differ, comments included, so a change goes into both. It
+// compares nothing outside them: a line elsewhere that sets a value of detekt again goes unnoticed.
+val repositoryRoot: Directory = layout.projectDirectory.dir("..")
+
+// region DetektWiring
 detekt {
     buildUponDefaultConfig.set(true)
-    config.setFrom(layout.projectDirectory.file("../config/detekt/detekt.yml"))
-    // The plain task gets no sources, because every source set is a Kotlin compilation whose
-    // type-resolved task (`detektMain`, `detektTest`, `detektFunctionalTest`) runs all rules, type
-    // resolution included, and analysing twice adds nothing.
+    config.setFrom(repositoryRoot.file("config/detekt/detekt.yml"))
     source.setFrom()
 }
 
-// The kotlin-dsl plugin generates plugin adapters (such as `Courses_rootPlugin`) and accessors under
+kotlin.target.compilations.configureEach {
+    val typeResolvedDetekt = tasks.named<Detekt>("detekt" + name.replaceFirstChar { it.uppercase() })
+    tasks.named("check") { dependsOn(typeResolvedDetekt) }
+    typeResolvedDetekt.configure { DetektCompilerErrorGate.attachTo(this) }
+}
+
+/** Gives this detekt task the type resolution of [typeResolved]: its classpath and its compiler options. */
+fun Detekt.takeTypeResolutionFrom(typeResolved: Provider<Detekt>) {
+    libraries.from(typeResolved.map { it.libraries })
+    friendPaths.from(typeResolved.map { it.friendPaths })
+    apiVersion.convention(typeResolved.flatMap { it.apiVersion })
+    languageVersion.convention(typeResolved.flatMap { it.languageVersion })
+    jvmTarget.convention(typeResolved.flatMap { it.jvmTarget })
+    jdkHome.convention(typeResolved.flatMap { it.jdkHome })
+    optIn.convention(typeResolved.flatMap { it.optIn })
+    noJdk.convention(typeResolved.flatMap { it.noJdk })
+    // `freeCompilerArgs` is @Incubating in detekt, and Qodana's UnstableApiUsage gate allows no suppression, so the
+    // property is read and set by name.
+    setProperty(
+        "freeCompilerArgs",
+        typeResolved.flatMap { task ->
+            (task.property("freeCompilerArgs") as ListProperty<*>).map { arguments -> arguments.map { it.toString() } }
+        },
+    )
+    multiPlatformEnabled.convention(typeResolved.flatMap { it.multiPlatformEnabled })
+}
+
+// endregion
+
+// The kotlin-dsl plugin generates plugin adapters (such as `Courses_detektPlugin`) and accessors under
 // `build/generated-sources`; nobody writes them, so detektMain analyses the hand-written `.kt` sources
 // only, while the compiled output stays on detekt's classpath for type resolution. The precompiled script
 // plugins (`*.gradle.kts`) are analysed by `detektPrecompiledScripts` below, because detekt cannot resolve
@@ -84,38 +116,8 @@ val detektPrecompiledScripts =
         setIncludes(listOf("*.gradle.kts"))
         config.setFrom(detekt.config)
         buildUponDefaultConfig.convention(detekt.buildUponDefaultConfig)
-        libraries.from(detektMain.map { it.libraries })
-        friendPaths.from(detektMain.map { it.friendPaths })
-        apiVersion.convention(detektMain.flatMap { it.apiVersion })
-        languageVersion.convention(detektMain.flatMap { it.languageVersion })
-        jvmTarget.convention(detektMain.flatMap { it.jvmTarget })
-        jdkHome.convention(detektMain.flatMap { it.jdkHome })
-        optIn.convention(detektMain.flatMap { it.optIn })
-        noJdk.convention(detektMain.flatMap { it.noJdk })
-        // `freeCompilerArgs` is @Incubating in detekt, and Qodana's UnstableApiUsage gate allows no suppression, so the
-        // property is read and set by name.
-        setProperty(
-            "freeCompilerArgs",
-            detektMain.flatMap { task ->
-                (task.property("freeCompilerArgs") as ListProperty<*>).map { arguments ->
-                    arguments.map { it.toString() }
-                }
-            },
-        )
-        multiPlatformEnabled.convention(detektMain.flatMap { it.multiPlatformEnabled })
+        takeTypeResolutionFrom(detektMain)
     }
-
-// The detekt plugin wires only its plain task into `check`. The type-resolved task of each Kotlin
-// compilation is looked up by the plugin's naming (`detekt` plus the compilation name; the plugin's
-// constant for it is internal), and `tasks.named` makes a renamed task fail configuration instead of
-// silently dropping the gate. `configureEach` also covers the `functionalTest` compilation. Each of these tasks
-// fails on compiler errors in detekt's analysis, as the tasks of every module do; `detektPrecompiledScripts` does
-// not (UP-0017).
-kotlin.target.compilations.configureEach {
-    val typeResolvedDetekt = tasks.named<Detekt>("detekt" + name.replaceFirstChar { it.uppercase() })
-    tasks.named("check") { dependsOn(typeResolvedDetekt) }
-    typeResolvedDetekt.configure { DetektCompilerErrorGate.attachTo(this) }
-}
 
 tasks.named("check") { dependsOn(detektPrecompiledScripts) }
 
