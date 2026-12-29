@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-29T16:33:03.394Z"
+last_updated: "2026-12-29T16:38:21.000Z"
 last_activity: 2026-12-29
-last_activity_desc: "Completed quick task 261229-sju: Check the vendored settings schema in a lint step"
-state_head: 30015c9aa0e0ba99ab496cca85c3ee41086b366f
+last_activity_desc: "Completed quick task 261229-t45: Move to Axon Server 2026.2.0"
+state_head: d7dca383893a4a3632fe96bb5f032c07b52e87ac
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-29 - Completed quick task 261229-sju: Check the vendored settings schema in a lint step
+Last activity: 2026-12-29 - Completed quick task 261229-t45: Move to Axon Server 2026.2.0
 
 Progress: [██░░░░░░░░] 23%
 
@@ -157,14 +157,11 @@ Recent decisions affecting current work:
 - [2026-12-17] [ci] Keep the TestKit dependency cache from growing — [todo file](.planning/todos/pending/2026-12-17-keep-the-testkit-dependency-cache-from-growing.md)
 - [2026-12-19] [planning] Close the milestone with archive-quick — [todo file](.planning/todos/pending/2026-12-19-close-the-milestone-with-archive-quick.md)
 - [2026-12-19] [docs] Review the reference appendices of ADR-0035, ADR-0033 and ADR-0018 — [todo file](.planning/todos/pending/2026-12-19-review-the-reference-appendices-of-adr-0035-0033-and-0018.md)
-- [2026-12-20] [ci] Cite ADR-0041 in governance/governed-paths.txt and drop its consumer list — [todo file](.planning/todos/pending/2026-12-20-cite-adr-0041-in-governance-governed-paths-txt-and-drop-its.md)
 - [2026-12-20] [docs] Document the CI secrets and how to rotate them — [todo file](.planning/todos/pending/2026-12-20-document-the-ci-secrets-and-how-to-rotate-them.md)
 - [2026-12-20] [ci] Drop the page and skill pointers from the Kotlin backend skills pin — [todo file](.planning/todos/pending/2026-12-20-drop-the-page-and-skill-pointers-from-the-kotlin-backend-ski.md)
 - [2026-12-20] [ci] Drop the pointer to docs/tooling.md from the Qodana profile — [todo file](.planning/todos/pending/2026-12-20-drop-the-pointer-to-docs-tooling-md-from-the-qodana-profile.md) — Needs Drop the sentence.
 - [2026-12-20] [testing] Give each shared piece of the catalogue package one owner — [todo file](.planning/todos/pending/2026-12-20-give-each-shared-piece-of-the-catalogue-package-one-owner.md)
 - [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
-- [2026-12-20] [ci] Give the list of mise config locations one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-list-of-mise-config-locations-one-owner.md)
-- [2026-12-20] [docs] Link the generated catalogues from the Event Model pages — [todo file](.planning/todos/pending/2026-12-20-link-the-generated-catalogues-from-the-event-model-pages.md)
 - [2026-12-20] [docs] Make ADR-0029 Confirmation the only text of the review trigger — [todo file](.planning/todos/pending/2026-12-20-make-adr-0029-confirmation-the-only-text-of-the-review-trigg.md)
 - [2026-12-20] [ci] Make ADR-0046 the one owner of the seven-day cooldown — [todo file](.planning/todos/pending/2026-12-20-make-adr-0046-the-one-owner-of-the-seven-day-cooldown.md)
 - [2026-12-20] [docs] Make an ADR-0046 amendment the owner of the Renovate rebase rule — [todo file](.planning/todos/pending/2026-12-20-make-an-adr-0046-amendment-the-owner-of-the-renovate-rebase.md)
@@ -172,7 +169,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Make docs/tooling.md the one owner of the install-and-build steps — [todo file](.planning/todos/pending/2026-12-20-make-docs-tooling-md-the-one-owner-of-the-install-and-build.md)
 - [2026-12-20] [backend] Make FullJitterRetryPolicy the one owner of the back-off validity rule — [todo file](.planning/todos/pending/2026-12-20-make-fulljitterretrypolicy-the-one-owner-of-the-back-off-val.md)
 - [2026-12-20] [docs] Make .github/CONTRIBUTING.md cite owners instead of restating them — [todo file](.planning/todos/pending/2026-12-20-make-github-contributing-md-cite-owners-instead-of-restating.md)
-- [2026-12-20] [ci] Make the shell governed-paths grammar the only implementation — [todo file](.planning/todos/pending/2026-12-20-make-the-shell-governed-paths-grammar-the-only-implementatio.md)
 - [2026-12-20] [ci] Make update-dependencies the one owner of the Axon plugin checksum steps — [todo file](.planning/todos/pending/2026-12-20-make-update-dependencies-the-one-owner-of-the-axon-plugin-ch.md)
 - [2026-12-20] [backend] Move ConflictRetryExecutor into the command.retry package — [todo file](.planning/todos/pending/2026-12-20-move-conflictretryexecutor-into-the-command-retry-package.md)
 - [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
@@ -204,7 +200,6 @@ Recent decisions affecting current work:
 
 ### Blockers/Concerns
 
-- [Phase 2]: Unlicensed Axon Server behaviour (12-hour shutdown vs 14-day limit, restart effect) may affect the `docker compose up` quick start and CI
 - [Phase 2/3]: Decision-record capture relies on an `@Internal` Axon SPI; fallback is explicit per-slice stamping plus an architecture rule. The AxonFramework maintainer (#5326, UP-0001) states `@Internal` means "may change", not experimental, and `EventStorageEngine` stays in Axon Framework 5
 - [Phase 8/10]: `EventCriteria` expressiveness for schedule overlap and the waiting-list head is unverified; fallback is passing candidates in the command and re-validating in the decision
 - [Phases 2, 13]: Third-party skills/MCP servers and upstream issue publication need explicit author approval at execution time (Phase 1 repository settings and the `main` ruleset are applied)
@@ -642,6 +637,9 @@ Recent decisions affecting current work:
 | 424 | Agents run Qodana in turn on its default work directory, which keeps the downloaded dependencies | 2026-12-29 | ab45e7d3 | — |
 | 261229-smw | ADR-0056 owns the Axon workarounds for event tags and entities in Kotlin; ADR-0007 keeps the entity IDs, the tag keys and their serialization | 2026-12-29 | 9d2af8d7 | [261229-smw-split-the-tag-and-entity-workarounds-out](./quick/261229-smw-split-the-tag-and-entity-workarounds-out/) |
 | 261229-sju | Check the vendored Claude Code settings schema against its pin in a lint step, let the Qodana launcher run that check, and divide the launcher into functions | 2026-12-29 | a2832731 | [261229-sju-move-the-settings-schema-pin-check-out-o](./quick/261229-sju-move-the-settings-schema-pin-check-out-o/) |
+| 261229-smu | Link the generated catalogues from the Event Model pages instead of copying their rows, and let the page test check links, codes, requirement IDs, types and diagram frames | 2026-12-29 | 8f673cd1 | [261229-smu-link-the-generated-catalogues-from-the-e](./quick/261229-smu-link-the-generated-catalogues-from-the-e/) |
+| 261229-qay | Give the grammar of the governed list and the matching of a path one implementation, the shell library, which the Gradle check and the functional-test inputs call | 2026-12-29 | 940de65c | [261229-qay-give-the-governed-paths-grammar-one-impl](./quick/261229-qay-give-the-governed-paths-grammar-one-impl/) |
+| 261229-t45 | Move to Axon Server 2026.2.0 and bring the licence texts, the doctor check and the records UP-0006 and UP-0013 to it | 2026-12-29 | d7dca383 | [261229-t45-move-to-axon-server-2026-2-0-and-bring-t](./quick/261229-t45-move-to-axon-server-2026-2-0-and-bring-t/) |
 | 427 | Read the release notes of Axon Server before its image is updated (update-dependencies) | 2026-12-29 | 30015c9a | — |
 
 ## Deferred Items

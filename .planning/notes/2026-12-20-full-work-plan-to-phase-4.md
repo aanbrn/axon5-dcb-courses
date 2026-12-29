@@ -377,7 +377,8 @@ in the root package.
   `QualityGatesFunctionalTest`, `governance/governed-paths.txt:229`, ADR-0041, map documents **[map]**, regen.
 - Depends on E3, E5, E8. Size M+S. Label. Qodana. ~0.7M.
 
-**E10. Quick (3 todos, all `governance/governed-paths.txt`): one grammar, one boundary citation, one mise list**
+**E10. Quick (3 todos, all `governance/governed-paths.txt`): one grammar, one boundary citation, one mise list** — done
+on 2026-12-29: quick task 261229-qay
 
 - Todos: "Make the shell governed-paths grammar the only implementation", "Cite ADR-0041 in governance/governed-paths.txt
   and drop its consumer list", "Give the list of mise config locations one owner".
@@ -549,9 +550,12 @@ moved the cases of each resolver into the test class of its slice.
   three slice files and their test classes, `EntityIdResolversTest.kt` (deleted), `RuleTagArchitectureTest.kt`
   KDoc/rule, ADR-0026, CONVENTIONS line **[map]**, catalogue. Depends on G8. Size 2×S. Qodana. ~0.6M.
 
-**G10. Quick: Link the generated catalogues from the Event Model pages** — `docs/templates/event-model-slice.md`, the
-four `docs/event-model/*.md` pages, `EventModelPageArchitectureTest.kt`. Depends on G9 (final names), before G12 (the
-test moves). Size M. Qodana. ~0.6M.
+**G10. Quick: Link the generated catalogues from the Event Model pages** — done on 2026-12-29: quick task 261229-smu
+linked both catalogues from the four pages and the template, and the page test checks the links, the requirement IDs,
+the codes and types in code spans and the commands and events of the diagrams.
+
+- `docs/templates/event-model-slice.md`, the four `docs/event-model/*.md` pages, `EventModelPageArchitectureTest.kt`.
+  Depends on G9 (final names), before G12 (the test moves). Size M. Qodana. ~0.6M.
 
 **G11. Quick (2 todos):** "Make ArchitectureScopes the owner of the backend suites and relative paths", "Give each
 shared piece of the catalogue package one owner". Files: `ArchitectureScopes.kt`, `BackendScopes`, catalogue files,

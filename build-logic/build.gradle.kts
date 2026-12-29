@@ -329,6 +329,7 @@ tasks
                 "../.nvmrc",
                 "../renovate.json5",
                 "../scripts/ci/maven-central-mirror.init.gradle.kts",
+                "../scripts/governance/governed-paths.sh",
             )
             .withPropertyName("repoFiles")
             .withPathSensitivity(PathSensitivity.RELATIVE)

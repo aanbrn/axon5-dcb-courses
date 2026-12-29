@@ -12,8 +12,8 @@ capacity. The caller is an admin, who reaches the command service through the BF
 is sent directly. The result is `Created` or a rejection with a stable code. The name and the capacity are valid before
 the command exists (ADR-0022), so the decision never sees an invalid value.
 
-Two rules guard the creation, and they are checked in a fixed order: an existing course ID is reported before a taken
-name, so the same repeated command always yields the same code. A name is compared by its normalised form (ADR-0039),
+Two rules guard the creation, and their order is fixed: an existing course ID is reported before a taken name, so that
+the same repeated command always yields the same code (IDEM-02). A name is compared by its normalised form (ADR-0039),
 so "Event Modeling", "event MODELING" and the same words written with full-width letters are one name.
 
 ## Diagram
@@ -111,18 +111,16 @@ idempotency key of the command, which the command service adds to every decision
 
 ## Rejection codes
 
-| Code                     | Meaning                                                   | Business rule                                                         |
-| ------------------------ | --------------------------------------------------------- | --------------------------------------------------------------------- |
-| `course-already-exists`  | A course with this ID already exists.                     | IDEM-02; its precedence over `course-name-taken` is part of COURSE-02 |
-| `course-name-taken`      | Another course already holds this normalised name.        | COURSE-02                                                             |
-| `idempotency-key-reused` | The idempotency key was already used for another command. | IDEM-01; every command shares this code                               |
+The [catalogue of rejection codes](../catalogues/rejection-codes.md) lists the codes of `CreateCourse`, each with
+its rule and the tests that prove it. The codes that it lists for every command apply as well.
 
 ## Related tests and decisions
 
-- Tests: [`CreateCourseTest`](../../backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/createcourse/CreateCourseTest.kt),
-  tagged `COURSE-01`, `COURSE-02` and `IDEM-02`, and
-  [`DecisionCaptureIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/DecisionCaptureIntegrationTest.kt),
-  tagged `COURSE-02`.
+- Tests: [`CreateCourseTest`](../../backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/createcourse/CreateCourseTest.kt)
+  and
+  [`DecisionCaptureIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/DecisionCaptureIntegrationTest.kt).
+- Business rules: the [catalogue of business rules](../catalogues/business-rules.md) lists each rule with the tests that
+  prove it.
 - Decisions: [ADR-0020: Decision records are diagnostic events in the DCB context](../adr/0020-decision-records-as-diagnostic-events.md),
   [ADR-0021: Idempotency keys are enforced inside the DCB decision](../adr/0021-idempotency-keys-inside-the-decision.md),
   [ADR-0022: Command input is valid by construction](../adr/0022-valid-by-construction-command-values.md),

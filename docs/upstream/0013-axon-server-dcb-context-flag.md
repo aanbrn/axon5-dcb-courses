@@ -2,14 +2,14 @@
 id: "UP-0013"
 product: "image-axonserver"
 product-version: "2026.1.8"
-status: "reported"
+status: "fixed-upstream"
 workaround: false
 upstream:
   [
     "https://discuss.axoniq.io/t/axon-server-2026-1-8-get-v1-public-context-reports-dcbcontext-false-for-a-dcb-default-context/6853",
   ]
 reported: "2026-11-25"
-updated: "2026-12-23"
+updated: "2026-12-29"
 ---
 
 # UP-0013: GET /v1/public/context reports `dcbContext` false for the DCB default context
@@ -23,6 +23,8 @@ An Axon Server 2026.1.8 that is started with a DCB `default` context (`AXONIQ_AX
 context is not a DCB context although it is.
 
 Impact on this repository: none beyond a trap for tooling. No code reads the flag, so there is no workaround.
+
+The defect is fixed upstream: since Axon Server 2026.1.9 the v1 endpoint reports `"dcbContext": true` for a DCB context.
 
 ## Minimal reproduction
 
@@ -59,11 +61,19 @@ Not applicable while there is no workaround. The record can move to `fixed-upstr
 reports `"dcbContext": true` for a DCB context on `GET /v1/public/context`, or documents that the endpoint is not
 authoritative for DCB.
 
+That is the case since 2026.1.9: the
+[release notes](https://docs.axoniq.io/axon-server-reference/v2026.1/rn-as-minor-releases/) name the fix, and the
+verification below passes on the pinned 2026.2.0.
+
 ## How to verify removal
 
 Run the commands of the reproduction against the new image: the v1 response for `default` carries `"dcbContext":true`.
 Then bump the image in `gradle/libs.versions.toml` and run `mise x -- ./gradlew :command-service:integrationTest` for the
 functional proof.
+
+Result (2026-12-29, image `2026.2.0-nonroot` as pinned, linux/arm64): in three of three runs the v1 endpoint returned
+`"dcbContext":true` for `default`, as `/v2/contexts` did, and the integration tests of `:command-service` passed. One
+run on `2026.1.9-nonroot` returned `true` as well.
 
 ## Prior reports
 
@@ -95,8 +105,8 @@ therefore stays as the published text.
 
 Maintainer response on 2026-11-25 (Marc Gathier, Axoniq,
 [reply](https://discuss.axoniq.io/t/axon-server-2026-1-8-get-v1-public-context-reports-dcbcontext-false-for-a-dcb-default-context/6853/2)):
-"we will fix the output of the /v1/publlic/context endpoint in the next release" (quoted as written). The record stays
-`reported` until an Axon Server release ships the fix and meets the removal criteria; there is no workaround to remove.
+"we will fix the output of the /v1/publlic/context endpoint in the next release" (quoted as written). Axon Server
+2026.1.9 shipped the fix (see Removal criteria).
 
 <!-- vale Vale.Spelling = NO -->
 <!-- Reason: the heading is the published forum title, verbatim, and names the response field dcbContext as plain text. -->

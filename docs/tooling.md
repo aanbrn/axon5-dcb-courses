@@ -499,8 +499,8 @@ Desktop is available on the author's machine.
 `scripts/doctor.sh` diagnoses the environment and prints every check as `ok`, `warn`, `fail` or `skip`, with the exact
 command that fixes it. It exits with a non-zero status when a check fails. How a run reports its checks, what it may
 touch and what it must never print are decided in
-[ADR-0034](adr/0034-doctor-diagnoses-the-environment.md#decision-outcome); the Platform token is only classified as set,
-empty or absent.
+[ADR-0034](adr/0034-doctor-diagnoses-the-environment.md#decision-outcome); the Platform token is only classified as set
+or not set.
 
 - The script itself runs the checks that must work before Gradle can start, and the ones Gradle does not own: mise and
   its pinned tools, a Java runtime for the Gradle wrapper, the Docker engine and its image store, the Testcontainers

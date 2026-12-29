@@ -8,6 +8,8 @@ files:
   - governance/governed-paths.txt:10-15
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/GovernedPaths.kt:7-9
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/GovernedPaths.kt:46-48
+completed: 2026-12-29
+status: completed
 ---
 
 ## Problem
@@ -26,3 +28,13 @@ and `GovernedPaths.kt` and its twin tests go. The list header and the task KDoc 
 Verification: `./gradlew :build-logic:functionalTest` for the cases of `checkClaudeGovernanceSettings` and `check` with the configuration cache;
 the shell test of `governed-paths.sh`; `mise x -- scripts/lint.sh`. Governed paths: the pull request needs the label.
 Size M.
+
+## Outcome
+
+Closed in quick task 261229-qay on 2026-12-29.
+
+- `checkClaudeGovernanceSettings` runs `governed_globs` and `first_governed_glob` of `scripts/governance/governed-paths.sh`
+  through `ExecutableOnPath`. The library and the list are inputs of the task.
+- `GovernedPaths.kt` and `GovernedPathsFormatFunctionalTest` are gone. The case of two equal entries and one malformed list
+  stay in the functional tests of the check, and the cases of the grammar stay in `test-check-pr.sh`.
+- A missing, broken or silent library, a missing list and a missing `bash` fail the check, each with a test.

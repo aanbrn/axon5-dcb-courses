@@ -24,8 +24,10 @@ class ClaudeSettingsGovernanceCheckHooksFunctionalTest {
         scripts: Boolean = true,
     ): GradleFixture =
         GradleFixture.governance(projectDir).apply {
-            file(".claude/settings.json", claudeSettings(askRules(entries), hooks, extra))
-            file("governance/governed-paths.txt", entries.joinToString("\n", postfix = "\n"))
+            writeSettingsAndPaths(
+                claudeSettings(askRules(entries), hooks, extra),
+                entries.joinToString("\n", postfix = "\n"),
+            )
             if (scripts) {
                 writeHookScripts()
             }

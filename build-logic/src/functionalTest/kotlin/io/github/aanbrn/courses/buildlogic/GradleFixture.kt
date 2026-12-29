@@ -5,6 +5,7 @@ import java.io.File
 import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.testkit.runner.GradleRunner
@@ -122,14 +123,14 @@ class GradleFixture(
     fun read(path: String): String = Files.readString(projectDir.resolve(path))
 
     /**
-     * Copies the repository file at [relativePath] to the same relative location in the fixture.
+     * Copies the repository file at [relativePath] to the same relative location in the fixture, over a file there.
      *
      * @return the absolute path of the copy.
      */
     fun copyFromRepo(relativePath: String): Path {
         val target = projectDir.resolve(relativePath)
         Files.createDirectories(target.parent)
-        return Files.copy(repoRoot.resolve(relativePath), target)
+        return Files.copy(repoRoot.resolve(relativePath), target, StandardCopyOption.REPLACE_EXISTING)
     }
 
     /** Adds the project with the given Gradle [projectPath], for example `:lib`, to the build. */

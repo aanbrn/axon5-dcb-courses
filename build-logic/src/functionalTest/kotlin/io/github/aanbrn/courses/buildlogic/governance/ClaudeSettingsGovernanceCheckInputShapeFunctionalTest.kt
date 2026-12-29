@@ -3,6 +3,7 @@ package io.github.aanbrn.courses.buildlogic.governance
 
 import io.github.aanbrn.courses.buildlogic.GradleFixture
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import java.nio.file.Path
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -15,10 +16,7 @@ class ClaudeSettingsGovernanceCheckInputShapeFunctionalTest {
     @TempDir lateinit var projectDir: Path
 
     private fun fixture(settings: String, paths: String = GOVERNED): GradleFixture =
-        GradleFixture.governance(projectDir).apply {
-            file(".claude/settings.json", settings)
-            file("governance/governed-paths.txt", paths)
-        }
+        GradleFixture.governance(projectDir).apply { writeSettingsAndPaths(settings, paths) }
 
     @Test
     fun `settings without permissions ask fail`() {
@@ -56,7 +54,19 @@ class ClaudeSettingsGovernanceCheckInputShapeFunctionalTest {
     fun `an empty governed path list fails instead of passing vacuously`() {
         val output = fixture(settings(*EXPECTED), paths = "\n\n").runAndFail(TASK).output
 
-        output shouldContain "governance/governed-paths.txt lists no governed path"
+        output shouldContain Regex("lists no governed path: .*governance/governed-paths.txt")
+    }
+
+    @Test
+    fun `a malformed governed path list fails naming every line and the reason`() {
+        val paths = listOf("mise.toml", "\u00a0.mcp.json", "mise\t.toml").joinToString("\n")
+
+        val output = fixture(settings(*EXPECTED), paths).runAndFail(TASK).output
+
+        val reason = "entry contains a character outside printable ASCII"
+        output shouldContain
+            Regex("governance/governed-paths.txt line 2: $reason\\s.*governance/governed-paths.txt line 3: $reason")
+        output shouldNotContain "missing:"
     }
 
     @Test
