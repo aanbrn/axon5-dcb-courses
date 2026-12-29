@@ -204,7 +204,6 @@ Recent decisions affecting current work:
 
 ### Blockers/Concerns
 
-- [Phase 2]: Unlicensed Axon Server behaviour (12-hour shutdown vs 14-day limit, restart effect) may affect the `docker compose up` quick start and CI
 - [Phase 2/3]: Decision-record capture relies on an `@Internal` Axon SPI; fallback is explicit per-slice stamping plus an architecture rule. The AxonFramework maintainer (#5326, UP-0001) states `@Internal` means "may change", not experimental, and `EventStorageEngine` stays in Axon Framework 5
 - [Phase 8/10]: `EventCriteria` expressiveness for schedule overlap and the waiting-list head is unverified; fallback is passing candidates in the command and re-validating in the decision
 - [Phases 2, 13]: Third-party skills/MCP servers and upstream issue publication need explicit author approval at execution time (Phase 1 repository settings and the `main` ruleset are applied)

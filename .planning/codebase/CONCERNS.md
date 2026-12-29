@@ -120,9 +120,9 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Recommendations: This is acceptable for a local demo. A deployed profile (Phase 6) must never reuse these defaults.
 
 **Axon Server licence window:**
-- Risk: Without a Platform token, Axon Server shuts itself down 12 hours after each boot (ADR-0005). An empty token value leaves the server "running" with HTTP and gRPC dead (UP-0006).
-- Files: `compose/infra.yaml:17-22` (`AXONIQ_PLATFORM_AUTHENTICATION`), `.env.example:14`, `scripts/doctor.sh:595`, `docs/adr/0005-axon-server-licence-and-platform-token.md`
-- Current mitigation: The variable is passed by bare name, only when it is defined. `scripts/doctor.sh` warns about an empty value. CI uses short-lived Testcontainers.
+- Risk: Without a Platform token, Axon Server requests its licence from Axoniq over the network. A server that starts without a connection to Axoniq shuts itself down after 24 hours unless the connection comes back (ADR-0005).
+- Files: `compose/infra.yaml:17-19` (`AXONIQ_PLATFORM_AUTHENTICATION`), `.env.example:10-12`, `docs/adr/0005-axon-server-licence-and-platform-token.md`
+- Current mitigation: The variable is passed by bare name, only when it is defined. CI uses short-lived Testcontainers.
 - Recommendations: Treat the window as a quick-start constraint. Never commit a token.
 
 **Commands carry no authentication:**
