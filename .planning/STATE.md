@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-29T14:32:12.197Z"
+last_updated: "2026-12-29T15:54:12.000Z"
 last_activity: 2026-12-29
-last_activity_desc: "Completed quick task 261229-q66: Record the merge of the @EventTag docs and what the Kotlin tag resolver waits for"
-state_head: ab45e7d3efd002cd4298a1a02f6bf5d44870f195
+last_activity_desc: "Completed quick task 261229-smu: Link the generated catalogues from the Event Model pages"
+state_head: 8f673cd11ee6b885827d90d3437f0fd930bfec76
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-29 - Completed quick task 261229-q66: Record the merge of the @EventTag docs and what the Kotlin tag resolver waits for
+Last activity: 2026-12-29 - Completed quick task 261229-smu: Link the generated catalogues from the Event Model pages
 
 Progress: [██░░░░░░░░] 23%
 
@@ -165,7 +165,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [testing] Give each shared piece of the catalogue package one owner — [todo file](.planning/todos/pending/2026-12-20-give-each-shared-piece-of-the-catalogue-package-one-owner.md)
 - [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
 - [2026-12-20] [ci] Give the list of mise config locations one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-list-of-mise-config-locations-one-owner.md)
-- [2026-12-20] [docs] Link the generated catalogues from the Event Model pages — [todo file](.planning/todos/pending/2026-12-20-link-the-generated-catalogues-from-the-event-model-pages.md)
 - [2026-12-20] [docs] Make ADR-0029 Confirmation the only text of the review trigger — [todo file](.planning/todos/pending/2026-12-20-make-adr-0029-confirmation-the-only-text-of-the-review-trigg.md)
 - [2026-12-20] [ci] Make ADR-0046 the one owner of the seven-day cooldown — [todo file](.planning/todos/pending/2026-12-20-make-adr-0046-the-one-owner-of-the-seven-day-cooldown.md)
 - [2026-12-20] [docs] Make an ADR-0046 amendment the owner of the Renovate rebase rule — [todo file](.planning/todos/pending/2026-12-20-make-an-adr-0046-amendment-the-owner-of-the-renovate-rebase.md)
@@ -643,6 +642,7 @@ Recent decisions affecting current work:
 | 261229-o5h | The key of the subscribe slice is SubscriptionKey like the other composite keys, and the cases of each key resolver stand in the test class of their slice | 2026-12-29 | e40061ff | [261229-o5h-rename-subscriptionid-to-subscriptionkey](./quick/261229-o5h-rename-subscriptionid-to-subscriptionkey/) |
 | 261229-q66 | The records of the Axon tag resolvers say that the @EventTag docs are merged, that smcvb fixes the five issues, and what the Kotlin resolver still waits for | 2026-12-29 | 16149351 | [261229-q66-record-the-merge-of-the-eventtag-docs-pu](./quick/261229-q66-record-the-merge-of-the-eventtag-docs-pu/) |
 | 424 | Agents run Qodana in turn on its default work directory, which keeps the downloaded dependencies | 2026-12-29 | ab45e7d3 | — |
+| 261229-smu | Link the generated catalogues from the Event Model pages instead of copying their rows, and let the page test check links, codes, requirement IDs, types and diagram frames | 2026-12-29 | 8f673cd1 | [261229-smu-link-the-generated-catalogues-from-the-e](./quick/261229-smu-link-the-generated-catalogues-from-the-e/) |
 
 ## Deferred Items
 
