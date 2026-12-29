@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-27"
+date: "2026-12-29"
 decision-makers: ["repository author (amendments of ADR-0018 of 2026-11-28 and 2026-12-07)"]
 ---
 
@@ -137,8 +137,8 @@ Four detekt rules repeat K2 compiler warnings: `UnnecessaryNotNullOperator`, `Un
 rule reports. All four stay active.
 
 Every compilation fails on a compiler warning through `allWarningsAsErrors`. The modules set it in
-`courses.kotlin-library` (INFRA-12), and build-logic sets it with one project-level `kotlin { compilerOptions {
-allWarningsAsErrors.set(true) } }` in `build-logic/build.gradle.kts`, the form that `courses.kotlin-library` uses. It
+`courses.kotlin-jvm` (INFRA-12), and build-logic sets it with one project-level `kotlin { compilerOptions {
+allWarningsAsErrors.set(true) } }` in `build-logic/build.gradle.kts`, the form that `courses.kotlin-jvm` uses. It
 reaches every compilation of build-logic: `compileKotlin`, which also compiles the bodies of the precompiled script
 plugins, the test compilation and `compileFunctionalTestKotlin`. The committed sources compile without a warning.
 
@@ -289,7 +289,7 @@ modules. The detekt Gradle plugin hands detekt a language and API version only w
 2.5.0 at its own language version, and code that is valid for the compiler, such as name-based destructuring, came back
 as compiler errors in 12 of the 27 type-resolved detekt tasks that have sources. Three parts of the decision follow.
 
-- **The versions.** `courses.kotlin-library` gives the type-resolved task of every compilation the language version of
+- **The versions.** `courses.detekt` gives the type-resolved task of every compilation the language version of
   its compile task, or the default of the Kotlin Gradle plugin when the build sets none, and the API version of the
   compile task, or that language version, as the compiler defaults it. No version number is written in the build, so the
   analysis follows the Kotlin Gradle plugin.
@@ -339,6 +339,9 @@ as compiler errors in 12 of the 27 type-resolved detekt tasks that have sources.
 - The TestKit test `a compiler error in detekt's analysis fails detekt` (`QualityGatesFunctionalTest`) pins the gate
   that fails a detekt task whose analysis reports compiler errors, so a gap between detekt's Kotlin and the project's
   comes back as a red build and never as a printed line.
+- The test `build-logic's own detekt wiring is the convention's wiring` (`QualityGatesFunctionalTest`) compares the
+  region `DetektWiring` of `courses.detekt` with its copy in `build-logic/build.gradle.kts`, so the region never changes
+  in one file alone. It does not compare the lines outside the region.
 
 ## Pros and Cons of the Options
 
@@ -396,6 +399,9 @@ as compiler errors in 12 of the 27 type-resolved detekt tasks that have sources.
 - Updated on 2026-12-27 (quick task 261227-peh): no decision changed. The revisit note waits for a Kotlin release and no
   longer for one of detekt, because the pull request of UP-0035 makes detekt report the versions of its analysis and
   leaves them as they are.
+- Updated on 2026-12-29 (quick task 261229-knc): no decision changed. The detekt gates of a module moved out of
+  `courses.kotlin-library`, now `courses.kotlin-jvm`, into a plugin of their own, `courses.detekt`, and a test guards
+  the copy of its wiring in build-logic.
 
 ### Duplicates: the same defect in both tools (51 rules)
 

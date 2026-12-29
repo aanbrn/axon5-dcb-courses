@@ -184,7 +184,7 @@ class DependencyLicenceCheckFunctionalTest {
     }
 
     @Test
-    fun `a module with the library convention writes its own SBOM and passes under the isolated projects flags`() {
+    fun `a module with the Kotlin JVM convention writes its own SBOM and passes under the isolated projects flags`() {
         val fixture = GradleFixture.standard(projectDir)
 
         val first = fixture.run(":lib:cyclonedxDirectBom", ":lib:checkDependencyLicences")

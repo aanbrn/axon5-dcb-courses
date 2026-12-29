@@ -11,6 +11,8 @@ files:
   - tooling/doctor/build.gradle.kts:2
   - build-logic/src/main/kotlin/courses.test-suites.gradle.kts:5
   - governance/governed-paths.txt:229
+completed: 2026-12-29
+status: completed
 ---
 
 ## Problem
@@ -30,3 +32,12 @@ next to the test wiring in `courses.test-suites`. Update every `plugins {}` bloc
 Verification: `./gradlew :build-logic:check` (detekt, Dokka, unit and functional tests, run in its lanes) and the root
 `check` with the configuration cache and isolated projects; `scripts/qodana.sh`; `./gradlew checkClaudeGovernanceSettings` for the
 governed list. The plugin is a governed path: the pull request needs the label. Size M.
+
+## Outcome
+
+Closed in quick task 261229-knc on 2026-12-29. `courses.kotlin-jvm` holds the platform alignment, the toolchain, the
+compiler options, the test forks and Dokka, and applies `courses.detekt` and `courses.licences`. `courses.detekt` holds
+the detekt wiring and the `checkStaleSuppressions` gate. `courses.test-suites` holds `checkTestFixtures`. A comparison of
+the tasks that `check` runs before and after the change found nothing lost. `:doctor` applies `courses.test-suites` to
+keep its `checkTestFixtures`. `courses.kotlin-jvm`, `courses.detekt` and `courses.test-suites` are governed, as
+`courses.licences` already was.

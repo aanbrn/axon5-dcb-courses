@@ -8,6 +8,8 @@ files:
   - build-logic/build.gradle.kts:85-105
   - build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:53-57
   - build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts:153-167
+completed: 2026-12-29
+status: completed
 ---
 
 ## Problem
@@ -24,3 +26,9 @@ other fails; or share the wiring through a script both apply, if Gradle allows i
 Depends on "Rename courses.kotlin-library to courses.kotlin-jvm and move its gates out" (the wiring moves into
 `courses.detekt`). Verification: `./gradlew :build-logic:check` (detekt, Dokka, unit and functional tests, run in its
 lanes) and the root `check` with the configuration cache and isolated projects; `scripts/qodana.sh`. Size S.
+
+## Outcome
+
+Closed in quick task 261229-knc on 2026-12-29. The copied wiring is one region, `DetektWiring`, in `courses.detekt` and
+in `build-logic/build.gradle.kts`, and `QualityGatesFunctionalTest` compares the two, comments included. A difference
+planted in either file fails that test. The lines outside the region are not compared.

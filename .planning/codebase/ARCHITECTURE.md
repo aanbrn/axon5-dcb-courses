@@ -129,7 +129,7 @@ PostgreSQL:        runs in `compose/infra.yaml` for the planned query/automation
 **Platform (`:platform`):**
 - Purpose: `java-platform` that imports the Spring Boot, Axon, Axoniq, Testcontainers, Jackson, Kotlin, JUnit and Kotest BOMs, plus constraints for the Kotlin stdlib, `java-uuid-generator` and Konsist.
 - Location: `platform/build.gradle.kts`
-- Used by: every module through `courses.kotlin-library`.
+- Used by: every module through `courses.kotlin-jvm`.
 
 ## Data Flow
 
@@ -219,7 +219,7 @@ class CourseCreationDecision @ForcedEntityCreator constructor(@InjectEntityId pr
 
 **Convention plugins:**
 - Purpose: Every module's build behaviour, applied by id.
-- Examples: `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts`, `courses.test-suites.gradle.kts`, `courses.architecture-tests.gradle.kts`, `courses.coverage.gradle.kts`, `courses.governance.gradle.kts`, `courses.licences.gradle.kts`, `courses.formatting.gradle.kts`, `courses.diagrams.gradle.kts`, `courses.compose-versions.gradle.kts`, `courses.settings.settings.gradle.kts`.
+- Examples: `build-logic/src/main/kotlin/courses.kotlin-jvm.gradle.kts`, `courses.detekt.gradle.kts`, `courses.test-suites.gradle.kts`, `courses.architecture-tests.gradle.kts`, `courses.coverage.gradle.kts`, `courses.governance.gradle.kts`, `courses.licences.gradle.kts`, `courses.formatting.gradle.kts`, `courses.diagrams.gradle.kts`, `courses.compose-versions.gradle.kts`, `courses.settings.settings.gradle.kts`.
 - Pattern: Precompiled script plugins; task logic lives in typed task classes under `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/` and is covered by TestKit tests in `build-logic/src/functionalTest/`.
 
 ## Entry Points

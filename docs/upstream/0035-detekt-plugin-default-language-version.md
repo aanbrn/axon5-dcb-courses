@@ -207,7 +207,7 @@ the tasks without type resolution; it concerns other tasks and another source of
 
 ## Workaround
 
-`build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts` hands each type-resolved detekt task the versions the
+`build-logic/src/main/kotlin/courses.detekt.gradle.kts` hands each type-resolved detekt task the versions the
 compile task uses. `effectiveLanguageVersion` is the language version of the compile task, or `KotlinVersion.DEFAULT`
 when that task sets none. Below the marker, the `languageVersion` convention of the detekt task takes it, and the
 `apiVersion` convention takes the API version of the compile task, or else the same language version, which is what the
@@ -228,7 +228,7 @@ The bridge flag that the same block passed on the observed command line was a se
 destructuring errors that the version fix cannot clear on detekt 2.0.0-alpha.7. It was not part of this record, and it
 left on 2026-12-20 (quick task 261220-b9r), when detekt 2.0.0-alpha.8 analysed the modules without it.
 
-- `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts`: the `languageVersion` and `apiVersion` conventions of
+- `build-logic/src/main/kotlin/courses.detekt.gradle.kts`: the `languageVersion` and `apiVersion` conventions of
   the type-resolved detekt task (one `UPSTREAM: UP-0035` marker).
 
 ## Removal criteria

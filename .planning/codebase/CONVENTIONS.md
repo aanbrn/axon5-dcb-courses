@@ -86,7 +86,7 @@ the checks that enforce a rule are named where they exist.
   canonical TypeID, and its companion extends `TypedIdCompanion<…>(PREFIX, ::<Entity>Id)` and exposes `const val PREFIX`
   (ADR-0007, `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Ids.kt`).
 - Make a domain value type valid by construction: a `@JvmInline value class` (`Capacity`) or a regular class
-  (`RejectionCode`, `CourseName`) with `require(...)` in `init`, plus a factory `of(text)` when caller text needs
+  (`RejectionCode`) with `require(...)` in `init`, plus a factory `of(text)` when caller text needs
   normalising first (`CourseName.of`, `StudentName.of`).
 - Use a plain `data class` for a composite decision key, never a value class (`SubscriptionId` in
   `SubscribeStudentSlice.kt`, `NewCourseKey` in `CreateCourseSlice.kt`, `EnrolmentKey` in `UnsubscribeStudentSlice.kt`).
@@ -124,13 +124,13 @@ the checks that enforce a rule are named where they exist.
 
 **Linting and compiler:**
 - Compile with `allWarningsAsErrors`, `-Xjsr305=strict` and `-Xjspecify-annotations=strict`, on the JDK that
-  `.java-version` names (`build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts`). build-logic also compiles
+  `.java-version` names (`build-logic/src/main/kotlin/courses.kotlin-jvm.gradle.kts`). build-logic also compiles
   with `allWarningsAsErrors` (`build-logic/build.gradle.kts`).
 - detekt (catalog key `detekt`) runs with the rule set of ADR-0035 in `config/detekt/detekt.yml`, type-resolved on every
   compilation (`detektMain`, `detektTest`, `detektTestFixtures`, `detektComponentTest`, `detektIntegrationTest`,
   `detektArchitectureTest`, `detektFunctionalTest`).
 - Dokka runs as part of `check` and fails on warnings (`dokka { dokkaPublications.html { failOnWarning.set(true) } }`),
-  so broken KDoc links fail the build (`courses.kotlin-library.gradle.kts`).
+  so broken KDoc links fail the build (`courses.kotlin-jvm.gradle.kts`).
 - Qodana must report zero problems (`qodana.yaml`, `scripts/qodana.sh`, ADR-0018). It analyses the committed HEAD.
 - Fix a finding instead of silencing it: the suppression rule of ADR-0035.
 - An existing `@Suppress` carries a `//` reason on the same line or the line directly above
@@ -145,7 +145,7 @@ the checks that enforce a rule are named where they exist.
   explains why: the JVM Test Suites (`courses.test-suites.gradle.kts`) and the repositories block
   (`courses.settings.settings.gradle.kts`).
 - A detekt suppression that no longer silences a finding fails `checkStaleSuppressions`
-  (`courses.kotlin-library.gradle.kts`, `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionCheck.kt`).
+  (`courses.detekt.gradle.kts`, `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/detekt/StaleSuppressionCheck.kt`).
 - Never use `!!`. Use `checkNotNull(x) { "message" }` or `requireNotNull(...)` with a message instead. No production
   source contains `!!`.
 
@@ -176,7 +176,7 @@ the checks that enforce a rule are named where they exist.
 **Path Aliases:**
 - Not applicable (Kotlin/JVM). Take every dependency version from `gradle/libs.versions.toml`. The `:platform` module
   aligns every `implementation` configuration. The JDK version lives only in `.java-version`, Node.js in `.nvmrc`
-  (`courses.kotlin-library.gradle.kts`, `build-logic/src/main/kotlin/courses.formatting.gradle.kts`).
+  (`courses.kotlin-jvm.gradle.kts`, `build-logic/src/main/kotlin/courses.formatting.gradle.kts`).
 - A version held back for an upstream defect carries an `UPSTREAM:` comment in the catalog and a Renovate rule that
   skips the broken version. ADR-0027 records a past case.
 
@@ -338,7 +338,7 @@ the root level (`backend/command-service/src/componentTest/resources/logback-tes
   (`ConflictRetry.kt`), `# UPSTREAM: UP-0009 @yarnpkg/libzip@3.2.2 was published without provenance (yarnpkg/berry#7182).`
   (`mise.toml`).
 - Put a leading `//` paragraph above every block of a convention plugin that explains what it wires and why
-  (`build-logic/src/main/kotlin/courses.test-suites.gradle.kts`, `courses.kotlin-library.gradle.kts`). Put a file-level
+  (`build-logic/src/main/kotlin/courses.test-suites.gradle.kts`, `courses.detekt.gradle.kts`). Put a file-level
   explanation below the `plugins` block, never above it, because the licence-header step of the Spotless `kotlinGradle`
   target replaces every comment above the first statement. Comment every non-obvious dependency declaration in a module
   build script (`backend/command-service/build.gradle.kts`).
@@ -386,7 +386,7 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
 `:contracts-queries` exists in `settings.gradle.kts` but holds no sources yet.
 
 **Test fixtures:** the test fixtures rule of Build Rules in `.claude/CLAUDE.md` (ADR-0010, `checkTestFixtures` in
-`courses.kotlin-library.gradle.kts`). Shared container environments therefore live in `main` of `:test-support`
+`courses.test-suites.gradle.kts`). Shared container environments therefore live in `main` of `:test-support`
 (`backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/`).
 
 **Gradle code:**

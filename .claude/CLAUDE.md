@@ -36,7 +36,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - TypeScript / React - Not detected. No `frontend/` directory and no `package.json` exist; `settings.gradle.kts`
 
 ## Runtime
-- JDK - single source of truth `.java-version`. `courses.kotlin-library` reads it into
+- JDK - single source of truth `.java-version`. `courses.kotlin-jvm` reads it into
 - Node.js - single source `.nvmrc`. Used only to run Prettier inside Spotless; checked by the
 - Test JVMs run with `--enable-native-access=ALL-UNNAMED` (grpc-netty-shaded and JNA load native code), set in
 - Gradle via wrapper (`gradle/wrapper/gradle-wrapper.properties`, `distributionSha256Sum` pinned,
@@ -319,8 +319,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Depends on: Konsist (`:architecture-rules`, `:code-rules`), Testcontainers (`:doctor`). Product code never imports them (`SliceArchitectureTest` "the command service imports no tooling package").
 - Purpose: `java-platform` that imports the Spring Boot, Axon, Axoniq, Testcontainers, Jackson, Kotlin, JUnit and Kotest BOMs, plus constraints for the Kotlin stdlib, `java-uuid-generator` and Konsist.
 - Location: `platform/build.gradle.kts`
-- Used by: every module through `courses.kotlin-library`.
-
+- Used by: every module through `courses.kotlin-jvm`.
 ## Data Flow
 
 ### Primary Command Path
@@ -355,7 +354,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Examples: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionRecord.kt`, `backend/contracts/events/src/main/kotlin/io/github/aanbrn/courses/contracts/events/diagnostics/DecisionRecorded.kt`
 - Pattern: Sealed `Outcome` (`Committed`, `NothingAppended`, `Conflict`, `Failed`) mapped to string constants in `DecisionOutcomes`. The event carries exactly one tag, `decision`, in the `courses-diagnostics` namespace (`DiagnosticsIsolationArchitectureTest`).
 - Purpose: Every module's build behaviour, applied by id.
-- Examples: `build-logic/src/main/kotlin/courses.kotlin-library.gradle.kts`, `courses.test-suites.gradle.kts`, `courses.architecture-tests.gradle.kts`, `courses.coverage.gradle.kts`, `courses.governance.gradle.kts`, `courses.licences.gradle.kts`, `courses.formatting.gradle.kts`, `courses.diagrams.gradle.kts`, `courses.compose-versions.gradle.kts`, `courses.settings.settings.gradle.kts`.
+- Examples: `build-logic/src/main/kotlin/courses.kotlin-jvm.gradle.kts`, `courses.detekt.gradle.kts`, `courses.test-suites.gradle.kts`, `courses.architecture-tests.gradle.kts`, `courses.coverage.gradle.kts`, `courses.governance.gradle.kts`, `courses.licences.gradle.kts`, `courses.formatting.gradle.kts`, `courses.diagrams.gradle.kts`, `courses.compose-versions.gradle.kts`, `courses.settings.settings.gradle.kts`.
 - Pattern: Precompiled script plugins; task logic lives in typed task classes under `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/` and is covered by TestKit tests in `build-logic/src/functionalTest/`.
 
 ## Entry Points
