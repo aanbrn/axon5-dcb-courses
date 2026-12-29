@@ -371,9 +371,9 @@ class NoticeCheckFunctionalTest {
   `scripts/test-*.sh` and `scripts/*/test-*.sh` with `bash` (`.github/workflows/ci.yml`).
 - Keep the logic that CI runs in one function of the script, which the test calls, and build fixtures from real tool
   output (a real `mise lock` diff), never by hand.
-- When a shell script and a build-logic parser read one file, cross-reference them in comments, state the grammar in the
-  Kotlin KDoc and run one case table on both sides (G1-G9 in `scripts/governance/test-check-pr.sh`, K1-K9 in
-  `GovernedPathsFormatFunctionalTest`). A change to `load_globs` changes `GovernedPaths.parse` and both tables together.
+- The governed list has one grammar, `scripts/governance/governed-paths.sh`, which build-logic runs too (ADR-0015). Its
+  case table is G1-G9 in `scripts/governance/test-check-pr.sh`. Of the grammar, the functional tests of
+  `ClaudeSettingsGovernanceCheck` prove only that a malformed list and a library without an answer fail the task.
 - Pin every governed path, and every exclusion that the comments of `governance/governed-paths.txt` state, with
   `boundary_case <path> <governed|ungoverned>`. It runs the real gate against the real commented list with no label and
   a human author: governed expects exit 1 with `touches governed files`, ungoverned exit 0 with

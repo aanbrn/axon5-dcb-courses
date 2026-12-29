@@ -9,12 +9,13 @@ description: "A student gives up a course seat; the decision answers not-subscri
 
 `UnsubscribeStudent`: the caller asks the command service to cancel the subscription of a student to a course. The caller
 is a student, who reaches the command service through the BFF from Phase 5; until then the command is sent directly. The
-result is `Unsubscribed` or the rejection `not-subscribed`.
+result is `Unsubscribed` or a rejection with a stable code.
 
 The decision has one rule: the pair of course and student holds a seat now, which means the last subscription event of
 the pair is a subscription. It checks no existence. A pair whose student or course does not exist has no subscription
-events either, so it falls under the same answer as a pair that never subscribed, `not-subscribed`, on purpose, so the rule stays as narrow as it can be. The
-existence rules, `student-not-found` and `course-not-found`, belong to the subscribe slice.
+events either, so it falls under the same answer as a pair that never subscribed, `not-subscribed`, on purpose, so the
+rule stays as narrow as it can be. The existence rules, `student-not-found` and `course-not-found`, belong to the
+[subscribe slice](subscribe-student.md).
 
 ## Diagram
 
@@ -112,20 +113,16 @@ criterion, the idempotency key of the command, which the command service adds to
 
 ## Rejection codes
 
-| Code                     | Meaning                                                                                                                           | Business rule                                                        |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `not-subscribed`         | The student holds no seat in the course: never subscribed, gave the seat up already, or the student or the course does not exist. | SUBS-06; an unknown student or course falls under it too, on purpose |
-| `idempotency-key-reused` | The idempotency key was already used for another command.                                                                         | IDEM-01; every command shares this code                              |
-
-Student and course existence, `student-not-found` (STUD-02) and `course-not-found` (COURSE-07), are rules of the
-[subscribe slice](subscribe-student.md), because unsubscribe checks no existence.
+The [catalogue of rejection codes](../catalogues/rejection-codes.md) lists the codes of `UnsubscribeStudent`, each with
+its rule and the tests that prove it. The codes that it lists for every command apply as well.
 
 ## Related tests and decisions
 
-- Tests: [`UnsubscribeStudentTest`](../../backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/unsubscribestudent/UnsubscribeStudentTest.kt),
-  tagged `SUBS-06`, and
-  [`NarrowBoundariesIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/NarrowBoundariesIntegrationTest.kt),
-  tagged `SUBS-01` and `SUBS-06`.
+- Tests: [`UnsubscribeStudentTest`](../../backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/unsubscribestudent/UnsubscribeStudentTest.kt)
+  and
+  [`NarrowBoundariesIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/NarrowBoundariesIntegrationTest.kt).
+- Business rules: the [catalogue of business rules](../catalogues/business-rules.md) lists each rule with the tests that
+  prove it.
 - Decisions: [ADR-0020: Decision records are diagnostic events in the DCB context](../adr/0020-decision-records-as-diagnostic-events.md),
   [ADR-0021: Idempotency keys are enforced inside the DCB decision](../adr/0021-idempotency-keys-inside-the-decision.md),
   [ADR-0023: Events are minimal, permissive facts with golden files](../adr/0023-event-catalogue-and-versioning.md) and

@@ -35,10 +35,10 @@ internal object GovernanceHooks {
 
     /**
      * Lists the problems with the hooks: their registration in [settings], the parsed `.claude/settings.json`, and
-     * their scripts under the repository [root], each of which must be one of the [governed] paths. The list is empty
-     * when every hook is in place.
+     * their scripts under the repository [root], each of which must be a governed path, as [governs] tells. The list is
+     * empty when every hook is in place.
      */
-    fun problems(settings: Map<*, *>, governed: GovernedPaths, root: File): List<String> = buildList {
+    fun problems(settings: Map<*, *>, governs: (String) -> Boolean, root: File): List<String> = buildList {
         if (settings["disableAllHooks"] == true) {
             add("disableAllHooks is true, which switches the governance hooks off")
         }
@@ -53,7 +53,7 @@ internal object GovernanceHooks {
             if (!root.resolve(hook.script).isFile) {
                 add("hook script ${hook.script} does not exist")
             }
-            if (!governed.governs(hook.script)) {
+            if (!governs(hook.script)) {
                 add("hook script ${hook.script} is not a governed path")
             }
         }

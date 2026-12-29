@@ -6,6 +6,8 @@ severity: minor
 files:
   - governance/governed-paths.txt:118-134
   - scripts/ci/functional-test-inputs.sh:95-108
+completed: 2026-12-29
+status: completed
 ---
 
 ## Problem
@@ -20,3 +22,12 @@ Keep one list that both read (the governed list, or a small data file under `gov
 cannot read it, a test keeps the two equal.
 
 Verification: the shell test of `functional-test-inputs.sh`; `mise x -- scripts/lint.sh`. Size S.
+
+## Outcome
+
+Closed in quick task 261229-qay on 2026-12-29.
+
+- The governed list owns the locations, and `scripts/ci/functional-test-inputs.sh` reads them from it with the shared
+  grammar. The script fails and decides nothing when it cannot read the list or turn a mise entry into a pathspec.
+- `.mise/` counts through its configuration files and no longer as a whole. No other file lies there but `.mise/locks/`,
+  which was no input before.
