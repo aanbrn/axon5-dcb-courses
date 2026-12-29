@@ -12,9 +12,9 @@ capacity. The caller is an admin, who reaches the command service through the BF
 is sent directly. The result is `Created` or a rejection with a stable code. The name and the capacity are valid before
 the command exists (ADR-0022), so the decision never sees an invalid value.
 
-Two rules guard the creation, and COURSE-02 fixes their order: an existing course ID is reported before a taken name, so
-the same repeated command always yields the same code. A name is compared by its normalised form (ADR-0039), so "Event
-Modeling", "event MODELING" and the same words written with full-width letters are one name.
+Two rules guard the creation, and their order is fixed: an existing course ID is reported before a taken name, so that
+the same repeated command always yields the same code (IDEM-02). A name is compared by its normalised form (ADR-0039),
+so "Event Modeling", "event MODELING" and the same words written with full-width letters are one name.
 
 ## Diagram
 
