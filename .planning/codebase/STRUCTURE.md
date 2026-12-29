@@ -169,7 +169,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 - One file per command slice, `<Command>Slice.kt` (ADR-0026): `slice/subscribestudent/SubscribeStudentSlice.kt`.
 - One contract file per command, `<Command>.kt`, holding the command, `<Command>Result` and `<Command>Rejection`: `contracts/commands/SubscribeStudent.kt`.
 - Events grouped by area: `CourseEvents.kt`, `StudentEvents.kt`. Diagnostic events in `events/diagnostics/`.
-- Decision models end in `Decision` (`SubscriptionDecision`), composite keys are nouns (`SubscriptionId`, `EnrolmentKey`, `NewCourseKey`), resolvers end in `Resolver`.
+- Decision models end in `Decision` (`SubscriptionDecision`), composite keys end in `Key` (`SubscriptionKey`, `EnrolmentKey`, `NewCourseKey`), resolvers end in `Resolver`.
 - Test classes end with the suffix of their suite and no other suite suffix (`TestNamingArchitectureTest`): `<Subject>Test.kt` (unit), `<Subject>ComponentTest.kt`, `<Subject>IntegrationTest.kt`, `<Rule>ArchitectureTest.kt`, `<Subject>FunctionalTest.kt` (build-logic TestKit). Test functions have block bodies.
 - Golden files: `<EventName>-v<version>.json`.
 - Event-model pages: the kebab-case of the command class (`subscribe-student.md`, `.mmd`, `-light.svg`, `-dark.svg`).

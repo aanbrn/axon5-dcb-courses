@@ -10,6 +10,8 @@ files:
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/createcourse/CreateCourseSlice.kt:37
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/unsubscribestudent/UnsubscribeStudentSlice.kt:39
   - docs/adr/0026-one-narrow-decision-model-per-slice.md:99
+completed: 2026-12-29
+status: completed
 ---
 
 ## Problem
@@ -28,3 +30,10 @@ The rename it waited for, "Rename the subscribe and unsubscribe slice packages a
 task 261229-asq). Verification: `./gradlew :command-service:check` (all suites, detekt, Dokka, coverage tiers), both
 architecture suites (`:architecture-rules:architectureTest`, `:code-rules:architectureTest`), `scripts/qodana.sh`.
 Size S.
+
+## Outcome
+
+Closed in quick task 261229-o5h on 2026-12-29.
+
+- The composite key of the subscribe slice is `SubscriptionKey`, built by `SubscriptionKeyResolver`.
+- ADR-0026, UP-0014 and the codebase map follow. No stored or sent name changed.

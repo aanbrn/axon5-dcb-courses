@@ -5,6 +5,7 @@ import io.github.aanbrn.courses.command.capture.DecisionRecord
 import io.github.aanbrn.courses.command.fixtures.CollectingDecisionRecorder
 import io.github.aanbrn.courses.command.fixtures.CommandServiceFixture
 import io.github.aanbrn.courses.command.fixtures.shouldHaveAppended
+import io.github.aanbrn.courses.command.slice.resolvePayload
 import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudent
 import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentRejection
 import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentResult
@@ -15,11 +16,13 @@ import io.github.aanbrn.courses.contracts.events.StudentUnsubscribed
 import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.Tags
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import org.axonframework.extension.kotlin.test.whenever
+import org.axonframework.modelling.EntityIdResolutionException
 import org.axonframework.test.fixture.AxonTestFixture
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -36,7 +39,10 @@ import org.junit.jupiter.api.Test
  * proven by the `student-not-found` and `course-not-found` cases of the subscribe specification, together with the seat
  * that a given-up subscription frees.
  *
- * Every test sends an idempotency key in the command metadata, the way the BFF does.
+ * Every command is sent with an idempotency key in its metadata, the way the BFF does.
+ *
+ * Two cases call the key resolver of the slice directly instead: it builds the key from its own command, and it refuses
+ * any other payload, so a command routed to the wrong slice fails instead of loading the wrong decision.
  */
 class UnsubscribeStudentTest {
     private val recorder = CollectingDecisionRecorder()
@@ -174,6 +180,27 @@ class UnsubscribeStudentTest {
         sourced shouldContain STUDENT_UNSUBSCRIBED_NAME
         sourced shouldNotContain COURSE_CREATED_NAME
         sourced shouldNotContain STUDENT_REGISTERED_NAME
+    }
+
+    @Test
+    @Tag("SUBS-06")
+    fun `the key of an unsubscription is its course and its student`() {
+        val course = CourseId.random()
+        val student = StudentId.random()
+
+        val key = EnrolmentKeyResolver().resolvePayload(UnsubscribeStudent(course, student))
+
+        key shouldBe EnrolmentKey(course, student)
+    }
+
+    @Test
+    @Tag("SUBS-06")
+    fun `the unsubscription resolver refuses another payload and names it`() {
+        val failure =
+            shouldThrow<EntityIdResolutionException> { EnrolmentKeyResolver().resolvePayload("a plain string") }
+
+        failure.message.orEmpty() shouldContain "UnsubscribeStudent"
+        failure.message.orEmpty() shouldContain "java.lang.String"
     }
 
     private fun unsubscribing(course: CourseId, student: StudentId, vararg history: Any) =

@@ -96,7 +96,7 @@ tests exercise, and shows the framework without a layer of the project's own bet
   | -------------------- | ----------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
   | `createcourse`       | `CourseCreationDecision`      | `NewCourseKey`: course ID and normalised name | Either `CourseCreated` tagged `course=<id>` or `CourseCreated` tagged `course-name=<normalised name>`.                                                                                                 |
   | `registerstudent`    | `StudentRegistrationDecision` | the student ID, as a `UUID` (UP-0005)         | `StudentRegistered` tagged `student=<id>`.                                                                                                                                                             |
-  | `subscribestudent`   | `SubscriptionDecision`        | `SubscriptionId`: course and student          | Either `course=<id>` restricted to `CourseCreated`, `StudentSubscribed` and `StudentUnsubscribed`, or `student=<id>` restricted to `StudentRegistered`, `StudentSubscribed` and `StudentUnsubscribed`. |
+  | `subscribestudent`   | `SubscriptionDecision`        | `SubscriptionKey`: course and student         | Either `course=<id>` restricted to `CourseCreated`, `StudentSubscribed` and `StudentUnsubscribed`, or `student=<id>` restricted to `StudentRegistered`, `StudentSubscribed` and `StudentUnsubscribed`. |
   | `unsubscribestudent` | `EnrolmentDecision`           | `EnrolmentKey`: course and student            | One criterion that requires both `course=<id>` and `student=<id>`, restricted to `StudentSubscribed` and `StudentUnsubscribed`.                                                                        |
 
   Every decision additionally carries the idempotency criterion that the command service adds outside the slice (see
@@ -190,3 +190,5 @@ tests exercise, and shows the framework without a layer of the project's own bet
 - The update of 2026-12-29 (quick task 261229-asq) changed no decision. The slices of `SubscribeStudent` and
   `UnsubscribeStudent` moved to packages that carry the full name of their command, `subscribestudent` and
   `unsubscribestudent`, as the other two slices do, and the table and the link above follow.
+- The update of 2026-12-29 (quick task 261229-o5h) changed no decision. The key of the subscribe slice is now
+  `SubscriptionKey`, named like the other two composite keys, and the table follows.
