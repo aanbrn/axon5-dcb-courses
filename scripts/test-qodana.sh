@@ -64,16 +64,6 @@ fresh() {
   cp "$ROOT/${SCHEMA%.json}.properties" "$PROJECT/${SCHEMA%.json}.properties"
 }
 
-# run_launcher [VAR=value ...]: runs the launcher on $PROJECT and records its output and exit status. The launcher starts
-# in an environment built from nothing: `env -i` with the PATH, a HOME and a TMPDIR inside the test's temporary directory,
-# the work directory and the variables of the case is the whole environment, so no XDG_CACHE_HOME or other variable of
-# the caller reaches it.
-run_launcher() {
-  CODE=0
-  OUT=$(env -i PATH="$PATH" HOME="$TMP" TMPDIR="$TMP" QODANA_WORK_DIR="$TMP/work$n" "$@" \
-    bash "$LAUNCHER" "$PROJECT" 2>&1) || CODE=$?
-}
-
 # --- the image stage ---------------------------------------------------------------------------------
 
 # A fixture reference of the accepted form. It is made up, so a bump of the real pin never touches this test.
@@ -144,9 +134,11 @@ FAKE
   chmod +x "$BIN/docker"
 }
 
-# run_image_stage [VAR=value ...]: runs the launcher under `env -i` with the PATH that puts the fake docker first, a
-# HOME and a TMPDIR inside the test's temporary directory, the work directory and the variables of the case.
-run_image_stage() {
+# run_launcher [VAR=value ...]: runs the launcher on $PROJECT and records its output, exit status and duration. The
+# launcher starts in an environment built from nothing: `env -i` with the PATH that puts the fake docker first, a HOME
+# and a TMPDIR inside the test's temporary directory, the work directory and the variables of the case is the whole
+# environment, so no XDG_CACHE_HOME or other variable of the caller reaches it.
+run_launcher() {
   local started="$SECONDS"
   CODE=0
   OUT=$(env -i PATH="$BIN:$PATH" HOME="$TMP" TMPDIR="$TMP" QODANA_WORK_DIR="$TMP/work$n" "$@" \
@@ -195,14 +187,14 @@ assert_fast() {
 }
 
 image_case present
-run_image_stage
+run_launcher
 assert_code "image present" 0
 assert_count "image present" "pulls" "$CASE/pull-args" 0
 assert_analysis "image present"
 assert_no_out "image present" "pulling"
 
 image_case absent ok
-run_image_stage
+run_launcher
 assert_code "first pull succeeds" 0
 assert_count "first pull succeeds" "pulls" "$CASE/pull-args" 1
 assert_pulled_fixture "first pull succeeds"
@@ -214,7 +206,7 @@ fi
 assert_analysis "first pull succeeds"
 
 image_case absent stall ok
-run_image_stage QODANA_PULL_TIMEOUT_SECONDS=1
+run_launcher QODANA_PULL_TIMEOUT_SECONDS=1
 assert_code "first pull stalls" 0
 assert_count "first pull stalls" "pulls" "$CASE/pull-args" 2
 assert_pulled_fixture "first pull stalls"
@@ -224,7 +216,7 @@ assert_analysis "first pull stalls"
 assert_fast "first pull stalls"
 
 image_case absent fail ok
-run_image_stage
+run_launcher
 assert_code "first pull fails" 0
 assert_count "first pull fails" "pulls" "$CASE/pull-args" 2
 assert_pulled_fixture "first pull fails"
@@ -232,7 +224,7 @@ assert_out "first pull fails" "failed with status 1"
 assert_analysis "first pull fails"
 
 image_case absent fail fail
-run_image_stage
+run_launcher
 assert_code "both pulls fail" 1
 assert_count "both pulls fail" "pulls" "$CASE/pull-args" 2
 assert_count "both pulls fail" "analyses started" "$CASE/run-calls" 0
@@ -241,7 +233,7 @@ assert_out "both pulls fail" "two attempts"
 assert_out "both pulls fail" "QODANA_PULL_TIMEOUT_SECONDS"
 
 image_case absent stall stall
-run_image_stage QODANA_PULL_TIMEOUT_SECONDS=1
+run_launcher QODANA_PULL_TIMEOUT_SECONDS=1
 assert_code "both pulls stall" 1
 assert_count "both pulls stall" "pulls" "$CASE/pull-args" 2
 assert_count "both pulls stall" "analyses started" "$CASE/run-calls" 0
@@ -249,14 +241,14 @@ assert_out "both pulls stall" "two attempts"
 assert_fast "both pulls stall"
 
 image_case absent ok
-run_image_stage QODANA_PULL_TIMEOUT_SECONDS=abc
+run_launcher QODANA_PULL_TIMEOUT_SECONDS=abc
 assert_code "malformed pull timeout" 2
 assert_out "malformed pull timeout" "QODANA_PULL_TIMEOUT_SECONDS"
 assert_no_out "malformed pull timeout" "abc"
 assert_count "malformed pull timeout" "docker calls" "$CASE/calls" 0
 
 image_case absent ok
-run_image_stage QODANA_PULL_TIMEOUT_SECONDS=0
+run_launcher QODANA_PULL_TIMEOUT_SECONDS=0
 assert_code "zero pull timeout" 2
 assert_out "zero pull timeout" "QODANA_PULL_TIMEOUT_SECONDS"
 assert_count "zero pull timeout" "docker calls" "$CASE/calls" 0
@@ -268,7 +260,7 @@ assert_count "zero pull timeout" "docker calls" "$CASE/calls" 0
 refused() {
   local name="$1" text="$2"
   shift 2
-  run_launcher PATH="$BIN:$PATH" "$@"
+  run_launcher "$@"
   assert_code "$name" 1
   assert_out "$name" "$text"
   grep '^qodana: ' <<<"$OUT" >"$CASE/lines" || true
