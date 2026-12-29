@@ -45,14 +45,14 @@ import org.junit.jupiter.api.io.TempDir
  * must be found, so an empty or mislocated scope fails instead of passing every rule vacuously.
  */
 class CatalogueArchitectureTest {
-    private val contracts = RejectionCatalogue.productionContracts()
+    private val contracts = ArchitectureScopes.contractsProduction()
     private val literals = RejectionCatalogue.literals(contracts)
 
     @Test
     fun `the scopes of the catalogue find the codes and the tests of the walking skeleton`() {
         literals.map { it.code } shouldContain "course-full"
         literals.map { it.code } shouldContain "idempotency-key-reused"
-        RejectionCatalogue.backendTests().files.shouldNotBeEmpty()
+        ArchitectureScopes.backendTests().files.shouldNotBeEmpty()
     }
 
     @Test
@@ -78,7 +78,7 @@ class CatalogueArchitectureTest {
 
     @Test
     fun `every rejection code is referenced by at least one test`() {
-        val rejections = RejectionCatalogue.rejections(contracts, RejectionCatalogue.backendTests())
+        val rejections = RejectionCatalogue.rejections(contracts, ArchitectureScopes.backendTests())
         val untested =
             rejections
                 .filter { it.tests.isEmpty() }
@@ -92,7 +92,7 @@ class CatalogueArchitectureTest {
     @Test
     fun `every rejection code states its rule`() {
         val unexplained =
-            RejectionCatalogue.rejections(contracts, RejectionCatalogue.backendTests())
+            RejectionCatalogue.rejections(contracts, ArchitectureScopes.backendTests())
                 .filter { it.rule.isBlank() }
                 .map { (val code, val constant) -> "$code ($constant) has no KDoc sentence that states its rule" }
 
@@ -212,7 +212,7 @@ class CatalogueArchitectureTest {
     @Test
     fun `every tag of the backend tests names a requirement of the requirements file`() {
         val requirements = RuleCatalogue.requirementSections().flatMap { it.requirements }
-        val tagged = RuleCatalogue.taggedTests(RuleCatalogue.backendTests())
+        val tagged = RuleCatalogue.taggedTests(ArchitectureScopes.backendTests())
 
         requirements.map { it.id } shouldContain "SUBS-05"
         tagged.shouldNotBeEmpty()
@@ -222,7 +222,7 @@ class CatalogueArchitectureTest {
     @Test
     fun `every domain requirement that is marked complete has a tagged test`() {
         val requirements = RuleCatalogue.requirementSections().flatMap { it.requirements }
-        val tagged = RuleCatalogue.taggedTests(RuleCatalogue.backendTests())
+        val tagged = RuleCatalogue.taggedTests(ArchitectureScopes.backendTests())
 
         requirements.single { it.id == "IDEM-04" }.complete shouldBe true
         RuleCatalogue.untestedCompleteRequirements(requirements, tagged).map {

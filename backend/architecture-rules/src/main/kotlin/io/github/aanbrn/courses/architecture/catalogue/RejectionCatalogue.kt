@@ -5,11 +5,8 @@ import com.lemonappdev.konsist.api.container.KoScope
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import com.lemonappdev.konsist.api.declaration.KoFunctionDeclaration
 import com.lemonappdev.konsist.api.declaration.KoPropertyDeclaration
-import io.github.aanbrn.courses.architecture.BackendScopes
 import io.github.aanbrn.courses.coderules.ArchitectureScopes
 import io.github.aanbrn.courses.coderules.KotlinCodeView
-import java.nio.file.Path
-import kotlin.io.path.Path
 
 /**
  * The catalogue of the rejection codes of the commands, read from the Kotlin sources (D-17, D-34, TEST-15).
@@ -40,7 +37,6 @@ object RejectionCatalogue {
 
     private val CODE_LITERAL = Regex("""RejectionCode\(\s*"( *)"\s*\)""")
     private val TECHNICAL_CODE = Regex("""const\s+val\s+CODE\b[^=\n]*=\s*"( *)"""")
-    private val TEST_SOURCE_SETS = setOf("test", "componentTest", "integrationTest")
     private val FUNCTION_NAME = Regex("""fun\s+`[^`\n]*`""")
 
     /**
@@ -77,16 +73,6 @@ object RejectionCatalogue {
      */
     data class TechnicalCode(val code: String, val carriedBy: String, val meaning: String)
 
-    /** The production sources (`src/main`) of the four contracts modules. */
-    fun productionContracts(): KoScope =
-        BackendScopes.contracts().slice { file ->
-            ArchitectureScopes.sourceSetOf(file.path) == ArchitectureScopes.PRODUCTION_SOURCE_SET
-        }
-
-    /** The test sources of the backend: the unit, component and integration tests of every module. */
-    fun backendTests(): KoScope =
-        ArchitectureScopes.backend().slice { file -> ArchitectureScopes.sourceSetOf(file.path) in TEST_SOURCE_SETS }
-
     /**
      * Finds every `RejectionCode("…")` literal of [contracts], wherever it is declared.
      *
@@ -96,7 +82,7 @@ object RejectionCatalogue {
     fun literals(contracts: KoScope): List<CodeLiteral> =
         contracts.files.flatMap { file ->
             SourceText.quotedValues(file.text, CODE_LITERAL).map { [code, line] ->
-                CodeLiteral(code, "${SourceText.relative(file)}:$line")
+                CodeLiteral(code, "${ArchitectureScopes.relativePath(file.path)}:$line")
             }
         }
 
@@ -171,8 +157,8 @@ object RejectionCatalogue {
      * @return the page text, the same text `./gradlew generateCatalogues` writes
      */
     fun page(): String {
-        val contracts = productionContracts()
-        return render(rejections(contracts, backendTests()), technicalCodes(contracts))
+        val contracts = ArchitectureScopes.contractsProduction()
+        return render(rejections(contracts, ArchitectureScopes.backendTests()), technicalCodes(contracts))
     }
 
     private fun rejectionsOf(file: KoFileDeclaration, references: TestReferences): List<RejectionEntry> {
@@ -316,12 +302,6 @@ private object SourceText {
     }
 
     private fun String.lineOf(offset: Int): Int = substring(0, offset).count { it == '\n' } + 1
-
-    fun relative(file: KoFileDeclaration): Path {
-        val root = ArchitectureScopes.repositoryRoot
-        val path = Path(file.path)
-        return if (path.startsWith(root)) root.relativize(path) else path
-    }
 }
 
 private const val INTRODUCTION =

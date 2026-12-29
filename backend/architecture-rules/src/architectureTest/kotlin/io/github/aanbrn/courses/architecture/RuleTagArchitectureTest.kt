@@ -31,11 +31,8 @@ import org.junit.jupiter.api.io.TempDir
  */
 class RuleTagArchitectureTest {
     private val decisionClasses: List<KoClassDeclaration> =
-        ArchitectureScopes.backend()
-            .slice { file ->
-                file.path.contains("/${BackendScopes.COMMAND_SERVICE_ROOT}/") &&
-                    ArchitectureScopes.sourceSetOf(file.path) in TEST_SOURCE_SETS
-            }
+        ArchitectureScopes.backendTests()
+            .slice { ArchitectureScopes.relativePath(it.path).startsWith("${BackendScopes.COMMAND_SERVICE_ROOT}/") }
             .classes(includeNested = false)
             .filter { declaration ->
                 RuleCatalogue.testFunctions(listOf(declaration)).isNotEmpty() && isDecisionTest(declaration)
@@ -142,8 +139,6 @@ class RuleTagArchitectureTest {
     }
 
     private companion object {
-        val TEST_SOURCE_SETS = setOf("test", "componentTest", "integrationTest")
-
         /** The decision tests outside the slice packages: race, narrow-boundary, overload and idempotency tests. */
         val DECISION_CLASS_NAME = Regex("""(.*(Race|NarrowBoundaries|Overload).*)|(Idempotency.*)""")
     }

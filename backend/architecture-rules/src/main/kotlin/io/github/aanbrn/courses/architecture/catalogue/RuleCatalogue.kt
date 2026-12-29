@@ -7,8 +7,6 @@ import com.lemonappdev.konsist.api.declaration.KoFunctionDeclaration
 import com.lemonappdev.konsist.api.provider.KoAnnotationProvider
 import io.github.aanbrn.courses.coderules.ArchitectureScopes
 import io.github.aanbrn.courses.coderules.KotlinCodeView
-import kotlin.io.path.Path
-import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.io.path.readText
 
 /**
@@ -39,7 +37,7 @@ object RuleCatalogue {
      * A test function with what the rules need to know about it.
      *
      * @property path the repository-relative path of the file
-     * @property level the suite level: `unit`, `component` or `integration`
+     * @property level the suite level, such as `unit`
      * @property owner the test class, with its enclosing classes separated by ` > `
      * @property name the function name without backticks
      * @property tags the values of the `@Tag` annotations of the function and of its enclosing classes
@@ -65,14 +63,11 @@ object RuleCatalogue {
      * A test with one requirement tag.
      *
      * @property tag the value of the tag
-     * @property level the suite level: `unit`, `component` or `integration`
+     * @property level the suite level, such as `unit`
      * @property path the repository-relative path of the file
      * @property label the owner and the name of the test
      */
     data class TaggedTest(val tag: String, val level: String, val path: String, val label: String)
-
-    /** The test sources of the backend: the unit, component and integration tests of every module. */
-    fun backendTests(): KoScope = RejectionCatalogue.backendTests()
 
     /**
      * Reads the sections of `.planning/REQUIREMENTS.md`.
@@ -87,8 +82,7 @@ object RuleCatalogue {
      *
      * @param classes the top-level test classes
      * @return the functions annotated `@Test` or `@ParameterizedTest`, with their tags and name facts
-     * @throws IllegalArgumentException if a class does not lie in a `test`, `componentTest` or `integrationTest` source
-     *   set
+     * @throws IllegalArgumentException if a class lies in no suite of `ArchitectureScopes.backendTestSuites`
      */
     fun testFunctions(classes: List<KoClassDeclaration>): List<TestFunction> = classes.flatMap {
         TestReader.read(it, owner = it.name, inherited = emptyList(), nestedProseNames = true)
@@ -171,15 +165,22 @@ object RuleCatalogue {
      *
      * @return the page text, the same text `./gradlew generateCatalogues` writes
      */
-    fun page(): String = render(requirementSections(), taggedTests(backendTests()))
+    fun page(): String = render(requirementSections(), taggedTests(ArchitectureScopes.backendTests()))
 
     private const val REQUIREMENTS_PATH = ".planning/REQUIREMENTS.md"
 }
 
+/**
+ * The word of the page for each suite of the backend, in the order of the page: the suffix of its test classes without
+ * `Test`, such as `component`, and `unit` for the suite whose suffix is `Test` alone.
+ */
+private val LEVELS: Map<String, String> =
+    ArchitectureScopes.backendTestSuites.mapValues { [_, suffix] ->
+        suffix.removeSuffix("Test").lowercase().ifEmpty { "unit" }
+    }
+
 /** Renders the tables of the page of the business rules. */
 private object PageTables {
-    private val LEVELS = listOf("unit", "component", "integration")
-
     /** One table with a row for each requirement: its ID, its text and its tests by level, file and name. */
     fun requirementTable(
         requirements: List<Requirement>,
@@ -193,7 +194,9 @@ private object PageTables {
     private fun testList(tests: List<RuleCatalogue.TaggedTest>): String =
         tests
             .sortedWith(
-                compareBy<RuleCatalogue.TaggedTest> { LEVELS.indexOf(it.level) }.thenBy { it.path }.thenBy { it.label },
+                compareBy<RuleCatalogue.TaggedTest> { LEVELS.values.indexOf(it.level) }
+                    .thenBy { it.path }
+                    .thenBy { it.label },
             )
             .joinToString("<br>") { (val level, val path, val label) -> "$level: [${linkText(label)}](../../$path)" }
 
@@ -207,8 +210,6 @@ private object TestReader {
     private val CLASS_NAME_START = Regex("""\bclass\s+(.)""")
     private const val BACKTICK = "`"
 
-    private val LEVELS = mapOf("test" to "unit", "componentTest" to "component", "integrationTest" to "integration")
-
     fun read(
         declaration: KoClassDeclaration,
         owner: String,
@@ -221,7 +222,7 @@ private object TestReader {
         val own =
             declaration.functions(includeNested = false, includeLocal = false).filter(::isTest).map { function ->
                 RuleCatalogue.TestFunction(
-                    path = relative(path),
+                    path = ArchitectureScopes.relativePath(path),
                     level = level,
                     owner = owner,
                     name = function.name,
@@ -259,12 +260,6 @@ private object TestReader {
         return requireNotNull(LEVELS[sourceSet]) {
             "$path lies in the source set '$sourceSet', which is not a test suite of the backend"
         }
-    }
-
-    private fun relative(path: String): String {
-        val root = ArchitectureScopes.repositoryRoot
-        val file = Path(path)
-        return (if (file.startsWith(root)) root.relativize(file) else file).invariantSeparatorsPathString
     }
 }
 

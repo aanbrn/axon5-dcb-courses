@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.architecture
 
+import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.container.KoScope
 import com.lemonappdev.konsist.api.declaration.KoInterfaceDeclaration
 import com.lemonappdev.konsist.api.verify.assertTrue
+import io.github.aanbrn.courses.coderules.ArchitectureScopes
 import org.junit.jupiter.api.Test
 
 /**
@@ -22,9 +24,7 @@ import org.junit.jupiter.api.Test
  */
 class CommandContractArchitectureTest {
     private val commandsModule: KoScope =
-        BackendScopes.contracts().slice { file ->
-            file.path.replace('\\', '/').contains("/${BackendScopes.CONTRACTS_ROOT}/commands/src/")
-        }
+        Konsist.scopeFromDirectory("${ArchitectureScopes.CONTRACTS_ROOT}/commands/src")
 
     @Test
     fun `every command implements StateChangingCommand`() {

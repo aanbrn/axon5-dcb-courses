@@ -3,6 +3,7 @@ package io.github.aanbrn.courses.architecture
 
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import com.lemonappdev.konsist.api.verify.assertTrue
+import io.github.aanbrn.courses.coderules.ArchitectureScopes
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldNotBeEmpty
@@ -121,7 +122,7 @@ class SliceArchitectureTest {
 
     @Test
     fun `the contracts import nothing of the command service`() {
-        BackendScopes.contracts().files.assertTrue(strict = true) { file ->
+        ArchitectureScopes.contracts().files.assertTrue(strict = true) { file ->
             val service = file.imports.map { it.name }.filter { name -> name.isInAny(listOf(COMMAND_SERVICE_PACKAGE)) }
             service.forEach { addFailureReason("${file.name}: a contracts source imports $it") }
             service.isEmpty()
