@@ -33,7 +33,7 @@ key, the stripped `get` prefix of a getter, repeated annotations and meta-annota
 This mattered on 2026-12-11 because a second resolver had to state what it repeats. The opt-in Kotlin resolver of
 AxonIQ/AxonFramework#5387 had the boundary rule that it supports nothing beyond `AnnotationBasedTagResolver`, and that
 rule had no written ground. The rule of today is in the section Contract of
-[UP-0004](0004-tag-resolver-value-classes.md). Gray zones surface one at a time as side effects of reviews: the static
+[UP-0004](0004-tag-resolver-value-classes.md). Gray zones surfaced one at a time as side effects of reviews: the static
 members that core reads (the question of
 [comment 7609591810](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810)), the boxed getter that
 `@JvmExposeBoxed` adds to a value class property, and the record component of
