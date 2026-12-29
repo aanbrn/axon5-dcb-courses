@@ -377,7 +377,8 @@ in the root package.
   `QualityGatesFunctionalTest`, `governance/governed-paths.txt:229`, ADR-0041, map documents **[map]**, regen.
 - Depends on E3, E5, E8. Size M+S. Label. Qodana. ~0.7M.
 
-**E10. Quick (3 todos, all `governance/governed-paths.txt`): one grammar, one boundary citation, one mise list**
+**E10. Quick (3 todos, all `governance/governed-paths.txt`): one grammar, one boundary citation, one mise list** — done
+on 2026-12-29: quick task 261229-qay
 
 - Todos: "Make the shell governed-paths grammar the only implementation", "Cite ADR-0041 in governance/governed-paths.txt
   and drop its consumer list", "Give the list of mise config locations one owner".

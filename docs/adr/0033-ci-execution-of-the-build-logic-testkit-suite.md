@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-24"
+date: "2026-12-29"
 decision-makers:
   ["repository author (decisions of 2026-12-01, 2026-12-02, 2026-12-17 and 2026-12-24, restated by 261216-anq)"]
 ---
@@ -118,14 +118,15 @@ The inputs come from what the suite reads, in the three groups of the script:
   catalog, the wrapper, the daemon JVM criteria and `.java-version`.
 - **The repository files the fixtures copy or read.** They are the files that the `functionalTest` tasks declare as
   inputs, plus `scripts/ci`.
-- **The environment of the job.** The workflow, the `maven-central-mirror` action and the mise configuration, lock and
-  run-control files. The job reads from `mise.toml` and `mise.lock` only `min_version`, `[settings]`, `[env]` and the
-  entries of the two tools it installs, `aqua:mvdan/sh` and `aqua:tamasfe/taplo` (the `install_args` of its mise-action
-  step). So a change of either file counts only through that. The script compares the base and head versions of each
-  file with the standard library's `tomllib` under `python3 -I`, after dropping from the top-level `tools` table every
-  entry of a tool the job does not install, and counts the file only when the rest differs. A change of `min_version`,
-  of any other table, or of the shfmt and taplo entries and their lock entries counts. The sidecar lock files under
-  `.mise/locks` belong to npm and pipx tools that the job never installs and are no input.
+- **The environment of the job.** The workflow, the `maven-central-mirror` action and the mise locations that
+  `governance/governed-paths.txt` names. The job reads from `mise.toml` and `mise.lock` only `min_version`,
+  `[settings]`, `[env]` and the entries of the two tools it installs, `aqua:mvdan/sh` and `aqua:tamasfe/taplo` (the
+  `install_args` of its mise-action step). So a change of either file counts only through that. The script compares the
+  base and head versions of each file with the standard library's `tomllib` under `python3 -I`, after dropping from the
+  top-level `tools` table every entry of a tool the job does not install, and counts the file only when the rest
+  differs. A change of `min_version`, of any other table, or of the shfmt and taplo entries and their lock entries
+  counts. The sidecar lock files under `.mise/locks` belong to npm and pipx tools that the job never installs and are no
+  input.
 
 The root build script, the module build scripts, the documentation and the other workflows are deliberately not inputs,
 because the fixtures never read them. The rule for a fixture that reads a new repository file is to declare the file as
@@ -140,7 +141,8 @@ The decision fails safe in these cases:
   `skip != 'true'`.
 - A missing file on either side of the mise comparison, TOML that does not parse, a missing `python3` and any other
   failure of the comparison count the file as a changed input.
-- A failing git command fails the step, which fails the job and never skips the suite.
+- A failing git command, or a governed list that the script cannot use, fails the step, which fails the job and never
+  skips the suite.
 
 The cost is that a skipped pull request relies on the last push run of main for the same inputs. The up-to-date branch
 rule of the `main` ruleset makes the tip of main the base, and every push to main runs the suite in full. Drift outside
@@ -594,3 +596,7 @@ logs only then.
   longer reaches it. `check depends on checkDiagrams` of `DiagramsFunctionalTest` therefore runs in the default mode,
   only the four tests of `CiMavenMirrorFunctionalTest` keep the included mode, and the revisit criterion about that list
   is gone.
+- Updated on 2026-12-29 (quick task 261229-qay): no decision changed. The script reads the locations of the mise files
+  from `governance/governed-paths.txt`, their one list, instead of a copy (ADR-0029). `.mise/` therefore counts through
+  its configuration files and no longer as a whole: lock files, environment files and tasks below it, and a symbolic
+  link of that name, are no inputs.

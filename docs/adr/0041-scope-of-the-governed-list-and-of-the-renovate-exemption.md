@@ -48,7 +48,11 @@ wire a required gate, and the exemption never covers the pins that `never_exempt
 unlabelled edit relaxes a required gate while CI stays green, no release that runs in the maintainer's Claude Code
 session is adopted unreviewed, and Renovate's other version bumps still pass without the label.
 
-Three rules follow, one for each option:
+A path is governed when a change to it alone can rewrite the policy, stop a governance check from running, or make one
+pass without evaluating. That covers the policy files, the tool pins and the dependency update policy among them, under
+every file name their tool reads; the checks and their wiring; the root build configuration that applies and selects
+them; the build that compiles them; the convention plugins of the root project and of the settings; and the launcher
+that CI runs them with. Three rules add to it, one for each option:
 
 - **The required jobs' configuration and launchers are governed.** The list covers the configuration of every job that
   `ci-success` requires, under every file name and directory level its tool reads, and the launchers those jobs run. An
@@ -107,3 +111,6 @@ every pull request.
   detekt with its stale-suppression check moved into `courses.detekt`, and `checkTestFixtures` moved into
   `courses.test-suites`. That last plugin stood outside the list while it wired no such gate. It is governed now, so
   each later edit of it asks the author and needs the label.
+- Updated on 2026-12-29 (quick task 261229-qay): no decision changed. The rule on what the governance checks themselves
+  need, which opens the Decision Outcome, moved here from the header of `governance/governed-paths.txt`. The header now
+  cites this ADR, so that the boundary has one owner (ADR-0029).
