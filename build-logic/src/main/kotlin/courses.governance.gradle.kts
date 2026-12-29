@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import io.github.aanbrn.courses.buildlogic.ExcludedDirectories
+import io.github.aanbrn.courses.buildlogic.ExecutableOnPath
 import io.github.aanbrn.courses.buildlogic.buildscripts.BuildScriptLintCheck
 import io.github.aanbrn.courses.buildlogic.daemonjvm.DaemonJvmConsistencyCheck
 import io.github.aanbrn.courses.buildlogic.documents.AdrCheck
@@ -41,6 +42,8 @@ val checkClaudeGovernanceSettings =
         description = "Fails when the Claude Code ask rules and governance hooks do not cover the governed paths."
         claudeSettings.set(layout.projectDirectory.file(".claude/settings.json"))
         governedPaths.set(layout.projectDirectory.file("governance/governed-paths.txt"))
+        governedPathsLibrary.set(layout.projectDirectory.file("scripts/governance/governed-paths.sh"))
+        bash.set(providers.of(ExecutableOnPath::class.java) { parameters.executableName.set("bash") })
         report.set(reports.map { it.file("claude-governance-settings.txt") })
     }
 

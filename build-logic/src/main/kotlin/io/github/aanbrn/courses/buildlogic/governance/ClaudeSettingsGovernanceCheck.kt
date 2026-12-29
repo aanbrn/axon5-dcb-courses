@@ -3,26 +3,35 @@ package io.github.aanbrn.courses.buildlogic.governance
 
 import groovy.json.JsonException
 import groovy.json.JsonSlurper
+import java.io.ByteArrayOutputStream
 import java.io.File
+import javax.inject.Inject
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.Property
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import org.gradle.process.ExecOperations
+import org.gradle.process.ExecSpec
 
 /**
  * Fails the build when the Claude Code ask rules or the governance hooks drift from the governed paths.
  *
  * `.claude/settings.json` must carry, in `permissions.ask`, exactly one `Edit(/<path>)` rule for every entry of
- * `governance/governed-paths.txt`, parsed by `GovernedPaths`, and one `Bash(*config-set*)` rule, so the agent has to
- * ask the author before it edits a governance file or changes the GSD configuration. The order of the rules does not
- * matter and further rules are allowed.
+ * `governance/governed-paths.txt` and one `Bash(*config-set*)` rule, so the agent has to ask the author before it edits
+ * a governance file or changes the GSD configuration. The order of the rules does not matter and further rules are
+ * allowed.
+ *
+ * `scripts/governance/governed-paths.sh` holds the grammar of the list and the matching of a path, so the check asks
+ * its functions and reads the list in no other way. No answer is a problem and never an empty list.
  *
  * The ask rules anchor at the directory a session starts in and miss the worktrees of subagents, so the settings must
  * also register the governance hooks that `GovernanceHooks` defines, and their scripts must exist and be governed paths
@@ -30,13 +39,24 @@ import org.gradle.api.tasks.TaskAction
  * (`checkGsdConfigPolicy` and the governance workflow) stays the enforcement.
  */
 @CacheableTask
-abstract class ClaudeSettingsGovernanceCheck : DefaultTask() {
+abstract class ClaudeSettingsGovernanceCheck @Inject constructor(private val execOperations: ExecOperations) :
+    DefaultTask() {
 
     /** The Claude Code project settings, `.claude/settings.json`. */
     @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE) abstract val claudeSettings: RegularFileProperty
 
-    /** The single list of governed path globs, `governance/governed-paths.txt`. */
+    /** The single list of governed path globs, `governance/governed-paths.txt`, whose scope ADR-0041 decides. */
     @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE) abstract val governedPaths: RegularFileProperty
+
+    /** The library that reads [governedPaths], `scripts/governance/governed-paths.sh`. */
+    @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE) abstract val governedPathsLibrary: RegularFileProperty
+
+    /**
+     * The absolute path of `bash`, absent when it is not installed.
+     *
+     * It is not an input: which bash runs the library does not change what it answers.
+     */
+    @get:Internal abstract val bash: Property<String>
 
     /**
      * The scripts of the governance hooks, resolved against the directory that holds `.claude/`, which is the project
@@ -59,12 +79,12 @@ abstract class ClaudeSettingsGovernanceCheck : DefaultTask() {
     /** Compares the ask rules and hooks of [claudeSettings] with the paths listed in [governedPaths]. */
     @TaskAction
     fun check() {
-        val governed = GovernedPaths.parse(governedPaths.get().asFile.readText())
+        val governed = ask("governed_globs", listOf(governedPaths.get().asFile.path))
         val problems =
-            when {
-                governed.problems.isNotEmpty() -> governed.problems.map { "$GOVERNED_PATH $it" }
-                governed.entries.isEmpty() -> listOf(NO_GOVERNED_PATHS)
-                else -> problems(governed)
+            if (governed.exitValue == 0 && governed.output.isNotEmpty()) {
+                problems(governed.output)
+            } else {
+                governed.errors.ifEmpty { listOf("$LIBRARY_PATH gave no answer, exit value ${governed.exitValue}") }
             }
         report.get().asFile.apply {
             parentFile.mkdirs()
@@ -91,13 +111,39 @@ abstract class ClaudeSettingsGovernanceCheck : DefaultTask() {
         )
     }
 
-    private fun problems(governed: GovernedPaths): List<String> {
+    private fun problems(governed: List<String>): List<String> {
         val file = claudeSettings.get().asFile
         val settings = parse(file)
-        return (askProblems(governed.entries, settings) +
-                GovernanceHooks.problems(settings, governed, projectDirectory(file)))
+        val governs = { path: String -> ask("first_governed_glob", listOf(path) + governed).exitValue == 0 }
+        return (askProblems(governed, settings) + GovernanceHooks.problems(settings, governs, projectDirectory(file)))
             .sorted()
     }
+
+    /** What a function of [governedPathsLibrary] answered: its exit value and the lines it printed. */
+    private class Answer(val exitValue: Int, val output: List<String>, val errors: List<String>)
+
+    /** Calls [function] of [governedPathsLibrary] with [arguments]. */
+    private fun ask(function: String, arguments: List<String>): Answer {
+        val program = bash.orNull ?: throw GradleException(NO_BASH)
+        val output = ByteArrayOutputStream()
+        val errors = ByteArrayOutputStream()
+        // UPSTREAM: UP-0016 Not a lambda: detekt cannot resolve the receiver of an `Action` lambda.
+        val result =
+            execOperations.exec(
+                fun ExecSpec.() {
+                    commandLine(program, "-c", CALL, program, governedPathsLibrary.get().asFile.path, function)
+                    args(arguments)
+                    environment("LC_ALL", "C")
+                    standardOutput = output
+                    errorOutput = errors
+                    isIgnoreExitValue = true
+                },
+            )
+        return Answer(result.exitValue, lines(output), lines(errors))
+    }
+
+    private fun lines(stream: ByteArrayOutputStream): List<String> =
+        stream.toString(Charsets.UTF_8).lines().filter { it.isNotEmpty() }
 
     private fun askProblems(governed: List<String>, settings: Map<*, *>): List<String> {
         val ask = (settings["permissions"] as? Map<*, *>)?.get("ask")
@@ -132,7 +178,11 @@ abstract class ClaudeSettingsGovernanceCheck : DefaultTask() {
         const val SETTINGS_PATH = ".claude/settings.json"
         const val GOVERNED_PATH = "governance/governed-paths.txt"
         const val CONFIG_SET_RULE = "Bash(*config-set*)"
-        const val NO_GOVERNED_PATHS = "$GOVERNED_PATH lists no governed path"
+        const val LIBRARY_PATH = "scripts/governance/governed-paths.sh"
+        const val NO_BASH = "bash was not found on the PATH, and only $LIBRARY_PATH can read $GOVERNED_PATH"
+
+        /** The shell program that loads the library, its first argument, and calls the function that follows. */
+        const val CALL = $$"""source "$1" && "${@:2}""""
         const val NO_ASK_RULES = "permissions.ask is missing or empty"
         const val NOT_A_LIST = "permissions.ask is not a list"
         const val NOT_A_STRING = "permissions.ask contains a value that is not a string:"

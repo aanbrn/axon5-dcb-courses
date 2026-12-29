@@ -7,6 +7,7 @@ import io.kotest.matchers.collections.shouldBeIn
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
+import java.nio.file.Files
 import java.nio.file.Path
 import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Test
@@ -25,8 +26,7 @@ class ClaudeSettingsGovernanceCheckFunctionalTest {
         paths: String = GOVERNED,
     ): GradleFixture =
         GradleFixture.governance(projectDir).apply {
-            file(".claude/settings.json", settings)
-            file("governance/governed-paths.txt", paths)
+            writeSettingsAndPaths(settings, paths)
             writeHookScripts()
         }
 
@@ -103,6 +103,50 @@ class ClaudeSettingsGovernanceCheckFunctionalTest {
         val result = fixture(paths = padded).run(TASK)
 
         result.task(":$TASK")?.outcome shouldBeIn GradleFixture.PASSED
+    }
+
+    @Test
+    fun `a governed path listed twice expects one rule`() {
+        val twice = GOVERNED + "  mise.lock\n"
+
+        fixture(paths = twice).run(TASK).task(":$TASK")?.outcome shouldBeIn GradleFixture.PASSED
+
+        val duplicated = settings(*(EXPECTED + "Edit(/mise.lock)").toTypedArray())
+        fixture(duplicated, twice).runAndFail(TASK).output shouldContain "duplicated: Edit(/mise.lock)"
+    }
+
+    @Test
+    fun `a library that gives no answer fails instead of governing nothing`() {
+        val fixture = fixture()
+        val library = fixture.read(GOVERNED_PATHS_LIBRARY)
+        fixture.run(TASK)
+
+        mapOf(
+                "" to "governed_globs: command not found",
+                "governed_globs() { return 3; }" to "$GOVERNED_PATHS_LIBRARY gave no answer, exit value 3",
+                "governed_globs() { :; }" to "$GOVERNED_PATHS_LIBRARY gave no answer, exit value 0",
+                "governed_globs() { echo mise.toml; return 1; }" to
+                    "$GOVERNED_PATHS_LIBRARY gave no answer, exit value 1",
+                "$library\nunset -f first_governed_glob" to "hook script $EDIT_HOOK is not a governed path",
+            )
+            .forEach { (broken, problem) ->
+                fixture.file(GOVERNED_PATHS_LIBRARY, "$broken\n")
+
+                fixture.runAndFail(TASK).output shouldContain problem
+            }
+    }
+
+    @Test
+    fun `without bash, the library or the list the check fails`() {
+        val fixture = fixture()
+
+        fixture.runAndFailWithout("bash", TASK, "--rerun").output shouldContain "bash was not found on the PATH"
+
+        listOf(GOVERNED_PATHS_LIBRARY, "governance/governed-paths.txt").forEach {
+            Files.delete(projectDir.resolve(it))
+
+            fixture.runAndFail(TASK).output shouldContain "$it' which doesn't exist"
+        }
     }
 
     @Test
