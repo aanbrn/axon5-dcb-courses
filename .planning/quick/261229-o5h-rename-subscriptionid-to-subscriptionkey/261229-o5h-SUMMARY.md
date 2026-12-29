@@ -179,9 +179,18 @@ the guard over contracts, serialization and rejection codes. All passed.
 - the bullet "Composite decision keys" (line 285)
 - the examples of a decision model (line 336)
 
+## Correction after the verification
+
+The commit `a7c69f22` followed the first pass of the verifier. The constructor and `criteria` of `SubscriptionDecision`
+call the key `key`, as the two other slices with a composite key do. The plan had kept the parameter name `id`, which
+the rename of the type made wrong. The KDoc of the three test classes sets the two resolver cases apart from the others
+and no longer points at them by position.
+
+The Gradle command above, Qodana and the shell tests ran again on `a7c69f22`. The pull request names their results.
+
 ## Decisions Made
 
-None beyond the plan.
+None beyond the plan and the correction above.
 
 ## Deviations from Plan
 
