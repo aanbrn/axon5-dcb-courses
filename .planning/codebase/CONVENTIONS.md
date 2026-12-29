@@ -471,11 +471,14 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
 - Put the decision and parsing logic of a CI policy in a tested script, never in an inline `run:` body (event values
   reach it through `env`, ADR-0040). Use NUL-separated output of `jq` for file names that hold odd characters
   (`scripts/governance/check-pr.sh`, `.github/workflows/governance.yml`).
-- Write for macOS bash 3.2, the `bash` that is first on the local `PATH`: no associative arrays, no expansion of a
-  possibly empty array under `set -u`, and an unquoted replacement in a pattern substitution, because bash 3.2 keeps
-  the quotes of a quoted replacement (`${content//"$old"/$new}`, `replace_in` in
+- Write for macOS bash 3.2 and for bash 5, because either can be first on the local `PATH`: no associative arrays, no
+  expansion of a possibly empty array under `set -u`, and an unquoted replacement in a pattern substitution, because
+  bash 3.2 keeps the quotes of a quoted replacement (`${content//"$old"/$new}`, `replace_in` in
   `scripts/upstream/test-changed-dependencies.sh`). Start a shim with `#!/bin/sh`. Start a heredoc line at column 0 or at
   a multiple of two spaces, because `editorconfig-checker` reads the indent size of shell files from `.editorconfig`.
+- Set the locale of one command through `env`, as in `env LC_ALL=C sort`, or export it near the top of the script.
+  `LC_ALL` or `LANG` directly before a command, declared with `local`, `declare` or `typeset`, unset or set to an empty
+  value can crash a subshell of Homebrew bash on macOS (UP-0038, `scripts/lint/locale-assignments.sh`).
 - Fix a shellcheck finding in the code, never with a `disable` directive. For an intentional dollar sign in a
   single-quoted string (SC2016), write the string in double quotes with the dollar sign escaped (`"\$HOME"`,
   `scripts/ci/test-retry-on-rate-limit.sh`).
