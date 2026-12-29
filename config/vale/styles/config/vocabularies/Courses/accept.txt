@@ -26,6 +26,7 @@ Dymitruk
 Dynamic Consistency Boundar(?:y|ies)
 Edsger
 Gathier
+gettext
 gitleaks
 (?i)Gradle
 (?i)grype
