@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package io.github.aanbrn.courses.command.slice.unsubscribe
+package io.github.aanbrn.courses.command.slice.unsubscribestudent
 
 import io.github.aanbrn.courses.command.capture.DecisionRecord
 import io.github.aanbrn.courses.command.fixtures.CollectingDecisionRecorder

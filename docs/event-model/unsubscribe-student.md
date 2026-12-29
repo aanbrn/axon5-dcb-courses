@@ -122,7 +122,7 @@ Student and course existence, `student-not-found` (STUD-02) and `course-not-foun
 
 ## Related tests and decisions
 
-- Tests: [`UnsubscribeStudentTest`](../../backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/unsubscribe/UnsubscribeStudentTest.kt),
+- Tests: [`UnsubscribeStudentTest`](../../backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/unsubscribestudent/UnsubscribeStudentTest.kt),
   tagged `SUBS-06`, and
   [`NarrowBoundariesIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/NarrowBoundariesIntegrationTest.kt),
   tagged `SUBS-01` and `SUBS-06`.
