@@ -40,7 +40,7 @@ readonly ROOT
 # The steps in CI order, and the binaries each one needs from mise. The docker and gh binaries are optional and handled
 # in their steps.
 readonly STEP_IDS=(actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking skill-mapping
-  claude-md claude-md-citations link-cycles link-anchors eol renovate compose shell-tests-and-isolation)
+  claude-md claude-md-citations settings-schema link-cycles link-anchors eol renovate compose shell-tests-and-isolation)
 # The mise tool ids of the tools the Lint job installs, read by its step "Read the lint tools" through `--print-tools`.
 readonly MISE_TOOLS=(aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate typos vale
   aqua:BurntSushi/ripgrep jq)
@@ -218,6 +218,10 @@ step_claude_md() {
 
 step_claude_md_citations() {
   run_check claude-md-citations
+}
+
+step_settings_schema() {
+  run_check settings-schema
 }
 
 step_link_cycles() {

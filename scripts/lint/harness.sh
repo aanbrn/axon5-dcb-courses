@@ -25,7 +25,7 @@ trap 'rm -rf "$TMP"' EXIT
 SYSBIN="$TMP/sysbin"
 mkdir -p "$SYSBIN"
 for tool in bash env git xargs mktemp cp rm cat sed awk grep sort tr head tail wc dirname basename touch find printf \
-  cksum mkdir ls rg jq diff; do
+  cksum mkdir ls rg jq diff cut sha256sum shasum; do
   if command -v "$tool" >/dev/null 2>&1; then ln -s "$(command -v "$tool")" "$SYSBIN/$tool"; fi
 done
 # The loop skips a missing tool silently, and the latin-script cases need the real rg and jq.
@@ -176,9 +176,27 @@ Hand text after the sections.
 CLAUDE
 }
 
+# write_settings_schema <repo>: the inputs of the settings-schema step, which are settings that name the schema, an empty
+# JSON object as the schema, and its pin.
+write_settings_schema() {
+  mkdir -p "$1/config/json-schemas"
+  cat >"$1/.claude/settings.json" <<'JSON'
+{
+  "$schema": "../config/json-schemas/claude-code-settings.json"
+}
+JSON
+  printf '{}\n' >"$1/config/json-schemas/claude-code-settings.json"
+  cat >"$1/config/json-schemas/claude-code-settings.properties" <<'PIN'
+# The pin of the fixture.
+source=https://raw.githubusercontent.com/SchemaStore/schemastore/0123456789abcdef0123456789abcdef01234567/src/schemas/json/claude-code-settings.json
+sha256=ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
+PIN
+}
+
 # make_repo <repo>: a clean repository with LF line endings, a .gitattributes file, Markdown files, shell scripts
-# (two of them tests), the GSD pin and a .claude/CLAUDE.md with generated sections, one untracked test script that must
-# never run, and the untracked GSD installation that the claude-md step runs (an empty file, the fake `node` answers).
+# (two of them tests), the GSD pin, a .claude/CLAUDE.md with generated sections and a .claude/settings.json with its
+# pinned schema, one untracked test script that must never run, and the untracked GSD installation that the claude-md
+# step runs (an empty file, the fake `node` answers).
 make_repo() {
   local repo=$1
   mkdir -p "$repo/docs" "$repo/scripts/sub" "$repo/.github/workflows" "$repo/governance" "$repo/.claude" "$repo/.planning"
@@ -193,6 +211,7 @@ make_repo() {
   printf '{"agent_skills": {}}\n' >"$repo/.planning/config.json"
   printf '# The skills that no agent loads, each under its reason.\n' >"$repo/governance/unmapped-skills.txt"
   write_claude_md "$repo/.claude/CLAUDE.md"
+  write_settings_schema "$repo"
   cat >"$repo/scripts/test-ok.sh" <<'TEST'
 #!/usr/bin/env bash
 echo ok >>"$FAKE_DIR/shell-tests.log"
@@ -323,6 +342,7 @@ claude_tracking_env() {
   cat >"$D/repo/.gitignore" <<'IGNORE'
 /.claude/*
 !/.claude/CLAUDE.md
+!/.claude/settings.json
 !/.claude/skills/
 /.claude/skills/*
 !/.claude/skills/whole/

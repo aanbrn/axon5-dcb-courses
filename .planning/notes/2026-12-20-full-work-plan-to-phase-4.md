@@ -420,7 +420,7 @@ in the root package.
   `config/json-schemas/claude-code-settings.properties`.
 - Depends on E13 (qodana.sh). Size L. Label (qodana.sh, config/json-schemas). ~0.9M.
 
-**F2. Quick (2 todos, same pin): settings-schema pin check and its pointer**
+**F2. Quick (2 todos, same pin): settings-schema pin check and its pointer** — done on 2026-12-29: quick task 261229-sju
 
 - Todos: "Move the settings-schema pin check out of scripts/qodana.sh", "Drop the skill pointer from the Claude Code
   settings schema pin".

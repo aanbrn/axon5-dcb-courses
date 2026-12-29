@@ -16,7 +16,8 @@ REAL_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
 
 # The ids of the steps in CI order.
 STEPS='actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking skill-mapping'
-STEPS+=' claude-md claude-md-citations link-cycles link-anchors eol renovate compose shell-tests-and-isolation'
+STEPS+=' claude-md claude-md-citations settings-schema link-cycles link-anchors eol renovate compose'
+STEPS+=' shell-tests-and-isolation'
 
 # lint_job: the lint job of the real workflow.
 lint_job() {
@@ -158,7 +159,7 @@ assert_calls "$D" "all pass: shellcheck" '^shellcheck scripts/sub/test-nested\.s
 assert_calls "$D" "all pass: editorconfig-checker" '^editorconfig-checker  \[token=\]$'
 assert_calls "$D" "all pass: reuse" '^reuse lint \[token=\]$'
 assert_calls "$D" "all pass: typos" \
-  '^typos --isolated --config _typos\.toml --force-exclude \.claude/CLAUDE\.md \.gitattributes .*README\.md .*docs/a\.md .*\[token=\]$'
+  '^typos --isolated --config _typos\.toml --force-exclude \.claude/CLAUDE\.md .*\.gitattributes .*README\.md .*docs/a\.md .*\[token=\]$'
 assert_calls "$D" "all pass: vale" \
   '^vale --no-global --config \.vale\.ini \.claude/CLAUDE\.md README\.md docs/a\.md \[token=\]$'
 assert_calls "$D" "all pass: node asks the identity of GSD" \
@@ -170,7 +171,7 @@ assert_calls "$D" \
 assert_calls "$D" "all pass: docker" '^docker compose config --quiet \[token=\]$'
 assert_eq "all pass: both tracked shell tests ran, the untracked one did not" \
   "$(sort "$D/shell-tests.log" | tr '\n' ' ')" "nested ok "
-assert_out "all pass: summary" '18 steps, 18 passed, 0 failed, 0 skipped, 0 partial'
+assert_out "all pass: summary" '19 steps, 19 passed, 0 failed, 0 skipped, 0 partial'
 assert_out "all pass: latin-script" '^ok +latin-script'
 assert_out "all pass: claude-md-citations" '^ok +claude-md-citations'
 assert_out "all pass: link-cycles" '^ok +link-cycles'
@@ -221,7 +222,7 @@ assert_eq "--skip zizmor: every tool but zizmor, in CI order" "$(called_tools "$
   "actionlint shellcheck editorconfig-checker reuse typos vale node node renovate-config-validator docker"
 assert_out "--skip zizmor: a notice names the excluded step" '^notice: excluded by --skip: zizmor'
 assert_out "--skip zizmor: the summary names the excluded step" '^  excluded by --skip: zizmor$'
-assert_out "--skip zizmor: the summary counts seventeen steps" '17 steps, 17 passed, 0 failed, 0 skipped, 0 partial'
+assert_out "--skip zizmor: the summary counts eighteen steps" '18 steps, 18 passed, 0 failed, 0 skipped, 0 partial'
 run_lint "$D" --ci --skip zizmor --skip typos
 assert_code "--ci --skip zizmor --skip typos" 0
 assert_eq "--skip twice: both are left out" "$(called_tools "$D")" \
@@ -242,7 +243,8 @@ assert_code "--skip with a step argument" 2
 assert_out "--skip with a step argument: says why" 'cannot be combined'
 run_lint "$D" --skip actionlint --skip zizmor --skip shellcheck --skip editorconfig --skip reuse --skip typos --skip vale \
   --skip latin-script --skip claude-tracking --skip skill-mapping --skip claude-md --skip claude-md-citations \
-  --skip link-cycles --skip link-anchors --skip eol --skip renovate --skip compose --skip shell-tests-and-isolation
+  --skip settings-schema --skip link-cycles --skip link-anchors --skip eol --skip renovate --skip compose \
+  --skip shell-tests-and-isolation
 assert_code "--skip of every step" 2
 assert_eq "usage errors call no tool" "$(called_tools "$D")" ""
 
@@ -290,7 +292,7 @@ assert_eq "typos fails: every later step still runs" "$(called_tools "$D")" \
   "actionlint zizmor shellcheck editorconfig-checker reuse typos vale node node renovate-config-validator docker"
 assert_out "typos fails: the step result names typos" '^fail +typos'
 assert_out "typos fails: the summary names typos" 'failed steps: typos'
-assert_out "typos fails: summary counts" '18 steps, 17 passed, 1 failed'
+assert_out "typos fails: summary counts" '19 steps, 18 passed, 1 failed'
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Arguments
@@ -460,11 +462,11 @@ make_env "$D"
 touch "$D/fail-typos"
 EXTRA_ENV="GITHUB_ACTIONS=true GITHUB_STEP_SUMMARY=$D/summary.md GH_TOKEN=job-token" run_lint "$D" --ci
 assert_code "GitHub Actions" 1
-assert_eq "GitHub Actions: one group per step" "$(grep -c '^::group::' <<<"$OUT")" "18"
-assert_eq "GitHub Actions: every group is closed" "$(grep -c '^::endgroup::' <<<"$OUT")" "18"
+assert_eq "GitHub Actions: one group per step" "$(grep -c '^::group::' <<<"$OUT")" "19"
+assert_eq "GitHub Actions: every group is closed" "$(grep -c '^::endgroup::' <<<"$OUT")" "19"
 assert_out "GitHub Actions: a failed step prints an error" '^::error title=lint::typos failed'
 assert_eq "GitHub Actions: only the failed step prints an error" "$(grep -c '^::error' <<<"$OUT")" "1"
-assert_eq "GitHub Actions: one summary row per step" "$(grep -c '^| [a-z-]* | [a-z]* | [0-9]* |$' "$D/summary.md")" "18"
+assert_eq "GitHub Actions: one summary row per step" "$(grep -c '^| [a-z-]* | [a-z]* | [0-9]* |$' "$D/summary.md")" "19"
 assert_eq "GitHub Actions: the summary row of the failed step" \
   "$(grep -c '^| typos | failed | [0-9]* |$' "$D/summary.md")" "1"
 
