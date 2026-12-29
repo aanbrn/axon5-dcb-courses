@@ -80,7 +80,7 @@ idempotency key of the command, which the command service adds to every decision
   tagged `STUD-01`; and
   [`IdempotencyIntegrationTest`](../../backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/IdempotencyIntegrationTest.kt),
   tagged `IDEM-01`, `IDEM-02` and `STUD-01`.
-- Decisions: [ADR-0007: Entity IDs are TypeID value classes, tagged and serialized through Kotlin-aware wiring](../adr/0007-kotlin-ids-tags-and-serialization.md),
+- Decisions: [ADR-0007: Entity IDs are TypeID value classes, serialized by one shared Jackson module](../adr/0007-kotlin-ids-tags-and-serialization.md),
   [ADR-0017: Documentation diagrams are rendered to stamped SVG with a pinned mermaid-cli and embedded through `<picture>`](../adr/0017-diagrams-rendered-to-svg.md),
   [ADR-0020: Decision records are diagnostic events in the DCB context](../adr/0020-decision-records-as-diagnostic-events.md),
   [ADR-0021: Idempotency keys are enforced inside the DCB decision](../adr/0021-idempotency-keys-inside-the-decision.md),

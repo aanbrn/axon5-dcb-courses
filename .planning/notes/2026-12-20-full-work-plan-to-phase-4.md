@@ -434,8 +434,9 @@ in the root package.
   update-review steps into `update-dependencies`.
 - Depends on C3 (Codex owner), C8, A1. Size L. ~0.9M.
 
-**F4. Quick: Split the tag and entity workarounds out of ADR-0007** — new ADR tied to UP-0004/UP-0005. Depends on F3
-(ADR numbers). Size M. ~0.6M.
+**F4. Quick: Split the tag and entity workarounds out of ADR-0007** — done on 2026-12-29: quick task 261229-smw
+
+New ADR tied to UP-0004/UP-0005. Depends on F3 (ADR numbers). Size M. ~0.6M.
 
 **F5. Quick: Split the pull request review out of ADR-0045 or rename its file** — new ADR, citations in `ci.yml`,
 `scripts/ci/wait-for-dependency-snapshots.sh` header, map documents **[map]**. Depends on D4 (poll helper), F4. Size M.

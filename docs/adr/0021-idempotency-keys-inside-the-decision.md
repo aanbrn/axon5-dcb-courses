@@ -97,7 +97,7 @@ not needed.
   A command that arrives over Axon Server holds the JSON bytes of its payload and no Java object, so the class is found
   from the payload type or, for bytes, from `STATE_CHANGING_COMMANDS` by message type name.
 - **The tag and the metadata.** `IdempotencyTagResolver` decorates the tag resolver of the service, whichever that is
-  (ADR-0007), and adds `idempotency=<key>` to every event that a keyed command appends. `IdempotencyMetadataProvider`
+  (ADR-0056), and adds `idempotency=<key>` to every event that a keyed command appends. `IdempotencyMetadataProvider`
   stamps `idempotencyKey` and `commandFingerprint` into the metadata of those events. The tag is taken from a command
   message only, never from another message in the context, so an event handler that appends events does not inherit the
   key of the event it handles, and the diagnostics events published without a context carry no key.
