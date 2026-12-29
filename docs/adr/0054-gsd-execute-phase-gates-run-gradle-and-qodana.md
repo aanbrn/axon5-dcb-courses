@@ -224,8 +224,8 @@ policy check then fails until the key is reset to `false`. The author does not u
 
 `checkGsdConfigPolicy` fails when one of the keys changes without the policy
 ([ADR-0004](0004-gsd-configuration.md#decision-the-policy-pins-the-whole-file)). No check proves that GSD runs the
-commands as configured, and none is planned, because the output of every gate shows the Gradle tasks that ran and the
-result of Qodana. The evidence so far is the runs measured under Timeouts.
+commands as configured, and none is planned, because the output of each test and regression gate shows the Gradle
+tasks that ran and the result of Qodana. The evidence so far is the runs measured under Timeouts.
 
 ## More Information
 
