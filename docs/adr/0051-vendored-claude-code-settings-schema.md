@@ -48,10 +48,13 @@ depends on a document that changes without notice, and the file keeps its valida
   and the binary of the tested release 2.1.337 contains no reference to the schema URL. So it accepts the relative value
   and never writes the URL back. A settings file that Claude Code rejects would switch off the governance hooks and ask
   rules, which is why the evidence was collected before the change.
-- `scripts/qodana.sh` refuses to start Docker when the copy's SHA-256 differs from the pin, when the pin's source is not a
-  SchemaStore raw URL at a full commit, when the copy or the pin is a symbolic link, when a pin key is missing or
-  repeated, or when `.claude/settings.json` names any other `$schema`. `scripts/test-qodana.sh` proves each refusal and
-  the intact case without Docker or the network.
+- The `settings-schema` step of `scripts/lint.sh` fails when the copy's SHA-256 differs from the pin, when the pin's
+  source is not a SchemaStore raw URL at a full commit, when the copy, the pin or `.claude/settings.json` is missing or
+  a symbolic link, when a pin key is missing or repeated, or when `.claude/settings.json` names any other `$schema`.
+  `scripts/lint/test-settings-schema.sh` proves each of these and the intact case.
+- `scripts/qodana.sh` runs the same check on the tree it analyses and refuses to start Docker when the check fails, so
+  no analysis reads a schema that differs from the pinned one. `scripts/test-qodana.sh` proves it without Docker or the
+  network.
 - Spotless, editorconfig-checker and typos skip exactly that one file, and a functional test proves that Spotless leaves
   the copy unchanged while a sibling JSON file is still formatted. REUSE resolves the copy to Apache-2.0 with the
   SchemaStore copyright, and `NOTICE` carries the attribution that section 4(d) of that licence asks for.
@@ -66,7 +69,8 @@ depends on a document that changes without notice, and the file keeps its valida
 
 - Good, because the gate is deterministic: it validates against the same bytes on every run.
 - Good, because the IDE and the gate agree, with no mapping to set up.
-- Good, because drift is visible and governed: a changed copy fails the launcher before Docker starts.
+- Good, because drift is visible and governed: a changed copy fails the Lint job, a local lint run, and the launcher
+  before Docker starts.
 - Bad, because the copy lags new Claude Code settings until someone updates it. Until then the gate reports a field that
   Claude Code accepts, and the fix is the update procedure, never an exclusion.
 - Bad, because updates are manual.
@@ -88,6 +92,10 @@ run on the final commit of the change that introduced the copy (0 problems) comp
   rule 1). This ADR supersedes that part of ADR-0018. No decision changed.
 - Updated on 2026-12-19 (quick task 261219-p72): no decision changed. The update procedure of the settings schema moved
   from the tooling page into the update-dependencies skill (ADR-0048), and the page keeps a start line for people.
+- Updated on 2026-12-29 (quick task 261229-sju): no decision changed. The check of the copy moved out of
+  `scripts/qodana.sh` into `scripts/lint/settings-schema.sh`, a step of `scripts/lint.sh`, so it also runs without
+  Qodana (ADR-0029, rule 1). The launcher runs that check and still refuses the same damage before Docker starts. The
+  Decision Outcome and the Consequences say so.
 
 Revisit:
 
