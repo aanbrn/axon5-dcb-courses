@@ -251,13 +251,17 @@ so it shows nothing either way. No competing report or change was found.
 Before the rework was published, the search ran on 2026-12-28 at 17:00Z and on 2026-12-29 at 00:36Z, with
 `gh search issues --include-prs` in AxonIQ/AxonFramework for `value class tag`, `AnnotationBasedTagResolver`,
 `inline class EventTag`, `KotlinTagResolver`, `EventTag Kotlin` and `TagResolver protected`, and over the files of the
-open pull requests. The only other open pull request that touches a tag resolver is #5437 of
+open pull requests. The only other open pull request that touched a tag resolver was #5437 of
 [UP-0032](0032-tag-resolver-contract.md). No competing report or change was found.
+
+No search was recorded before the reply of 2026-12-29 on `box-impl`. It answers in the existing review thread.
 
 ## Contract
 
-The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `50420a8bbf`. Core is
+The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `c74a511d22`. Core is
 `AnnotationBasedTagResolver`, which the opt-in `AnnotationBasedKotlinTagResolver` of the Kotlin extension extends.
+Below, a value class is one with `@JvmInline`. Kotlin 2.5 also has experimental full value classes without it. Kotlin
+does not inline them, so core already tags them right.
 
 - Core itself gets two `protected` methods: `readValue` reads the value of a tagged member, and `defaultKeyOf` returns
   its default key. They do what core did before, so its tags stay the same.
@@ -266,7 +270,7 @@ The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `5042
     value class instead of its unboxed value. A value class that only wraps an `Iterable` or a `Map` gives one tag;
   - the default key: a getter or function whose name Kotlin mangles gets the key without the `-<hash>`. The `$<module>`
     part of an `internal` member stays, as core keeps it for other getters.
-- Boundary rule, from the guide at `50420a8bbf`: "Everything else is tagged as `AnnotationBasedTagResolver` tags it."
+- Boundary rule, from the guide at `c74a511d22`: "Everything else is tagged as `AnnotationBasedTagResolver` tags it."
 - Rejections, where core would tag the unboxed value without an error:
   - a value class without the method `box-impl` that the compiler generates, with a message that names the member and
     the value class;
@@ -274,6 +278,8 @@ The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `5042
     kotlin-reflect throws an `ArrayIndexOutOfBoundsException` for it. The case is rare and fails loudly, so it is left.
 - Known limit outside the fix: an event that is itself a value class with a tagged computed property still fails in
   core, which rejects the method with a parameter that Kotlin makes of it.
+- Known limits outside the contract: an inlined class that Kotlin 1.4.10 compiled, and one whose `@JvmInline` was
+  stripped from the binary. Without the annotation the resolver leaves both to core, which tags the unboxed value.
 - Changes of the contract:
   - `widens the contract`: `3b2ab8b047` supports members of a companion object, which the author confirmed on
     2026-12-11. The maintainers decided on 2026-12-17 and 2026-12-21 that static and companion members stay
@@ -281,6 +287,8 @@ The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `5042
   - `widens the contract`: with the move to the hook, which the author decided on 2026-12-18, core alone decides which
     members are tagged. An enum entry and the getter that `@JvmExposeBoxed` adds, which the resolver rejected before,
     are tagged now. The getter gives the same tag as the getter of the property.
+  - `widens the contract`: `c74a511d22`, which the author approved on 2026-12-29, leaves a full value class to core. The
+    resolver rejected one before, because it has no `box-impl`.
 - Open questions to the maintainers: none.
 
 ## Local CodeRabbit review
@@ -415,6 +423,9 @@ commit that introduced the code.
   the contract: the `@JvmStatic` getter in an `object`. It is true and stays, as a rejection that the section Contract
   names. The author accepted it on 2026-12-29, with the approval of the push. No text of the pull request names the
   case.
+- Run 28, 2026-12-29: the same CLI, base and mode, head `77ced6d40f`, a local version of `c74a511d22`. No verified
+  finding and one unverified one, which is not about the contract: the tests might not compile without
+  `-Xfull-value-classes`. Refuted: the `pom.xml` of the module sets the option, and the tests compile.
 
 ## Upstream issue draft
 
@@ -3796,12 +3807,17 @@ The section Contract says what that means for the tags.
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `smcvb`, [4841440457](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4841440457) and [5076250029](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5076250029): reuse `AnnotationBasedTagResolver` through `protected` methods | [Done](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080442841) with `readValue` and `defaultKeyOf`                                                                                                                                                                           |
 | `smcvb`, [5075561327](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5075561327): it is dangerous to build on the mangling if it is no public contract                                                                                      | [Changed](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080442995): Kotlin documents only [the form `<name>-<hashcode>`](https://kotlinlang.org/docs/inline-classes.html#mangling), so the resolver finds the hash through the Kotlin name of the member, whatever its length |
-| `smcvb`, [4841440483](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4841440483): `box-impl` is no documented contract                                                                                                                      | [Kept](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080443238), because compiled code of other libraries calls it too. When it is missing, the message names the member and the value class                                                                                  |
+| `smcvb`, [4841440483](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4841440483): `box-impl` is no documented contract                                                                                                                      | [Kept](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080443238), for the reasons below the table. When it is missing, the message names the member and the value class                                                                                                        |
 | `smcvb`, [5076174556](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5076174556): reuse `TagResolutionException`                                                                                                                            | [Done](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080443417): `KotlinTagResolutionException` is gone                                                                                                                                                                       |
 | `smcvb`, [5075561199](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5075561199): shorten the documentation of the class                                                                                                                    | [Done](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080443575)                                                                                                                                                                                                               |
 | `smcvb`, [4841440512](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4841440512): the guide starts with edge cases                                                                                                                          | [Rewritten](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080443788): first what the resolver does, then the registration and what to know before switching                                                                                                                   |
 | MateuszNaKodach, [4955430429](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4955430429): the hook in core                                                                                                                                  | [Done](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080444010) as sketched there, except for the key of an `internal` member and the class that the cache hangs on                                                                                                           |
 | MateuszNaKodach, [4955430630](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4955430630): tag what core tags                                                                                                                                | [Done](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5080444227) for an enum entry, which #5432 is about, and for the getter of `@JvmExposeBoxed`                                                                                                                              |
+
+The first answer on `box-impl` called the method undocumented and kept it because compiled code of other libraries calls
+it too. The [reply of 2026-12-29](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5084410954) corrects the
+first point: the KEEP document on inline classes lists it, and `kotlin-reflect` looks it up by the same name. The reply
+also names `c74a511d22`, pushed on the same day.
 
 Checks of `50420a8bbf`:
 
@@ -3815,7 +3831,15 @@ Checks of `50420a8bbf`:
   the local CodeRabbit review, two defects in rare cases were fixed with a test: a `@JvmName` that lost a part although
   it holds no hash, and an event `object` with a `@JvmStatic` getter that failed even for a `String`.
 
+Checks of `c74a511d22`: Opus reviewed the patch before its first commit, and Codex reviewed `77ced6d40f`, a local
+version that differs only in a comment. The author approved the commit and the reply, and the CI passes on
+JDK 21 and 25.
+
 The pull request waits for the reviews of `smcvb`, asked again on 2026-12-29, `schananas`, `hatzlj` and MateuszNaKodach.
+After the merge of [#5439](https://github.com/AxonIQ/AxonFramework/pull/5439), which fixes the five issues of
+[UP-0032](0032-tag-resolver-contract.md), it also has to take in `main`. A trial merge of `c74a511d22` with
+`9e21e134f5`, the head of #5439 on 2026-12-29, conflicts in `AnnotationBasedTagResolver.java` and
+`AnnotationBasedTagResolverTest.java`.
 
 The published title and body, read back on 2026-12-29, without the notes that CodeRabbit keeps at its end:
 
