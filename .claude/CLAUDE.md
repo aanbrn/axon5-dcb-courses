@@ -243,7 +243,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Set `defaults.run.shell: bash` in a workflow, so GitHub runs every step with `-e -o pipefail` and a failing producer
 - Put the decision and parsing logic of a CI policy in a tested script, never in an inline `run:` body (event values
 - Write for macOS bash 3.2 and for bash 5, because either can be first on the local `PATH`: no associative arrays, no
-- Set the locale of one command through `env`, as in `env LC_ALL=C sort`, or export it near the top of the script.
+- Set the locale of one command through `env`, as in `env LC_ALL=C sort`, or export it near the top (UP-0038).
 - Fix a shellcheck finding in the code, never with a `disable` directive. For an intentional dollar sign in a
 <!-- GSD:conventions-end -->
 

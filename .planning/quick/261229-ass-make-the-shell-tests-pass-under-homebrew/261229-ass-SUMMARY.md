@@ -235,6 +235,13 @@ later instruction, the dispatch, was followed.
 
 None - no external service configuration required.
 
+## Changes after the Verification
+
+The verifier found that the check rejected the form it asks for inside a command substitution, as in
+`x=$(env LC_ALL=C sort file)`. The orchestrator fixed that and the missed form `export a=1 LC_ALL=`, with four new lines
+in the test, on which the first version was wrong. The header of the check now names the rare spellings that it misses,
+and the convention cites UP-0038 and that header instead of repeating the forms.
+
 ## Next Steps
 
 - The orchestrator owns `STATE.md`, including its line of the closed todo.

@@ -476,9 +476,9 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
   bash 3.2 keeps the quotes of a quoted replacement (`${content//"$old"/$new}`, `replace_in` in
   `scripts/upstream/test-changed-dependencies.sh`). Start a shim with `#!/bin/sh`. Start a heredoc line at column 0 or at
   a multiple of two spaces, because `editorconfig-checker` reads the indent size of shell files from `.editorconfig`.
-- Set the locale of one command through `env`, as in `env LC_ALL=C sort`, or export it near the top of the script.
-  `LC_ALL` or `LANG` directly before a command, declared with `local`, `declare` or `typeset`, unset or set to an empty
-  value can crash a subshell of Homebrew bash on macOS (UP-0038, `scripts/lint/locale-assignments.sh`).
+- Set the locale of one command through `env`, as in `env LC_ALL=C sort`, or export it near the top (UP-0038).
+  Other forms can crash a subshell of Homebrew bash on macOS, and the header of `scripts/lint/locale-assignments.sh`
+  names them.
 - Fix a shellcheck finding in the code, never with a `disable` directive. For an intentional dollar sign in a
   single-quoted string (SC2016), write the string in double quotes with the dollar sign escaped (`"\$HOME"`,
   `scripts/ci/test-retry-on-rate-limit.sh`).

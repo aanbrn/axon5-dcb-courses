@@ -151,8 +151,8 @@ and December 2026). The queries were `libintl setlocale CFLocaleCopyPreferredLan
   in the archives.
 - [bug-bash, 2026-11-04](https://lists.gnu.org/archive/html/bug-bash/2026-11/msg00004.html): a patch of the same kind for
   the copy of `libintl` that bash carries. The maintainer of bash
-  [answered on 2026-11-12](https://lists.gnu.org/archive/html/bug-bash/2026-11/msg00015.html) that he waits for the
-  gettext developers.
+  [answered on 2026-11-12](https://lists.gnu.org/archive/html/bug-bash/2026-11/msg00015.html) and waits for the gettext
+  developers.
 - [bug-bash, 2026-10-28](https://lists.gnu.org/archive/html/bug-bash/2026-10/msg00049.html): the same crash in a command
   substitution, with `env LC_ALL=C sort` as a proposed workaround. The maintainer
   [called it a macOS quirk to work around](https://lists.gnu.org/archive/html/bug-bash/2026-10/msg00052.html).

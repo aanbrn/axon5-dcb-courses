@@ -11,7 +11,8 @@
 # script, which a builtin such as read needs. The check reads the text of the scripts, because the crash is rare and
 # happens on macOS only. It knows neither quotes nor subshells, so it errs in both directions:
 #   It misses a form at the start of a string, as in bash -c 'LC_ALL=C sort file', a form after another variable whose
-#   quoted value holds a blank, and a value that is empty only at run time.
+#   value holds a blank or a parenthesis, a value that is empty only at run time, and unusual spellings, such as a form
+#   behind a redirection, behind command, builtin or time -p, or with += in place of the equals sign.
 #   It reports a form that cannot crash, such as one outside a subshell, because the caller of a script or a function
 #   can add the subshell. It also reports text that is no such form, in a string or in a comment behind code, and an
 #   assignment with a redirection, as in LC_ALL=C >file.
@@ -27,10 +28,10 @@ locale_assignments_awk_program() {
   cat <<'AWK'
 BEGIN {
   start = "(^|[;&|{!)]|(^|[^=])[(]|(^|[^A-Za-z0-9_-])(if|then|else|elif|do|while|until|time)[ \t])[ \t]*"
-  others = "([A-Za-z_][A-Za-z0-9_]*=[^ \t]*[ \t]+)*"
+  others = "([A-Za-z_][A-Za-z0-9_]*=[^ \t(]*[ \t]+)*"
   before_command = "(LC_ALL|LANG)=[^ \t;|&)]*[ \t]+[^ \t#;|&)]"
-  scoped_or_unset = "(local|declare|typeset|unset)[ \t]([^;|&]*[ \t])?(LC_ALL|LANG)([= \t;|&)]|$)"
-  empty = "(export[ \t]+)?(LC_ALL|LANG)=(\"\"|'')?([ \t;|&)]|$)"
+  scoped_or_unset = "(local|declare|typeset|unset)[ \t]([^;|&(]*[ \t])?(LC_ALL|LANG)([= \t;|&)]|$)"
+  empty = "(export[ \t]([^;|&(]*[ \t])?)?(LC_ALL|LANG)=(\"\"|'')?([ \t;|&)]|$)"
   form = start others "(" before_command "|" scoped_or_unset "|" empty ")"
 }
 FNR == 1 { text = "" }
