@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-26"
+date: "2026-12-29"
 decision-makers: ["repository author (decision D-27 of phase 03, as amended on 2026-11-26)"]
 ---
 
@@ -62,7 +62,8 @@ pinned by `checkQodanaConfiguration`:
   Measured: with `PRIVATE`, public and `internal` methods and public constructors called with one constant are skipped
   and a private function is reported. `PACKAGE_LOCAL` and `packageLocal` are dropped by Qodana (an empty option in
   `effective.profile.xml`, so the default applies); only `PRIVATE` is applied. Kotlin has no package-level visibility, so
-  for this code base `PRIVATE` is the same scope.
+  for this code base `PRIVATE` is the same scope. The two `Rejected(code)` constructors named above stayed
+  reported even so. [ADR-0052](0052-rejection-code-as-a-regular-class.md) gives the cause and the fix.
 - **`Annotator` runs with `highlightErrorElements`, `runAnnotators` and `runVisitors` all `true`.** Their 2026.3
   defaults are `true`, `true` and `false`; `runVisitors` adds compiler-level diagnostics such as the IDE's
   inaccessible-annotation error. Experiment on the commit with line 172 unchanged: it reports the
@@ -135,15 +136,6 @@ a plugin that failed to load would leave the gate green and the failure invisibl
 not load brings the Axon findings back and fails the gate. `checkQodanaConfiguration` therefore rejects any Axon name in
 the entry-point list.
 
-### `RejectionCode` is not a value class
-
-Even with `PRIVATE`, the two `Rejected(code)` constructors stayed reported. A probe with the same shape but an `Int`
-parameter was not reported, so the cause is the parameter type: Kotlin compiles every constructor that takes a value
-class to a private constructor with a mangled signature, and Qodana's reference graph sees that as a private method.
-No `highestModifier` value can tell it from a private method that is meant to be reported. The author decided that
-`RejectionCode` becomes a regular immutable class (equality by value, `toString()` returns the value, the same format rule
-and JSON form), which keeps the shared result shape of D-17 and the public API.
-
 ### The guard and the IDE
 
 `checkQodanaConfiguration` (part of `check`) parses the profile and the entry-point list with an XXE-hardened DOM parser
@@ -170,8 +162,6 @@ own it.
 - Good, because a mechanism that stops working fails the gate.
 - Bad, because the gate downloads the plugin on a cold work directory and needs `curl` and `unzip`.
 - Bad, because the analysis cache is rebuilt on every run (about two minutes) to avoid the stale project model.
-- Bad, because `RejectionCode` loses the inline representation of a value class; it is a small immutable class used in a
-  handful of result types.
 
 ### Confirmation
 
@@ -250,13 +240,22 @@ this ADR the way the entry for `DynamicPropertySource` did.
   (ADR-0029, rule 2).
 - Updated on 2026-12-19 (quick task 261219-p71): no decision changed. The checksum steps of a plugin update moved from
   the Renovate note into the update-dependencies skill, and the note now tells a person to ask Claude Code (ADR-0048).
-- Updated on 2026-12-19 (quick task 261219-p72): no decision changed. The update procedure of the settings schema moved
-  from the tooling page into the update-dependencies skill (ADR-0048), and the page keeps a start line for people.
 - Updated on 2026-12-26 (quick task 261226-isz): what the gate analyses did not change. The build directories of the
   modules were written in `qodana.yaml` and again in the policy, so the check compared two copies with each other and
   missed a module that neither named. The policy now takes them from the projects that `settings.gradle.kts` includes
   and from the included builds, and `qodana.yaml` holds the one list (ADR-0029). The check reads three files, so its
   name changed from the profile to the configuration: `checkQodanaConfiguration`.
+- Updated on 2026-12-29 (quick task 261229-kng): no decision changed. Three decisions that this ADR also held moved to
+  records of their own, because they do not change with the profile, the entry points or the plugin (ADR-0029, rule 1).
+  Each new record supersedes its part of this ADR:
+  - the pinned Claude Code settings schema, the amendment of 2026-12-06, to
+    [ADR-0051](0051-vendored-claude-code-settings-schema.md);
+  - the class of `RejectionCode`, decided on 2026-11-26, to [ADR-0052](0052-rejection-code-as-a-regular-class.md);
+  - the bounded pull of the image, the amendment of 2026-12-19, to
+    [ADR-0053](0053-bounded-pull-of-the-qodana-image.md).
+
+  The section Gradle version freshness stays, because its decision is a deviation of the profile, and both of its revisit
+  triggers lead back to the profile.
 
 Amendment of 2026-11-28 (author decision): the `exclude` list of `qodana.yaml` is now pinned like the profile and the
 entry-point list: `checkQodanaConfiguration` compares it with the policy in `courses.governance.gradle.kts` and fails on
@@ -330,151 +329,3 @@ Revisit:
 - when Renovate stops tracking the wrapper or the cooldown changes;
 - when the year.minor of the Qodana image changes: check that the inspection id still exists, because an element that no
   longer matches switches nothing off and a renamed inspection would report again, visibly.
-
-### Pinned Claude Code settings schema
-
-Amendment of 2026-12-06 (author decision): `JsonSchemaCompliance` validates `.claude/settings.json` against a vendored,
-checksum-pinned copy of the SchemaStore schema, and no remote schema is read for that file.
-
-The problem. The `$schema` of `.claude/settings.json` was the unpinned SchemaStore URL
-`https://json.schemastore.org/claude-code-settings.json`. On 2026-11-30, CI run 46366645538 on `main` failed with eight
-`JsonSchemaCompliance` problems on the two governance hooks, while the file and the image digest were unchanged.
-SchemaStore had added `onFailure` to command hooks on 2026-11-28 (commit 95063e32), so the schema that the URL served
-evidently still lacked the field. With `failThreshold: 0`, every Claude Code field that ships before SchemaStore catches
-up breaks the gate again, and the failure comes from a document that this repository does not control.
-
-Options considered:
-
-- A vendored copy of the schema, checked against a pinned checksum. Chosen.
-- Excluding `JsonSchemaCompliance` for the file. Rejected: the gate and the IDE would lose the validation of a file that
-  carries the governance hooks, and an exclusion hides a check that has no other owner.
-- Accepting a re-run as a known flake. Rejected: a required gate would depend on an external document that changes
-  without notice.
-
-The outcome and the guard:
-
-- The copy is `config/json-schemas/claude-code-settings.json`, byte for byte the SchemaStore file at commit
-  `5e3e9063eb6dc7aec2bbe2cbbf851533610af7b7`, which is older than the seven-day cooldown that Renovate applies. Its pin
-  `config/json-schemas/claude-code-settings.properties` records the source URL with the full commit and the SHA-256.
-- The `$schema` of `.claude/settings.json` is the relative path `../config/json-schemas/claude-code-settings.json`.
-  IntelliJ IDEA 2026.3 ranks a user mapping first, then the `$schema` property, then the built-in providers, and resolves
-  a `$schema` that is not an absolute URL against the file. The IDE therefore needs no configuration, and the Qodana
-  image uses the same mechanism as the IDE. Two runs of the committed result proved it (see the confirmation).
-- Claude Code declares `$schema` in its settings reader as an optional string, with the same factory as `apiKeyHelper`,
-  and the binary of the tested release 2.1.337 contains no reference to the schema URL. So it accepts the relative value
-  and never writes the URL back. A settings file that Claude Code rejects would switch off the governance hooks and ask
-  rules, which is why the evidence was collected before the change.
-- `scripts/qodana.sh` refuses to start Docker when the copy's SHA-256 differs from the pin, when the pin's source is not a
-  SchemaStore raw URL at a full commit, when the copy or the pin is a symbolic link, when a pin key is missing or
-  repeated, or when `.claude/settings.json` names any other `$schema`. `scripts/test-qodana.sh` proves each refusal and
-  the intact case without Docker or the network.
-- Spotless, editorconfig-checker and typos skip exactly that one file, and a functional test proves that Spotless leaves
-  the copy unchanged while a sibling JSON file is still formatted. REUSE resolves the copy to Apache-2.0 with the
-  SchemaStore copyright, and `NOTICE` carries the attribution that section 4(d) of that licence asks for.
-- `config/json-schemas/**` is a governed path with exactly one ask rule, so a change to the copy needs the
-  `governance-approved` label.
-- No Renovate manager tracks the copy. The `git-refs` data source follows the head of a branch, so it would propose every
-  SchemaStore commit, no data source follows the last commit that touched one file, and re-copying a file needs
-  post-upgrade commands that the repository does not use. The update procedure of the update-dependencies skill replaces
-  a manager.
-
-Consequences:
-
-- Good, because the gate is deterministic: it validates against the same bytes on every run.
-- Good, because the IDE and the gate agree, with no mapping to set up.
-- Good, because drift is visible and governed: a changed copy fails the launcher before Docker starts.
-- Bad, because the copy lags new Claude Code settings until someone updates it. Until then the gate reports a field that
-  Claude Code accepts, and the fix is the update procedure, never an exclusion.
-- Bad, because updates are manual.
-
-Confirmation: two runs of `scripts/qodana.sh` on exports of the commit that introduced the copy (`f4bd16b`). In run A,
-the copy lacked `onFailure` in the command-hook branch. The run exited with 255 and reported eight problems, all
-`JsonSchemaCompliance` in `.claude/settings.json`, which is the 2026-11-30 failure reproduced. The remote schema has the
-field, so only the copy can produce those findings. In run B, the copy allowed an extra hook property that the remote
-schema forbids, and the settings file used it. The run exited with 0 and reported no problem, and its effective profile
-enables `JsonSchemaCompliance`, so the remote schema was not applied. The shell test, the functional test and the Qodana
-run on the final committed result of this change (0 problems) complete the confirmation.
-
-Revisit:
-
-- when Claude Code publishes its own schema or SchemaStore versions the file;
-- when the year.minor of the Qodana image changes: repeat the run A and run B check, because the precedence of the schema
-  sources could change;
-- when Renovate gains a data source that follows one file of a repository;
-- when Claude Code's `$schema` becomes stricter than an optional string.
-
-### Bounded image pull
-
-Amendment of 2026-12-19, at the author's request (quick task 261219-bpa): `scripts/qodana.sh` pulls the pinned image
-itself, with a time limit for each attempt and one retry, and the analysis never starts a pull of its own.
-
-The problem. `docker run` pulled the missing image on its own, and nothing bounded that pull short of the 60-minute
-timeout of the `qodana` job. On 2026-12-19, attempt 1 of the Qodana job of run 50421535917 (pull request 209) spent its
-`Run Qodana` step, 00:55:55 to 01:12:37 UTC, mostly in that pull and was cancelled after about 17 minutes. The rerun
-pulled the same digest in 17 seconds, and run 50415107867 on `main` had pulled it in 18 seconds, 50 minutes before. A
-stalled download is a fault of the registry that a second try removes, yet it cost the author most of an hour, and a
-lasting stall would have ended as the job timeout, with no message that says what happened.
-
-Options considered:
-
-- A step of the `qodana` job that pulls first, in a tested script. Rejected: it reads the `linter:` value a second time,
-  and that value comes from pull request content, which the launcher already validates before Docker starts. Local runs,
-  the post-merge gate of the GSD workflow among them, would also keep the unbounded pull.
-- Rerunning the whole step on failure. Rejected: a stall is no failure exit, and a rerun repeats the analysis, which is
-  why the `qodana` job already takes no step retry.
-- A shorter timeout of the job. Rejected: it turns a stall into a failure and never into a retry.
-- Relying on the download retries of Docker. Rejected: they did not end the stall of the incident.
-- The launcher pulls the image before the analysis. Chosen. The pull belongs to the launcher that local runs share, so
-  this ADR owns it, while ADR-0016 decides the Gradle downloads of the CI jobs.
-
-The outcome and the guard:
-
-- The launcher pulls only when the engine does not hold the image, so a local run with the image works offline and sends
-  no registry request, as the implicit pull of `docker run` did. A GitHub runner starts with no images, so CI always
-  pulls.
-- Each attempt runs `timeout --foreground <seconds> docker pull <reference>`. GNU `timeout` on the runner and the
-  `timeout` of macOS take the same option and end with status 124 when the limit ends the command. `--foreground` signals
-  the command directly and keeps it in the process group of the terminal, so Ctrl-C still reaches the pull, and the
-  launcher starts no background process that could outlive it. A host without `timeout` is refused next to the check for
-  Docker.
-- The default limit is 300 seconds for one attempt, and `QODANA_PULL_TIMEOUT_SECONDS` sets another one. Basis: the
-  healthy pulls took 17 and 18 seconds on a runner, the compressed layers of the pinned digest total 1,006,203,610 bytes
-  for linux/amd64 and 1,002,128,112 for linux/arm64, and the image is 2,795,465,617 bytes on disk. So 300 seconds is
-  more than 15 times a healthy runner pull, and the download alone fits it at about 27 Mbit/s (8 x 1,006,203,610 bits in
-  300 seconds). A slower connection raises the variable, which the failure message names.
-- A failed or timed-out attempt is followed at once by a second one, never by a third. A malformed or zero variable ends
-  the launcher with status 2 before any work, and a message that names the variable and not its value. When both attempts
-  fail, the launcher ends with status 1 and a message that names the reference and says that two attempts failed.
-- The analysis runs with `--pull never`, so the bounded pull is the only pull.
-- A successful pull prints one line with the elapsed seconds, so a CI log shows the pull time at a glance. A run whose
-  image is present prints nothing about it.
-- The reference comes from `qodana.yaml` only, through the `linter` value that the launcher validates already, so the
-  pull, the presence check and the run use the same validated string. `qodana.yaml` and the workflow are unchanged.
-
-Consequences:
-
-- Good, because a stalled pull costs one time limit before the retry, and a lasting outage ends after two limits with a
-  message instead of the job timeout.
-- Good, because local runs share the bound, and a local run with the image still works offline.
-- Good, because every CI log shows the pull time.
-- Bad, because a first local pull on a connection slower than about 27 Mbit/s needs the variable.
-- Bad, because `timeout` is a new prerequisite of the host that runs the launcher.
-- Bad, because a CI run still pulls the image every time, since a runner starts without images.
-- Bad, because an outage costs up to two time limits before the failure shows.
-
-Confirmation: eight cases of `scripts/test-qodana.sh` run the launcher under `env -i` with a fake `docker` and the real
-`timeout`. They prove that a present image is not pulled, that a first pull succeeds, that a stalled and a failed first
-pull are followed by exactly one more, that two failed and two stalled pulls end with status 1 before any analysis, with
-the stall cases far below the 30 seconds that the fake sleeps, and that a malformed and a zero variable end with status
-2 before the fake is called. Every case that reaches the analysis checks `--pull never` and the reference. On the real
-engine (Docker 29.10 on colima), with the local image removed, a run with a limit of 1 s ended after two attempts that
-the limit cut, with status 1, the final message and no analysis, and the image was still absent. A run with the default
-then pulled the image in 173 s of its 300 s limit, found it with `--pull never`, and the gate exited 0 with 0 problems
-on the committed HEAD `1b7b2173`.
-
-Revisit:
-
-- when Docker gains a time limit for a pull of its own;
-- when the healthy pull time on a runner, or the compressed size of the image, changes by an order of magnitude;
-- when the image moves to another registry, or a mirror serves it;
-- when the year.minor of the image changes and the image grows.

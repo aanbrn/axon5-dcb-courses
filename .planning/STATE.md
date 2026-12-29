@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-29T07:08:05.285Z"
+last_updated: "2026-12-29T09:12:28.000Z"
 last_activity: 2026-12-29
-last_activity_desc: "Completed quick task 261229-ap7: Bring the upstream records and the Axoniq skill up to date with what is published and merged on 2026-12-29"
-state_head: 4855efae57c4d7420f2298c6f58e371d7c5f82ec
+last_activity_desc: "Completed quick task 261229-kng: Split ADR-0018 by decision"
+state_head: 410bf89f29653d3913c7b89c149595469e3601e5
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-29 - Completed quick task 261229-ap7: Bring the upstream records and the Axoniq skill up to date with what is published and merged on 2026-12-29
+Last activity: 2026-12-29 - Completed quick task 261229-kng: Split ADR-0018 by decision
 
 Progress: [██░░░░░░░░] 23%
 
@@ -196,7 +196,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
 - [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
 - [2026-12-20] [docs] Split ADR-0004 into agent wiring, gates and review tooling — [todo file](.planning/todos/pending/2026-12-20-split-adr-0004-into-agent-wiring-gates-and-review-tooling.md)
-- [2026-12-20] [docs] Split ADR-0018 by decision, the settings schema into its own record — [todo file](.planning/todos/pending/2026-12-20-split-adr-0018-by-decision-the-settings-schema-into-its-own.md)
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
 - [2026-12-20] [docs] Split the pull request review out of ADR-0045 or rename its file — [todo file](.planning/todos/pending/2026-12-20-split-the-pull-request-review-out-of-adr-0045-or-rename-its.md)
 - [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
@@ -644,6 +643,7 @@ Recent decisions affecting current work:
 | 261229-ass | Make the shell tests pass under macOS bash 3.2 and Homebrew bash 5.3 | 2026-12-29 | c468f6c6 | [261229-ass-make-the-shell-tests-pass-under-homebrew](./quick/261229-ass-make-the-shell-tests-pass-under-homebrew/) |
 | 261229-ap7 | Bring the upstream records and the Axoniq skill up to date with what is published and merged on 2026-12-29 | 2026-12-29 | e9dd4069 | [261229-ap7-bring-the-upstream-records-and-the-axoni](./quick/261229-ap7-bring-the-upstream-records-and-the-axoni/) |
 | 417 | Record the MIT licence of the Feature-Sliced Design skill and its adoption with the frontend phase | 2026-12-29 | 4855efae | — |
+| 261229-kng | Split ADR-0018 by decision: the settings schema is ADR-0051, the RejectionCode class ADR-0052 and the bounded image pull ADR-0053 | 2026-12-29 | 410bf89f | [261229-kng-split-adr-0018-by-decision-with-the-sett](./quick/261229-kng-split-adr-0018-by-decision-with-the-sett/) |
 
 ## Deferred Items
 
