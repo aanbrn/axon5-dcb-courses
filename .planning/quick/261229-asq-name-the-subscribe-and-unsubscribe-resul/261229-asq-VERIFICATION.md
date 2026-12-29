@@ -1,6 +1,6 @@
 ---
 phase: quick-261229-asq
-verified: 2026-12-29T02:00:19Z
+verified: 2026-12-29T02:02:03Z
 status: passed
 score: 7/7 must-haves verified
 covered_files:
@@ -42,17 +42,33 @@ covered_files:
   - "docs/event-model/subscribe-student.md"
   - "docs/event-model/unsubscribe-student.md"
   - "docs/upstream/0014-entity-creator-without-events.md"
-covered_digest: "v4:sha256:d77f4c3ae150e5e476667ed576ec9ffc40f76f0455b432cfa51db04b863bc453"
+covered_digest: "v4:sha256:271d4e30b60921dd7b7653173dd454f532fd045b7c7954194f7a9a23c2aaee59"
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: passed
+  previous_score: 7/7
+  gaps_closed: []
+  gaps_remaining: []
+  regressions: []
 ---
 
 # Quick task 261229-asq: verification report
 
 **Goal:** the results and the slice packages of the subscribe and unsubscribe commands carry the full name of their
 command, and nothing that is stored or sent changes.
-**Verified:** 2026-12-29T02:00:19Z at HEAD `e5cd3668`, base `47344b45`.
-**Status:** passed. **Re-verification:** no, initial verification.
+**Verified:** 2026-12-29T02:02:03Z at HEAD `88c4cea1`, base `47344b45`.
+**Status:** passed. **Re-verification:** yes, after two commits on top of `e5cd3668` (see "Since the first pass"). The
+first pass ran at `e5cd3668` on 2026-12-29T02:00:19Z, and its test, lint and probe runs were not repeated.
+
+## Since the first pass
+
+- `279191e7` indents the three continuation lines of the G8 todos in the work plan. With runs of spaces and line breaks
+  collapsed, the file is the same as at `e5cd3668`, so no word changed.
+- `88c4cea1` adds this report and updates `.planning/STATE.md`: the quick task row, the last activity, and the two
+  completed todos taken off the pending list. The SUMMARY is not in this range; it was committed before `e5cd3668`.
+- `git diff --stat e5cd3668 HEAD` lists these three files only, and the same command over `backend`, `tooling`,
+  `build-logic`, `docs` and `.claude` prints nothing. The evidence below holds at `88c4cea1`.
 
 ## Goal achievement
 
@@ -80,7 +96,7 @@ rendered from a data source is involved, so no data-flow trace applies.
 
 - `docs/upstream/0014-entity-creator-without-events.md`: only the two slice paths changed, both files exist, and
   `checkUpstreamRecords` passes.
-- Work plan, unit G8: marked done with the date and quick task 261229-asq. One formatting remark, finding F-1.
+- Work plan, unit G8: marked done with the date and quick task 261229-asq. The formatting remark F-1 is fixed since.
 - `git diff --stat e1516b16 HEAD -- backend tooling build-logic` prints nothing, so the evidence of the executor for the
   integration suites, Qodana and the full lint holds and was not repeated. The Qodana work directory is gone.
 
@@ -132,16 +148,15 @@ created or changed artifacts.
 | `EntityIdResolversTest`, `RejectionCatalogue.kt` | No new finding; their known items are filed (resolver tests, catalogue package) |
 | ADR-0007, ADR-0026, UP-0014, event model pages | Yes; each note stands under More Information, links point at existing files |
 | Map documents, CLAUDE.md, catalogue | Yes for the change; STRUCTURE.md lost the sentence that allowed the short forms |
-| Todos and work plan | Yes, apart from F-1 |
+| Todos and work plan | Yes |
 
 ## Findings
 
 No blocker and no warning. Information only:
 
-- **F-1 (work plan formatting).** `.planning/notes/2026-12-20-full-work-plan-to-phase-4.md`, lines 533-535: the
-  continuation lines of the new `- Todos:` bullet of G8 are not indented, unlike the neighbouring bullets. The text
-  renders the same. The plan also asked for the form of G5 and G6, which replaces the planned steps with the outcome;
-  G8 keeps the steps below the outcome, as several done units of stages B and C do.
+- **F-1 (work plan formatting), fixed in `279191e7`.** The continuation lines of the `- Todos:` bullet of G8 are
+  indented like the neighbouring bullets. G8 keeps the planned steps below the outcome, as several done units of stages B
+  and C do, so nothing stays open.
 - **F-2 (SUMMARY out of date in one section).** "Changes that another lane has to make" lists the two edits that
   `e5cd3668` has since made. The SUMMARY is a record of its time; no action needed.
 - **F-3 (no permanent guard of the message type).** No committed test pins the message type of a result. This is the
@@ -149,11 +164,15 @@ No blocker and no warning. Information only:
 - **F-4 (accepted exception).** ADR-0018 line 18 keeps `UnsubscribeResult.Rejected(code)` as a finding quoted at commit
   `6a9b2e6`.
 
+## Advisory (new scope, unevidenced)
+
+None.
+
 ## Human verification required
 
 None.
 
 ---
 
-_Verified: 2026-12-29T02:00:19Z_
+_Verified: 2026-12-29T02:02:03Z_
 _Verifier: Claude (gsd-verifier)_
