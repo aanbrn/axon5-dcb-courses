@@ -264,6 +264,20 @@ No auto-fixed issue. The patches applied as written and every gate passed on its
 None. One remark on text that the plan takes over unchanged: in ADR-0054, under Timeouts, the measurement of 2026-11-28
 speaks of "this change" and means quick task 261128-fk7, which that bullet does not name.
 
+## Corrections after the verification
+
+The verifier passed the split and named sentences that had lost what they refer to, or that said more than the record
+holds. They were corrected after `4a531d24`, so the numbers above describe the state before:
+
+- ADR-0054: `&&` joins the two parts of `workflow.test_command`, the option on the build cache names Phase 3, the
+  measurement of 2026-11-28 names quick task 261128-fk7 instead of "this change", and Confirmation says why no check is
+  planned. With the first three, 31 sentences and not 28 differ in words from the old record.
+- ADR-0055: the reason for the pinned values speaks of the values only, because each machine still adds its own
+  `~/.codex/AGENTS.md`, and the moved notes say which record "this ADR" means.
+- ADR-0010: the gate command is the one that ADR-0054 describes, not holds.
+- `orchestrate-gsd`: the owner of a key is named by ADR-0004 alone. `update-dependencies`: the effort check also reads
+  `reason`.
+
 ## Next Phase Readiness
 
 The branch is ready for the orchestrator to merge back and ship. Unit F4 of the work plan can take the next free ADR
