@@ -412,10 +412,12 @@ in the root package.
 
 ### Stage F. ADRs and pages for people
 
-**F1. Quick: Split ADR-0018 by decision, the settings schema into its own record** — new ADR(s), `RejectionCode`
-decision next to ADR-0022/0038, citations in `scripts/qodana.sh`, `update-dependencies`,
-`config/json-schemas/claude-code-settings.properties`. Depends on E13 (qodana.sh). Size L. Label (qodana.sh,
-config/json-schemas). ~0.9M.
+**F1. Quick: Split ADR-0018 by decision, the settings schema into its own record** — done on 2026-12-29: quick task
+261229-kng
+
+- New ADR(s), `RejectionCode` decision next to ADR-0022/0038, citations in `scripts/qodana.sh`, `update-dependencies`,
+  `config/json-schemas/claude-code-settings.properties`.
+- Depends on E13 (qodana.sh). Size L. Label (qodana.sh, config/json-schemas). ~0.9M.
 
 **F2. Quick (2 todos, same pin): settings-schema pin check and its pointer**
 

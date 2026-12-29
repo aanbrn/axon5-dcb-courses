@@ -23,8 +23,8 @@
 # a full commit, a pin or copy that is not a regular file, and any other `$schema`. scripts/test-qodana.sh proves it.
 # Before the analysis the launcher pulls the pinned image unless the engine already holds it. Each attempt is bounded by
 # QODANA_PULL_TIMEOUT_SECONDS (default 300), the launcher tries once more after a failed or timed-out attempt, and the
-# analysis then runs with `--pull never`. The bound needs `timeout` on the PATH. ADR-0018, section Bounded image pull,
-# gives the reasons.
+# analysis then runs with `--pull never`. The bound needs `timeout` on the PATH.
+# ADR-0053 gives the reasons.
 # QODANA_WORK_DIR defaults to ${XDG_CACHE_HOME:-$HOME/.cache}/axon5-dcb-courses/qodana and holds
 # `cache/analysis/<key>`, `cache/gradle`, `plugins/`, `results/` and `project/`. On colima it must be under $HOME,
 # the only directory the VM shares. The exit status is Qodana's own: 0 when clean, 255 when the problems
