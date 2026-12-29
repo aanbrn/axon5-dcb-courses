@@ -5,6 +5,7 @@ import io.github.aanbrn.courses.command.capture.DecisionRecord
 import io.github.aanbrn.courses.command.fixtures.CollectingDecisionRecorder
 import io.github.aanbrn.courses.command.fixtures.CommandServiceFixture
 import io.github.aanbrn.courses.command.fixtures.shouldHaveAppended
+import io.github.aanbrn.courses.command.slice.resolvePayload
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudentRejection
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudentResult
@@ -16,11 +17,13 @@ import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.RejectionCode
 import io.github.aanbrn.courses.contracts.kernel.StudentId
 import io.github.aanbrn.courses.contracts.kernel.Tags
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import org.axonframework.extension.kotlin.test.whenever
+import org.axonframework.modelling.EntityIdResolutionException
 import org.axonframework.test.fixture.AxonTestFixture
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -39,7 +42,10 @@ import org.junit.jupiter.api.Test
  *
  * The boundary is tested at its edges: a course one seat short of full and a full course, a student with two courses
  * and a student with three, a seat that was given up, and events of other courses and students that must stay outside
- * the boundary. Every test sends an idempotency key in the command metadata, the way the BFF does.
+ * the boundary. Every command is sent with an idempotency key in its metadata, the way the BFF does.
+ *
+ * The last two cases call the key resolver of the slice directly: it builds the key from its own command, and it
+ * refuses any other payload, so a command routed to the wrong slice fails instead of loading the wrong decision.
  */
 class SubscribeStudentTest {
     private val recorder = CollectingDecisionRecorder()
@@ -406,6 +412,27 @@ class SubscribeStudentTest {
             .noEvents()
 
         decisionOfSubscription().appendedEvents.shouldBeEmpty()
+    }
+
+    @Test
+    @Tag("SUBS-01")
+    fun `the key of a subscription is its course and its student`() {
+        val course = CourseId.random()
+        val student = StudentId.random()
+
+        val key = SubscriptionKeyResolver().resolvePayload(SubscribeStudent(course, student))
+
+        key shouldBe SubscriptionKey(course, student)
+    }
+
+    @Test
+    @Tag("SUBS-01")
+    fun `the subscription resolver refuses another payload and names it`() {
+        val failure =
+            shouldThrow<EntityIdResolutionException> { SubscriptionKeyResolver().resolvePayload("a plain string") }
+
+        failure.message.orEmpty() shouldContain "SubscribeStudent"
+        failure.message.orEmpty() shouldContain "java.lang.String"
     }
 
     private fun subscribing(course: CourseId, student: StudentId, vararg history: Any) =

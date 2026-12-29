@@ -5,6 +5,7 @@ import io.github.aanbrn.courses.command.capture.DecisionRecord
 import io.github.aanbrn.courses.command.fixtures.CollectingDecisionRecorder
 import io.github.aanbrn.courses.command.fixtures.CommandServiceFixture
 import io.github.aanbrn.courses.command.fixtures.shouldHaveAppended
+import io.github.aanbrn.courses.command.slice.resolvePayload
 import io.github.aanbrn.courses.contracts.commands.CreateCourse
 import io.github.aanbrn.courses.contracts.commands.CreateCourseRejection
 import io.github.aanbrn.courses.contracts.commands.CreateCourseResult
@@ -14,10 +15,12 @@ import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.CourseName
 import io.github.aanbrn.courses.contracts.kernel.Tags
 import io.github.aanbrn.courses.contracts.kernel.normalizeCourseName
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import org.axonframework.extension.kotlin.test.whenever
+import org.axonframework.modelling.EntityIdResolutionException
 import org.axonframework.test.fixture.AxonTestFixture
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -33,6 +36,9 @@ import org.junit.jupiter.api.Test
  * before the name is looked at, and a course with another name is outside the boundary. They assert the tags of the
  * appended event and the boundary through the decision record, because the recorded messages of the fixture hold no
  * tags.
+ *
+ * The last two cases call the key resolver of the slice directly: it builds the key from its own command, and it
+ * refuses any other payload, so a command routed to the wrong slice fails instead of loading the wrong decision.
  */
 class CreateCourseTest {
     private val recorder = CollectingDecisionRecorder()
@@ -160,6 +166,27 @@ class CreateCourseTest {
         sourced shouldContain Tags.COURSE_NAME
         sourced shouldContain "event modeling"
         sourced shouldContain COURSE_CREATED_NAME
+    }
+
+    @Test
+    @Tag("COURSE-01")
+    @Tag("COURSE-02")
+    fun `the key of a course creation is its ID and its normalised name`() {
+        val course = CourseId.random()
+
+        val key = NewCourseKeyResolver().resolvePayload(create(course, "Event  Modeling", 10))
+
+        key shouldBe NewCourseKey(course, "event modeling")
+    }
+
+    @Test
+    @Tag("COURSE-01")
+    fun `the course creation resolver refuses another payload and names it`() {
+        val failure =
+            shouldThrow<EntityIdResolutionException> { NewCourseKeyResolver().resolvePayload("a plain string") }
+
+        failure.message.orEmpty() shouldContain "CreateCourse"
+        failure.message.orEmpty() shouldContain "java.lang.String"
     }
 
     private fun assertEventModelingTakenBy(existing: String) {

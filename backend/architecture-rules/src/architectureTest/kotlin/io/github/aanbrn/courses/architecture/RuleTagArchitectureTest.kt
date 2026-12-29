@@ -19,11 +19,11 @@ import org.junit.jupiter.api.io.TempDir
  * and the catalogue lists the test under it by its name, so the name is prose in business language.
  *
  * - Every test function of a decision test carries at least one requirement tag, on the function or on an enclosing
- *   class. The decision tests are the test classes of the slice packages, the sub-packages of `command.slice`, and the
- *   race, narrow-boundary, overload and idempotency tests of the command service, at every suite level. The root
- *   `command.slice` package belongs to no slice and holds shared helpers, such as the event names. Its tests, the test
- *   of the entity ID resolvers of the slices included, are infrastructure tests: they carry no tag, so the catalogue
- *   shows only the tests that prove a rule.
+ *   class. The decision tests are the test classes of the slice packages, the sub-packages of `command.slice`, with the
+ *   cases of the entity ID resolver of a slice, and the race, narrow-boundary, overload and idempotency tests of the
+ *   command service, at every suite level. The root `command.slice` package belongs to no slice and holds shared
+ *   helpers, such as the event names. Its tests are infrastructure tests: they carry no tag, so the catalogue shows
+ *   only the tests that prove a rule.
  * - Every test function of a decision test and every `@Nested` class that encloses one has a backticked prose name.
  *
  * The rules name classes that must be in scope, so an empty or mislocated scope fails instead of passing every rule

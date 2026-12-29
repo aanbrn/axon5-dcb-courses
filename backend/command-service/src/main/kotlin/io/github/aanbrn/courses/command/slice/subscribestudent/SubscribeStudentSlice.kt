@@ -45,7 +45,7 @@ const val MAX_COURSES_PER_STUDENT = 3
  * @property courseId the course the student subscribes to
  * @property studentId the student who subscribes
  */
-data class SubscriptionId(val courseId: CourseId, val studentId: StudentId)
+data class SubscriptionKey(val courseId: CourseId, val studentId: StudentId)
 
 /**
  * What the subscription of one student to one course needs to know, across two axes of facts.
@@ -68,8 +68,8 @@ data class SubscriptionId(val courseId: CourseId, val studentId: StudentId)
 // UPSTREAM: UP-0014 The creator is forced because, since Axon Framework 5.3.0, a plain creator without a payload yields
 // no entity when no event exists. It is the only creator of the class, because a plain identifier-based creator would
 // take precedence over a forced one. `@EntityCreator` returns once it always creates again.
-@EventSourced(idType = SubscriptionId::class)
-class SubscriptionDecision @ForcedEntityCreator constructor(@InjectEntityId private val id: SubscriptionId) {
+@EventSourced(idType = SubscriptionKey::class)
+class SubscriptionDecision @ForcedEntityCreator constructor(@InjectEntityId private val id: SubscriptionKey) {
     /** Whether a [CourseCreated] event for the course exists. */
     var courseExists: Boolean = false
         private set
@@ -138,7 +138,7 @@ class SubscriptionDecision @ForcedEntityCreator constructor(@InjectEntityId priv
          */
         @JvmStatic
         @EventCriteriaBuilder
-        fun criteria(id: SubscriptionId): EventCriteria =
+        fun criteria(id: SubscriptionKey): EventCriteria =
             EventCriteria.either(
                 EventCriteria.havingTags(Tag.of(Tags.COURSE, id.courseId.toString()))
                     .andBeingOneOfTypes(
@@ -157,11 +157,11 @@ class SubscriptionDecision @ForcedEntityCreator constructor(@InjectEntityId priv
 }
 
 /**
- * Builds the [SubscriptionId] of a [SubscribeStudent] command.
+ * Builds the [SubscriptionKey] of a [SubscribeStudent] command.
  *
  * The command names no entity by a `@TargetEntityId` of its own, because the key combines the course and the student.
  */
-class SubscriptionIdResolver : EntityIdResolver<SubscriptionId> {
+class SubscriptionKeyResolver : EntityIdResolver<SubscriptionKey> {
 
     /**
      * Resolves the key from the payload of [message].
@@ -171,9 +171,9 @@ class SubscriptionIdResolver : EntityIdResolver<SubscriptionId> {
      * @return the course and the student of the command
      * @throws EntityIdResolutionException when the payload is not a [SubscribeStudent]
      */
-    override fun resolve(message: Message, context: ProcessingContext): SubscriptionId =
+    override fun resolve(message: Message, context: ProcessingContext): SubscriptionKey =
         when (val command = message.payload()) {
-            is SubscribeStudent -> SubscriptionId(command.courseId, command.studentId)
+            is SubscribeStudent -> SubscriptionKey(command.courseId, command.studentId)
             else -> throw EntityIdResolutionException("Expected a SubscribeStudent but found ${message.payloadType()}")
         }
 }
@@ -202,7 +202,7 @@ class SubscribeStudentHandler {
     @CommandHandler
     fun handle(
         command: SubscribeStudent,
-        @InjectEntity(idResolver = SubscriptionIdResolver::class) decision: SubscriptionDecision,
+        @InjectEntity(idResolver = SubscriptionKeyResolver::class) decision: SubscriptionDecision,
         appender: EventAppender,
     ): SubscribeStudentResult =
         when {
