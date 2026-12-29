@@ -14,6 +14,8 @@ files:
   - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RuleCatalogue.kt:245-246
   - backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/RuleTagArchitectureTest.kt:74
   - backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/Rejection.kt:20
+completed: 2026-12-30
+status: completed
 ---
 
 ## Problem
@@ -36,3 +38,17 @@ KDoc or drop it.
 Depends on "Make ArchitectureScopes the owner of the backend suites and relative paths". Verification: `./gradlew
 :architecture-rules:check :code-rules:check` (architecture suites included) and `./gradlew
 :architecture-rules:generateCatalogues` with no diff in `docs/catalogues/`; `scripts/qodana.sh`. Size M.
+
+## Outcome
+
+Closed in quick task 261229-x4y on 2026-12-30.
+
+- `PageOrigin.kt` holds the note of a generated page and the sentence of the introduction that says the same, which was
+  a fifth copy. It is a file of its own instead of a part of `GenerateCatalogues.kt`, because that file reads both
+  catalogues and would close a ring with them.
+- `isTest` is one function in `TestFunctions.kt` of `:code-rules`, because `TestNamingArchitectureTest` there held a
+  third copy.
+- The scopes are in `ArchitectureScopes` and not in `BackendScopes`, so the catalogue package reads nothing of the
+  backend rules, and the split of `:architecture-rules` does not move them again.
+- `RuleTagArchitectureTest`, the only user of the prose names, reads them itself.
+- The catalogue reads the stability sentence from the KDoc of `RejectionCode`. The generated pages did not change.
