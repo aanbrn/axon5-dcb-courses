@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-29T13:40:44.000Z"
+last_updated: "2026-12-29T14:32:12.197Z"
 last_activity: 2026-12-29
 last_activity_desc: "Completed quick task 261229-q66: Record the merge of the @EventTag docs and what the Kotlin tag resolver waits for"
-state_head: 16149351e15b493d80c94670d2b21261e6d4f4aa
+state_head: ab45e7d3efd002cd4298a1a02f6bf5d44870f195
 progress:
   total_phases: 13
   completed_phases: 3
@@ -642,6 +642,7 @@ Recent decisions affecting current work:
 | 261229-o5l | Split ADR-0004 by decision: the agent wiring stays, the execute-phase gates are ADR-0054 and Codex as the default reviewer is ADR-0055 | 2026-12-29 | 88d32f90 | [261229-o5l-split-adr-0004-into-agent-wiring-gates-a](./quick/261229-o5l-split-adr-0004-into-agent-wiring-gates-a/) |
 | 261229-o5h | The key of the subscribe slice is SubscriptionKey like the other composite keys, and the cases of each key resolver stand in the test class of their slice | 2026-12-29 | e40061ff | [261229-o5h-rename-subscriptionid-to-subscriptionkey](./quick/261229-o5h-rename-subscriptionid-to-subscriptionkey/) |
 | 261229-q66 | The records of the Axon tag resolvers say that the @EventTag docs are merged, that smcvb fixes the five issues, and what the Kotlin resolver still waits for | 2026-12-29 | 16149351 | [261229-q66-record-the-merge-of-the-eventtag-docs-pu](./quick/261229-q66-record-the-merge-of-the-eventtag-docs-pu/) |
+| 424 | Agents run Qodana in turn on its default work directory, which keeps the downloaded dependencies | 2026-12-29 | ab45e7d3 | — |
 
 ## Deferred Items
 
