@@ -157,9 +157,9 @@ can bring new inspections. A digest-only update needs only step 1 before the mer
 2. Run `scripts/qodana.sh` on the branch and fix every new finding in commits of your own. A finding that you would not
    fix goes to the author with its reason first, because ADR-0035 forbids suppressions and baselines, and a change of
    the profile is a decision of ADR-0018.
-3. List the ADR passages that a new year.minor triggers with `git grep -n 'year.minor' -- docs/adr` (ADR-0018 and
-   ADR-0035 hold them today). Read each hit with its neighbours, carry out the check it names and report the results to
-   the author.
+3. List the ADR passages that a new year.minor triggers with `git grep -n 'year.minor' -- docs/adr` (ADR-0018,
+   ADR-0035, ADR-0051 and ADR-0053 hold them today). Read each hit with its neighbours, carry out the check it names and
+   report the results to the author.
 4. Before the merge, ask the author to confirm that IntelliJ IDEA runs the new release with its Axon Framework plugin
    still at the pinned version, then merge as steps 4 and 5 of the section above say.
 
