@@ -26,7 +26,7 @@ A Makefile was considered and rejected on 2026-11-28:
 - It duplicates Gradle (losing build cache, configuration cache and task completion when it wraps Gradle) and the
   commands in `docs/tooling.md` and CI.
 - Its syntax (tabs, `.PHONY`, escaping) would need its own lint, editorconfig and REUSE coverage.
-- GSD auto-detects a Makefile when it resolves build and test commands (ADR-0004); the gate keys are set explicitly
+- GSD auto-detects a Makefile when it resolves build and test commands (ADR-0054); the gate keys are set explicitly
   today, but a Makefile is one more thing that detection could pick up.
 
 mise is already installed and pinned, runs a task with the right tool environment (JDK, Node), and `mise tasks` lists
@@ -51,7 +51,8 @@ stays `mise x -- scripts/lint.sh`.
 - `mise.toml` — `[settings]` and `[tools]` only, no `[tasks]` yet
 - `scripts/` — `doctor.sh`, `qodana.sh`, `github-settings.sh` (each with a test script)
 - `docs/tooling.md` — the developer command reference
-- `docs/adr/0004-gsd-configuration.md` — GSD build/test command detection (Makefile, Justfile, never Gradle)
+- `docs/adr/0054-gsd-execute-phase-gates-run-gradle-and-qodana.md` — GSD build/test command detection (Makefile, Justfile,
+  never Gradle)
 - `.planning/ROADMAP.md` — Phase 6: Containerised System
 
 ## Notes

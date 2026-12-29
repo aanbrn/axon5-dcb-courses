@@ -600,8 +600,8 @@ instrument, uses it as it is.
 
 - [ADR-0014: Claude Code skills and MCP servers](adr/0014-claude-code-skills-and-mcp-servers.md): the pinning,
   approval and vendoring rules that every adoption follows, and the survey scope that this page extends.
-- [ADR-0004: GSD configuration](adr/0004-gsd-configuration.md): the `agent_skills` entries that the mapping above would
-  have changed.
+- [ADR-0004: One pinned configuration file wires the GSD agents](adr/0004-gsd-configuration.md): the `agent_skills`
+  entries that the mapping above would have changed.
 - [ADR-0029: Low coupling and high cohesion for every artifact](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md):
   the review questions that the track's structure candidates are compared against.
 - [ADR-0043: Project skills until the plugin exists](adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md):

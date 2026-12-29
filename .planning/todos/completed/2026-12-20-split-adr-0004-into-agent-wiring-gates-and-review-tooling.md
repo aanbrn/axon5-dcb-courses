@@ -12,6 +12,8 @@ files:
   - docs/adr/0004-gsd-configuration.md:556
   - docs/adr/0004-gsd-configuration.md:565
   - .planning/config.json:55
+completed: 2026-12-29
+status: completed
 ---
 
 ## Problem
@@ -33,3 +35,18 @@ update-review check steps into `update-dependencies`.
 Depends on "Make .planning/config.json the one owner of the Codex model settings". Verification: `./gradlew checkAdrs
 checkGsdConfigPolicy`; `mise x -- scripts/lint.sh` (link-cycles, Vale, typos); `git grep -n 'ADR-0004'` shows each
 citation pointing at the record that now owns it. Size L.
+
+## Outcome
+
+Closed in quick task 261229-o5l on 2026-12-29.
+
+- ADR-0004 stays as the record of the agent wiring, with the title "One pinned configuration file wires the GSD agents".
+  It keeps the pin of the whole file, which makes every change of the wiring a reviewed one.
+- The execute-phase gates are ADR-0054, and Codex as the default cross-AI reviewer is ADR-0055.
+- The records repeat neither the two gate commands, which `.planning/config.json` holds, nor the commits of the agent
+  skills, which their pin files hold. A value that the author decided or approved, such as the limit of the test gate,
+  stays next to its reason.
+- The steps of the GSD update review stand only in the section "The GSD pin" of `update-dependencies`. Its search lists
+  every revisit trigger that names GSD, also those of records that ADR-0004 never held.
+- No decision changed. A comparison with the old text found every sentence in the three records, except the 28 that the
+  summary of the quick task lists with their new wording.

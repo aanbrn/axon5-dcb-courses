@@ -55,7 +55,8 @@ settle the details:
 - **`check` and `build` run every suite (D-19).** The convention adds every suite's test task to `check`, and orders them
   with `mustRunAfter`. There is no `quickCheck` and no `fullCheck`. A human who wants a fast loop runs `./gradlew test` or
   `componentTest`. The Gradle build cache keeps unchanged integration tests from re-running, with one exception: the
-  command service's suite re-runs in the GSD gates ([ADR-0004](0004-gsd-configuration.md)) and in the two CI jobs below.
+  command service's suite re-runs in the GSD gates
+  ([ADR-0054](0054-gsd-execute-phase-gates-run-gradle-and-qodana.md)) and in the two CI jobs below.
 - **Parallel CI jobs (D-20).** `build` runs
   `./gradlew build checkDependencyLicences checkStaleSuppressions checkTestFixtures -x integrationTest -x :build-logic:functionalTestLanes -x :koverVerify -x :checkCoverageTiers`
   (amendment of 2026-12-05), `integration-test` runs
@@ -105,7 +106,7 @@ and Spring start in `compose-smoke`. Locally, the job command took 40 seconds wa
 make a job slower than a run in which every task executes. The cold local run of the job command took 71 seconds, and
 cold CI runs of the Phase 2 job took 2 minutes 31 seconds to 3 minutes 8 seconds. So `timeout-minutes` stays 30 for
 `integration-test` and 20 for `compose-smoke`. The gate side of the change is in
-[ADR-0004](0004-gsd-configuration.md).
+[ADR-0054](0054-gsd-execute-phase-gates-run-gradle-and-qodana.md).
 
 Amendment of 2026-12-05 (author decision of 2026-12-05, quick task 261205-k9d): a `testFixtures` source set holds only
 test helpers that tests of other modules consume. Code that any `main` source set needs lives in `main` and is consumed
@@ -213,7 +214,7 @@ projects. The empty-`main` flag is included because it is cheap and catches the 
 - Upstream record: [UP-0007](../upstream/0007-shared-testcontainer-latest-image.md), reported as AxonIQ/axoniq-framework#812.
 - The amendment of 2026-11-28 (author decision, recorded by quick task 261128-fk7) changes the `integration-test` and
   `compose-smoke` jobs. Revisit it when another module gets an Axon Server integration suite (add its path to both jobs
-  and to the gate command of ADR-0004) and when a job approaches its timeout.
+  and to the gate command of ADR-0054) and when a job approaches its timeout.
 - The amendment of 2026-12-05 (quick task 261205-k9d) adds `checkTestFixtures`. When a module gets a second production
   source set, for example the `aot` source set of Spring Boot's AOT plugin, add its classpaths to the check, which reads
   only `main` today.

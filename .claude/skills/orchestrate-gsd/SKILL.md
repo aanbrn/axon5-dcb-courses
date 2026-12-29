@@ -165,11 +165,9 @@ milestone is to run at the same time as the current one.
 
 ## Cross-AI plan review
 
-- Run the review lane of `/gsd-review` in one Bash call whose timeout parameter is 1800000 ms. ADR-0004, decision
-  "Codex is the default cross-AI reviewer", says how long the lane runs and which cap the project settings set for a
-  Bash call.
-- When the lane refuses a prompt as too large, the limits are in ADR-0004, decision "Codex is the default cross-AI
-  reviewer".
+- Run the review lane of `/gsd-review` in one Bash call whose timeout parameter is 1800000 ms. ADR-0055 says how long
+  the lane runs and which cap the project settings set for a Bash call.
+- When the lane refuses a prompt as too large, the limits are in ADR-0055.
 - Reason: quick task 261210-fuf, which made Codex the default reviewer on 2026-12-10.
 
 ## Briefs of checking agents
@@ -250,9 +248,10 @@ These steps carry out the policy decision of ADR-0004 for every change of `.plan
 1. Change `.planning/config.json` and make the same change to `governance/gsd-config-policy.json`.
    `checkGsdConfigPolicy` passes only when the two agree. The author confirms the change when the ask rules of AIDEV-08
    or the hooks of ADR-0015 ask: at the edit, at the `config-set` call, or at the merge out of an agent worktree.
-2. For a key whose reason is not obvious, record the decision in ADR-0004 in the same pull request: a `### Decision:`
-   section under Decision Outcome with the decision and its reason, a revisit trigger under When to revisit, and the
-   update note and date that `docs/templates/adr.md` asks for.
+2. For a key whose reason is not obvious, record the decision in the same pull request, in the ADR that owns the key:
+   ADR-0054 for the gates of `/gsd-execute-phase`, ADR-0055 for the cross-AI reviewer, and ADR-0004 for every other key,
+   there in a `### Decision:` section under Decision Outcome. Give the decision and its reason, a revisit trigger under
+   When to revisit, and the update note and date that `docs/templates/adr.md` asks for.
 3. Before each commit, read `git diff -- .planning/config.json` and reset to its committed value every key that a GSD
    run wrote at runtime, for example `workflow._auto_chain_active` set to `true` by a run with `--auto`, as ADR-0004
    decides for such keys.
