@@ -30,7 +30,7 @@ assert_eq "link-cycles: the same failing fixture gives the same report" \
   "$(sed -n '/^cycle of/,/^link-cycles:/p' <<<"$OUT")" \
   "$FIRST_REPORT"
 assert_eq "link-cycles: the report holds only printable ASCII" \
-  "$(LC_ALL=C grep -c '[^[:print:][:space:]]' <<<"$OUT")" "0"
+  "$(env LC_ALL=C grep -c '[^[:print:][:space:]]' <<<"$OUT")" "0"
 
 D=$TMP/lc-forms
 make_env "$D"

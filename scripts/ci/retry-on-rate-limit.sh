@@ -66,7 +66,7 @@ fi
 # The C locale applies to this grep alone, so the match is byte-wise whatever the caller's locale. Exporting it would
 # put both runs of the command, Gradle included, into the C locale (console and file-name encodings, the default
 # Locale), unlike a local run.
-if ! LC_ALL=C grep -aqF -- "$RATE_LIMIT_MESSAGE" "$log"; then
+if ! env LC_ALL=C grep -aqF -- "$RATE_LIMIT_MESSAGE" "$log"; then
   exit "$status"
 fi
 

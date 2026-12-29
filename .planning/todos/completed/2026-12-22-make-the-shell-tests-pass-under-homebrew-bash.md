@@ -6,6 +6,8 @@ severity: minor
 files:
   - scripts/test-lint.sh
   - scripts/lint.sh
+completed: 2026-12-29
+status: completed
 ---
 
 ## Problem
@@ -23,3 +25,17 @@ Done when the cause is found (which case or which bash 5.3 feature crashes, and 
 that relies on undefined behaviour), and the scripts and their tests pass under both macOS `/bin/bash` 3.2 and Homebrew
 bash 5.x, or the scripts pin the interpreter they need, with a test that runs the shell tests under the other bash. A
 bash defect gets an upstream record under ADR-0013.
+
+## Outcome
+
+Closed in quick task 261229-ass on 2026-12-29.
+
+- The cause is a defect of `libintl`, neither of bash nor of the scripts (UP-0038). When a subshell of Homebrew bash goes
+  back to the default locale, for example after `LC_ALL=C command` with no locale set, `libintl` calls CoreFoundation in
+  the forked child, which sometimes crashes.
+- The two failures of 2026-12-22 had already ended with pull request #266 (quick task 261222-n01), which gave each check
+  a process of its own. The hazard stayed in the scripts.
+- Ten places in seven scripts now set the locale through `env`.
+- The `shellcheck` step now runs `scripts/lint/locale-assignments.sh`, which fails when a form that crashes comes back.
+- The step `shell-tests-and-isolation` passed without a locale variable with either bash first on `PATH`: bash 3.2.57 and
+  bash 5.3.20 each gave 30 test files, 2558 passed, 0 failed.
