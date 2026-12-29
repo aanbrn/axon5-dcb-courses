@@ -243,7 +243,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 **Axoniq commercial components:**
 - Risk: Axon Server and `io.axoniq.framework` (`axoniq-spring-boot-starter`, `axon-server-connector`, `axoniq-testcontainer`) are under Axoniq licence terms (ADR-0005, `governance/dependency-licences.json`).
 - Impact: The licence model limits use beyond development, CI and demos. A change in the terms could break the quick start.
-- Migration plan: Revisit ADR-0005 when Axoniq changes the unregistered window or the licence model.
+- Migration plan: Revisit ADR-0005 when Axoniq changes the licence model (its More Information names the triggers).
 
 **Axon Framework paired with Spring Boot (catalog keys `axon` and `spring-boot`):**
 - Risk: Axon builds against an older Spring Boot line than the catalog's and covers the newer lines only in its compatibility matrix, and one Boot release broke Axon handler registration (`.planning/research/STACK.md`).

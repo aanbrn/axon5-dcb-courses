@@ -40,7 +40,7 @@
    (`axoniq.update-checker.disabled`); it phones home by default.
 5. **Licence**: ADR-0005 owns what a server without a licence does, with and without a connection to Axoniq, and the
    delivery of a Platform token.
-6. Tests use `AxonServerContainer("…:2026.1.8-nonroot").withDevMode(true).withDcbContext(true)` (it POSTs
+6. Tests use `AxonServerContainer(<pinned image>).withDevMode(true).withDcbContext(true)` (it POSTs
    `/v2/cluster/init?dcb=true` with a cross-process lock).
 
 ## What to Avoid

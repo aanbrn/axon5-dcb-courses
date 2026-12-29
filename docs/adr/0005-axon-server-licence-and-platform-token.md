@@ -93,8 +93,8 @@ The facts behind the decision, on Axon Server 2026.2.0:
 - Good, because no credential is ever tracked, interpolated into a committed file or passed through a second file.
 - Bad, because every server without a token contacts Axoniq when it starts and then every hour, in CI and on a
   contributor's machine. The quick start says so.
-- Bad, because a server that stays offline stops itself. The quick start names the remedies: restart the container for a
-  new window, or set the token.
+- Bad, because a server that stays offline stops itself. The quick start names the remedy: restart the container for a
+  new window.
 - Bad, because Axoniq sets the terms and changed them in 2026.1.9 and again in 2026.2.0, so an update of the image can
   change what a contributor without a token meets.
 
