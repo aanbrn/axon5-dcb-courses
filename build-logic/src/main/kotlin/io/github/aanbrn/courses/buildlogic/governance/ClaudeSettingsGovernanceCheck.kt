@@ -79,7 +79,7 @@ abstract class ClaudeSettingsGovernanceCheck @Inject constructor(private val exe
     /** Compares the ask rules and hooks of [claudeSettings] with the paths listed in [governedPaths]. */
     @TaskAction
     fun check() {
-        val governed = ask("governed_globs", listOf(governedPaths.get().asFile.path))
+        val governed = callLibrary("governed_globs", listOf(governedPaths.get().asFile.path))
         val problems =
             if (governed.given) {
                 problems(governed.output)
@@ -114,7 +114,7 @@ abstract class ClaudeSettingsGovernanceCheck @Inject constructor(private val exe
     private fun problems(governed: List<String>): List<String> {
         val file = claudeSettings.get().asFile
         val settings = parse(file)
-        val governs = { path: String -> ask("first_governed_glob", listOf(path) + governed).given }
+        val governs = { path: String -> callLibrary("first_governed_glob", listOf(path) + governed).given }
         return (askProblems(governed, settings) + GovernanceHooks.problems(settings, governs, projectDirectory(file)))
             .sorted()
     }
@@ -126,7 +126,7 @@ abstract class ClaudeSettingsGovernanceCheck @Inject constructor(private val exe
     }
 
     /** Calls [function] of [governedPathsLibrary] with [arguments]. */
-    private fun ask(function: String, arguments: List<String>): Answer {
+    private fun callLibrary(function: String, arguments: List<String>): Answer {
         val program = bash.orNull ?: throw GradleException(NO_BASH)
         val output = ByteArrayOutputStream()
         val errors = ByteArrayOutputStream()
