@@ -1,7 +1,7 @@
 root = true
 
-# Defaults for every file. Type-specific sections below override them, so this section stays first. Only the line width
-# is the same everywhere: Spotless writes it here for IDEs, from `maxLineWidth` in
+# Defaults for every file. Type-specific sections below override them, so this section stays first. The line width
+# cannot be overridden: Spotless writes it here for IDEs, from `maxLineWidth` in
 # `build-logic/src/main/kotlin/courses.formatting.gradle.kts`, and removes it from every other section.
 [*]
 max_line_length = 120
