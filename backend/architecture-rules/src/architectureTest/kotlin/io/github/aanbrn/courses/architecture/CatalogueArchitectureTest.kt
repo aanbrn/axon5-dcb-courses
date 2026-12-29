@@ -9,6 +9,7 @@ import io.github.aanbrn.courses.architecture.catalogue.RuleCatalogue
 import io.github.aanbrn.courses.architecture.catalogue.generatedPages
 import io.github.aanbrn.courses.coderules.ArchitectureScopes
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldNotBeEmpty
@@ -33,12 +34,14 @@ import org.junit.jupiter.api.io.TempDir
  * - Every code of the catalogue is referenced by at least one test, so a rule is never documented without a proof
  *   (T-03-41).
  * - The committed page `docs/catalogues/rejection-codes.md` equals the text that `./gradlew generateCatalogues`
- *   produces now, so the page is regenerated whenever a code, its rule or its tests change.
+ *   produces now, so the page is regenerated whenever a code, its rule or its tests change. The generator fails when
+ *   the KDoc of `RejectionCode` does not say how stable a code is.
  *
  * - The committed page `docs/catalogues/business-rules.md` equals the text that the generator produces now and lists
  *   each requirement with the tests tagged with it. The generator fails on a tag that names no requirement of
  *   `.planning/REQUIREMENTS.md` and on a catalogue without any tagged test.
- * - A requirement ID in a tag matches `^[A-Z]+-[0-9]{2}$` exactly and exists in `REQUIREMENTS.md` with the same case.
+ * - A requirement ID in a tag has the form of `Requirements.ID_FORMAT` and exists in `REQUIREMENTS.md` with the same
+ *   case.
  * - A domain requirement (COURSE, STUD, SUBS, XFER, WAIT, IDEM) that is marked complete has at least one tagged test.
  *
  * The rules read the sources of the contracts and the tests of the backend. The scope sanity checks name codes that
@@ -113,7 +116,7 @@ class CatalogueArchitectureTest {
                     """
                         .trimIndent(),
             )
-        val page = RejectionCatalogue.render(rejections, technical = emptyList())
+        val page = RejectionCatalogue.render("A code is stable.", rejections, technical = emptyList())
 
         rejections.map { it.code } shouldBe listOf("no-seat")
         rejections.single().rule shouldBe "The probe has no seat left."
@@ -375,6 +378,21 @@ class CatalogueArchitectureTest {
 
         shouldThrow<IllegalArgumentException> { RuleCatalogue.render(sections, tagged) }.message.orEmpty() shouldContain
             "subs-05"
+    }
+
+    @Test
+    fun `a rejection code class that promises nothing about its codes fails the generator`(@TempDir directory: Path) {
+        listOf("no KDoc" to "", "one paragraph" to "/** The code of a rejection. */\n").forEach { [case, kdoc] ->
+            val sources = directory.resolve(case).createDirectories()
+            sources.resolve("RejectionCode.kt").writeText("package probe\n\n${kdoc}class RejectionCode")
+            val contracts = Konsist.scopeFromExternalDirectory(sources.toString())
+
+            withClue(case) {
+                shouldThrow<IllegalArgumentException> { RejectionCatalogue.stability(contracts) }
+                    .message
+                    .orEmpty() shouldContain "RejectionCode"
+            }
+        }
     }
 
     /** Reads the tagged tests of a probe test file that holds [testSource], placed in a `src/test/kotlin` directory. */
