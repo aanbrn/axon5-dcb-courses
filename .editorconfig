@@ -1,7 +1,9 @@
 root = true
 
-# Defaults for every file. Type-specific sections below override them, so this section stays first.
+# Defaults for every file. Type-specific sections below override them, so this section stays first. Spotless writes its
+# first line for IDEs, from `maxLineWidth` in `build-logic/src/main/kotlin/courses.formatting.gradle.kts`.
 [*]
+max_line_length = 120
 charset = utf-8
 end_of_line = lf
 insert_final_newline = true
@@ -9,20 +11,13 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 2
 
-# Kotlin: ktfmt kotlinlang style with 4 spaces. ktfmt does not read this file: the 120-column limit
-# is set on the ktfmt step in `build-logic/src/main/kotlin/courses.formatting.gradle.kts`.
+# Kotlin: ktfmt kotlinlang style with 4 spaces.
 [*.{kt,kts}]
 indent_size = 4
-max_line_length = 120
 
 # Structured data formatted by Prettier (JSON, JSON5, YAML) or taplo (TOML), and Java properties.
 [*.{json,json5,yml,yaml,toml,properties}]
 indent_size = 2
-
-# taplo has no EditorConfig support: it takes its column limit from `column_width` in `.taplo.toml`,
-# which must equal this value.
-[*.toml]
-max_line_length = 120
 
 # Markdown: Prettier owns the layout (tabWidth 2). Continuation lines of an ordered list item align
 # to the three-column "1. " marker, so a fixed indent size cannot hold; trailing spaces can be a

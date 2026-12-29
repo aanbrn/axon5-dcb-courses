@@ -1,7 +1,4 @@
-# Prettier settings for JSON, JSON5, YAML and Markdown. The values below must equal the matching sections of
-# .editorconfig. editorconfig-checker verifies the indentation and the line endings on the formatted tree; its
-# line-length check is off (.editorconfig-checker.json), so nothing verifies the width.
-printWidth: 120
+# Prettier settings for JSON, JSON5, YAML and Markdown.
 tabWidth: 2
 useTabs: false
 endOfLine: lf

@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Runs the checks of the CI Lint job over every tracked file (ADR-0036). The Lint job runs it
-# with `--ci`; developers run `mise x -- scripts/lint.sh` before a push. Every step runs
+# Runs the checks of the CI Lint job over every tracked file (ADR-0036), or with `--staged` two of them over the staged
+# files. The Lint job runs it with `--ci`; developers run `mise x -- scripts/lint.sh` before a push. Every step runs
 # even when an earlier one failed, and the run ends with one summary. Nothing is installed or changed: the script calls
 # the tools by their bare names, as `scripts/format-staged.sh` does, and never calls mise.
 #
-# Usage: lint.sh [--ci] [--list] [--print-tools] [--help] [--skip step]... [step...]
+# Usage: lint.sh [--ci] [--staged] [--list] [--print-tools] [--help] [--skip step]... [step...]
 #   --ci           the Lint job's mode: no step is ever skipped by a fallback, and a missing GitHub token fails the
 #                  zizmor step
+#   --staged       check the staged files instead of every tracked file; only the steps typos and vale take it, and the
+#                  pre-commit hook runs them with it
 #   --skip step    run every step except this one (repeatable; not combined with step arguments). The second workflow
 #                  step of the Lint job uses it to leave zizmor out (ADR-0036). The excluded step is named in the
 #                  output and in the summary, also under --ci.
@@ -44,6 +46,7 @@ readonly MISE_TOOLS=(aqua:rhysd/actionlint zizmor shellcheck editorconfig-checke
   aqua:BurntSushi/ripgrep jq)
 
 CI_MODE=false
+STAGED=false
 SELECTED=()
 EXCLUDED=()
 TOKEN=''
@@ -176,15 +179,25 @@ step_reuse() {
   reuse lint
 }
 
+# files_to_check [pathspec]...: the tracked files, or with --staged the staged ones without the deleted, that match a
+# pathspec (without one, all of them), separated by NUL.
+files_to_check() {
+  if $STAGED; then
+    git diff --cached --name-only --diff-filter=d -z -- "$@"
+  else
+    git ls-files -z -- "$@"
+  fi
+}
+
 # typos reads only _typos.toml and applies its exclusions to the files git lists. Vale reads only .vale.ini, whose
 # section header selects the human-facing documents among the Markdown files; the Google style is vendored, so nothing
 # is downloaded at lint time (ADR-0019).
 step_typos() {
-  git ls-files -z | xargs -0 -r typos --isolated --config _typos.toml --force-exclude
+  files_to_check | xargs -0 -r typos --isolated --config _typos.toml --force-exclude
 }
 
 step_vale() {
-  git ls-files -z -- '*.md' | xargs -0 -r vale --no-global --config .vale.ini
+  files_to_check '*.md' | xargs -0 -r vale --no-global --config .vale.ini
 }
 
 step_latin_script() {
@@ -352,6 +365,7 @@ main() {
     shift
     case $arg in
     --ci) CI_MODE=true ;;
+    --staged) STAGED=true ;;
     --list) list=true ;;
     --print-tools) print_tools=true ;;
     --skip)
@@ -398,6 +412,11 @@ main() {
       if is_selected "$id"; then ordered+=("$id"); fi
     done
     SELECTED=("${ordered[@]}")
+  fi
+  if $STAGED; then
+    for id in "${SELECTED[@]}"; do
+      if [[ $id != typos && $id != vale ]]; then die_usage "--staged takes only the steps typos and vale, not $id"; fi
+    done
   fi
 
   cd "$ROOT"

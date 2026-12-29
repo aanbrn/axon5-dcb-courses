@@ -15,6 +15,8 @@ files:
   - .vale.ini:11
   - scripts/format-staged.sh:9
   - build-logic/src/main/kotlin/courses.formatting.gradle.kts:163-177
+completed: 2026-12-29
+status: completed
 ---
 
 ## Problem
@@ -33,3 +35,13 @@ Spotless does not target, or derive it from the targets.
 
 Verification: a staged Markdown file with a typo and one with a Vale error still fail the hook; `mise x --
 scripts/lint.sh`. `_typos.toml` and `.vale.ini` are governed: the label. Size S.
+
+## Outcome
+
+Closed in quick task 261229-kne on 2026-12-29.
+
+- The hook runs `scripts/lint.sh --staged typos vale`. The new flag limits these two steps to the staged files, so the
+  commands stand once.
+- `_typos.toml` and `.vale.ini` describe neither the commands nor the governed list.
+- The format job has no glob. Spotless ignores a staged file that it does not target.
+- The hook takes 3.3 s on one staged Markdown file, as before.

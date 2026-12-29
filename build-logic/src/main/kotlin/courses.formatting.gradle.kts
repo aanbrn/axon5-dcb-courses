@@ -102,9 +102,9 @@ val verifyShfmt = registerBinaryCheck("shfmt", shfmtPath)
 // `.planning` belong to GSD and stay outside the formatting contract.
 val claudeSettings: FileTree = layout.projectDirectory.asFileTree.matching { include(".claude/settings.json") }
 
-// The one line-width limit of every formatter. The same value is `max_line_length` in
-// `.editorconfig`, `printWidth` in `.prettierrc.yaml` and `column_width` in `.taplo.toml`. detekt
-// `MaxLineLength` (140) is only a backstop for lines that no formatter can break.
+// The one line-width limit of every formatter. ktfmt, Prettier and taplo get it as an option, which wins over the
+// configuration file of the tool. `.editorconfig` holds a copy for IDEs, which the `editorConfig` format checks. detekt
+// `MaxLineLength` is only a backstop for lines that no formatter can break.
 val maxLineWidth = 120
 
 spotless {
@@ -125,7 +125,10 @@ spotless {
             sources("**/*.json", "**/*.json5", "**/*.yml", "**/*.yaml", "**/*.md"),
             claudeSettings,
         )
-        val prettier = prettier(mapOf("prettier" to libs.versions.prettier.get())).configFile(".prettierrc.yaml")
+        val prettier =
+            prettier(mapOf("prettier" to libs.versions.prettier.get()))
+                .config(mapOf("printWidth" to maxLineWidth))
+                .configFile(".prettierrc.yaml")
         // Only the node is set: Spotless takes npm from the same directory when it is there, and
         // starts it with that directory first on `PATH`, so npm and Prettier's server run this
         // node.
@@ -139,7 +142,7 @@ spotless {
         nativeCmd(
             "taplo",
             taploPath.get().ifEmpty { taploConfig.asFile.absolutePath },
-            listOf("fmt", "--config", taploConfig.asFile.absolutePath, "-"),
+            listOf("fmt", "--config", taploConfig.asFile.absolutePath, "--option", "column_width=$maxLineWidth", "-"),
         )
     }
     shell {
@@ -158,6 +161,17 @@ spotless {
             // REUSE-IgnoreEnd
             .skipLinesMatching("^#!.+?$")
     }
+    // `.editorconfig` gets the checks of a plain-text file and the line width. The last two steps remove every
+    // `max_line_length`, whatever its section, spelling and value, and write one below `[*]`. So a missing, a wrong or
+    // a second entry fails the check, and apply restores the one that belongs there.
+    format("editorConfig") {
+        target(sources(".editorconfig"))
+        trimTrailingWhitespace()
+        endWithNewline()
+        leadingTabsToSpaces(2)
+        replaceRegex("removeLineWidths", """(?im)^\h*max_line_length\b.*\n""", "")
+        replaceRegex("writeLineWidth", "(?m)^\\[\\*]$", "[*]\nmax_line_length = $maxLineWidth")
+    }
     // Plain-text files that have no type-specific formatter get whitespace and final-newline checks only; REUSE covers
     // their licence.
     format("misc") {
@@ -166,7 +180,6 @@ spotless {
                     "**/*.properties",
                     "**/*.scenarios",
                     "**/*.txt",
-                    ".editorconfig",
                     ".gitattributes",
                     ".gitignore",
                     ".nvmrc",
