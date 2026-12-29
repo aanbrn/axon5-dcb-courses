@@ -8,6 +8,8 @@ files:
   - docs/adr/0018-qodana-profile-and-axon-framework-plugin.md:273
   - docs/adr/0018-qodana-profile-and-axon-framework-plugin.md:334
   - docs/adr/0018-qodana-profile-and-axon-framework-plugin.md:406
+completed: 2026-12-29
+status: completed
 ---
 
 ## Problem
@@ -26,3 +28,15 @@ the reference appendices of ADR-0035, ADR-0033 and ADR-0018" is related (appendi
 so that todo reviews the records that remain.
 
 Verification: `./gradlew checkAdrs`; `mise x -- scripts/lint.sh` (link-cycles, Vale, typos). Size L.
+
+## Outcome
+
+Closed in quick task 261229-kng on 2026-12-29.
+
+- The pinned Claude Code settings schema is ADR-0051.
+- The `RejectionCode` decision is ADR-0052, a record of its own. ADR-0022 decides which command input is valid and
+  ADR-0038 which framework annotations the contracts carry, so neither changes for the same reason.
+- The bounded image pull is ADR-0053, because it changes with Docker, the registry and the image size.
+- Gradle version freshness stays in ADR-0018, because its outcome is a deviation of the Qodana profile.
+- No decision changed. A comparison with the old text found every passage in the four records, except the 14 that the
+  plan of the quick task lists with their new wording.
