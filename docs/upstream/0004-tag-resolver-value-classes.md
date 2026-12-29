@@ -3817,7 +3817,7 @@ The section Contract says what that means for the tags.
 The first answer on `box-impl` called the method undocumented and kept it because compiled code of other libraries calls
 it too. The [reply of 2026-12-29](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5084410954) corrects the
 first point: the KEEP document on inline classes lists it, and `kotlin-reflect` looks it up by the same name. The reply
-also names `c74a511d22`, pushed on the same day.
+also reports that the resolver failed on full value classes, which `c74a511d22` of the same day fixes.
 
 Checks of `50420a8bbf`:
 
@@ -3832,7 +3832,7 @@ Checks of `50420a8bbf`:
   it holds no hash, and an event `object` with a `@JvmStatic` getter that failed even for a `String`.
 
 Checks of `c74a511d22`: Opus reviewed the patch before its first commit, and Codex reviewed `77ced6d40f`, a local
-version that differs only in a comment. The author approved the commit and the reply, and the CI passes on
+version whose files differ only in a comment. The author approved the commit and the reply, and the CI passes on
 JDK 21 and 25.
 
 The pull request waits for the reviews of `smcvb`, asked again on 2026-12-29, `schananas`, `hatzlj` and MateuszNaKodach.

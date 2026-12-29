@@ -263,7 +263,8 @@ payloads. None of them found a tagged member of that kind in a core test; the sc
 ## Workaround
 
 None, and none is needed: no code of this repository depends on a gray zone. The Kotlin resolver of #5387 states its
-boundary rule, and this record describes the behaviour that rule refers to.
+boundary rule. The probe matrix shows core at the commit named above, before #5392 changed it, and the classification
+says where.
 
 ## Removal criteria
 
@@ -318,8 +319,7 @@ nothing. No topic discusses which members or values the resolver tags.
 
 The static-members question was asked on 2026-12-11 in
 [comment 7609591810](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810) on #5387; as of this
-search no maintainer had answered it. This record refers to it and does not ask it again. The search runs again right
-before the post goes to the author.
+search no maintainer had answered it. This record refers to it and does not ask it again.
 
 No search for an existing report was recorded before post 5 of 2026-12-21. It answers the plan of a maintainer in the
 topic itself, which post 4 opened.
@@ -361,8 +361,8 @@ getter that `@JvmExposeBoxed` adds, which is why the question comes first. A wri
 the Kotlin resolver of #5387 written ground without narrowing core.
 
 Gray-zone questions, one per behaviour of the classification that is not intended. They are the working list for the
-post, not post text; the post is written later in plain words, may group or shorten them, and offers to document and
-test the contract that the maintainers agree on.
+post, not post text. The post groups and shortens them in plain words, and offers to document and test the contract that
+the maintainers agree on.
 
 - `field-and-getter-same-key`: is it intended that a tagged field and a tagged getter of the same name both give a tag
   under the same key?
