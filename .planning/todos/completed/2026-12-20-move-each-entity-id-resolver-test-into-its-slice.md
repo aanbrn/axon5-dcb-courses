@@ -9,6 +9,8 @@ files:
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribestudent/SubscribeStudentSlice.kt:164
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/unsubscribestudent/UnsubscribeStudentSlice.kt:106
   - backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/RuleTagArchitectureTest.kt:25
+completed: 2026-12-29
+status: completed
 ---
 
 ## Problem
@@ -31,3 +33,13 @@ the rename of the key (todo "Rename SubscriptionId to SubscriptionKey") can stil
 with the new names of the key and its resolver. Verification: `:command-service:check`, both architecture suites, the
 generated rule catalogue (`:architecture-rules:generateCatalogues`, no diff other than the intended one),
 `scripts/qodana.sh`. Size S.
+
+## Outcome
+
+Closed in quick task 261229-o5h on 2026-12-29.
+
+- The two cases of each resolver are in `CreateCourseTest`, `SubscribeStudentTest` and `UnsubscribeStudentTest`. Their
+  shared helper is `ResolvePayload.kt` in the root `command.slice` test package, and `EntityIdResolversTest` is gone.
+- The tag rule of `RuleTagArchitectureTest` failed for the six cases until they carried their requirement tags.
+- The business rules catalogue gained seven entries: two under COURSE-01, one under COURSE-02, two under SUBS-01 and two
+  under SUBS-06.
