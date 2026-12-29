@@ -183,8 +183,8 @@ Each concerns one case (step 4 of the skill). Ask for a rule if you want one.
 
 ### Outside this task
 
-- The work plan has no unit and no row for #5338 (UP-0001), and none for the workaround of UP-0002, whose fix comes
-  with 5.5.0 like those of unit G1.
+- The work plan had no row for #5338 (UP-0001) and none for the workaround of UP-0002, whose fix comes with 5.5.0 like
+  those of unit G1. The orchestrator added both after the execution.
 - `.planning/STATE.md` still describes the plan of 2026-11-24 for #5326 and #5328, with an opt-in decorator definition
   and the milestone 5.7.0.
 

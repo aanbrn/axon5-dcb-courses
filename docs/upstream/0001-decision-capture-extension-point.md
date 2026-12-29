@@ -138,8 +138,11 @@ decorator wraps.
   - until `b90adfe83a` a user registered the decorator too, and a `LoggingAppendObserver` got the outcomes when no
     observer was registered. `smcvb` asked on 2026-12-28 for the registration of the observer alone.
   - `widens the contract`: `823551291b` added the public class `MultiAppendObserver`, which passes each observation on
-    to several observers, and `b90adfe83a` the public constant `DecoratorOrder.MONITORING` for the position of the
-    decorator, which `smcvb` asked for in the same review.
+    to several observers. The author approved it on 2026-12-28, with the push of that commit.
+  - `widens the contract`: `b90adfe83a` added the public constant `DecoratorOrder.MONITORING` for the position of the
+    decorator, which `smcvb` asked for in the same review. The author approved it on 2026-12-29, with the push.
+  - `823551291b` removed the public constant `DECORATION_ORDER` of the decorator, by the author's decision of
+    2026-12-28. Core deprecates such constants in favour of `DecoratorOrder`.
 - Open questions to the maintainers: the three questions of the pull request body, on the log level, a transaction that
   is neither committed nor rolled back, and an `Error` of the observer.
 
@@ -185,6 +188,9 @@ each of them; after a run the binary had replaced itself with 0.9.9 without `cod
 - Run 7, 2026-12-25: head `14ce2bad2a`, CLI 1.0.0 (the pin, checked before the run; the binary replaced itself during
   the run and the pin was restored), base upstream `main` at `8f1497e83b`, `--fresh`: no new findings. The CLI still
   lists the finding of run 5, which the new WARNING of the guide covers.
+- Three more runs on 2026-12-25 with the same CLI version and base, on the versions that led to `4cb5d3e673` and
+  `acfdfb5bac`: two without new findings, and on `acfdfb5bac` 1 minor finding, inside the contract: a caller that
+  cancels the future of `afterCommit()` loses the observation. It was declined then and fixed after run 9.
 - Runs 8 to 18, 2026-12-28: CLI 1.0.0, base `9f1a6fd38f0707da2f7b0e40e75ead02a391a35a`, mode OSS, as the CLI printed, on
   eleven local versions. Only the last one was pushed. The first versions had a Spring Boot auto-configuration that
   combined several observer beans. It was dropped before the push, so the findings on it are outside the contract.

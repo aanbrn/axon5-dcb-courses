@@ -91,6 +91,11 @@ An Axon Framework release in which `ConflictDiagnosingEventStorageEngine`, or it
 rejection in the cause chain, so that a rejected append on Axon Server carries its conflicting event. The release notes
 or the changed `diagnose` method show it.
 
+On 2026-12-24 the contributor `darkalph74` offered to fix the issue
+([comment](https://github.com/AxonIQ/AxonFramework/issues/5327#issuecomment-8038505111)). On 2026-12-25 the author
+replied that they are not working on it and do not mind if someone else picks it up
+([comment](https://github.com/AxonIQ/AxonFramework/issues/5327#issuecomment-8052827945)).
+
 The fix is merged for Axon Framework 5.5.0 (milestone due 2027-01-14). A contributor's pull request,
 [AxonIQ/AxonFramework#5423](https://github.com/AxonIQ/AxonFramework/pull/5423), searches the cause chain for the
 rejection. `smcvb` merged it on 2026-12-28 as `fb7b7bbfef2ce7c08d8451f8dc8c54e09e091427`, and #5327 was closed as

@@ -413,7 +413,8 @@ commit that introduced the code.
   a property whose name repeats the text of the hash. Fixed in `50420a8bbf`, with a test.
 - Run 27, 2026-12-28: the same CLI, base and mode, head `50420a8bbf`. No verified finding and one unverified one, inside
   the contract: the `@JvmStatic` getter in an `object`. It is true and stays, as a rejection that the section Contract
-  names.
+  names. The author accepted it on 2026-12-29, with the approval of the push. No text of the pull request names the
+  case.
 
 ## Upstream issue draft
 

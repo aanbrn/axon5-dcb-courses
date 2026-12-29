@@ -28,10 +28,11 @@ default key and the explicit key, the stripped `get` prefix of a getter, repeate
 `Iterable` and `Map` values and `null` values. Whatever else JVM reflection returns for a payload type is tagged as
 well, without a written promise.
 
-This matters now because a second resolver has to state what it repeats. The opt-in Kotlin resolver of
-AxonIQ/AxonFramework#5387 (see [UP-0004](0004-tag-resolver-value-classes.md)) has the boundary rule that it supports
-nothing beyond `AnnotationBasedTagResolver`, and that rule has no written ground. Gray zones surface one at a time as
-side effects of reviews: the static members that core reads (the question of
+This mattered on 2026-12-11 because a second resolver had to state what it repeats. The opt-in Kotlin resolver of
+AxonIQ/AxonFramework#5387 had the boundary rule that it supports nothing beyond `AnnotationBasedTagResolver`, and that
+rule had no written ground. The rule of today is in the section Contract of
+[UP-0004](0004-tag-resolver-value-classes.md). Gray zones surface one at a time as side effects of reviews: the static
+members that core reads (the question of
 [comment 7609591810](https://github.com/AxonIQ/AxonFramework/pull/5387#issuecomment-7609591810)), the boxed getter that
 `@JvmExposeBoxed` adds to a value class property, and the record component of
 [UP-0020](0020-record-component-tag-resolved-twice.md).
@@ -44,10 +45,10 @@ the code of upstream `main` at the commit named below, whose root `pom.xml` has 
 
 The probe ran on 2026-12-11 against `a43b1e85c1fc4683f4e9bf6423160c5e3d231847`, the merge base of upstream `main`
 (`0640e63a643778973e00108e7d91ba65c35de070` at the last fetch of the local clone, 2026-12-10) with the branch of
-AxonIQ/AxonFramework#5387 (`8619ea95a4d31f8050b4f95d6c32d281b8a5bc23`). The boundary rule of #5387 refers to core at
-this base, and #5387 changes no core file. `git diff --quiet` between the merge base and that `main` exited 0 for
-`AnnotationBasedTagResolver.java`, `EventTag.java`, `EventTags.java` and `ReflectionUtils.java` (and for
-`AnnotationUtils.java`), so the observations also describe `main` as fetched.
+AxonIQ/AxonFramework#5387 (`8619ea95a4d31f8050b4f95d6c32d281b8a5bc23`). The boundary rule that #5387 had then refers to
+core at this base, and at that commit #5387 changed no core file. `git diff --quiet` between the merge base and that
+`main` exited 0 for `AnnotationBasedTagResolver.java`, `EventTag.java`, `EventTags.java` and `ReflectionUtils.java` (and
+for `AnnotationUtils.java`), so the observations also describe `main` as fetched.
 
 The harness is a JUnit 5 test class `SlzProbeTest` in `extensions/kotlin/kotlin/src/test/kotlin`, with the Java
 payloads in `extensions/kotlin/kotlin/src/test/java`, so that Java and Kotlin payloads compile in one build of a

@@ -482,7 +482,8 @@ PR 231 skipped 4.2.0, and Renovate PR 307 took Spring Boot 4.2.1 together with t
 
 **G1. Quick: Remove the workarounds of UP-0018, UP-0021 and UP-0026** — `retry/`, `CommandServiceConfigurationEnhancer.kt`,
 the three UP records, ADR-0024 amendment (author approval checkpoint if Axon's retry chain returns). Waits for Axon
-Framework 5.5.0 (see Waits).
+Framework 5.5.0 (see Waits). The workaround of UP-0002 in `capture/` waits for the same release and goes in the same
+pull request as a second quick task.
 Size L. Qodana. ~0.9M.
 
 **G2. Quick (3 todos, retry package):** "Move ConflictRetryExecutor into the command.retry package", "Rename
@@ -600,7 +601,7 @@ issues #5432 to #5436 and the pull request
   `independent-reviews`, a local CodeRabbit review of the pull request, and the author's approval before each
   publication.
 - Files: a fork of AxonIQ/AxonFramework outside the repository, UP-0032 and any record that `upstream-contribution` asks
-  for. Depends on: #5392 merged (Waits). Size L. No label. ~1.5M.
+  for. Depends on: #5392, merged on 2026-12-28. Size L. No label. ~1.5M.
 
 **U2. Quick: Move #5387 to the protected hook in core** — done on 2026-12-29: `50420a8bbf` of
 [AxonIQ/AxonFramework#5387](https://github.com/AxonIQ/AxonFramework/pull/5387) with the answers to the review of
@@ -773,7 +774,7 @@ skill of a project before every new pull request to it
 | Todo or item | Condition that brings it back |
 | --- | --- |
 | G1 Remove the workarounds of UP-0018, UP-0021 and UP-0026, then G2 and the conflict test item of G3 | Axon Framework 5.5.0 is released (the milestone "Release 5.5.0" is due on 2027-01-14) and Renovate proposes it |
-| Remove the workaround of UP-0002, a unit of its own beside G1 | The same release: AxonIQ/AxonFramework#5423 is merged and in the milestone Release 5.5.0, by the Removal criteria of UP-0002 |
+| The workaround of UP-0002, removed next to G1 | The same release: AxonIQ/AxonFramework#5423 is merged and in the milestone Release 5.5.0, by the Removal criteria of UP-0002 |
 | #5338, the append observer of UP-0001 | Reworked and pushed on 2026-12-29, in the milestone Release 5.5.0 (UP-0001): the maintainers' review of #5338 |
 | U1 Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones | Published on 2026-12-28 as AxonIQ/AxonFramework#5437 and the issues #5432 to #5436 (UP-0032): the maintainers' review of #5437 and their answers to the issues |
 | U2 Move #5387 to the protected hook in core | Pushed on 2026-12-29 and in the milestone Release 5.6.0 (UP-0004): the maintainers' review of #5387 |
