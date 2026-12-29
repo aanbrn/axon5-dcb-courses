@@ -31,7 +31,7 @@ task or `spotlessCheck` is no evidence that a module passes its gates.
   `mise x -- ./gradlew build --console=plain`. Those files are the convention plugins in
   `build-logic/src/main/kotlin/**`, `platform/**`, `gradle/libs.versions.toml`, `config/detekt/**`, the root
   `build.gradle.kts`, `settings.gradle.kts` and `gradle.properties`. Use the same build when you doubt the reach of a
-  change. Like the gate since 2026-12-02 (ADR-0004), the build runs the TestKit suite through `:build-logic:check`,
+  change. Like the gate since 2026-12-02 (ADR-0054), the build runs the TestKit suite through `:build-logic:check`,
   whose `functionalTestLanes` runs it in four lanes: the suite executes, about three to four minutes, when one of its
   inputs changed, and is up to date or comes from the build cache otherwise. The build needs Docker, because `:command-service:check`
   runs inside it.
