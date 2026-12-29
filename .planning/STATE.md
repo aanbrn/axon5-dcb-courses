@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-29T16:06:33.000Z"
+last_updated: "2026-12-29T16:38:21.000Z"
 last_activity: 2026-12-29
-last_activity_desc: "Completed quick task 261229-sju: Check the vendored settings schema in a lint step"
-state_head: a2832731aed8d8c100eee709e803a19073c58b79
+last_activity_desc: "Completed quick task 261229-t45: Move to Axon Server 2026.2.0"
+state_head: d7dca383893a4a3632fe96bb5f032c07b52e87ac
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-29 - Completed quick task 261229-sju: Check the vendored settings schema in a lint step
+Last activity: 2026-12-29 - Completed quick task 261229-t45: Move to Axon Server 2026.2.0
 
 Progress: [██░░░░░░░░] 23%
 
@@ -641,6 +641,7 @@ Recent decisions affecting current work:
 | 424 | Agents run Qodana in turn on its default work directory, which keeps the downloaded dependencies | 2026-12-29 | ab45e7d3 | — |
 | 261229-smw | ADR-0056 owns the Axon workarounds for event tags and entities in Kotlin; ADR-0007 keeps the entity IDs, the tag keys and their serialization | 2026-12-29 | 9d2af8d7 | [261229-smw-split-the-tag-and-entity-workarounds-out](./quick/261229-smw-split-the-tag-and-entity-workarounds-out/) |
 | 261229-sju | Check the vendored Claude Code settings schema against its pin in a lint step, let the Qodana launcher run that check, and divide the launcher into functions | 2026-12-29 | a2832731 | [261229-sju-move-the-settings-schema-pin-check-out-o](./quick/261229-sju-move-the-settings-schema-pin-check-out-o/) |
+| 261229-t45 | Move to Axon Server 2026.2.0 and bring the licence texts, the doctor check and the records UP-0006 and UP-0013 to it | 2026-12-29 | d7dca383 | [261229-t45-move-to-axon-server-2026-2-0-and-bring-t](./quick/261229-t45-move-to-axon-server-2026-2-0-and-bring-t/) |
 
 ## Deferred Items
 
