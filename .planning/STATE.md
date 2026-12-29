@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-29T16:06:33.000Z"
+last_updated: "2026-12-29T16:33:03.394Z"
 last_activity: 2026-12-29
 last_activity_desc: "Completed quick task 261229-sju: Check the vendored settings schema in a lint step"
-state_head: a2832731aed8d8c100eee709e803a19073c58b79
+state_head: 30015c9aa0e0ba99ab496cca85c3ee41086b366f
 progress:
   total_phases: 13
   completed_phases: 3
@@ -642,6 +642,7 @@ Recent decisions affecting current work:
 | 424 | Agents run Qodana in turn on its default work directory, which keeps the downloaded dependencies | 2026-12-29 | ab45e7d3 | — |
 | 261229-smw | ADR-0056 owns the Axon workarounds for event tags and entities in Kotlin; ADR-0007 keeps the entity IDs, the tag keys and their serialization | 2026-12-29 | 9d2af8d7 | [261229-smw-split-the-tag-and-entity-workarounds-out](./quick/261229-smw-split-the-tag-and-entity-workarounds-out/) |
 | 261229-sju | Check the vendored Claude Code settings schema against its pin in a lint step, let the Qodana launcher run that check, and divide the launcher into functions | 2026-12-29 | a2832731 | [261229-sju-move-the-settings-schema-pin-check-out-o](./quick/261229-sju-move-the-settings-schema-pin-check-out-o/) |
+| 427 | Read the release notes of Axon Server before its image is updated (update-dependencies) | 2026-12-29 | 30015c9a | — |
 
 ## Deferred Items
 
