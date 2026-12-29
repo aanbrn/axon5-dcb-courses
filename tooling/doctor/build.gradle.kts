@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 plugins {
-    // The module has no tests yet. It takes this convention for `checkTestFixtures`, which every module gets from it.
+    // No tests yet. The module takes this convention for `checkTestFixtures`, which every Kotlin module gets from it.
     id("courses.test-suites")
 }
 

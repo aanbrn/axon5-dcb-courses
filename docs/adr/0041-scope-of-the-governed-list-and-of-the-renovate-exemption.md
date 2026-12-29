@@ -59,9 +59,9 @@ Three rules follow, one for each option:
   module, so an unlabelled edit to one of them could switch a build-job gate off while CI stays green.
   `courses.kotlin-jvm` sets `allWarningsAsErrors` and Dokka's `failOnWarning` and applies the next two. `courses.detekt`
   applies detekt with the governed rule set and wires `checkStaleSuppressions`. `courses.licences` wires
-  `checkDependencyLicences`. `courses.test-suites` wires the test suites and `checkTestFixtures`. A plugin that only adds a test suite,
-  `courses.architecture-tests`, and every module's own build script stay outside, because under isolated projects they
-  cannot reach the root project's governance tasks.
+  `checkDependencyLicences`. `courses.test-suites` wires the test suites and `checkTestFixtures`. A plugin that only
+  adds a test suite, `courses.architecture-tests`, and every module's own build script stay outside, because under
+  isolated projects they cannot reach the root project's governance tasks.
 - **A pin that `never_exempt_reason` names never takes the exemption.** The function sits in
   `scripts/governance/check-pr.sh` and prints the reason of each pin it names, and a path it names needs the label
   whatever its diff, so its bump waits for a human merge. `governance/gsd-version` is one of them because the pin
@@ -83,8 +83,8 @@ Three rules follow, one for each option:
 
 ### Confirmation
 
-`scripts/governance/test-check-pr.sh` pins these rules. The `shell-tests-and-isolation` step of `scripts/lint.sh` runs it
-in the Lint job and locally. Its boundary cases pin governed and ungoverned paths: nested configuration files and the
+`scripts/governance/test-check-pr.sh` pins these rules. The `shell-tests-and-isolation` step of `scripts/lint.sh` runs
+it in the Lint job and locally. Its boundary cases pin governed and ungoverned paths: nested configuration files and the
 module convention plugins that wire a gate are governed, `courses.architecture-tests` and a module build script are not.
 Its Renovate cases pin the exemption: a version-only bump passes, a human author with a version-only diff needs the
 label, and a bump of either pin is told that the pin is never exempt. The `governance-success` job runs `check-pr.sh` on
@@ -102,8 +102,8 @@ every pull request.
   plugin pin.
 - Updated on 2026-12-23 (quick task 261222-x36): no decision changed. The step of `scripts/lint.sh` that runs the shell
   tests is named `shell-tests-and-isolation`, for both of its jobs.
-- Updated on 2026-12-29 (quick task 261229-knc): the rule names the plugins that took over the gates of
-  `courses.kotlin-library`. By the author's
-  decision of 2026-12-20 that plugin became `courses.kotlin-jvm`, detekt with its stale-suppression check moved into
-  `courses.detekt`, and `checkTestFixtures` moved into `courses.test-suites`. That last plugin stood outside the list
-  while it wired no such gate. It is governed now, so each later edit of it asks the author and needs the label.
+- Updated on 2026-12-29 (quick task 261229-knc): the rule on module convention plugins names the plugins that took over
+  the gates of `courses.kotlin-library`. By the author's decision of 2026-12-20 that plugin became `courses.kotlin-jvm`,
+  detekt with its stale-suppression check moved into `courses.detekt`, and `checkTestFixtures` moved into
+  `courses.test-suites`. That last plugin stood outside the list while it wired no such gate. It is governed now, so
+  each later edit of it asks the author and needs the label.

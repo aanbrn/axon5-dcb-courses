@@ -49,7 +49,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 **Hand-maintained functional-test lane lists:**
 - Issue: The TestKit lanes are balanced by a hard-coded list of class names, which was derived from CI runs 271 to 281.
 - Files: `build-logic/build.gradle.kts:396-458` (`functionalTestLaneClasses`, `functionalTestLaneTasks`)
-- Impact: Lane 4 runs every unlisted class, so no test is skipped. The balance still drifts silently, because every new class lands in lane 4. A renamed or deleted class leaves a dead entry: the `check(...)` at line 428 rejects only duplicates, and nothing flags a listed name that matches no class.
+- Impact: Lane 4 runs every unlisted class, so no test is skipped. The balance still drifts silently, because every new class lands in lane 4. A renamed or deleted class leaves a dead entry: the `check(...)` at line 429 rejects only duplicates, and nothing flags a listed name that matches no class.
 - Fix approach: Add a check that every listed name resolves to a compiled class in the `functionalTest` output. Rebalance when the windows in the `functional-test-results` artifact diverge (ADR-0010).
 
 **Empty `contracts-queries` module:**

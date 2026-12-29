@@ -174,11 +174,11 @@ the classpath and the language version of `detektMain` and is part of `check`. I
 repository outside the compiler-error gate. `detektMain` analyses only the `.kt` files of `src/main/kotlin`, and with
 `detektTest` and `detektFunctionalTest` it has the gate, so a compiler error there fails the build. A build script cannot
 load classes of the build it configures or apply its plugins, so `build-logic/build.gradle.kts` holds verbatim copies of
-two regions: `DetektCompilerErrorGate`, the gate class, and `DetektWiring`, the part of `courses.detekt` that
-configures detekt and puts it into `check`. `QualityGatesFunctionalTest` fails `:build-logic:check` when a copy differs from its original; the
-script is an input of the functional-test tasks, so a change of a copy alone reruns that test. How the `.kt` sources
-pass an anonymous function where a Gradle `Action` takes a lambda, and why, is in
-[ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#rules-that-repeat-compiler-warnings) and
+two regions: `DetektCompilerErrorGate`, the gate class, and `DetektWiring`, the part of `courses.detekt` that sets the
+shared rule set and puts the type-resolved tasks into `check`. `QualityGatesFunctionalTest` fails `:build-logic:check`
+when a copy differs from its original; the script is an input of the functional-test tasks, so a change of a copy alone
+reruns that test. How the `.kt` sources pass an anonymous function where a Gradle `Action` takes a lambda, and why, is
+in [ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#rules-that-repeat-compiler-warnings) and
 [UP-0016](upstream/0016-detekt-compiler-plugins.md). To list the compiler errors of the scripts, set `debug.set(true)`
 on `detektPrecompiledScripts` in `build-logic/build.gradle.kts` in a scratch copy and run
 `./gradlew :build-logic:detektPrecompiledScripts --rerun`: every listed error must sit in a `*.gradle.kts` file. The
