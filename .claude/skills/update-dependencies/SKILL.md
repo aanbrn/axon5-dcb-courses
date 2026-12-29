@@ -251,7 +251,7 @@ pin fails the same way, so a new release reaches a checkout only through the pin
 ## Vendored copies
 
 No Renovate manager tracks a vendored copy. The reasons are in ADR-0014, in its two vendored sections, for the skills,
-and in ADR-0018, in its section "Pinned Claude Code settings schema", for the settings schema. ADR-0019 vendors the
+and in ADR-0051 for the settings schema. ADR-0019 vendors the
 Google style of Vale. Each copy holds the upstream bytes at a pinned commit or release (the Kotlin backend skills add
 one marked project note), and one provenance file per copy is the only place of its pin, so a subsection below names
 that file and never a pin value. The update is therefore a hand-made pull request that the author approves. The compare
@@ -353,7 +353,7 @@ Check whenever Renovate proposes a Vale update.
 
 The pin is `config/json-schemas/claude-code-settings.properties`: `source`, the SchemaStore raw URL at a full commit,
 and `sha256` of the copy `config/json-schemas/claude-code-settings.json`. `scripts/qodana.sh` refuses a copy that
-differs from the pin before Docker starts (ADR-0018). Check when `.claude/settings.json` starts to use a Claude Code
+differs from the pin before Docker starts (ADR-0051). Check when `.claude/settings.json` starts to use a Claude Code
 field that the copy lacks, and whenever the minimum Claude Code release that `scripts/doctor.sh` enforces moves.
 
 1. Find the newest SchemaStore commit that changed `src/schemas/json/claude-code-settings.json` and is at least seven
@@ -364,4 +364,4 @@ field that the copy lacks, and whenever the minimum Claude Code release that `sc
    contents API.
 4. Replace the copy byte for byte with that download. Never re-serialise it.
 5. Edit `source` and `sha256` in the pin with the file tools, run `bash scripts/test-qodana.sh` and `scripts/qodana.sh`,
-   and ask the author to add the `governance-approved` label (ADR-0018).
+   and ask the author to add the `governance-approved` label (ADR-0051).

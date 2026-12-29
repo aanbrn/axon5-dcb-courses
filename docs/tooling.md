@@ -248,14 +248,14 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
   ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide) gives the IDE parity rule).
 - The settings schema: `JsonSchemaCompliance` validates `.claude/settings.json` against the schema that its `$schema`
   names, and that is the relative path `../config/json-schemas/claude-code-settings.json`, a byte for byte copy of the
-  SchemaStore file ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#pinned-claude-code-settings-schema)).
+  SchemaStore file ([ADR-0051](adr/0051-vendored-claude-code-settings-schema.md)).
   `config/json-schemas/claude-code-settings.properties` pins the commit and the SHA-256. Before Docker starts,
   `scripts/qodana.sh` refuses a copy that differs from the pin, a pin whose source is not a SchemaStore URL at a full
   commit, a symbolic link in place of a regular file, and any other `$schema`. `scripts/test-qodana.sh` proves each
   refusal. IntelliJ IDEA resolves a relative `$schema` against the file, so the IDE needs no configuration.
-- Updating the settings schema: no Renovate manager tracks the copy (ADR-0018 gives the reasons). When Qodana reports a
+- Updating the settings schema: no Renovate manager tracks the copy (ADR-0051 gives the reasons). When Qodana reports a
   `JsonSchemaCompliance` problem on a field of `.claude/settings.json` that Claude Code accepts, the copy is behind, and
-  the update, never an exclusion, is the fix (ADR-0018). To update it, ask Claude Code to update the settings schema.
+  the update, never an exclusion, is the fix (ADR-0051). To update it, ask Claude Code to update the settings schema.
   The update-dependencies skill holds the steps and when to check. Claude Code shows you the upstream change, and you
   approve the change in the pull request and add the `governance-approved` label.
 - Updating the image: when Renovate proposes a new year.minor, update IntelliJ IDEA in the same pull request and keep
