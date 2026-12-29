@@ -31,7 +31,7 @@ editorconfig-checker = "4.1.0"
 # official aqua packages `aqua:vale-cli/vale` and `aqua:crate-ci/typos`. Newest releases at least seven
 # days old at pinning time.
 typos = "1.53.0"
-vale = "3.32.0"
+vale = "3.33.1"
 # ripgrep decides the latin-script step of scripts/lint.sh. The Unicode tables that decide it are built into the
 # binary, so the pin fixes the verdict on every machine. Explicit aqua backend, like actionlint and taplo. Newest
 # release at least seven days old at pinning time.
