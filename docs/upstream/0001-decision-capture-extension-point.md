@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5326"]
 reported: "2026-11-23"
-updated: "2026-12-26"
+updated: "2026-12-29"
 ---
 
 # UP-0001: No public extension point to observe the conditional append of a decision
@@ -107,40 +107,52 @@ The search ran on 2026-12-09, before the rework of #5338, with GET requests and 
 ones that touch `eventsourcing/eventstore/`, an `EventStorageEngine` or `infrastructure.adoc` are #5384 (non-blocking
 `ContinuousMessageStream`), #5381 (Jakarta Persistence 3 and 4), #5044 (FIRST and LATEST tokens) and #5305. #5305, by a
 maintainer, adds a `DecoratorOrder` holder (`DEFAULT` 0, `TRACING` `Integer.MAX_VALUE - 1000`) and deprecates the order
-constants of single classes such as `SnapshotCapableEventStorageEngine.DECORATION_ORDER`; the order 100 of #5338 sits
-between the two, and the pull request body says that #5338 switches to `DecoratorOrder` if #5305 lands first.
+constants of single classes such as `SnapshotCapableEventStorageEngine.DECORATION_ORDER`; the order 100 that #5338 had
+then sat between the two, and its body of that day said that it switches to `DecoratorOrder` if #5305 lands first.
 `gh search prs` and `gh search issues` in all states for `AppendObserver`, `AppendObservation`, "append outcome",
-`AppendEventsTransactionRejectedException`, "observe append" and "EventStorageEngine decorator" found, besides #5326
-and #5338, only merged or closed pull requests on the JPA and Axon Server engines (#3245, #4461, #4830, #5039 and a
-dependency bump, #5187), closed issues on append conflicts of those engines (#4123, #4437, #4442, #4474, #4828,
-#5217) and the open issue #5327 (UP-0002), the conflict diagnosis that misses a `CompletionException`. None proposes
-an append observer. The GraphQL discussion search for `AppendObserver`, "append outcome" and
+`AppendEventsTransactionRejectedException`, "observe append" and "EventStorageEngine decorator" found, besides #5326 and
+#5338, only merged or closed pull requests on the JPA and Axon Server engines (#3245, #4461, #4830, #5039 and a
+dependency bump, #5187), closed issues on append conflicts of those engines (#4123, #4437, #4442, #4474, #4828, #5217)
+and the open issue #5327 (UP-0002), the conflict diagnosis that misses a `CompletionException`. None proposes an append
+observer. The GraphQL discussion search for `AppendObserver`, "append outcome" and
 `AppendEventsTransactionRejectedException` returned nothing. #5326 had no comment after 2026-11-24, and #5338 had no
 review and no comment, at head `865664e406`. Nothing stopped the work.
 
+The search ran again before each of the two pushes of the rework, with `gh search` over the issues and pull requests of
+AxonIQ/AxonFramework and a look at the files of the open pull requests. On 2026-12-28 at 02:52Z and at 08:58Z the
+queries were `AppendObserver`, "append observer", "append conflict metrics", `5326` and "append outcome". On 2026-12-29
+at 00:00Z they were `AppendObserver`, "EventStorageEngine decorator append", "append outcome", `DecoratorOrder` and
+"conflict metrics append". Besides #5326 and #5338, no issue or pull request is on the subject.
+
 ## Contract
 
-The contract of AxonIQ/AxonFramework#5338. Core is the `EventStorageEngine` that the decorator wraps.
+The contract of AxonIQ/AxonFramework#5338 at the published head `b90adfe83a`. Core is the `EventStorageEngine` that the
+decorator wraps.
 
-- Difference from core: with the opt-in decorator registered, the outcome of each append is reported at most once to an
-  `AppendObserver`, and to a `LoggingAppendObserver` when none is registered.
+- Difference from core: when an `AppendObserver` is registered, the outcome of each append is reported to it at most
+  once. Without one, the engine is not decorated.
 - Boundary rule: everything else behaves as the wrapped engine. Results and failures pass through unchanged, and an
   `Exception` of the observer is logged. An `Error` of the observer is not caught.
 - Rejections that the fix adds: none.
-- Changes of the contract: none.
-- Open questions to the maintainers: the four questions of the pull request body, on `@Internal`, the log level, a
-  transaction that is neither committed nor rolled back, and an `Error` of the observer.
+- Changes of the contract:
+  - until `b90adfe83a` a user registered the decorator too, and a `LoggingAppendObserver` got the outcomes when no
+    observer was registered. `smcvb` asked on 2026-12-28 for the registration of the observer alone.
+  - `widens the contract`: `823551291b` added the public class `MultiAppendObserver`, which passes each observation on
+    to several observers, and `b90adfe83a` the public constant `DecoratorOrder.MONITORING` for the position of the
+    decorator, which `smcvb` asked for in the same review.
+- Open questions to the maintainers: the three questions of the pull request body, on the log level, a transaction that
+  is neither committed nor rolled back, and an `Error` of the observer.
 
 ## Local CodeRabbit review
 
 `AxonIQ/AxonFramework` runs the CodeRabbit bot on every pull request, so ADR-0013 asks for a local review before the
-rework is pushed. Every run used the binary that `MISE_ENV=upstream mise which coderabbit` resolved, inside the
+rework is pushed. Runs 1 to 6 used the binary that `MISE_ENV=upstream mise which coderabbit` resolved, inside the
 worktree of the branch `enhancement/5326/append-observing-event-storage-engine` in the upstream clone, with
 `review --committed --base-commit 0640e63a643778973e00108e7d91ba65c35de070 --plain`, and `--fresh` on run 1; the raw
-output is kept outside the repository with the other evidence. The mode line of every run reported a public
-open-source repository with the free OSS limits. `coderabbit --version` printed 0.9.7, the pin of `mise.upstream.toml`,
-right before every run; after a run the binary had replaced itself with 0.9.9 without `coderabbit update` being run,
-and `MISE_ENV=upstream mise install --force http:coderabbit` restored 0.9.7 before the next run.
+output is kept outside the repository with the other evidence. The mode line of every run reported a public open-source
+repository with the free OSS limits. `coderabbit --version` printed 0.9.7, the pin of `mise.upstream.toml`, right before
+each of them; after a run the binary had replaced itself with 0.9.9 without `coderabbit update` being run, and
+`MISE_ENV=upstream mise install --force http:coderabbit` restored 0.9.7 before the next run.
 
 - Run 1, 2026-12-09: head `741d24c6f9`, no findings.
 - Run 2, 2026-12-09: head `3998dca835`, 1 major and 4 minor findings.
@@ -173,6 +185,29 @@ and `MISE_ENV=upstream mise install --force http:coderabbit` restored 0.9.7 befo
 - Run 7, 2026-12-25: head `14ce2bad2a`, CLI 1.0.0 (the pin, checked before the run; the binary replaced itself during
   the run and the pin was restored), base upstream `main` at `8f1497e83b`, `--fresh`: no new findings. The CLI still
   lists the finding of run 5, which the new WARNING of the guide covers.
+- Runs 8 to 18, 2026-12-28: CLI 1.0.0, base `9f1a6fd38f0707da2f7b0e40e75ead02a391a35a`, mode OSS, as the CLI printed, on
+  eleven local versions. Only the last one was pushed. The first versions had a Spring Boot auto-configuration that
+  combined several observer beans. It was dropped before the push, so the findings on it are outside the contract.
+  - Run 8, `a67a5989b0`: 1 major finding, a second `@Primary` observer stops the start of the application, and 1
+    unverified one, observers of a later auto-configuration are not combined. Both went with the auto-configuration.
+  - Run 9, `f0e154a4ab`: 1 minor finding, inside the contract: a caller that cancels the future of `afterCommit()` loses
+    the observation, as in run 2. Fixed in `823551291b`: the decorator returns a `.copy()` of the future again. 2
+    unverified ones: the one of run 8, and, inside the contract, two reports for one append when a later step fails.
+    That cannot happen, because only the first outcome is reported.
+  - Run 10, `5dc3ccaed7`: 1 major finding, an observer bean with the name of its type, and 2 unverified ones. The major
+    one and the unverified one on which of several observers are called went with the auto-configuration. The other
+    unverified one repeats run 9.
+  - Run 11, `a49498dad4`: 1 unverified finding, `Committed` can be reported inside a transaction of the caller. Run 19
+    has the answer.
+  - Runs 12 and 13, `a795868825` and `0bdc33bd65`: no new findings.
+  - Run 14, `a41b7d6ac8`: 1 unverified finding, inside the contract: an observer that throws after the commit. The
+    decorator logs the exception, and the append keeps its result.
+  - Runs 15 to 18, `267138eb43`, `c134f14056`, `9c99978cb2` and `823551291b`: no new findings.
+- Run 19, 2026-12-29: CLI 1.20261221.1, base `cb1a4df1a13322c344cf83d85ef50cc1c6feae0f`, head `b90adfe83a`, mode OSS. No
+  new findings, and an unverified one that was known, outside the contract: `Committed` can be reported before an outer
+  transaction commits. It is true, and a known defect of Axon Framework itself,
+  [AxonIQ/AxonFramework#5400](https://github.com/AxonIQ/AxonFramework/issues/5400) in the milestone Release 5.7.0. The
+  author decided on 2026-12-29 to leave the code and the body as they are and to answer with #5400 if asked.
 
 ## Upstream issue draft
 
@@ -203,14 +238,15 @@ Follow-up on 2026-11-24: the author asked where the decorator belongs and how it
 itself; a configurable callback is welcome, with a default callback that logs, and the author may propose otherwise. The
 issue is assigned to the author, and the pull request targets `main`, which is the 5.5.0 line.
 
-Pull request on 2026-11-25: the author opened [AxonIQ/AxonFramework#5338](https://github.com/AxonIQ/AxonFramework/pull/5338)
-as a draft. It adds an opt-in `AppendObservingEventStorageEngine` decorator in `org.axonframework.eventsourcing.eventstore`
-that reports each append at most once to an `AppendObserver` as an `AppendObservation`: the append condition with its
-criteria and consistency marker, the tagged events, the `ProcessingContext`, and the outcome (committed with the
-resulting marker, rejected, failed, or rolled back). A `LoggingAppendObserver` is the default. It does not observe
-`source()` or a unit of work that fails before the append phase, so after a release with the change the command service
-can replace the append half of its decorator, and the sourced-events part of a decision record needs another route.
-The pull request lists the open design questions for the maintainers. The record stays `reported` until it merges.
+Pull request on 2026-11-25: the author opened
+[AxonIQ/AxonFramework#5338](https://github.com/AxonIQ/AxonFramework/pull/5338) as a draft. It added an opt-in
+`AppendObservingEventStorageEngine` decorator in `org.axonframework.eventsourcing.eventstore` that reported each append
+at most once to an `AppendObserver` as an `AppendObservation`: the append condition with its criteria and consistency
+marker, the tagged events, the `ProcessingContext`, and the outcome (committed with the resulting marker, rejected,
+failed, or rolled back). A `LoggingAppendObserver` was the default. It does not observe `source()` or a unit of work
+that fails before the append phase, so after a release with the change the command service can replace the append half
+of its decorator, and the sourced-events part of a decision record needs another route. The pull request lists the open
+design questions for the maintainers. The record stays `reported` until it merges.
 
 Status on 2026-11-26: the maintainer assigned #5338 to the author, labelled it "Priority 4: Would" and "Type:
 Enhancement" and put it on milestone "Release 5.5.0". The author then marked the pull request ready for review the same
@@ -346,31 +382,70 @@ CodeRabbit left three comments, all answered:
   author decided to fix it, because the fix is one expression and makes the code stricter
   ([reply](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5057978883)).
 
-One finding of the local CodeRabbit runs stays declined by the author's decision: when a caller cancels the future of
-`commit()` or `afterCommit()`, the observation is lost. A `.copy()` of the future would prevent it.
+One finding of the local CodeRabbit runs, on a caller that cancels the future, was declined then and fixed on 2026-12-28
+(run 9).
 
 Checks of `42c6dfe314`: 826 tests of the module, no failure, 54 skipped; the IntelliJ formatter changes nothing; Codex
 approves; the CI of the pull request passed.
 
-The body, set after the author's approval of 2026-12-25:
+The body of that day is replaced by the one below.
 
+### Rework of AxonIQ/AxonFramework#5338 after the review of `smcvb` (2026-12-28 and 2026-12-29)
+
+Two commits followed, each with a new body:
+
+- **`823551291b`, 2026-12-28,** on the merge `d7e886cd4d` of upstream `main`. It adds the `MultiAppendObserver`, fixes
+  the finding of run 9 of the local CodeRabbit review and removes the public constant `DECORATION_ORDER`.
+- **`b90adfe83a`, 2026-12-29,** on the merge `3d95ada062` of upstream `main` at `cb1a4df1a1`. It answers the
+  [review](https://github.com/AxonIQ/AxonFramework/pull/5338#pullrequestreview-6531334197) of `smcvb` of 2026-12-28,
+  which found "nothing seriously blocking". A user now only registers an `AppendObserver`. The new
+  `AppendObserverConfigurationEnhancer`, which Axon Framework finds through the `ServiceLoader`, then decorates the
+  engine.
+
+| Comment of `smcvb`                                                                                                                                                                     | Answer                                                                                                                                                                               |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [5075726339](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5075726339): add a service-loaded `ConfigurationEnhancer`, so that a user only provides an `AppendObserver` | [Done](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5080286411). The `LoggingAppendObserver` is no fallback any more, but can be registered as the observer         |
+| [5075740462](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5075740462): add a constant `MONITORING` to `DecoratorOrder`, and why `DEFAULT + 100`                       | [Added](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5080286563) as `OUTERMOST - 2000`, outside the snapshot support and just inside tracing. The 100 had no reason |
+| [5075788967](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5075788967): no `registerDecorator` call for users, and a package-private decorator                         | [Done](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5080286752)                                                                                                     |
+| [5075871551](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5075871551): perhaps merge `ObservingAppendTransaction` and `AppendReporter`                                | [Kept separate](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5080286941), because `appendEvents` can fail before there is a transaction                             |
+| [5075899423](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5075899423): the guide steers users to the `AppendObserver` alone                                           | [Done](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5080287096)                                                                                                     |
+| [5075930794](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5075930794): move the `NOTE` to a section "Custom `AppendObserver`"                                         | [Done](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5080287277), together with the example                                                                          |
+
+The 100 came from this pull request itself, which had a plain 100 since 2026-11-25. MateuszNaKodach cited it in [the
+review of #5305](https://github.com/AxonIQ/AxonFramework/pull/5305#discussion_r4865154835) with `DEFAULT + 100` as an
+example, `smcvb` put the example into the Javadoc on 2026-12-10, and this pull request followed it on 2026-12-16.
+
+Checks of `b90adfe83a`:
+
+- The full build with the integration tests and the build of the samples pass. The tests of the module cover every new
+  line and branch. The CI passes on JDK 21 and 25.
+- The Javadoc check warns about two default constructors, as in the neighbouring classes. The build of the guide reports
+  two old Vale errors on other pages.
+- Qodana, whose run a planted probe confirmed, reports only samples, the `@param` of a record and a test helper. The
+  author accepted these findings.
+- Codex and Opus reviewed the version before the constant `MONITORING`, and the author waived a repeat. They corrected
+  the Javadoc on how the enhancer is found, a wildcard import and wordings of the body and of a reply. Two findings that
+  Codex rated high changed no code: an engine that is declared under a concrete type fails with an observer, as it does
+  with the tracing decorator, and an `Error` of the observer during a rollback, which is the third question of the body.
+
+The pull request waits for the answers to its three questions and for the reviews of `smcvb`, asked again on 2026-12-29,
+`schananas` and MateuszNaKodach. It is in the milestone Release 5.5.0 (due 2027-01-14).
+
+The published title and body, read back on 2026-12-29:
+
+Title: Report append outcomes to an AppendObserver
+
+<!-- prettier-ignore -->
 ````markdown
 Resolves #5326
 
-Suppose two students both see the last seat of a course as available, and subscribe at the same moment. Both decisions are based on the same events, so the event store accepts one append and rejects the other. If you run this application, you may want to know how often that happens. Today you would have to count the `AppendEventsTransactionRejectedException` wherever it ends up, or decorate the `EventStorageEngine` yourself.
+This PR adds an `AppendObserver`, a callback that tells you how an append to the event store ended: committed, rejected, failed or rolled back. Register one, and Axon Framework decorates the `EventStorageEngine` to call it. Without one, nothing changes.
 
-This PR adds an opt-in decorator that tells you the outcome of every append. As agreed in [the issue](https://github.com/AxonIQ/AxonFramework/issues/5326#issuecomment-7126078229), it has a configurable callback, and the default callback only logs.
+Without this change, an application that wants to know how often its appends are rejected because of a conflict has to count the `AppendEventsTransactionRejectedException` wherever it ends up, or write its own decorator, although the `EventStorageEngine` is `@Internal`.
 
 ## Usage
 
-Register the decorator and enable `DEBUG` for the `LoggingAppendObserver` to log every outcome:
-
-```java
-configurer.componentRegistry(registry -> registry
-        .registerDecorator(AppendObservingEventStorageEngine.decoratorDefinition()));
-```
-
-To do something else, such as counting the appends per outcome, register an `AppendObserver`. It replaces the default logging:
+Register an `AppendObserver`, for example to count the appends per outcome:
 
 ```java
 import org.axonframework.eventsourcing.eventstore.AppendObservation.Outcome;
@@ -383,33 +458,39 @@ configurer.componentRegistry(registry -> registry
                 case Outcome.Failed failed -> failedAppends.increment();
                 case Outcome.RolledBack rolledBack -> rolledBackAppends.increment();
             }
-        })
-        .registerDecorator(AppendObservingEventStorageEngine.decoratorDefinition()));
+        }));
 ```
+
+With Spring Boot, declare the observer as a bean.
+
+There are two ready-made observers. The `LoggingAppendObserver` logs every outcome at `DEBUG` level, and the `MultiAppendObserver` combines several observers.
+
+Unlike [suggested in the issue](https://github.com/AxonIQ/AxonFramework/issues/5326#issuecomment-7126078229), outcomes are not logged by default: you choose the `LoggingAppendObserver` by registering it.
+
+The PR also adds `DecoratorOrder.MONITORING`, the position of the new decorator: outside the default decorators and inside tracing.
 
 ## Behavior
 
 The observer gets one of four outcomes per append:
 
 - `Committed`: the append succeeded.
-- `Rejected`: the append conflicted with another event, like that of the second student.
+- `Rejected`: the append conflicted with another event.
 - `Failed`: the append failed for any other reason, such as an unavailable storage.
 - `RolledBack`: the append was rolled back, for example because another step of the same transaction failed.
 
-After `Failed` and `RolledBack` the events may still be stored, depending on the storage engine.
+After `Failed` and `RolledBack` the events may still be stored. For example, the storage engine can already have committed them when its own `afterCommit()` step or another step of the transaction fails.
 
-The observer runs as part of the append, so a slow observer slows it down. An `Exception` thrown by the observer is logged and does not change the result of the append; question 4 is about an `Error`.
-
-The reference guide has a new page for this, "Event Store Monitoring", in the Monitoring section.
+The observer runs as part of the append, so a slow observer slows it down. An `Exception` thrown by the observer is logged and does not change the result of the append.
 
 The tests cover all four outcomes. Commits, rejections and rollbacks are also tested through a real `UnitOfWork`.
 
 ## Questions
 
-1. Should the `AppendObservingEventStorageEngine` class be `@Internal`, like `TracingEventStorageEngine`? Users only need its `decoratorDefinition()`.
-2. Is `DEBUG` right for every outcome, or should `Rejected` and `Failed` be logged at a higher level?
-3. Nothing is reported when a transaction is abandoned without a commit or rollback. `TracingEventStorageEngine` closes its span in that case through `context.doFinally(..)`. Do you want something similar here?
-4. The decorator catches an `Exception` of the observer, but not an `Error`. An `Error` can thus reach the caller after the events are stored, or keep other error handlers from running after a rollback. Should it catch every `Throwable` instead?
+I have three questions, one about the logging and two about edge cases:
+
+1. **Log level.** Is `DEBUG` right for every outcome in the `LoggingAppendObserver`, or should `Rejected` and `Failed` be logged at a higher level?
+2. **Abandoned transactions.** Nothing is reported when a transaction is abandoned without a commit or rollback. `TracingEventStorageEngine` closes its span in that case through `context.doFinally(..)`. Should the observer be told about it too?
+3. **Errors of the observer.** Should the decorator catch every `Throwable` of the observer, instead of only an `Exception`? An `Error` can now reach the caller after the events are stored. On a rollback, where the observer runs in an error handler of the `UnitOfWork`, it can also replace the original failure and keep the remaining error handlers from running.
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````

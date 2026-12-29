@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372", "https://github.com/AxonIQ/AxonFramework/pull/5392"]
 reported: "2026-12-04"
-updated: 2026-12-26
+updated: 2026-12-29
 ---
 
 # UP-0020: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice
@@ -1168,10 +1168,8 @@ head is still `130a8a4522`. On top of upstream `main` of that day 798 tests pass
 long and started from the internals, so it was rewritten: what was wrong, the change, and the three cases in which a user
 sees a difference. It was set after the author's approval and read back equal.
 
-One behaviour has no test: an accessor that returns `null` or an empty collection gives no tag. A probe confirmed it, and
-the description names it. The test is added only when `smcvb` asks for another change.
-
-When `smcvb` has not answered by about 2027-01-05, a short polite reminder is drafted for the author.
+One behaviour has no test: an accessor that returns `null` or an empty collection gives no tag. A probe confirmed it,
+and the description names it.
 
 ````markdown
 Resolves #5372
@@ -1230,3 +1228,11 @@ Only the value of the accessor counts now. When the accessor returns `null` or a
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
+
+### Merge of AxonIQ/AxonFramework#5392 (2026-12-28)
+
+`smcvb` approved `130a8a4522` at 09:32:13Z on 2026-12-28 with "My concerns have been addressed, hence I'm approving this
+pull request." ([review](https://github.com/AxonIQ/AxonFramework/pull/5392#pullrequestreview-6528461856)) and merged it
+two minutes later as `e2c31c5cb471c5b389f770eea943061f07b47acd`. #5372 was closed as completed
+([comment](https://github.com/AxonIQ/AxonFramework/issues/5372#issuecomment-8145997119)). Both are in the milestone
+Release 5.5.0 (due 2027-01-14), and the record stays `reported` until that release is out.

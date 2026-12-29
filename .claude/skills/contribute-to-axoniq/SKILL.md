@@ -9,7 +9,7 @@ This skill says how work in a repository of the AxonIQ organisation is done. It 
 repositories to the `upstream-contribution` skill, which holds the steps for every upstream project, and ADR-0030 says
 when to load it.
 
-Last refresh: 2026-12-26, against `8f1497e83b3a1419d26878fb749f31700563121b` of `main` of AxonIQ/AxonFramework.
+Last refresh: 2026-12-29, against `cb1a4df1a13322c344cf83d85ef50cc1c6feae0f` of `main` of AxonIQ/AxonFramework.
 
 ## Read the rules of the target first
 
@@ -313,8 +313,7 @@ Drop this workaround when the image in `qodana.yaml` holds IDEA 2026.3.2, which 
 
 ## What the maintainers keep asking for
 
-smcvb, MateuszNaKodach, schananas and hatzlj review the pull requests. The reviews of the first two were read up to
-2026-12-25, those of the other two up to 2026-12-28.
+smcvb, MateuszNaKodach, schananas and hatzlj review the pull requests. Their reviews were read up to 2026-12-28.
 
 ### The code
 
@@ -325,9 +324,43 @@ smcvb, MateuszNaKodach, schananas and hatzlj review the pull requests. The revie
 - **Write each piece of logic once.** "Seems a bit double to do that check again here."
   ([AxonIQ/AxonFramework#5332](https://github.com/AxonIQ/AxonFramework/pull/5332#discussion_r4978429150)). "two maps
   with the same keys, kept in sync by hand"
-  ([AxonIQ/AxonFramework#5392](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r4966573119)).
+  ([AxonIQ/AxonFramework#5392](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r4966573119)). A variant of
+  a class overrides `protected` methods of it and holds nothing but the difference: "**only** contain the
+  `value`-specific logic"
+  ([AxonIQ/AxonFramework#5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5076250029)).
 - **Put a helper into the class that alone uses it.** "This `static` method belongs to the `TargetGroup`, as it's the
   only user." ([AxonIQ/AxonFramework#5392](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r5044184102)).
+- **Give a class the form of its neighbours.** On a constructor where other messages have the method `withConverter`:
+  "the consistency throughout is important"
+  ([AxonIQ/AxonFramework#5416](https://github.com/AxonIQ/AxonFramework/pull/5416#discussion_r5074545724)).
+- **Give a class no member that nothing needs, and no more state than its use asks for.** "Why do we need a getter for
+  the `Converter` on this class?"
+  ([AxonIQ/AxonFramework#5416](https://github.com/AxonIQ/AxonFramework/pull/5416#discussion_r5074477754)). On a future
+  that is mainly checked for `null`: "Wouldn't an `AtomicBoolean` suffice?"
+  ([AxonIQ/AxonFramework#5384](https://github.com/AxonIQ/AxonFramework/pull/5384#discussion_r5074313793)).
+- **Choose a name that says what it holds.** "Can we rename the massively generic `future` to `fetchedEvents` instead?"
+  ([AxonIQ/AxonFramework#5384](https://github.com/AxonIQ/AxonFramework/pull/5384#discussion_r5074280926)).
+- **Build no logic on what is no public contract, or on what a user may leave out.** On the names that the Kotlin
+  compiler mangles: "If it isn't, it's dangerous to base logic on it"
+  ([AxonIQ/AxonFramework#5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5075561327)). On the
+  `MessageOriginProvider`: "A component users can **decide** to configure and hence is **not** something we can base
+  ourselves on here at all."
+  ([AxonIQ/AxonFramework#5228](https://github.com/AxonIQ/AxonFramework/pull/5228#pullrequestreview-6530440937)).
+
+### What a user registers and calls
+
+- **Let users register only their own component.** A `ConfigurationEnhancer` of the framework, found through the
+  `ServiceLoader`, does the rest: "users don't have to do this `registerDecorator` call at all"
+  ([AxonIQ/AxonFramework#5338](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5075788967)).
+- **Let users set the executor that a component uses, with the one of the framework as the default.** "Users expect to
+  be able to control them fully"
+  ([AxonIQ/AxonFramework#5384](https://github.com/AxonIQ/AxonFramework/pull/5384#discussion_r4840602227)).
+- **Lead users to the safer way, and deprecate the other one.** "Let's deprecate this constructor in favor of the
+  `create` method. With `@deprecated` explaining that users should use `create`."
+  ([AxonIQ/AxonFramework#5384](https://github.com/AxonIQ/AxonFramework/pull/5384#discussion_r5074074545)). On
+  constructors that take details without their type: "we correctly nudge people to use the version that does take in a
+  `detailsType`"
+  ([AxonIQ/AxonFramework#5208](https://github.com/AxonIQ/AxonFramework/pull/5208#discussion_r5074731155)).
 
 ### The tests
 
@@ -357,7 +390,10 @@ smcvb, MateuszNaKodach, schananas and hatzlj review the pull requests. The revie
 - **Write only what a user needs.** "The section is long for what a user needs"
   ([AxonIQ/AxonFramework#5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4955431046)). "We have not
   been in the habit of writing prose for bug fixes and I don't think we should start with that today."
-  ([AxonIQ/AxonFramework#5392](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r5044199123)).
+  ([AxonIQ/AxonFramework#5392](https://github.com/AxonIQ/AxonFramework/pull/5392#discussion_r5044199123)). The usual
+  case comes first and the edge cases last. On a section that started with them: "it makes technicalities seem far more
+  important than the 9-out-of-10 case"
+  ([AxonIQ/AxonFramework#5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r4841440512)).
 - **Check each sentence of the guide against the code, for every case that it covers.** "this doesnt hold for a message
   that arrives serialized"
   ([AxonIQ/AxonFramework#5408](https://github.com/AxonIQ/AxonFramework/pull/5408#discussion_r4946192306)). "this doesn't
@@ -377,7 +413,9 @@ smcvb, MateuszNaKodach, schananas and hatzlj review the pull requests. The revie
   ([AxonIQ/AxonFramework#5302](https://github.com/AxonIQ/AxonFramework/pull/5302#discussion_r5010211237)). "Why decide
   to break behavior" ([AxonIQ/AxonFramework#5332](https://github.com/AxonIQ/AxonFramework/pull/5332#discussion_r4978339724)).
   A changed public signature counts as one: "this is a breaking change on a public constructor"
-  ([AxonIQ/AxonFramework#5098](https://github.com/AxonIQ/AxonFramework/pull/5098#discussion_r4155983005)).
+  ([AxonIQ/AxonFramework#5098](https://github.com/AxonIQ/AxonFramework/pull/5098#discussion_r4155983005)). Agree before
+  the merge on what a change stores with the events: "Once this is released, they stay in the event stores of our users"
+  ([AxonIQ/AxonFramework#5408](https://github.com/AxonIQ/AxonFramework/pull/5408#pullrequestreview-6536892431)).
 - **Keep another concern out of it.** "i expected a separate PR for it"
   ([AxonIQ/AxonFramework#5098](https://github.com/AxonIQ/AxonFramework/pull/5098#discussion_r4155865773)).
 - **Compare the finished change with the root `AGENTS.md` once more, because reviews hold it to that file.** "the new
