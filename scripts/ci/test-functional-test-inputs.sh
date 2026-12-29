@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # Self-contained tests for functional-test-inputs.sh, which decides whether the `functional-test` job of ci.yml runs the
 # build-logic TestKit suite. Every case builds a throwaway git repository with a real `git merge --no-ff` merge commit
-# (the commit actions/checkout checks out for a pull request), runs the real script inside it and proves six things:
+# (the commit actions/checkout checks out for a pull request), runs the real script inside it and proves seven things:
 # a pull request that changes none of the suite's inputs is skipped, with the changed files listed and a notice shown;
 # a pull request that changes any one input runs the suite and names that input; every other event, a checkout that
 # lacks the two merge parents and a missing GITHUB_OUTPUT never skip the suite by accident; changed file names cannot
@@ -11,7 +11,8 @@
 # functional test copies out of the repository (the drift guard, which reads the real checkout); and a change of
 # mise.toml or mise.lock counts only when it changes more than the `[tools]` entries of tools the job does not install,
 # with malformed TOML, a failing python3 and a missing file on either side running the suite, and the script's
-# job-tool list equal to the functional-test job's `install_args` (section 11, whose drift guard reads ci.yml).
+# job-tool list equal to the functional-test job's `install_args` (section 11, whose drift guard reads ci.yml). The last
+# section proves that the script takes the mise locations from the governed list and decides nothing without it.
 # The spec list and the negative list below are the executable specification of the input list, kept apart from the
 # script's own array on purpose.
 set -euo pipefail
@@ -256,6 +257,7 @@ SPEC_PATHS=(
   scripts/ci/maven-central-mirror.init.gradle.kts
   scripts/ci/retry-on-rate-limit.sh
   scripts/ci/functional-test-inputs.sh
+  scripts/governance/governed-paths.sh
   .github/workflows/ci.yml
   .github/actions/maven-central-mirror/action.yml
   mise.toml
@@ -265,6 +267,8 @@ SPEC_PATHS=(
   .mise.local.toml
   mise/config.toml
   .mise/config.toml
+  .mise/config.local.toml
+  .mise/conf.d/tools.toml
   .config/mise.toml
   .config/mise.local.toml
   .config/mise/config.toml
@@ -600,6 +604,59 @@ CODE=0
 OUT="script: '$script_tools', workflow: '$workflow_tools'"
 same_tools() { [[ -n $script_tools && $script_tools == "$workflow_tools" ]]; }
 expect "mise, drift guard: the job-tool list equals the functional-test job's install_args" same_tools
+
+# --- 12. the mise locations come from the governed list ---------------------------------------------------
+
+# new_tree: copies the script with the library and the list it reads into a tree of its own, which a case then changes,
+# and makes run_script run that copy. Sets TREE and SCRIPT.
+TREE=''
+new_tree() {
+  TREE="$TMP/tree-$CASE"
+  mkdir -p "$TREE/scripts/ci" "$TREE/scripts/governance" "$TREE/governance"
+  cp "$SCRIPT_DIR/functional-test-inputs.sh" "$TREE/scripts/ci/"
+  cp "$REPO_ROOT/scripts/governance/governed-paths.sh" "$TREE/scripts/governance/"
+  cp "$REPO_ROOT/governance/governed-paths.txt" "$TREE/governance/"
+  SCRIPT="$TREE/scripts/ci/functional-test-inputs.sh"
+}
+# decides_nothing: the step fails and writes no decision.
+decides_nothing() { [[ $CODE -ne 0 && ! -s $OUTFILE ]]; }
+
+new_repo
+pr_merge .config/mise.new.toml .tool-versions
+new_tree
+echo '.config/mise.new.toml' >>"$TREE/governance/governed-paths.txt"
+run_pr "$REPO"
+expect "governed list, an added mise location: runs the suite" runs_suite
+expect "governed list, an added mise location: names it" has_line '  .config/mise.new.toml'
+
+echo '.config/mise.**.toml' >>"$TREE/governance/governed-paths.txt"
+run_pr "$REPO" GITHUB_ACTIONS=true
+expect "governed list, a mise entry that is no pathspec: decides nothing" decides_nothing
+expect "governed list, a mise entry that is no pathspec: names it in a stop-commands block" \
+  wrapped_in_stop_block '  .config/mise.**.toml'
+
+grep -vFx '.tool-versions' "$REPO_ROOT/governance/governed-paths.txt" >"$TREE/governance/governed-paths.txt"
+run_pr "$REPO"
+expect "governed list, a removed mise location: is no input any more" skips_suite
+
+printf 'mise\t.toml\n' >>"$TREE/governance/governed-paths.txt"
+run_pr "$REPO"
+expect "governed list, malformed: decides nothing" decides_nothing
+expect "governed list, malformed: names the reason" contains 'entry contains a character outside printable ASCII'
+rm "$TREE/governance/governed-paths.txt"
+run_pr "$REPO"
+expect "governed list, missing: decides nothing" decides_nothing
+
+new_tree
+: >"$TREE/scripts/governance/governed-paths.sh"
+run_pr "$REPO"
+expect "governed-paths.sh, empty: decides nothing" decides_nothing
+echo 'governed_globs() { :; }' >"$TREE/scripts/governance/governed-paths.sh"
+run_pr "$REPO"
+expect "governed-paths.sh, no answer: decides nothing" decides_nothing
+rm "$TREE/scripts/governance/governed-paths.sh"
+run_pr "$REPO"
+expect "governed-paths.sh, missing: decides nothing" decides_nothing
 
 echo
 echo "$passed passed, $failed failed"

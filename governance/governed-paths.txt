@@ -1,34 +1,9 @@
-# Governed paths.
+# Governed paths, one glob per line. scripts/governance/governed-paths.sh holds the grammar, and ADR-0041 decides which
+# paths belong here.
 #
-# A pull request that touches one of these paths needs the `governance-approved` label
-# (scripts/governance/check-pr.sh), and Claude Code asks before it edits one
-# (.claude/settings.json, kept in sync by the checkClaudeGovernanceSettings Gradle task: exactly one
-# `Edit(/<entry>)` ask rule per entry, plus the hooks of ADR-0015, which ask before an edit in
-# the main checkout or in a worktree that is not an agent worktree, and before a merge that
-# brings a change to one into a worktree).
-#
-# Format. One glob per line. `**` matches any characters including `/`; every other character
-# is literal. Blank lines and lines starting with `#` are ignored. Leading and trailing spaces,
-# tabs and carriage returns are stripped. Entries must be printable ASCII. A file without any
-# entry fails closed. The shell gate, the Claude Code hooks and the Gradle check read this file
-# with one grammar. An entry that starts with `**/` matches the name in every subdirectory but not
-# at the repository root, so a root file needs an entry of its own.
-#
-# Boundary rule. A path is governed when a change to it alone can rewrite the policy, stop a
-# governance check from running, or make one pass without evaluating. That covers the policy
-# files, the checks and their wiring, the root build configuration that applies and selects
-# them, the build that compiles them, the convention plugins applied to the root project and to
-# settings, the module convention plugins that wire required gates into every Kotlin module, and
-# the launcher CI runs them with. The policy files include the tool pins and the
-# Renovate update policy, under every file name mise and Renovate read them from. The boundary also
-# covers the configuration of every job that `ci-success` requires, under every file name and
-# directory level its tool reads, and the launchers those jobs run (author decision of
-# 2026-11-24): an edit to one alone can add an exclusion, an override or an ignore entry, switch a
-# rule off, or make the job pass without analysing while CI stays green.
-#
-# Cost. Every entry makes each later edit of its path ask the author and need the label, so a
-# plan that widens this list names that cost first, for example the module list in the root
-# settings script or a future root package.json.
+# Cost. Every entry makes each later edit of its path ask the author and need the `governance-approved` label, so a plan
+# that widens this list names that cost first, for example the module list in the root settings script or a future root
+# package.json.
 #
 # Outside the boundary, on purpose:
 #   - module convention plugins that only add a test suite (courses.architecture-tests): under

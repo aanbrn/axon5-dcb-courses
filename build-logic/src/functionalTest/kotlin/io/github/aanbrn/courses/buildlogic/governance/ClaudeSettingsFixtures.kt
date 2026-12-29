@@ -21,6 +21,9 @@ internal const val HOOK_SCRIPTS_ENTRY = "scripts/governance/**"
 /** The ask rule for [HOOK_SCRIPTS_ENTRY]. */
 internal const val HOOK_SCRIPTS_RULE = "Edit(/$HOOK_SCRIPTS_ENTRY)"
 
+/** The library with the grammar of the governed list, relative to the repository root. */
+internal const val GOVERNED_PATHS_LIBRARY = "scripts/governance/governed-paths.sh"
+
 /** The `timeout` of a hook handler in the fixtures; the check accepts any. */
 private const val HOOK_TIMEOUT_SECONDS = 30
 
@@ -63,6 +66,16 @@ internal fun claudeSettings(
 
 /** The ask rules for the governed [entries]: one `Edit(/<entry>)` rule each, plus [CONFIG_SET_RULE]. */
 internal fun askRules(entries: List<String>): List<String> = entries.map { "Edit(/$it)" } + CONFIG_SET_RULE
+
+/**
+ * Writes the [settings] and the governed [paths] that `checkClaudeGovernanceSettings` compares, and the repository's
+ * own library that it reads the paths with.
+ */
+internal fun GradleFixture.writeSettingsAndPaths(settings: String, paths: String) {
+    file(".claude/settings.json", settings)
+    file("governance/governed-paths.txt", paths)
+    copyFromRepo("scripts/governance/governed-paths.sh")
+}
 
 /** Writes both governance hook scripts, which `checkClaudeGovernanceSettings` requires to exist. */
 internal fun GradleFixture.writeHookScripts() {

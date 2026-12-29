@@ -762,7 +762,6 @@ run_tmpdir_case "R11 no records file is left behind when the gate passes" 0 \
   PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE"
 
 # --- governed paths grammar (WR-04) -------------------------------------------------------------
-# The same case table runs against GovernedPaths.parse in build-logic (GovernedPathsFormatFunctionalTest).
 
 # governed_file <name> <text>: stores `printf %b` of the text as $TMP/<name>.txt and prints its path,
 # so a case can spell tabs, carriage returns and raw bytes as escapes.
