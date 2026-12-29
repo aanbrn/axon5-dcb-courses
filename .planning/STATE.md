@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-29T11:03:26.000Z"
+last_updated: "2026-12-29T13:09:24.000Z"
 last_activity: 2026-12-29
-last_activity_desc: "Completed quick task 261229-kne: Give the line width and the typos and Vale commands one owner"
-state_head: 97f7c3b3f725ecc2a382812d5d9692002fbc67fd
+last_activity_desc: "Completed quick task 261229-o5h: Rename SubscriptionId to SubscriptionKey and move the resolver tests into their slices"
+state_head: e40061ffa275c7a3b4cfcc45f682211ce0162007
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-29 - Completed quick task 261229-kne: Give the line width and the typos and Vale commands one owner
+Last activity: 2026-12-29 - Completed quick task 261229-o5h: Rename SubscriptionId to SubscriptionKey and move the resolver tests into their slices
 
 Progress: [██░░░░░░░░] 23%
 
@@ -176,7 +176,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Make the shell governed-paths grammar the only implementation — [todo file](.planning/todos/pending/2026-12-20-make-the-shell-governed-paths-grammar-the-only-implementatio.md)
 - [2026-12-20] [ci] Make update-dependencies the one owner of the Axon plugin checksum steps — [todo file](.planning/todos/pending/2026-12-20-make-update-dependencies-the-one-owner-of-the-axon-plugin-ch.md)
 - [2026-12-20] [backend] Move ConflictRetryExecutor into the command.retry package — [todo file](.planning/todos/pending/2026-12-20-move-conflictretryexecutor-into-the-command-retry-package.md)
-- [2026-12-20] [backend] Move each entity ID resolver test into its slice — [todo file](.planning/todos/pending/2026-12-20-move-each-entity-id-resolver-test-into-its-slice.md)
 - [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
 - [2026-12-20] [ci] Move the settings-schema pin check out of scripts/qodana.sh — [todo file](.planning/todos/pending/2026-12-20-move-the-settings-schema-pin-check-out-of-scripts-qodana-sh.md)
 - [2026-12-20] [docs] Move the two amendments of ADR-0010 to their owners — [todo file](.planning/todos/pending/2026-12-20-move-the-two-amendments-of-adr-0010-to-their-owners.md)
@@ -187,7 +186,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Rename docs/quick-start.md to docs/local-runtime.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-quick-start-md-to-docs-local-runtime-md.md)
 - [2026-12-20] [tooling] Rename Doctor.kt to TestcontainersProbe.kt — [todo file](.planning/todos/pending/2026-12-20-rename-doctor-kt-to-testcontainersprobe-kt.md)
 - [2026-12-20] [backend] Rename retry/ConflictRetry.kt after its main declaration — [todo file](.planning/todos/pending/2026-12-20-rename-retry-conflictretry-kt-after-its-main-declaration.md)
-- [2026-12-20] [backend] Rename SubscriptionId to SubscriptionKey — [todo file](.planning/todos/pending/2026-12-20-rename-subscriptionid-to-subscriptionkey.md)
 - [2026-12-20] [docs] Rename the file of ADR-0011 to its title — [todo file](.planning/todos/pending/2026-12-20-rename-the-file-of-adr-0011-to-its-title.md)
 - [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
 - [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
@@ -642,6 +640,7 @@ Recent decisions affecting current work:
 | 261229-kng | Split ADR-0018 by decision: the settings schema is ADR-0051, the RejectionCode class ADR-0052 and the bounded image pull ADR-0053 | 2026-12-29 | 410bf89f | [261229-kng-split-adr-0018-by-decision-with-the-sett](./quick/261229-kng-split-adr-0018-by-decision-with-the-sett/) |
 | 261229-knc | Name the Kotlin JVM convention courses.kotlin-jvm, give the detekt gates and checkTestFixtures one owner each and guard the copied detekt wiring with a test | 2026-12-29 | 3c761642 | [261229-knc-rename-courses-kotlin-library-to-courses](./quick/261229-knc-rename-courses-kotlin-library-to-courses/) |
 | 261229-kne | Give the line width, the typos and Vale commands and the list of formatted files one owner each, with a guarded copy of the width in .editorconfig | 2026-12-29 | 97f7c3b3 | [261229-kne-give-the-line-width-and-the-typos-and-va](./quick/261229-kne-give-the-line-width-and-the-typos-and-va/) |
+| 261229-o5h | The key of the subscribe slice is SubscriptionKey like the other composite keys, and the cases of each key resolver stand in the test class of their slice | 2026-12-29 | e40061ff | [261229-o5h-rename-subscriptionid-to-subscriptionkey](./quick/261229-o5h-rename-subscriptionid-to-subscriptionkey/) |
 
 ## Deferred Items
 
