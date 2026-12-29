@@ -386,7 +386,7 @@ in the root package.
   `scripts/ci/functional-test-inputs.sh` and its test.
 - Depends on E5 (task rename), E9 (plugin entry), D4 (github-settings entry). Size M+2×S. Label. Qodana. ~0.7M.
 
-**E11. Quick (2 todos, formatting configuration owners)**
+**E11. Quick (2 todos, formatting configuration owners)** — done on 2026-12-29: quick task 261229-kne
 
 - Todos: "Make maxLineWidth the one owner of the line width", "Give the typos and Vale invocations and the format glob
   one owner".

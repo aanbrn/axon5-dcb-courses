@@ -1,13 +1,5 @@
-# typos configuration of the spelling gate (ADR-0019).
-#
-# The pre-commit hook and the CI Lint job run `typos --isolated --config _typos.toml --force-exclude <files>` from the
-# repository root, so any other typos configuration file, in a parent directory or nested, is ignored. The files passed
-# to typos are the tracked ones (the hook passes the staged ones), and `--force-exclude` applies the exclusions below to
-# them as well. The locale stays at the default `en`, which accepts British and American spellings; the prose is
-# British.
-#
-# This file is governed (governance/governed-paths.txt): a change to it can exclude files or silence findings. Every
-# entry carries the reason it exists.
+# typos configuration of the spelling gate (ADR-0019). Every entry carries the reason it exists. The locale stays at the
+# default `en`, which accepts British and American spellings; the prose is British.
 
 [files]
 extend-exclude = [
