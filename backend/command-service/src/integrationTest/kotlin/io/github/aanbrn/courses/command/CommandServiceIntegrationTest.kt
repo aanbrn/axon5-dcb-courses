@@ -9,11 +9,11 @@ import io.github.aanbrn.courses.contracts.commands.CreateCourse
 import io.github.aanbrn.courses.contracts.commands.CreateCourseResult
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
-import io.github.aanbrn.courses.contracts.commands.SubscribeResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
-import io.github.aanbrn.courses.contracts.commands.UnsubscribeRejection
-import io.github.aanbrn.courses.contracts.commands.UnsubscribeResult
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentResult
 import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentRejection
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentResult
 import io.github.aanbrn.courses.contracts.events.diagnostics.DecisionOutcomes
 import io.github.aanbrn.courses.contracts.events.diagnostics.DecisionRecorded
 import io.github.aanbrn.courses.contracts.kernel.Capacity
@@ -105,9 +105,9 @@ constructor(
             Results(
                 registered = RegisterStudentResult.Registered,
                 created = CreateCourseResult.Created,
-                subscribed = SubscribeResult.Subscribed,
-                unsubscribed = UnsubscribeResult.Unsubscribed,
-                unsubscribedAgain = UnsubscribeResult.Rejected(UnsubscribeRejection.NOT_SUBSCRIBED),
+                subscribed = SubscribeStudentResult.Subscribed,
+                unsubscribed = UnsubscribeStudentResult.Unsubscribed,
+                unsubscribedAgain = UnsubscribeStudentResult.Rejected(UnsubscribeStudentRejection.NOT_SUBSCRIBED),
             )
     }
 
@@ -233,10 +233,11 @@ constructor(
                 CreateCourseResult::class.java,
                 keys.create,
             )
-        val subscribed = send(SubscribeStudent(course, student), SubscribeResult::class.java, keys.subscribe)
-        val unsubscribed = send(UnsubscribeStudent(course, student), UnsubscribeResult::class.java, keys.unsubscribe)
+        val subscribed = send(SubscribeStudent(course, student), SubscribeStudentResult::class.java, keys.subscribe)
+        val unsubscribed =
+            send(UnsubscribeStudent(course, student), UnsubscribeStudentResult::class.java, keys.unsubscribe)
         val unsubscribedAgain =
-            send(UnsubscribeStudent(course, student), UnsubscribeResult::class.java, keys.unsubscribeAgain)
+            send(UnsubscribeStudent(course, student), UnsubscribeStudentResult::class.java, keys.unsubscribeAgain)
 
         return Flow(
             student,
@@ -298,9 +299,9 @@ constructor(
     private data class Results(
         val registered: RegisterStudentResult,
         val created: CreateCourseResult,
-        val subscribed: SubscribeResult,
-        val unsubscribed: UnsubscribeResult,
-        val unsubscribedAgain: UnsubscribeResult,
+        val subscribed: SubscribeStudentResult,
+        val unsubscribed: UnsubscribeStudentResult,
+        val unsubscribedAgain: UnsubscribeStudentResult,
     )
 
     private class Flow(

@@ -526,10 +526,13 @@ UP-0037 (`docs/upstream/0037-axoniq-testcontainer-compile-scope.md`)
 (`docs/upstream/0037-axoniq-testcontainer-compile-scope.md`), and G7 sets `workaround: true` in it when it adds the
 marker. Depends on G7a, F5. Size M, major. Label if build scripts outside module are touched. Qodana. ~0.6M.
 
-**G8. Quick (2 todos):** "Rename the subscribe and unsubscribe results after their commands", "Rename the subscribe and
-unsubscribe slice packages after their commands" (stop if a stored or wire name changes). Files: contracts-commands,
-`slice/subscribe` → `slice/subscribestudent`, `slice/unsubscribe` → `slice/unsubscribestudent`, tests, ADR-0026,
-event-model pages, catalogues, map documents **[map]**. Depends on G4. Size M+S. Qodana. ~0.7M.
+**G8. Quick (2 todos):** — done on 2026-12-29: quick task 261229-asq renamed the results, the rejection tables and the
+slice packages, and proved on a real Axon Server that the stored and sent names stay as they were.
+
+- Todos: "Rename the subscribe and unsubscribe results after their commands", "Rename the subscribe and
+  unsubscribe slice packages after their commands" (stop if a stored or wire name changes). Files: contracts-commands,
+  `slice/subscribe` → `slice/subscribestudent`, `slice/unsubscribe` → `slice/unsubscribestudent`, tests, ADR-0026,
+  event-model pages, catalogues, map documents **[map]**. Depends on G4. Size M+S. Qodana. ~0.7M.
 
 **G9. Quick (2 todos, resolvers):** "Rename SubscriptionId to SubscriptionKey", "Move each entity ID resolver test into
 its slice". Files: the three slice files and their test classes, `EntityIdResolversTest.kt` (deleted),

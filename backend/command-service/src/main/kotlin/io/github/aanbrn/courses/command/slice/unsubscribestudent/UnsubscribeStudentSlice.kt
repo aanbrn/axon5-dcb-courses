@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-package io.github.aanbrn.courses.command.slice.unsubscribe
+package io.github.aanbrn.courses.command.slice.unsubscribestudent
 
 import io.github.aanbrn.courses.command.slice.eventName
-import io.github.aanbrn.courses.contracts.commands.UnsubscribeRejection
-import io.github.aanbrn.courses.contracts.commands.UnsubscribeResult
 import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentRejection
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentResult
 import io.github.aanbrn.courses.contracts.events.StudentSubscribed
 import io.github.aanbrn.courses.contracts.events.StudentUnsubscribed
 import io.github.aanbrn.courses.contracts.kernel.CourseId
@@ -136,18 +136,18 @@ class UnsubscribeStudentHandler {
      * @param command the unsubscription
      * @param decision the sourced decision model of the pair
      * @param appender appends the event of the decision in the unit of work of the command
-     * @return [UnsubscribeResult.Unsubscribed], or a rejection with the code `not-subscribed`
+     * @return [UnsubscribeStudentResult.Unsubscribed], or a rejection with the code `not-subscribed`
      */
     @CommandHandler
     fun handle(
         command: UnsubscribeStudent,
         @InjectEntity(idResolver = EnrolmentKeyResolver::class) decision: EnrolmentDecision,
         appender: EventAppender,
-    ): UnsubscribeResult =
+    ): UnsubscribeStudentResult =
         if (decision.subscribed) {
             appender.append(StudentUnsubscribed(command.courseId, command.studentId))
-            UnsubscribeResult.Unsubscribed
+            UnsubscribeStudentResult.Unsubscribed
         } else {
-            UnsubscribeResult.Rejected(UnsubscribeRejection.NOT_SUBSCRIBED)
+            UnsubscribeStudentResult.Rejected(UnsubscribeStudentRejection.NOT_SUBSCRIBED)
         }
 }

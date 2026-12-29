@@ -15,11 +15,11 @@ import io.github.aanbrn.courses.contracts.commands.CreateCourseResult
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentRejection
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
-import io.github.aanbrn.courses.contracts.commands.SubscribeResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
-import io.github.aanbrn.courses.contracts.commands.UnsubscribeRejection
-import io.github.aanbrn.courses.contracts.commands.UnsubscribeResult
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentResult
 import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentRejection
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentResult
 import io.github.aanbrn.courses.contracts.events.StudentSubscribed
 import io.github.aanbrn.courses.contracts.events.StudentUnsubscribed
 import io.github.aanbrn.courses.contracts.events.diagnostics.DecisionOutcomes
@@ -180,7 +180,8 @@ class DecisionRecordIntegrationTest {
         register(student) shouldBe RegisterStudentResult.Registered
         createCourse("Domain Modeling ${CourseId.random()}", course).get(TIMEOUT.seconds, TimeUnit.SECONDS) shouldBe
             CreateCourseResult.Created
-        send(SubscribeStudent(course, student), SubscribeResult::class.java) shouldBe SubscribeResult.Subscribed
+        send(SubscribeStudent(course, student), SubscribeStudentResult::class.java) shouldBe
+            SubscribeStudentResult.Subscribed
         domainRecords.committed().map { it.commandId.shouldNotBeNull() }.forEach { awaitRecords(it, count = 1) }
 
         val onTheCourse = eventsTagged(DcbTag.of(Tags.COURSE, course.toString()))
@@ -202,8 +203,10 @@ class DecisionRecordIntegrationTest {
             CreateCourseResult::class.java,
         ) shouldBe CreateCourseResult.Created
         register(student) shouldBe RegisterStudentResult.Registered
-        send(SubscribeStudent(course, student), SubscribeResult::class.java) shouldBe SubscribeResult.Subscribed
-        send(UnsubscribeStudent(course, student), UnsubscribeResult::class.java) shouldBe UnsubscribeResult.Unsubscribed
+        send(SubscribeStudent(course, student), SubscribeStudentResult::class.java) shouldBe
+            SubscribeStudentResult.Subscribed
+        send(UnsubscribeStudent(course, student), UnsubscribeStudentResult::class.java) shouldBe
+            UnsubscribeStudentResult.Unsubscribed
         // The journal entry of the last command is the newest event of the store, so the decision below sources right
         // behind it and the marker it reports is the token of that entry.
         val previous = domainRecords.records.last().commandId.shouldNotBeNull()
@@ -211,8 +214,8 @@ class DecisionRecordIntegrationTest {
         val newestToken = sourceFromStart(EventCriteria.havingTags(DcbTag.of(Tags.DECISION, previous))).single().token
         domainRecords.clear()
 
-        send(UnsubscribeStudent(course, student), UnsubscribeResult::class.java) shouldBe
-            UnsubscribeResult.Rejected(UnsubscribeRejection.NOT_SUBSCRIBED)
+        send(UnsubscribeStudent(course, student), UnsubscribeStudentResult::class.java) shouldBe
+            UnsubscribeStudentResult.Rejected(UnsubscribeStudentRejection.NOT_SUBSCRIBED)
 
         (val commandId, val sourcedEvents, val decidedMarker = knowledgeMarker) = domainRecords.records.single()
         val knowledgeMarker = decidedMarker.shouldNotBeNull()
@@ -220,7 +223,8 @@ class DecisionRecordIntegrationTest {
         sourcedEvents.map { it.type } shouldContainExactly
             listOf("courses.StudentSubscribed#1", "courses.StudentUnsubscribed#1")
         // The student subscribes again after the decision: an event of the same criteria beyond what it knew.
-        send(SubscribeStudent(course, student), SubscribeResult::class.java) shouldBe SubscribeResult.Subscribed
+        send(SubscribeStudent(course, student), SubscribeStudentResult::class.java) shouldBe
+            SubscribeStudentResult.Subscribed
 
         val stored = sourceFromStart(pairCriteria(course, student))
         stored shouldHaveSize SUBSCRIPTIONS_OF_THE_PAIR

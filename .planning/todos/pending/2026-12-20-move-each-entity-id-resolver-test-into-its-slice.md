@@ -6,8 +6,8 @@ severity: minor
 files:
   - backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/EntityIdResolversTest.kt:27-32
   - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/createcourse/CreateCourseSlice.kt:93
-  - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentSlice.kt:164
-  - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/unsubscribe/UnsubscribeStudentSlice.kt:106
+  - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribestudent/SubscribeStudentSlice.kt:164
+  - backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/unsubscribestudent/UnsubscribeStudentSlice.kt:106
   - backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/RuleTagArchitectureTest.kt:25
 ---
 
@@ -26,7 +26,8 @@ an infrastructure test of the root package. The author decided on 2026-12-20 to 
 Move the two cases of each resolver into the test class of its slice (`CreateCourseTest`, `SubscribeStudentTest`,
 `UnsubscribeStudentTest`), tagged like the other cases of that class, delete `EntityIdResolversTest`, and adjust the
 `RuleTagArchitectureTest` KDoc (and its rule, if it exempts the root package by name) so the resolver cases count as
-slice tests. If the renames of the subscribe and unsubscribe slices (todos "Rename the subscribe and unsubscribe slice
-packages after their commands" and "Rename SubscriptionId to SubscriptionKey") land first, move the tests into the
-renamed classes. Verification: `:command-service:check`, both architecture suites, the generated rule catalogue
-(`:architecture-rules:generateCatalogues`, no diff other than the intended one), `scripts/qodana.sh`. Size S.
+slice tests. The slice packages of subscribe and unsubscribe carry the new names since quick task 261229-asq, so only
+the rename of the key (todo "Rename SubscriptionId to SubscriptionKey") can still land first; if it does, move the tests
+with the new names of the key and its resolver. Verification: `:command-service:check`, both architecture suites, the
+generated rule catalogue (`:architecture-rules:generateCatalogues`, no diff other than the intended one),
+`scripts/qodana.sh`. Size S.

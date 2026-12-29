@@ -78,10 +78,10 @@ exist, because a plain identifier-based creator would take precedence over the f
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/createcourse/CreateCourseSlice.kt`:
   the decision model of the create-course slice, whose forced creator takes the composite `NewCourseKey` through
   `@InjectEntityId`.
-- `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentSlice.kt`:
+- `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribestudent/SubscribeStudentSlice.kt`:
   the decision model of the subscribe slice, whose forced creator takes the composite `SubscriptionId` (course and
   student) through `@InjectEntityId`.
-- `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/unsubscribe/UnsubscribeStudentSlice.kt`:
+- `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/unsubscribestudent/UnsubscribeStudentSlice.kt`:
   the decision model of the unsubscribe slice, whose forced creator takes its own composite `EnrolmentKey` through
   `@InjectEntityId`.
 

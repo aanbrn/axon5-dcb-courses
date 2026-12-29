@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-26"
+date: "2026-12-29"
 decision-makers: ["repository author"]
 ---
 
@@ -80,9 +80,9 @@ Chosen options: the first of each pair above, for the reasons below.
   with one shared module, `CoursesJsonModule` in `serialization-jackson`, that holds the ID and `RejectionCode`
   (de)serializers and is reused by the BFF REST layer. kotlinx.serialization is rejected (D-08).
 - **Sealed results carry `@JsonTypeInfo`.** `@JsonTypeInfo(use = SIMPLE_NAME, property = "@type")` sits on the sealed
-  result interface, for example `SubscribeResult`, as annotation metadata that ADR-0038 allows in the contracts (D-44).
-  It is needed even inside one JVM, because command results cross the wire: without it Axon Server fails with
-  `Cannot construct instance of … SubscribeResult` for the abstract type.
+  result interface, for example `SubscribeStudentResult`, as annotation metadata that ADR-0038 allows in the contracts
+  (D-44). It is needed even inside one JVM, because command results cross the wire: without it Axon Server fails with
+  `Cannot construct instance of … SubscribeStudentResult` for the abstract type.
 - **Stored form.** Axon Server stores the payload of a message as the Jackson JSON with the TypeID strings, under the
   qualified type name that ADR-0042 decides.
 
@@ -156,3 +156,6 @@ Chosen options: the first of each pair above, for the reasons below.
 - The update of 2026-12-26 (audit item T-89 of ADR-0029) changed no decision and no tag. `KotlinTagResolver` also
   added the tag of the idempotency key. That part moved to a class of its own (ADR-0021), so the workaround of UP-0004
   can be removed without touching the idempotency check.
+- The update of 2026-12-29 (quick task 261229-asq) changed no decision. The result of `SubscribeStudent`, the example of
+  the bullet on sealed results, now carries the full name of its command. The JSON of a result names its case and not
+  the interface, so it is as before.

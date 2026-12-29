@@ -8,11 +8,11 @@ import io.github.aanbrn.courses.contracts.commands.CreateCourseResult
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentRejection
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
-import io.github.aanbrn.courses.contracts.commands.SubscribeRejection
-import io.github.aanbrn.courses.contracts.commands.SubscribeResult
 import io.github.aanbrn.courses.contracts.commands.SubscribeStudent
-import io.github.aanbrn.courses.contracts.commands.UnsubscribeResult
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentRejection
+import io.github.aanbrn.courses.contracts.commands.SubscribeStudentResult
 import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudent
+import io.github.aanbrn.courses.contracts.commands.UnsubscribeStudentResult
 import io.github.aanbrn.courses.contracts.kernel.Capacity
 import io.github.aanbrn.courses.contracts.kernel.CourseId
 import io.github.aanbrn.courses.contracts.kernel.CourseName
@@ -95,9 +95,9 @@ class IdempotencyTest {
         register(student) shouldBe RegisterStudentResult.Registered
         val subscribeKey = IdempotencyKey.random()
 
-        subscribe(course, student, subscribeKey) shouldBe SubscribeResult.Subscribed
-        unsubscribe(course, student) shouldBe UnsubscribeResult.Unsubscribed
-        subscribe(course, student, subscribeKey) shouldBe SubscribeResult.Subscribed
+        subscribe(course, student, subscribeKey) shouldBe SubscribeStudentResult.Subscribed
+        unsubscribe(course, student) shouldBe UnsubscribeStudentResult.Unsubscribed
+        subscribe(course, student, subscribeKey) shouldBe SubscribeStudentResult.Subscribed
 
         eventsOf(DcbTag.of(Tags.COURSE, course.toString()), DcbTag.of(Tags.STUDENT, student.toString())).map {
             it.type().name()
@@ -112,9 +112,10 @@ class IdempotencyTest {
         create(course) shouldBe CreateCourseResult.Created
         val key = IdempotencyKey.random()
 
-        subscribe(course, student, key) shouldBe SubscribeResult.Rejected(SubscribeRejection.STUDENT_NOT_FOUND)
+        subscribe(course, student, key) shouldBe
+            SubscribeStudentResult.Rejected(SubscribeStudentRejection.STUDENT_NOT_FOUND)
         register(student) shouldBe RegisterStudentResult.Registered
-        subscribe(course, student, key) shouldBe SubscribeResult.Subscribed
+        subscribe(course, student, key) shouldBe SubscribeStudentResult.Subscribed
 
         eventsOf(DcbTag.of(Tags.IDEMPOTENCY, key.toString())).map { it.type().name() } shouldBe
             listOf(STUDENT_SUBSCRIBED)
@@ -228,10 +229,10 @@ class IdempotencyTest {
         )
 
     private fun subscribe(course: CourseId, student: StudentId, key: IdempotencyKey) =
-        application.send(SubscribeStudent(course, student), SubscribeResult::class.java, key)
+        application.send(SubscribeStudent(course, student), SubscribeStudentResult::class.java, key)
 
     private fun unsubscribe(course: CourseId, student: StudentId) =
-        application.send(UnsubscribeStudent(course, student), UnsubscribeResult::class.java)
+        application.send(UnsubscribeStudent(course, student), UnsubscribeStudentResult::class.java)
 
     /** Sends [command] with exactly [metadata] and returns the failure the command ended with. */
     private fun sendWith(command: Any, metadata: Metadata): Throwable =
