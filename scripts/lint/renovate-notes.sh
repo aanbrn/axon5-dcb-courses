@@ -147,7 +147,7 @@ renovate_notes_check() {
   : >"$work/findings" || exit 1
   : >"$work/stats" || exit 1
   renovate_notes_awk_program >"$work/notes.awk" || exit 1
-  if ! LC_ALL=C awk -v label=renovate.json5 -v findings="$work/findings" -v stats="$work/stats" \
+  if ! env LC_ALL=C awk -v label=renovate.json5 -v findings="$work/findings" -v stats="$work/stats" \
     -f "$work/notes.awk" renovate.json5; then
     echo "renovate: the pull request note check failed to read renovate.json5"
     exit 1

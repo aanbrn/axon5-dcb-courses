@@ -28,7 +28,7 @@ assert_out "latin-script: the hint names the allowlist" 'governance/latin-script
 assert_out "latin-script: the hint gives the English rewrite before the allowlist" \
   '^hint: .*translate the text.*latin-script-allowlist\.txt'
 assert_no_out "latin-script: the hint holds no pointer to a page" '^hint: .*docs/'
-assert_eq "latin-script: the output is ASCII only" "$(LC_ALL=C grep -c '[^[:print:][:space:]]' <<<"$OUT")" "0"
+assert_eq "latin-script: the output is ASCII only" "$(env LC_ALL=C grep -c '[^[:print:][:space:]]' <<<"$OUT")" "0"
 run_lint "$D" --ci latin-script
 assert_code "latin-script under --ci" 1
 assert_eq "latin-script under --ci: the same three findings" \
@@ -135,7 +135,7 @@ commit_all "$D/repo" "a file name in another script"
 run_lint "$D" latin-script
 assert_code "latin-script: a file name in another script" 1
 assert_out "latin-script: the path is escaped and its letter named" '^docs/<U\+0416>\.md: the path holds U\+0416$'
-assert_eq "latin-script: the output is ASCII only" "$(LC_ALL=C grep -c '[^[:print:][:space:]]' <<<"$OUT")" "0"
+assert_eq "latin-script: the output is ASCII only" "$(env LC_ALL=C grep -c '[^[:print:][:space:]]' <<<"$OUT")" "0"
 
 D=$TMP/latin-tools
 make_env "$D"

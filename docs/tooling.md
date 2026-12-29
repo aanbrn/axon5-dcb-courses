@@ -332,9 +332,12 @@ mise x -- scripts/lint.sh
   every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh` in the environment of a runner, and checks that no test
   hands its environment to a script it starts, see **Shell tests** below). The steps `latin-script`, `claude-tracking`,
   `skill-mapping`, `claude-md`, `claude-md-citations`, `link-cycles`, `link-anchors` and `shell-tests-and-isolation` are
-  checks of the repository's own: each is a script under `scripts/lint/` named after its step, with its test `scripts/lint/test-{name}.sh`, and so is the note
-  check of `renovate`, `scripts/lint/renovate-notes.sh`. Each step that calls a tool holds the command that the job ran
-  as a separate workflow step before 2026-12-10, and `renovate` also runs its note check after that command. Name steps
+  checks of the repository's own: each is a script under `scripts/lint/` named after its step, with its test
+  `scripts/lint/test-{name}.sh`. Each step that calls a tool holds the command that the job ran as a separate workflow
+  step before 2026-12-10. Two of these steps run a check of the repository's own after that command, and it has its test
+  beside it too: `renovate` runs the note check, `scripts/lint/renovate-notes.sh`, and `shellcheck` runs the locale
+  check, `scripts/lint/locale-assignments.sh`, which keeps the crash of
+  [UP-0038](upstream/0038-libintl-setlocale-crash-after-fork.md) out of the shell scripts. Name steps
   to run only those, for example `mise x -- scripts/lint.sh typos vale`; they still run in the order above.
   `--skip <step>` runs every step except the named one (repeatable, and not combined with step names); the output and
   the summary name each excluded step. `--list` prints the step ids and `--print-tools` prints the mise tools the job

@@ -90,13 +90,13 @@ skill_mapping_check() {
     rel=${path#"$CLAUDE_SKILLS_DIR"}
     printf '%s\n' "${rel%/SKILL.md}" >>"$work/skills" || return 1
   done <"$work/tracked"
-  LC_ALL=C sort -u -o "$work/skills" "$work/skills" || return 1
+  env LC_ALL=C sort -u -o "$work/skills" "$work/skills" || return 1
 
   skill_mapping_jq_program >"$work/mapped.jq" || return 1
   # HOME is the work directory, so that no ~/.jq of the machine is read.
   if ! HOME=$work jq -r -f "$work/mapped.jq" "$SKILL_MAPPING_CONFIG" >"$work/mapped" 2>"$work/jq.err"; then
     echo "skill-mapping: cannot read agent_skills of $SKILL_MAPPING_CONFIG"
-    LC_ALL=C tr '\000-\010\013-\037\177' '?' <"$work/jq.err" | sed 's/^/  /'
+    env LC_ALL=C tr '\000-\010\013-\037\177' '?' <"$work/jq.err" | sed 's/^/  /'
     return 1
   fi
   awk -v dir="$CLAUDE_SKILLS_DIR" '
@@ -104,7 +104,7 @@ skill_mapping_check() {
       n = substr($0, length(dir) + 1)
       sub(/\/$/, "", n)
       if (n != "" && index(n, "/") == 0) print n
-    }' "$work/mapped" | LC_ALL=C sort -u >"$work/mapped-names" || return 1
+    }' "$work/mapped" | env LC_ALL=C sort -u >"$work/mapped-names" || return 1
 
   : >"$work/listed" || return 1
   skill_mapping_list_awk_program >"$work/list.awk" || return 1
