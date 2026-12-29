@@ -33,7 +33,7 @@ Spike sessions wrapped: 2026-11-22
 |------|-----------|-------------|
 | Axon Server runtime | references/axon-server-runtime.md | Compose service, client wiring and Axon Server facts that the spikes proved; ADR-0011 owns the runtime decisions and ADR-0005 the licence and the token |
 | Decision capture and retries | references/decision-capture-and-retries.md | How the `@Internal` `EventStorageEngine` decorator records each attempt; ADR-0006 owns the capture, ADR-0024 the retry and ADR-0026 the creation slices |
-| Kotlin ids, tags, serialization | references/kotlin-ids-tags-serialization.md | TypeID codec, tag resolver, entity-ID and Jackson patterns that the spike proved; ADR-0007 owns their decisions |
+| Kotlin ids, tags, serialization | references/kotlin-ids-tags-serialization.md | TypeID codec, tag resolver, entity-ID and Jackson patterns that the spike proved; ADR-0007 owns the ID and Jackson decisions and ADR-0056 the tag resolver and the entity registration |
 | Container images | references/container-images.md | Boot and nginx image recipes and Paketo facts that the spike proved; ADR-0008 owns the image settings and the local prerequisites |
 
 ## Source Files

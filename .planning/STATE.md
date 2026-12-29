@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-29T14:32:12.197Z"
+last_updated: "2026-12-29T15:20:03.000Z"
 last_activity: 2026-12-29
-last_activity_desc: "Completed quick task 261229-q66: Record the merge of the @EventTag docs and what the Kotlin tag resolver waits for"
-state_head: ab45e7d3efd002cd4298a1a02f6bf5d44870f195
+last_activity_desc: "Completed quick task 261229-smw: split the tag and entity workarounds out of ADR-0007"
+state_head: 9d2af8d73499b4a07674c585bc8de84432870680
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-29 - Completed quick task 261229-q66: Record the merge of the @EventTag docs and what the Kotlin tag resolver waits for
+Last activity: 2026-12-29 - Completed quick task 261229-smw: split the tag and entity workarounds out of ADR-0007
 
 Progress: [██░░░░░░░░] 23%
 
@@ -191,7 +191,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
 - [2026-12-20] [docs] Split the pull request review out of ADR-0045 or rename its file — [todo file](.planning/todos/pending/2026-12-20-split-the-pull-request-review-out-of-adr-0045-or-rename-its.md)
-- [2026-12-20] [docs] Split the tag and entity workarounds out of ADR-0007 — [todo file](.planning/todos/pending/2026-12-20-split-the-tag-and-entity-workarounds-out-of-adr-0007.md)
 - [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
 - [2026-12-23] [docs] Cite the ADR template for the Coming from aggregates rule in the DOC-03 roadmap row — [todo file](.planning/todos/pending/2026-12-23-cite-the-adr-template-for-the-coming-from-aggregates-rule-in.md)
 - [2026-12-23] [tooling] Drop the fixed UP-0024 defect as a reason in add-project-skill — [todo file](.planning/todos/pending/2026-12-23-drop-the-fixed-up-0024-defect-as-a-reason-in-add-project-ski.md)
@@ -643,6 +642,7 @@ Recent decisions affecting current work:
 | 261229-o5h | The key of the subscribe slice is SubscriptionKey like the other composite keys, and the cases of each key resolver stand in the test class of their slice | 2026-12-29 | e40061ff | [261229-o5h-rename-subscriptionid-to-subscriptionkey](./quick/261229-o5h-rename-subscriptionid-to-subscriptionkey/) |
 | 261229-q66 | The records of the Axon tag resolvers say that the @EventTag docs are merged, that smcvb fixes the five issues, and what the Kotlin resolver still waits for | 2026-12-29 | 16149351 | [261229-q66-record-the-merge-of-the-eventtag-docs-pu](./quick/261229-q66-record-the-merge-of-the-eventtag-docs-pu/) |
 | 424 | Agents run Qodana in turn on its default work directory, which keeps the downloaded dependencies | 2026-12-29 | ab45e7d3 | — |
+| 261229-smw | ADR-0056 owns the Axon workarounds for event tags and entities in Kotlin; ADR-0007 keeps the entity IDs, the tag keys and their serialization | 2026-12-29 | 9d2af8d7 | [261229-smw-split-the-tag-and-entity-workarounds-out](./quick/261229-smw-split-the-tag-and-entity-workarounds-out/) |
 
 ## Deferred Items
 
