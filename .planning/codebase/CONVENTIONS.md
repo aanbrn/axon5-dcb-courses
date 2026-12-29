@@ -192,7 +192,8 @@ the checks that enforce a rule are named where they exist.
   )
   ```
 - Every `@EventTag` key references the `Tags` registry. Only diagnostics events carry `Tags.DECISION`, and they carry no
-  other tag (`DiagnosticsIsolationArchitectureTest.kt`).
+  other tag (`DiagnosticsIsolationArchitectureTest.kt`). Every value class in the type of a tagged property declares its
+  own `toString()` (`EventTagValueArchitectureTest.kt`).
 - Give event properties permissive types only: IDs, `String`, `Int`, `Long`, `Boolean`, their collections and nullable
   forms, and classes of the events module. Never use the validating kernel types (`CourseName`, `Capacity`) in an event,
   so old facts still read after a rule tightens (`EventsPackageArchitectureTest.kt`). Commands carry the validating
@@ -215,7 +216,7 @@ the checks that enforce a rule are named where they exist.
     `@ForcedEntityCreator constructor()`, the command's `@TargetEntityId`, and a plain `@InjectEntity` parameter. The
     criteria builder still takes the value class (`criteria(studentId: StudentId)`) (`RegisterStudentSlice.kt`).
   Mark the decision classes as ADR-0026 says (UP-0014) and, for an id type of `UUID`, with the marker of UP-0005
-  (ADR-0007), as those files do.
+  (ADR-0056), as those files do.
 - Write a handler as a single expression over the decision model: a `when` for several rules, an `if`/`else` for one.
   Check the rules in the declared order of the `<Name>Rejection` object, so the first broken rule wins and a repeated
   command gets the same code:
