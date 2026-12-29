@@ -107,7 +107,7 @@ class ClaudeSettingsGovernanceCheckFunctionalTest {
 
     @Test
     fun `a governed path listed twice expects one rule`() {
-        val twice = GOVERNED + "  mise.lock\n"
+        val twice = "$GOVERNED  mise.lock\n"
 
         fixture(paths = twice).run(TASK).task(":$TASK")?.outcome shouldBeIn GradleFixture.PASSED
 
