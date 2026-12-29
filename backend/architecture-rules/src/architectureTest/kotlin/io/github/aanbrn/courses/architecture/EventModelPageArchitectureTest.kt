@@ -30,6 +30,9 @@ import org.junit.jupiter.api.Test
  * - Every example of a page ends with a line `Test:` followed by the backticked prose name of a test (the convention of
  *   `docs/templates/event-model-slice.md`), and that name is the name of a test function in one of the test classes
  *   that the page links.
+ * - A page links the two generated catalogues, which own the rejection codes and the business rules. A code or a
+ *   requirement ID that it names is a row there, so a renamed code or rule fails here, and no table of the page repeats
+ *   a row. A code span in kebab case counts as a code, unless it is a key of the tag registry.
  *
  * The command handlers come from the production sources of the command service, which are non-empty through the four
  * slices of Phase 3 that the first test names.
@@ -53,6 +56,10 @@ class EventModelPageArchitectureTest {
             .distinct()
             .sorted()
             .toList()
+
+    /** The keys of the tag registry, because one such as `course-name` has the form of a rejection code. */
+    private val tagKeys: Set<String> =
+        BackendScopes.contracts().objects().single { it.name == "Tags" }.properties().mapNotNull { it.value }.toSet()
 
     @Test
     fun `the command service handles the four commands of the phase`() {
@@ -139,6 +146,22 @@ class EventModelPageArchitectureTest {
     }
 
     @Test
+    fun `every page links the catalogues, names only their rows and repeats none`() {
+        val problems = handledCommands.associateWith { command ->
+            val page = read("${kebabCase(command)}.md")
+            CATALOGUE_KEYS.flatMap { [link, key] -> catalogueProblems(page, link, key, rowKeys(read(link)), tagKeys) }
+        }
+
+        withClue(
+            "a page breaks the rule about the generated catalogues of docs/templates/event-model-slice.md; a code " +
+                "span in kebab case is read as a rejection code, unless it is a tag key, and a word such as SUBS-05 " +
+                "as a requirement ID",
+        ) {
+            problems.filterValues { it.isNotEmpty() }.shouldBeEmpty()
+        }
+    }
+
+    @Test
     fun `the kebab-case of a command class names its page`() {
         kebabCase("RegisterStudent") shouldBe "register-student"
         kebabCase("CreateCourse") shouldBe "create-course"
@@ -220,6 +243,27 @@ class EventModelPageArchitectureTest {
     }
 
     @Test
+    fun `a missing catalogue link, a name without a row and a repeated row are reported`() {
+        val [codes, code] = CATALOGUE_KEYS.entries.first()
+        val [rules, rule] = CATALOGUE_KEYS.entries.last()
+        val rows = rowKeys("| Code or ID    |\n| `course-full` |\n| `SUBS-05`     |")
+        val page =
+            "Rejected with `course-full` (SUBS-05, ADR-0024) for `course=<id>`: [codes]($codes), [rules]($rules)."
+        fun codeProblems(page: String) = catalogueProblems(page, codes, code, rows, tagKeys)
+        fun ruleProblems(page: String) = catalogueProblems(page, rules, rule, rows, tagKeys)
+
+        rows shouldBe setOf("course-full", "SUBS-05")
+        codeProblems(page).shouldBeEmpty()
+        ruleProblems(page).shouldBeEmpty()
+        codeProblems("$page The tag key is `course-name`.").shouldBeEmpty()
+        codeProblems("Rejected with `course-full`.") shouldBe listOf("no link to $codes")
+        codeProblems("$page Or `course-is-full`.") shouldBe listOf("`course-is-full` is no row of $codes")
+        ruleProblems("$page It keeps SUBS-55.") shouldBe listOf("`SUBS-55` is no row of $rules")
+        codeProblems("$page\n\n| `course-full` | No seat is left. |") shouldBe
+            listOf("a table repeats the row `course-full` of $codes")
+    }
+
+    @Test
     fun `the frames of a diagram source are read with their type and name`() {
         val source =
             """
@@ -264,6 +308,14 @@ class EventModelPageArchitectureTest {
         val CITED_TEST = Regex("""^\s*(?:[-*]\s+)?Test:\s*`([^`]+)`""", RegexOption.MULTILINE)
         val LINKED_KOTLIN_FILE = Regex("""]\(([^)\s]+\.kt)\)""")
         val FRAME = Regex("""^\s*tf\s+\d+\s+(\w+)\s+(\S+)""", RegexOption.MULTILINE)
+        val ROW_KEY = Regex("""^\|\s*`([^`]+)`\s*\|""", RegexOption.MULTILINE)
+
+        /** The link of each generated catalogue, with the pattern of the names in a page that must be a row of it. */
+        val CATALOGUE_KEYS: Map<String, Regex> =
+            mapOf(
+                "../catalogues/rejection-codes.md" to Regex("""`([a-z0-9]+(?:-[a-z0-9]+)+)`"""),
+                "../catalogues/business-rules.md" to Regex("""\b([A-Z]+-[0-9]{2})\b"""),
+            )
         val CAMEL_CASE_BOUNDARY = Regex("(?<=[a-z0-9])(?=[A-Z])")
 
         /** The kebab-case of a command class name, which names the page and the diagram files of its slice. */
@@ -326,6 +378,24 @@ class EventModelPageArchitectureTest {
             }
             closeExample()
             return withoutTest
+        }
+
+        /** The code spans that open the table rows of [page]: the key of every row of a catalogue. */
+        fun rowKeys(page: String): Set<String> = ROW_KEY.findAll(page).map { it.groupValues[1] }.toSet()
+
+        /** What [page] gets wrong about the catalogue behind [link], which has the keys [rows]; [tags] are no codes. */
+        fun catalogueProblems(
+            page: String,
+            link: String,
+            key: Regex,
+            rows: Set<String>,
+            tags: Set<String>,
+        ): List<String> {
+            val unlinked = listOf("no link to $link").filterNot { "]($link" in page }
+            val unknown =
+                (key.findAll(page).map { it.groupValues[1] }.toSet() - rows - tags).map { "`$it` is no row of $link" }
+            val repeated = rowKeys(page).intersect(rows).map { "a table repeats the row `$it` of $link" }
+            return unlinked + unknown + repeated
         }
 
         /** The frames of a diagram source, in order. */
