@@ -35,7 +35,8 @@ The question is who bounds the pull, and what happens when it stalls.
 
 Chosen option: "the launcher pulls the image before the analysis", because the pull belongs to the launcher that local
 runs share. `scripts/qodana.sh` pulls the pinned image itself, with a time limit for each attempt and one retry, and the
-analysis never starts a pull of its own. ADR-0016 decides the Gradle downloads of the CI jobs.
+analysis never starts a pull of its own. This record covers the image only: how the CI jobs retry their Gradle downloads
+is decided in ADR-0016.
 
 - The launcher pulls only when the engine does not hold the image, so a local run with the image works offline and sends
   no registry request, as the implicit pull of `docker run` did. A GitHub runner starts with no images, so CI always
@@ -57,7 +58,8 @@ analysis never starts a pull of its own. ADR-0016 decides the Gradle downloads o
 - A successful pull prints one line with the elapsed seconds, so a CI log shows the pull time at a glance. A run whose
   image is present prints nothing about it.
 - The reference comes from `qodana.yaml` only, through the `linter` value that the launcher validates already, so the
-  pull, the presence check and the run use the same validated string. `qodana.yaml` and the workflow are unchanged.
+  pull, the presence check and the run use the same validated string. The bound needed no change of `qodana.yaml` or of
+  the workflow.
 
 ### Consequences
 

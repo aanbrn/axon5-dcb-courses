@@ -226,6 +226,12 @@ full lint ran side by side, and the shell tool moved both into the background, w
 
 None.
 
+## Changes after the Verification
+
+The verification passed with small remarks on wording. The orchestrator then made five sentences clearer in ADR-0051,
+ADR-0052, ADR-0053 and the KDoc of `RejectionCode`, and named ADR-0053 in the todo on the reference appendices. No
+decision changed.
+
 ## Next Phase Readiness
 
 Unit F2 can start. The line numbers of `scripts/qodana.sh` and of the schema pin are unchanged.

@@ -33,9 +33,9 @@ The question is how the gate reaches zero findings while every command keeps the
 ## Decision Outcome
 
 Chosen option: "`RejectionCode` as a regular immutable class", because the parameter type is the cause. No
-`highestModifier` value can tell such a constructor from a private method that is meant to be reported. The author
-decided that `RejectionCode` becomes a regular immutable class (equality by value, `toString()` returns the value, the
-same format rule and JSON form), which keeps the shared result shape of D-17 and the public API.
+`highestModifier` value can tell a constructor that takes a value class from a private method that is meant to be
+reported. The author decided that `RejectionCode` becomes a regular immutable class (equality by value, `toString()`
+returns the value, the same format rule and JSON form), which keeps the shared result shape of D-17 and the public API.
 
 ### Consequences
 

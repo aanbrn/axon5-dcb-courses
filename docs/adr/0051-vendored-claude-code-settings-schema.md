@@ -79,7 +79,7 @@ copy lacked `onFailure` in the command-hook branch. The run exited with 255 and 
 field, so only the copy can produce those findings. In run B, the copy allowed an extra hook property that the remote
 schema forbids, and the settings file used it. The run exited with 0 and reported no problem, and its effective profile
 enables `JsonSchemaCompliance`, so the remote schema was not applied. The shell test, the functional test and the Qodana
-run on the final committed result of this change (0 problems) complete the confirmation.
+run on the final commit of the change that introduced the copy (0 problems) complete the confirmation.
 
 ## More Information
 
