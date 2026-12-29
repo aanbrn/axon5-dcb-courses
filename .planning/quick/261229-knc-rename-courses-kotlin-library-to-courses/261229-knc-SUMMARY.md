@@ -58,7 +58,7 @@ coverage:
         status: pass
     human_judgment: false
   - id: D3
-    description: "check runs every task it ran before; only tasks of the :doctor test suites are added"
+    description: "check runs every task it ran before; only tasks of :doctor are added, for its test suites and its coverage"
     requirement: TEST-12
     verification:
       - kind: other
@@ -211,7 +211,7 @@ None besides the refused command.
 
 - The comment above `inputs.file("build.gradle.kts")` in `build-logic/build.gradle.kts` named only the copy of the
   compiler-error gate, while the input now covers the copy of the whole region. The orchestrator corrected it after the
-  merge and ran the checks of `:build-logic`, Qodana and lint again on that commit.
+  merge, together with the small remarks of the verification, and ran the checks again.
 - Git's rename detection pairs the old plugin with `courses.detekt`, not with `courses.kotlin-jvm`, so
   `git log --follow` on `courses.kotlin-jvm.gradle.kts` does not reach the old history.
 - The dated note of 2026-12-20 in ADR-0035 keeps the old name, as the plan intends.

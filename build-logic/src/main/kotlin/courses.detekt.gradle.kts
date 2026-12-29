@@ -24,7 +24,7 @@ val repositoryRoot: Directory = layout.settingsDirectory
 //
 // The task of a compilation is looked up by the plugin's naming (`detekt` plus the compilation name; the plugin's
 // constant for it is internal), and `tasks.named` makes a renamed task fail configuration instead of silently dropping
-// the gate. `configureEach` reaches the suites and fixtures that other conventions register later.
+// the gate. `configureEach` reaches the compilations of the suites and fixtures that are registered later.
 //
 // build-logic needs the same wiring for its own sources and cannot apply a plugin that it builds, so
 // `build-logic/build.gradle.kts` holds a verbatim copy of the region. `QualityGatesFunctionalTest` fails when the two
@@ -98,6 +98,8 @@ val staleSuppressionCompiler =
 
 dependencies { staleSuppressionCompiler(libs.kotlin.compiler.embeddable) }
 
+// Per compilation: the language and API version for its type-resolved task, then the three tasks of the
+// stale-suppression check that the comment above `checkStaleSuppressions` describes.
 kotlin.target.compilations.configureEach {
     val compilation = this
     val compilationName = name

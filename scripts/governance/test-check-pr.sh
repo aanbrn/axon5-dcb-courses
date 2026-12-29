@@ -889,6 +889,7 @@ boundary_case scripts/lint/renovate-notes.sh governed
 # The module convention plugins that wire required gates into every module are governed (ADR-0041).
 boundary_case build-logic/src/main/kotlin/courses.detekt.gradle.kts governed
 boundary_case build-logic/src/main/kotlin/courses.kotlin-jvm.gradle.kts governed
+boundary_case build-logic/src/main/kotlin/courses.licences.gradle.kts governed
 boundary_case build-logic/src/main/kotlin/courses.test-suites.gradle.kts governed
 
 # The rest of the enforcement boundary: CODEOWNERS location, root build configuration, the plugin

@@ -216,9 +216,9 @@ build-logic/src/main/kotlin/courses.settings.settings.gradle.kts
 # The detekt rule set: an edit to it alone can switch rules off, so detekt passes without evaluating them.
 config/detekt/**
 
-# The module convention plugins that wire required build-job gates into every Kotlin module, so an edit to one of them
-# alone can switch a gate off while CI stays green (ADR-0041). Renovate extracts them as gradle package files without
-# dependencies, so the renovate[bot] version-only exemption never applies to them.
+# The other module convention plugins, besides courses.licences above, that wire required build-job gates into every
+# Kotlin module, so an edit to one of them alone can switch a gate off while CI stays green (ADR-0041). Renovate extracts
+# them as gradle package files without dependencies, so the renovate[bot] version-only exemption never applies to them.
 build-logic/src/main/kotlin/courses.detekt.gradle.kts
 build-logic/src/main/kotlin/courses.kotlin-jvm.gradle.kts
 build-logic/src/main/kotlin/courses.test-suites.gradle.kts
