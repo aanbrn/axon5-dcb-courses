@@ -109,9 +109,9 @@ class LineWidthFunctionalTest {
         mapOf(
                 "another value" to committed.replace(entry, "max_line_length = 100\n"),
                 "no entry" to committed.replace(entry, ""),
-                "an indented second entry" to committed + "  max_line_length = 100\n",
-                "a second entry in capitals" to committed + "MAX_LINE_LENGTH=100\n",
-                "a second entry with a colon" to committed + "max_line_length: 100\n",
+                "an indented second entry" to "$committed  max_line_length = 100\n",
+                "a second entry in capitals" to "${committed}MAX_LINE_LENGTH=100\n",
+                "a second entry with a colon" to "${committed}max_line_length: 100\n",
             )
             .forEach { (drift, content) ->
                 withClue(drift) {
