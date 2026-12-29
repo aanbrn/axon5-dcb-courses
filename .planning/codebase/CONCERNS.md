@@ -155,7 +155,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 **Decision models replay their full history on every command:**
 - Problem: `SubscriptionDecision` sources every `StudentSubscribed` and `StudentUnsubscribed` event of the course and of the student, with no snapshot. The stream of a hot course with churn grows linearly, and every retry sources it again.
-- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribe/SubscribeStudentSlice.kt:131-155`
+- Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribestudent/SubscribeStudentSlice.kt:131-155`
 - Cause: Exact counts are folded from events by design (ADR-0026, `docs/adr/0026-one-narrow-decision-model-per-slice.md`).
 - Improvement path: Accept this at demo scale. If the load test shows a problem, consider a capacity summary event or narrower criteria before Phase 10. The waiting list in Phase 10 adds more events on the course axis.
 
@@ -163,7 +163,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 **The persisted decision-record format comes from Axon's `toString()`:**
 - Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionCaptureEngine.kt:85,180,313-314,340`, `backend/contracts/events/src/main/kotlin/io/github/aanbrn/courses/contracts/events/diagnostics/DecisionRecorded.kt:39-53`
-- Why fragile: Five fields of the `DecisionRecorded` event are stored as `EventCriteria.toString()` and `ConsistencyMarker.toString()`: `sourcingCriteria`, `appendCriteria`, `knowledgeMarker`, `appendMarker` and `markerAfterCommit`. Axon does not version these strings. The golden file `backend/serialization-jackson/src/test/resources/golden/events/DecisionRecorded-v1.json` uses idealised values (`"marker-41"`, `"tag(course=...) OR tag(student=...)"`) that match neither real format. `DecisionRecordIntegrationTest` pins only the `position=(\d+)` substring of `GlobalIndexConsistencyMarker{position=N}` (`MARKER_POSITION`, line 351). It checks the criteria only with `shouldContain` (lines 141-144). An Axon upgrade can change the criteria text silently, and the Phase 11 teaching UI will display or parse these fields.
+- Why fragile: Five fields of the `DecisionRecorded` event are stored as `EventCriteria.toString()` and `ConsistencyMarker.toString()`: `sourcingCriteria`, `appendCriteria`, `knowledgeMarker`, `appendMarker` and `markerAfterCommit`. Axon does not version these strings. The golden file `backend/serialization-jackson/src/test/resources/golden/events/DecisionRecorded-v1.json` uses idealised values (`"marker-41"`, `"tag(course=...) OR tag(student=...)"`) that match neither real format. `DecisionRecordIntegrationTest` pins only the `position=(\d+)` substring of `GlobalIndexConsistencyMarker{position=N}` (`MARKER_POSITION`, line 358). It checks the criteria only with `shouldContain` (line 145). An Axon upgrade can change the criteria text silently, and the Phase 11 teaching UI will display or parse these fields.
 - Safe modification: Before Phase 11 consumes the fields, render criteria and markers with project code into a documented form, such as the global index as a number and the criteria as a structured list. Pin that form in a golden test against a real Axon Server.
 
 **Two Jackson mapper paths:**
