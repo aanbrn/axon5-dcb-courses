@@ -1,6 +1,6 @@
 ---
 phase: quick-261229-ap7
-verified: 2026-12-29T06:17:27Z
+verified: 2026-12-29T06:32:01Z
 status: passed
 score: 11/11 must-haves verified
 covered_files:
@@ -16,7 +16,7 @@ covered_files:
   - "docs/upstream/0020-record-component-tag-resolved-twice.md"
   - "docs/upstream/0032-tag-resolver-contract.md"
   - "docs/upstream/0036-gsd-quick-validate-default.md"
-covered_digest: "v4:sha256:256651f547853de525d9ba1b274c014defa069794d1c1fa82bdeacaccfa56cd5"
+covered_digest: "v4:sha256:7c4d9aea5d696805a833efb84fe77191c396eec32a6fcfbacf17548f2859a188"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -31,92 +31,64 @@ re_verification:
 
 **Goal:** the six upstream records, the work plan, the pending todos and the skill `contribute-to-axoniq` state what is
 published and merged up to 2026-12-29.
-**Verified:** 2026-12-29T06:17:27Z
+**Verified:** 2026-12-29T06:32:01Z
 **Status:** passed
-**Re-verification:** yes, after `c2fc9733` (records) and `8f3447c3` (two new sections of the skill)
-**Head verified:** `8f3447c3` on `gsd/phase-4-upstream-records-december`, base `47344b45`, clean tree apart from this
-report
+**Re-verification:** yes, final, after `405e17de` (findings), `e9dd4069` (merge of `main`) and `6bcd4ec2` (`STATE.md`)
+**Head verified:** `6bcd4ec2` on `gsd/phase-4-upstream-records-december`, merged `main` at `4939409a`
 
 ## Observable truths
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | UP-0001 tells the rework of #5338: review, replies, checks, local CodeRabbit runs, open questions | VERIFIED | The entry on the three runs of 2026-12-25 now names the mode, says which heads were not recorded and who declined the finding; the four saved logs carry "Free OSS limits apply" |
+| 1 | UP-0001 tells the rework of #5338: review, replies, checks, local CodeRabbit runs, open questions | VERIFIED | Not changed since `8f3447c3` |
 | 2 | `DECORATION_ORDER`, the logging fallback and the `registerDecorator` call appear only as the past | VERIFIED | Not changed |
-| 3 | UP-0002 and UP-0020 name both merge commits and milestone 5.5.0 | VERIFIED | UP-0020 now names `1f080bdd91` where it said "that commit" |
+| 3 | UP-0002 and UP-0020 name both merge commits and milestone 5.5.0 | VERIFIED | Not changed |
 | 4 | UP-0004 tells the hook rework of #5387 and its two known limits | VERIFIED | Not changed |
-| 5 | UP-0032 records searches, reviews and publication of #5432 to #5437 and what they wait for | VERIFIED | Not changed |
+| 5 | UP-0032 records searches, reviews and publication of #5432 to #5437 and what they wait for | VERIFIED | One sentence added on the accepted Qodana findings of #5437 |
 | 6 | The quoted bodies and titles of #5338, #5387 and #7675 are the published ones | VERIFIED | `check.py` reports no body or title |
-| 7 | Work plan and pending todos agree with the records | VERIFIED | Not changed |
-| 8 | The skill names date and commit of its refresh and holds the new remarks with links | VERIFIED | The additions remove nothing; the three renames they cite were read by GET |
-| 9 | No passage of a changed record states as current what the new state has made untrue | VERIFIED | The two record changes add facts only |
-| 10 | The records keep the template shape, publications logged | VERIFIED | `checkUpstreamRecords` passes |
-| 11 | No hot file changed, nothing written to GitHub | VERIFIED | The two commits change the skill, the SUMMARY, UP-0001 and UP-0020; a skill is not on the list of hot files |
+| 7 | Work plan and pending todos agree with the records | VERIFIED | The merged work plan holds the lines of both sides |
+| 8 | The skill names date and commit of its refresh and holds the new remarks with links | VERIFIED | `405e17de` rewords two passages and removes no remark or link |
+| 9 | No passage of a changed record states as current what the new state has made untrue | VERIFIED | The changed documents of this task use none of the names that `main` renamed |
+| 10 | The records keep the template shape, publications logged | VERIFIED | The added line stands inside the section on the publication |
+| 11 | No hot file changed by this task, nothing written to GitHub | VERIFIED | Against `4939409a` the branch changes the files of this task and `STATE.md` only |
 
 **Score:** 11/11
 
-## The two new sections of the skill
+## Changes since `8f3447c3`
 
-**Title claim.** The `renamed` events confirm it. `smcvb` renamed #5384 (2026-12-08), #5387 and #5423 (2026-12-28), and
-each new title has the issue number in brackets, a verb and backticks. Recently merged titles without an issue have no
-brackets. `AGENTS.md` and `CONTRIBUTING.md` of the target hold no title rule.
+- **`405e17de`.** The Javadoc block of the skill now names the section of the findings that may stay, under its exact
+  heading. The title section says "pull requests of others ..., such as", and #5384, #5387 and #5423 are all by others.
+  UP-0032 records that the author accepted the Qodana findings on the test fixtures, so the sentence of the skill on
+  #5437 has its record. The author's acceptance stands as reported by the orchestrator.
+- **`e9dd4069`.** Its tree equals the tree that `git merge-tree` writes for `405e17de` and `4939409a` (`f19bfa68`), with
+  no conflict and no manual edit, so neither side lost a line. The work plan is the only file that both sides changed:
+  `main` marks unit G8 done, this task changes the rows of U1, U2, the waits and G1.
+- **`6bcd4ec2`.** Adds the row and the last activity of this task to `STATE.md`, and commits the previous report.
 
-**Contradictions.** ADR-0030 has no rule that the findings section breaks. Step "Inspection" of
-`upstream-contribution` accepts reflection-only fixtures "only by the author's decision", and the new section records
-such a standing decision. Inside `contribute-to-axoniq` one tension exists, finding 1 below.
-
-**ADR-0029, the skill as a whole.**
-
-1. One purpose: yes, what work in an AxonIQ repository needs on top of `upstream-contribution`.
-2. Rules written only here: yes. The accepted kinds are particular to Axon Framework; the general rule stays in
-   `upstream-contribution`.
-3. Links point to owners: yes. The inspection steps point to `upstream-contribution`.
-4. Name and description state the purpose: yes. Titles fall under how people write there, the accepted findings under
-   the checks.
-5. Placed where it belongs, with its facts: yes. The title stands beside the description of a pull request, and the
-   findings after the inspection under Checks.
-
-## Merge gate, not a gap
-
-ADR-0030 has the author confirm the sections Contract (UP-0001, UP-0004) and Local CodeRabbit review (UP-0001, UP-0004,
-UP-0032). The orchestrator shows them when it asks for the merge. Neither the goal nor the must-haves of the plan hold
-this confirmation.
-
-## Checks run at `8f3447c3`
+## Checks run at `6bcd4ec2`
 
 | Command | Result |
 |---------|--------|
-| `check.py` (extracted as the plan does, `python3 -I`, without `--fill`) | exit 1 with two lines: UP-0001 does not hold blocks `0001-contract` and `0001-copy`. Both expected: the Contract and the sentence on the declined finding differ from the plan on purpose |
-| `mise x -- ./gradlew spotlessCheck checkUpstreamRecords --console=plain` | exit 0 |
-| `mise x -- scripts/lint.sh --skip shell-tests-and-isolation` | exit 0, 17 of 17 steps, 5 Vale warnings as before |
+| `check.py` (extracted as the plan does, `python3 -I`, without `--fill`) | exit 1 with three lines: UP-0001 does not hold blocks `0001-contract` and `0001-copy`, UP-0032 does not hold block `0032-publication`. All expected: without the one added sentence, UP-0032 holds its block |
+
+Lint and Gradle were not repeated. The orchestrator runs them on the final commit.
 
 ## Open findings, none with an effect on the status
 
-1. **Warning, skill line 226 against lines 322-333.** The block on the Javadoc check still says "Fix every warning on a
-   line that the change adds", while the new section lets two kinds of that check stay (a default constructor without a
-   comment, a missing `@param` on a record constructor). The title of the new section names the Javadoc check, so a
-   reader can tell it is the exception, but the first sentence does not point to it. Fix: end the sentence with
-   ", apart from the kinds of 'Findings of the Javadoc check and the inspection that may stay'". This should be done
-   before the pull request merges.
-2. **Minor, skill line 325.** It says the author decided after accepting the kinds "on #5338, #5387 and #5437". The
-   records of #5338 and #5387 hold such an acceptance. UP-0032 only says that Qodana ran on `3eb7deef9c`, with no
-   finding and no acceptance, and the SUMMARY says "both pull requests". Either UP-0032 records it or #5437 leaves the
-   sentence.
-3. **Minor, the title section.** "renamed three pull requests to this form" is true but not all of them: `smcvb` also
-   renamed #5208 to this form on 2026-12-28, and gave #5392 the brackets without backticks. The parent section says
-   "Read on 2026-12-27", and two of the three renames are of 2026-12-28.
-4. **Info.** The title of #5338, "Report append outcomes to an AppendObserver", does not meet the new rule. Changing it
-   is a change on GitHub that needs the author's approval and is outside this task.
-5. **Minor, work plan, unit G1.** "a second quick task" in the same pull request is not in the unit or quick-task
-   counts. The orchestrator states that no count changes.
+1. **Info, for the author.** The title of #5338, "Report append outcomes to an AppendObserver", does not meet the new
+   rule on titles. The orchestrator puts it to the author as a separate question.
+2. **Minor, work plan, unit G1.** "a second quick task" in the same pull request is not in the unit or quick-task
+   counts. It stays.
+3. **Info, skill.** The section "How people write there" says "Read on 2026-12-27", and two of the renames that its
+   title subsection names are of 2026-12-28. No action needed: the skill dates its last refresh 2026-12-29.
 
-The three other findings of the previous report are settled by `c2fc9733`.
+The warning and the two other minor findings of the previous report are settled by `405e17de`.
 
 ## Not verified
 
-Search queries and their times, what Codex and Opus reported, module test counts, Qodana and Javadoc results of #5437,
-the "test helper" finding of #5338 (not in the saved Qodana logs), and the heads and base of some local CodeRabbit runs.
-The author's decisions of 2026-12-28 and 2026-12-29 stand as reported by the orchestrator.
+Search queries and their times, what Codex and Opus reported, module test counts, Qodana and Javadoc results of the
+upstream branches, and the heads and base of some local CodeRabbit runs. The author's decisions stand as reported by the
+orchestrator.
 
 ---
 
