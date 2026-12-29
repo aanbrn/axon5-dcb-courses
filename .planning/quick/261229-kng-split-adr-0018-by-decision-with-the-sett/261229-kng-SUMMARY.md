@@ -134,8 +134,8 @@ Line numbers mean commit `6b1d05f8`. The work matched both tables of the plan, s
 | 334-404 | Pinned Claude Code settings schema: problem, options, outcome, consequences, confirmation, revisit | ADR-0051, the section of the same name |
 | 406-480 | Bounded image pull: problem, options, outcome, consequences, confirmation, revisit | ADR-0053, the section of the same name |
 
-Fourteen passages do not stand word for word in a new record. Nothing of their content is lost. The last row is new text
-without an old passage:
+Sixteen passages do not stand word for word in a new record. Nothing of their content is lost. The plan lists fourteen of
+them, and the two before the last row came after the verification. The last row is new text without an old passage:
 
 | Old passage | New wording |
 |---|---|
@@ -145,8 +145,10 @@ without an old passage:
 | "Confirmation: two runs of" and "Confirmation: eight cases of" | The heading Confirmation, then the same sentence |
 | "`JsonSchemaCompliance` validates `.claude/settings.json` against a vendored, checksum-pinned copy" | The chosen option of ADR-0051 and the sentence after it |
 | "The copy is `config/json-schemas/claude-code-settings.json`, byte for byte the SchemaStore file at commit" | The first bullet of ADR-0051. It names the first commit as history and the pin file as the place of the current one |
-| "No `highestModifier` value can tell it from a private method" | The same sentence in ADR-0052, with "such a constructor" for "it" |
+| "No `highestModifier` value can tell it from a private method" | The same sentence in ADR-0052, with "a constructor that takes a value class" for "it" |
 | "The launcher pulls the image before the analysis." and "The pull belongs to the launcher that local runs share, so this ADR owns it, while ADR-0016" | The chosen option of ADR-0053 and the last sentence of that paragraph |
+| "the Qodana run on the final committed result of this change" | The same sentence in ADR-0051, with "the final commit of the change that introduced the copy" |
+| "`qodana.yaml` and the workflow are unchanged." | "The bound needed no change of `qodana.yaml` or of the workflow." in ADR-0053 |
 | None: the old text gave the `RejectionCode` decision no confirmation of its own | The whole section Confirmation of ADR-0052. It says what the gate and two tests check, and that the gate does not prove that the class stays a regular one |
 
 New in the records are otherwise only the sentences that a reader needs once a section stands alone: the first paragraph

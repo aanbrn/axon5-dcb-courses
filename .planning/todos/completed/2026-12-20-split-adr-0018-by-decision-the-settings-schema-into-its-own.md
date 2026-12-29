@@ -38,5 +38,5 @@ Closed in quick task 261229-kng on 2026-12-29.
   ADR-0038 which framework annotations the contracts carry, so neither changes for the same reason.
 - The bounded image pull is ADR-0053, because it changes with Docker, the registry and the image size.
 - Gradle version freshness stays in ADR-0018, because its outcome is a deviation of the Qodana profile.
-- No decision changed. A comparison with the old text found every passage in the four records, except the 14 that the
-  plan of the quick task lists with their new wording.
+- No decision changed. A comparison with the old text found every passage in the four records, except the 16 that the
+  summary of the quick task lists with their new wording.
