@@ -25,13 +25,12 @@
 #   2. The repository files the functional-test tasks of build-logic/build.gradle.kts declare as inputs, which are the
 #      files the fixtures copy (GradleFixture.copyFromRepo) or read. scripts/ci is a directory input because the mirror
 #      init script lives there and the job runs the other scripts of that directory.
-#   3. The environment of the job itself: the workflow, the local maven-central-mirror action, and every mise
-#      configuration, lock and rc location that mise reads at the root, which decide the shfmt and taplo the job
-#      installs. governance/governed-paths.txt lists these locations. Node.js and the JDK come from .nvmrc and
-#      .java-version (groups 2 and 1). Of mise.toml and mise.lock the job reads only `min_version`, `[settings]`,
-#      `[env]` and the entries of the two tools it installs, so a change of either file counts only when it changes more
-#      than the `[tools]` entries of other tools (below). .mise/locks holds the sidecar lock files of npm and pipx tools
-#      the job never installs and is no input.
+#   3. The environment of the job itself: the workflow, the local maven-central-mirror action, and the mise locations
+#      that governance/governed-paths.txt names, which decide the shfmt and taplo the job installs. Node.js and the JDK
+#      come from .nvmrc and .java-version (groups 2 and 1). Of mise.toml and mise.lock the job reads only `min_version`,
+#      `[settings]`, `[env]` and the entries of the two tools it installs, so a change of either file counts only when it
+#      changes more than the `[tools]` entries of other tools (below). .mise/locks holds the sidecar lock files of npm
+#      and pipx tools the job never installs and is no input.
 #
 # The mise comparison. For each of mise.toml and mise.lock that the merge changes, the script writes the base and head
 # versions to a temporary directory and compares them with `python3 -I` and the standard library's tomllib, after
