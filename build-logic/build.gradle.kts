@@ -338,7 +338,7 @@ tasks
             .dir("src/main/kotlin")
             .withPropertyName("conventionSources")
             .withPathSensitivity(PathSensitivity.RELATIVE)
-        // The copy of the compiler-error gate lives in this script, and a test compares it with the one in
+        // The copy of the region `DetektWiring` lives in this script, and a test compares it with the original in
         // `conventionSources`, so a change of the script alone must rerun the tests instead of reusing a result.
         inputs.file("build.gradle.kts").withPropertyName("buildScript").withPathSensitivity(PathSensitivity.RELATIVE)
         systemProperty("buildLogic", layout.projectDirectory.asFile.absolutePath)

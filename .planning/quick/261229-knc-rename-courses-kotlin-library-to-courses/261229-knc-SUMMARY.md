@@ -209,9 +209,9 @@ None besides the refused command.
 
 ## Noticed outside the plan
 
-- The comment above `inputs.file("build.gradle.kts")` in `build-logic/build.gradle.kts` still names only the copy of the
-  compiler-error gate. The same input now also covers the copy of the detekt wiring. This task left the comment
-  unchanged, because the plan does not ask for it and allows one Qodana run.
+- The comment above `inputs.file("build.gradle.kts")` in `build-logic/build.gradle.kts` named only the copy of the
+  compiler-error gate, while the input now covers the copy of the whole region. The orchestrator corrected it after the
+  merge and ran the checks of `:build-logic`, Qodana and lint again on that commit.
 - Git's rename detection pairs the old plugin with `courses.detekt`, not with `courses.kotlin-jvm`, so
   `git log --follow` on `courses.kotlin-jvm.gradle.kts` does not reach the old history.
 - The dated note of 2026-12-20 in ADR-0035 keeps the old name, as the plan intends.
