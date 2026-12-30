@@ -265,5 +265,7 @@ paths.
   `ArchitectureScopes` also owns what the catalogue generator reads with them: the directory and the scopes of the
   contracts, and the test suites of the backend. So the generator does not read a table of the rules (ADR-0029). The
   modules, their names and their rules did not change; only the sanity test of the contracts scope moved with the scope.
+- Update of 2026-12-30 (quick task 261230-ctg): the sentence on Java Test Fixtures follows the wording of ADR-0058, which
+  now holds their rule. No decision changed.
 
 [empty-projects]: https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html#avoid_empty_projects
