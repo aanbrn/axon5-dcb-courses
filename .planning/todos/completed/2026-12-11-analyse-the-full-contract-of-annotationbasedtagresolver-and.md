@@ -8,6 +8,8 @@ files:
   - docs/upstream/0020-record-component-tag-resolved-twice.md
   - docs/upstream/0032-tag-resolver-contract.md
   - .planning/todos/pending/2026-12-11-bound-the-contract-of-every-upstream-fix-in-the-process-rule.md
+completed: 2026-12-30
+status: completed
 ---
 
 ## Problem

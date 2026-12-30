@@ -3137,7 +3137,7 @@ so `241723f188` is not reviewed yet; the pause stays until that pass, which star
    text read back equal to the approved one. The review request through the API returned 404 for a contributor from a
    fork, so the author's agent pressed "Re-request review from MateuszNaKodach" in the author's signed-in browser
    session; the pull request now awaits MateuszNaKodach, `hatzlj` and `schananas`.
-2. Done on 2026-12-29 (last section of this record): switch this pull request to the hook, with an enum entry and a
+2. Done on 2026-12-29, after the review of `smcvb`: switch this pull request to the hook, with an enum entry and a
    `@JvmExposeBoxed` getter tagged through core, and update the guide section and the body.
 3. Done on 2026-12-29: follow the answer of the team in topic 6865 in the guide and the tests. #5437 and #5439 do so in
    core ([UP-0032](0032-tag-resolver-contract.md)), and this pull request has taken in both.
@@ -3190,7 +3190,7 @@ requested from `schananas`, `hatzlj` and MateuszNaKodach.
 1. Done on 2026-12-28: after #5392 merged ([UP-0020](0020-record-component-tag-resolved-twice.md)), the pull request
    with docs and tests and the five issues that post 5 of topic 6865 promised
    ([UP-0032](0032-tag-resolver-contract.md)).
-2. Done on 2026-12-29 (last section of this record): switch #5387 to the hook. Core keeps deciding which members are
+2. Done on 2026-12-29, after the review of `smcvb`: switch #5387 to the hook. Core keeps deciding which members are
    tagged, and the Kotlin resolver only decides how the value of a member is read and what its default key is, through
    the two `protected` methods of the comment of 2026-12-18. This settled the open point above.
 3. Done on 2026-12-22 after the author's approval: the opt-in issue that MateuszNaKodach asked for on 2026-12-18,
@@ -3856,7 +3856,8 @@ Checks of the push:
   the same files, and the samples compile. The CI passes on JDK 21 and 25.
 - The Javadoc check and the build of the guide report nothing new. Qodana ran on the merge and reports what it reported
   before it.
-- Opus and Codex reviewed the merge, before `88e376f211`.
+- Opus and Codex reviewed the merge, before `88e376f211`. The author waived a repeat of these reviews and of Qodana for
+  that commit.
 
 The pull request waits for a new review of `smcvb`, who requested the changes on 2026-12-28 and was asked again on
 2026-12-29, and for the reviews of `schananas`, `hatzlj` and MateuszNaKodach. It is in the milestone Release 5.6.0 (due
