@@ -204,7 +204,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 **New service (query, automation, BFF):**
 - Directory: `backend/<service-name>/` (`query-service`, `automation-service`, `bff`), named like its compose service and image.
 - Registration: add `":<service-name>"` to `include(...)` and `project(":<service-name>").projectDir = file("backend/<service-name>")` in `settings.gradle.kts`. Add `kover(project(":<service-name>"))` in the root `build.gradle.kts`.
-- Build script: `plugins { id("courses.test-suites") }`, plus `java-test-fixtures` only if other modules' tests need its helpers (ADR-0058).
+- Build script: `plugins { id("courses.test-suites") }`, plus `java-test-fixtures` only if several test suites, its own or those of other modules, share its helpers (ADR-0058).
 - Contracts: the query service depends on `:contracts-events` and `:contracts-queries`; the BFF on `:contracts-commands` and `:contracts-queries`, never on events (ADR-0009 D-02).
 - Queries: `backend/contracts/queries/src/main/kotlin/io/github/aanbrn/courses/contracts/queries/`
 - Database: `compose/postgres/init/01-service-databases.sh` already creates `query_service` and `automation_service`; `PostgresEnvironment` in `backend/test-support` serves component tests.
@@ -227,7 +227,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 
 **Utilities:**
 - Code that any `main` source set needs: `main` of the owning module (ADR-0058; shared message types in `:contracts-kernel`).
-- Test helpers that other modules' tests consume: `src/testFixtures/kotlin/.../fixtures/` of the owning module (`checkTestFixtures`, ADR-0058).
+- Test helpers that several test suites share: `src/testFixtures/kotlin/.../fixtures/` of the owning module (`checkTestFixtures`, ADR-0058).
 - Infrastructure test environments (containers): `backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/`
 - Build checks and conventions: `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/` with a FunctionalTest in `build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/`.
 

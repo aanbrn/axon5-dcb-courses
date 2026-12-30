@@ -134,8 +134,8 @@ query service and the BFF add more.
   `KotlinCodeViewTest` and `SuppressAnnotationTest` move with the helpers.
 - **Shared helpers.** `ArchitectureScopes`, `KotlinCodeView` and `SuppressAnnotation` move to the `main` source set of
   `:code-rules` and are never duplicated. They are a small library for reading Kotlin sources that the rules of both
-  modules and the catalogue generator use, not test helpers. Java Test Fixtures serve test helpers that the tests of
-  other modules consume, and production code must not depend on them, while the generator in `main` calls
+  modules and the catalogue generator use, not test helpers. Java Test Fixtures serve test helpers that
+  several test suites share, and production code must not depend on them, while the generator in `main` calls
   `ArchitectureScopes`. `:architecture-rules` therefore declares `compileOnly(project(":code-rules"))` and
   `runtimeOnly(project(":code-rules"))` for the generator, which keeps the module off the compile classpath of its unit
   tests that do not name it (D-21), and `architectureTestImplementation(project(":code-rules"))` for its rules, because

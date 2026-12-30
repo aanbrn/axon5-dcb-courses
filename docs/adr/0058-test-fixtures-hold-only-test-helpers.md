@@ -62,8 +62,9 @@ production code however they got there.
 
 ### Consequences
 
-- Good, because a module that breaks the rule fails its own `check`, and the message names the dependency to change or
-  the empty `main`.
+- Good, because a module fails its own `check` when its production code takes test fixtures or when it holds nothing
+  else, and the message names the dependency to change or the empty `main`.
+- Bad, because no check sees whether several suites really share a helper. The review of a change judges that.
 - Bad, because a second production source set stays unchecked until someone adds it to the check.
 
 ### Confirmation
