@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-26"
+date: "2026-12-30"
 decision-makers:
   [
     "repository author (decision D-32 and the section on the dependency-update advisory of ADR-0013, moved by quick task 261216-ano, 2026-12-16)",
@@ -41,9 +41,9 @@ The check reads the records of [ADR-0013](0013-upstream-records-and-workaround-m
 `scripts/upstream/changed-dependencies.sh`, run by the `Upstream records advisory` job of `ci.yml`, compares the pinned
 versions between the base and the head revision: the keys of the catalog and of the `[tools]` table of `mise.toml`, the
 mise version (`min_version` of `mise.toml`, reported as the key `mise`), the Gradle wrapper, `.java-version`,
-`.nvmrc` and the `uses:` lines of the workflows. For each record that is not settled (ADR-0013) and whose `product`
-equals a changed key, it prints the removal criteria in the job summary and as a warning annotation. It has read-only
-permissions, never fails on a match and posts no comment.
+`.nvmrc` and the `uses:` lines of the workflows and of the local actions they call. For each record that is not settled
+(ADR-0013) and whose `product` equals a changed key, it prints the removal criteria in the job summary and as a warning
+annotation. It has read-only permissions, never fails on a match and posts no comment.
 
 When a key changed, it reads the records from the export of the Gradle task `exportUpstreamRecords` (ADR-0013), so a
 record added in the same change is judged as merged. A record that fails the check, an export without a value that the
@@ -97,4 +97,6 @@ request that bumps mise changed no key, so a record about mise itself, such as U
 - Update of 2026-12-26 (quick task 261226-q85): the script read the front matter of the records by rules of its own. It
   now reads the export of the check that owns those rules (ADR-0029), always compares with `HEAD`, and fails when a read
   fails. Which statuses settle a record now stands in ADR-0013 alone. What it reports did not change.
+- Updated on 2026-12-30 (quick task 261230-oqs): no decision changed. The pins of `setup-gradle` and `mise-action` moved
+  from the workflows into local actions, so the script reads the `uses:` lines below `.github/actions/` too.
 - Revisit the advisory when records matching a product without a pinned key become common (then a key for it is needed).

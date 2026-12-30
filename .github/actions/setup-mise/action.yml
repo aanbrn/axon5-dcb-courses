@@ -1,0 +1,31 @@
+name: Set up mise
+description: Install mise in the version that mise.toml asks for and the command-line tools that a job names.
+
+inputs:
+  install_args:
+    description: The tools to install, separated by spaces. Without a value every tool of mise.toml is installed.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # mise only provides the CLI tools (INFRA-09): a job that needs a JDK or Node.js sets it up with its own action. The
+    # variable goes to GITHUB_ENV, because the mise shims that later steps of the job run read it too.
+    - name: Leave the JDK and Node.js to their own setup actions
+      shell: bash
+      run: echo "MISE_DISABLE_TOOLS=java,node" >> "${GITHUB_ENV}"
+
+    # Without a version mise-action installs the newest release, so the version comes from the one place that names it.
+    - name: Read the mise version
+      id: mise-version
+      shell: bash
+      run: |
+        version="$(sed -nE 's/^min_version[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' mise.toml)"
+        test -n "${version}"
+        echo "version=${version}" >> "${GITHUB_OUTPUT}"
+
+    - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      with:
+        version: ${{ steps.mise-version.outputs.version }}
+        install_args: ${{ inputs.install_args }}

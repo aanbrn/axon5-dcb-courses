@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-26"
+date: "2026-12-30"
 decision-makers:
   [
     "repository author (interim retrospective of phases 1-3 of 2026-12-14, recorded by quick task 261215-i6k, moved by quick task 261216-k8z)",
@@ -51,8 +51,8 @@ Six rules apply to every workflow:
   job runs the default persona, so the pedantic run,
   `mise x -- zizmor --offline --no-progress --persona=pedantic .github/workflows .github/actions`, is a review duty of
   every workflow change. Findings that only the auditor persona reports are accepted, today `secrets-outside-env` for
-  the optional cache encryption key that a job passes to `setup-gradle` through `with:` and for the token of the
-  settings drift check.
+  the optional cache encryption key that a job passes to the local action `setup-gradle-ci` through `with:` and for the
+  token of the settings drift check.
 - **Permissions and runs.** Each permission other than `contents: read` carries a one-line comment that says why, and
   each workflow sets a `concurrency` group.
 - **Reporting jobs.** A read-only reporting job that runs pull-request code, such as the advisory job of the upstream
@@ -144,3 +144,7 @@ No check runs the pedantic or the auditor persona.
   The last two results need the online run with a token, which the `lint` job has.
 - The update of 2026-12-26 (quick task 261226-q85) says how the advisory job keeps the rule on secrets now that it runs
   Gradle (ADR-0031); the rule did not change.
+- Updated on 2026-12-30 (quick task 261230-oqs): no decision changed. `setup-gradle` moved into the local action
+  `setup-gradle-ci`. An action cannot read a secret, so each job that uses the key still names it, and `ci.yml` still
+  shows which jobs hold it. Measured on that day with zizmor 1.33.1: no finding in the pedantic persona, and the same
+  six findings in the auditor persona.

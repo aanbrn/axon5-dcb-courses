@@ -38,7 +38,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
   - `SubscribeRaceIntegrationTest`
   - `AxonServerSerializationIntegrationTest`
 
-  The CI job `upstream-records` (`.github/workflows/ci.yml:565`) flags workarounds that a dependency bump may have made removable.
+  The CI job `upstream-records` (`.github/workflows/ci.yml`) flags workarounds that a dependency bump may have made removable.
 
 **Axon's retry chain still hangs on a retry whose dispatch throws (UP-0026):**
 - Issue: `AsyncRetryScheduler` never completes the result when the dispatcher *throws* instead of returning a failed stream. UP-0026 records it and the release that brings its fix #5380. The project's decorator treats a thrown failure like a returned one through `FutureUtils.runFailing` (`ConflictRetry.kt`). Axon's chain does not.
@@ -87,7 +87,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 **Unexplained TestKit hang on CI:**
 - Symptoms: CI run 282 (PR #60) spent more than 29 minutes in `:build-logic:functionalTest`, logged no failure, and was cancelled by `timeout-minutes: 30`. The cause is unknown (`.planning/debug/testkit-warm-cache-no-gain.md`, side finding b).
-- Files: `.github/workflows/ci.yml:206-360` (`functional-test` job; the lane step has `timeout-minutes: 22` at line 291)
+- Files: `.github/workflows/ci.yml` (`functional-test` job; the lane step has `timeout-minutes: 22`)
 - Evidence: Checked on 2026-12-22 in quick task 261222-nt3 as a common cause of the stale verdicts of the two classes below: not their cause, because this hang never ends on the Linux runner, while those builds ended with a wrong verdict on macOS. None of the nine runs of the four lanes hung.
 - Workaround: On failure or cancellation, the job uploads the lanes' binary in-progress results, the daemon logs and process dumps. Use them to diagnose the next occurrence.
 
@@ -190,7 +190,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Safe modification: Add every new command to `STATE_CHANGING_COMMANDS` and keep its result shape. `StateChangingCommandsTest` fails when a contracts command is missing from the list. `CommandContractArchitectureTest` fails when a `*Result` type is not a sealed interface of one `data object` and one `data class Rejected` that implements `Rejection`, but it does not count the parameters of `Rejected`, so keep the code as the only one yourself.
 
 **CI guards gates by task name:**
-- Files: `.github/workflows/ci.yml:90-105`, `build-logic/src/main/kotlin/courses.detekt.gradle.kts:79-85,171`, `build-logic/src/main/kotlin/courses.test-suites.gradle.kts:139-171`, `build-logic/src/main/kotlin/courses.licences.gradle.kts:25-34`
+- Files: `.github/workflows/ci.yml` (step `Build`), `build-logic/src/main/kotlin/courses.detekt.gradle.kts:79-85,171`, `build-logic/src/main/kotlin/courses.test-suites.gradle.kts:139-171`, `build-logic/src/main/kotlin/courses.licences.gradle.kts:25-34`
 - Why fragile: CI names `checkDependencyLicences checkStaleSuppressions checkTestFixtures` on the command line, so that a lost gate fails with task-not-found. When no project has a task by the exact name, Gradle falls back to camel-case abbreviation matching. `checkStaleSuppressions` is a prefix of the per-source-set tasks `checkStaleSuppressions$suffix`. If the aggregate task disappeared, the name would be ambiguous, not missing. If exactly one per-source-set task remained, Gradle would silently run it alone. The guard also catches only a gate that is gone from every module. A gate removed from a single module goes unnoticed.
 - Safe modification: Add a root task that fails when any Kotlin module lacks one of the three gates. Alternatively, rename the per-source-set tasks so that their names do not extend the aggregate's name. Then correct the `ci.yml` comment, which promises task-not-found.
 - Test coverage: No test asserts that every Kotlin module registers the three gates.
@@ -286,7 +286,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 **Gates present in every module:**
 - What's not tested: That every Kotlin module registers `checkTestFixtures`, `checkStaleSuppressions` and `checkDependencyLicences`.
-- Files: `build-logic/src/main/kotlin/courses.detekt.gradle.kts`, `build-logic/src/main/kotlin/courses.test-suites.gradle.kts`, `build-logic/src/main/kotlin/courses.licences.gradle.kts`, `.github/workflows/ci.yml:90-105`
+- Files: `build-logic/src/main/kotlin/courses.detekt.gradle.kts`, `build-logic/src/main/kotlin/courses.test-suites.gradle.kts`, `build-logic/src/main/kotlin/courses.licences.gradle.kts`, `.github/workflows/ci.yml` (step `Build`)
 - Risk: A module that stops applying the conventions silently loses all three gates, and one that applies `courses.kotlin-jvm` without `courses.test-suites` silently lacks `checkTestFixtures`.
 - Priority: Medium
 

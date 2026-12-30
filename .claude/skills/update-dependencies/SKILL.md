@@ -72,7 +72,7 @@ Recognise it by the nvm manager of Renovate changing `.nvmrc`, with the label `d
 
 Why: mise reads Node.js from `.nvmrc` and installs only what `mise.lock` pins (`locked = true`), so a local
 `mise install` refuses the new version until the lock follows. The required checks do not notice, because CI takes
-Node.js from `setup-node` and switches mise's Node.js off (`MISE_DISABLE_TOOLS: java,node` in `.github/workflows/ci.yml`).
+Node.js from `setup-node` and switches mise's Node.js off (`MISE_DISABLE_TOOLS` in `.github/actions/setup-mise`).
 
 1. On the branch, run `mise lock node --platform linux-x64,linux-arm64,macos-arm64,macos-x64`.
 2. Check that the diff of `mise.lock` changes only the `node` entry and that its version lies in the major of `.nvmrc`.

@@ -39,7 +39,7 @@ axon5-dcb-courses/
 ├── governance/                      # governed-paths.txt, gsd-config-policy.json, dependency-licences.json, gsd-version
 ├── scripts/                         # doctor.sh, qodana.sh, format-staged.sh, github-settings.sh,
 │                                    # ci/, governance/, adr/, upstream/ (each script has a test-*.sh sibling)
-├── .github/                         # workflows, rulesets, composite action, labels, settings, PR template
+├── .github/                         # workflows, rulesets, composite actions, labels, settings, PR template
 ├── .qodana/                         # Qodana profile, entry points, Axon plugin properties
 ├── .planning/                       # GSD planning artifacts (phases, quick, research, spikes, codebase)
 ├── .claude/                         # tracked: settings.json, CLAUDE.md, skills (ADR-0014, ADR-0043)
