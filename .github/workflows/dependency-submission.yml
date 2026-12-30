@@ -7,7 +7,8 @@ name: Dependency submission
 #
 # The workflow also submits the graph of a pull request from a branch of this repository, so that the Dependency review
 # job of ci.yml can compare the graphs of both commits. A pull request from a fork gets no submission: both jobs are
-# skipped, and nothing here uses a trigger that would hand a fork a write token. The ADR decides this too.
+# skipped, and nothing here uses a trigger that would hand a fork a write token.
+# docs/adr/0057-required-dependency-review-of-pull-requests.md decides this part.
 on:
   push:
     branches: [main]
