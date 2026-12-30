@@ -163,6 +163,21 @@ None beyond the plan, except the list builder of the deviation below.
   order`, lane 1, 1 of 95 tests) at a load average near 80. The test uses none of the changed code. The same command on
   the same content passed afterwards (BUILD SUCCESSFUL in 1m 14s, 95 tests, 0 failures). No test or timeout changed.
 
+## Places left on purpose
+
+- `CoverageSummary`, `GenerateUpstreamIndex`, `ExportUpstreamRecords`, `ComposeVersions`, `VerifyFormatterBinary`,
+  `VerifyNodeVersion`, `QodanaConfigurationCheck`, `DaemonJvmConsistencyCheck`, `StaleSuppressionManifest` and
+  `GeneratedFileCheck` write a text of their own and no list of problems, so they keep their own write.
+- `StaleSuppressionManifest` reads JSON that the build itself wrote, so it needs no message for invalid JSON.
+- `StaleSuppressionCheck` looks up a report that may be absent, which is no missing file.
+- "must hold a JSON object" and "is not a JSON object" stay different, because this task changes no message.
+
+## Changes after the verification
+
+The verifier passed the task 6 of 6. Three remarks were taken: a fifth path built by hand in `StaleSuppressionVariants`
+now uses `invariantSeparatorsPathString`, a comment in `test-check-pr.sh` no longer says that every check goes through
+the helpers, and unit E12 of the work plan names the files as they are.
+
 ## Verification
 
 Every Gradle call also had `--no-watch-fs --console=plain`.
