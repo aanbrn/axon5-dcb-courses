@@ -440,8 +440,8 @@ mise x -- scripts/lint.sh
   `scripts/lint/` prove the steps with fake tools, except that the `latin-script` cases run the real `rg` and `jq` on
   fixture repositories, the `skill-mapping` cases the real `git` and `jq`, the `link-cycles` and `claude-md-citations`
   cases run the real `awk` and `sort` on them, the `link-anchors` cases the real `awk` and `jq`, the `settings-schema`
-  cases the real `sed` and SHA-256 command, the `cooldown` cases the real `sed`, and the `claude-md` cases use a fake
-  `node` as the generator.
+  cases the real `sed` and SHA-256 command, the `cooldown` cases the real `awk`, `sed` and `sort`, and the `claude-md`
+  cases use a fake `node` as the generator.
 - **Not part of it.** Qodana runs separately, through `scripts/qodana.sh` (see [Qodana](#qodana)).
 
 ## Prose and spelling
