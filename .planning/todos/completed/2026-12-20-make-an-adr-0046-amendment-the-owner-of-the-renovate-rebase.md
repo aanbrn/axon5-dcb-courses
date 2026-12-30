@@ -7,6 +7,8 @@ files:
   - .planning/PROJECT.md:149
   - docs/tooling.md:964-975
   - renovate.json5:468-469
+completed: 2026-12-30
+status: completed
 ---
 
 ## Problem
@@ -23,3 +25,16 @@ The author decided on 2026-12-20: the rule becomes an amendment of ADR-0046, nex
 decision line and ADR-0046.
 
 Verification: `./gradlew checkAdrs`; `mise x -- scripts/lint.sh` (renovate step, link-cycles). Size S.
+
+## Outcome
+
+Closed in quick task 261230-8si on 2026-12-30.
+
+- The owner is ADR-0050 and not ADR-0046. The audit recommended ADR-0046 "next to the other Renovate rules, because no
+  ADR owned it", and the author accepted that. ADR-0050 was written later, on 2026-12-26, and the author agreed to the
+  change on 2026-12-30. ADR-0046 does hold more Renovate settings than the wait of seven days, but each follows from the
+  age of an update. ADR-0050 decides what an update costs in review and CI time and lists the updates that merge
+  themselves, on which the rebase rule depends.
+- `docs/tooling.md` keeps one line on how a person has such a pull request merged. `renovate.json5`, the decision row of
+  `.planning/PROJECT.md` and the update-dependencies skill, which this todo misses, cite ADR-0050.
+- In `renovate.json5` only comments changed: both versions parse to the same configuration.
