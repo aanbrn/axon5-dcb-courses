@@ -380,6 +380,7 @@ class EventModelPageArchitectureTest {
         const val EVENT_MODEL_DIRECTORY = "docs/event-model"
         const val OVERVIEW = "overview"
 
+        /** Wider than `isTest` of `:code-rules`, because a page may also cite a repeated test or a test factory. */
         val TEST_FUNCTION_ANNOTATIONS = listOf("Test", "ParameterizedTest", "RepeatedTest", "TestFactory")
 
         val CITED_TEST = Regex("""^\s*(?:[-*]\s+)?Test:\s*`([^`]+)`""", RegexOption.MULTILINE)

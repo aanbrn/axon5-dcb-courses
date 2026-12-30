@@ -132,15 +132,18 @@ object RejectionCatalogue {
     /**
      * Reads what `RejectionCode` promises about a released code, which is the second paragraph of its KDoc.
      *
+     * The paragraph has to start with "A code", so that another paragraph never takes its place on the page.
+     *
      * @param contracts the contracts sources
      * @return the first sentence of the paragraph
      * @throws IllegalArgumentException if there is no such paragraph
      */
     fun stability(contracts: KoScope): String {
         val description = contracts.classes().single { it.name == "RejectionCode" }.kDoc?.description.orEmpty()
-        val promise = description.substringAfter("\n\n", missingDelimiterValue = "")
-        require(promise.isNotBlank()) {
-            "The KDoc of RejectionCode has no second paragraph that says how stable a code is"
+        val promise = description.substringAfter("\n\n", missingDelimiterValue = "").trimStart()
+        require(promise.startsWith("A code ")) {
+            "The second paragraph of the KDoc of RejectionCode has to say how stable a code is and to start with " +
+                "\"A code\", because the catalogue of the rejection codes shows its first sentence"
         }
         return SourceText.firstSentence(promise)
     }

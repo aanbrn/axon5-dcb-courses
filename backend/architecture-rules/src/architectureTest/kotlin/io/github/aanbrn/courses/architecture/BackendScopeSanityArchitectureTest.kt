@@ -3,6 +3,7 @@ package io.github.aanbrn.courses.architecture
 
 import io.github.aanbrn.courses.coderules.ArchitectureScopes
 import io.kotest.assertions.withClue
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
 import java.nio.file.Files
@@ -37,6 +38,22 @@ class BackendScopeSanityArchitectureTest {
 
         withClue("the command service production scope holds no class below ${BackendScopes.SLICE_PACKAGE}") {
             slicePackages.shouldNotBeEmpty()
+        }
+    }
+
+    @Test
+    fun `the events production scope holds the event catalogue`() {
+        BackendScopes.eventsProduction().files.map { it.name } shouldContain "EventCatalogue"
+    }
+
+    @Test
+    fun `the support modules scope holds the tooling, test support and architecture rules sources`() {
+        val paths = BackendScopes.supportModules().files.map { ArchitectureScopes.relativePath(it.path) }
+
+        listOf("tooling/", "backend/test-support/", "backend/architecture-rules/").forEach { prefix ->
+            withClue("the support modules scope holds no file below $prefix") {
+                paths.any { it.startsWith(prefix) } shouldBe true
+            }
         }
     }
 

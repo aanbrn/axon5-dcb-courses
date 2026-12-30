@@ -382,17 +382,30 @@ class CatalogueArchitectureTest {
 
     @Test
     fun `a rejection code class that promises nothing about its codes fails the generator`(@TempDir directory: Path) {
-        listOf("no KDoc" to "", "one paragraph" to "/** The code of a rejection. */\n").forEach { [case, kdoc] ->
-            val sources = directory.resolve(case).createDirectories()
-            sources.resolve("RejectionCode.kt").writeText("package probe\n\n${kdoc}class RejectionCode")
-            val contracts = Konsist.scopeFromExternalDirectory(sources.toString())
+        listOf(
+                "no KDoc" to "",
+                "one paragraph" to "/** The code of a rejection. */",
+                "another second paragraph" to
+                    """
+                    /**
+                     * The code of a rejection.
+                     *
+                     * It is a regular class.
+                     */
+                    """
+                        .trimIndent(),
+            )
+            .forEach { [case, kdoc] ->
+                val sources = directory.resolve(case).createDirectories()
+                sources.resolve("RejectionCode.kt").writeText("$kdoc\nclass RejectionCode")
+                val contracts = Konsist.scopeFromExternalDirectory(sources.toString())
 
-            withClue(case) {
-                shouldThrow<IllegalArgumentException> { RejectionCatalogue.stability(contracts) }
-                    .message
-                    .orEmpty() shouldContain "RejectionCode"
+                withClue(case) {
+                    shouldThrow<IllegalArgumentException> { RejectionCatalogue.stability(contracts) }
+                        .message
+                        .orEmpty() shouldContain "RejectionCode"
+                }
             }
-        }
     }
 
     /** Reads the tagged tests of a probe test file that holds [testSource], placed in a `src/test/kotlin` directory. */

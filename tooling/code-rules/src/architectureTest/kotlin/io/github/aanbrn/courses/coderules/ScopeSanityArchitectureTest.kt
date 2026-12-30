@@ -45,6 +45,29 @@ class ScopeSanityArchitectureTest {
     }
 
     @Test
+    fun `the production contracts scope holds the kernel, events and commands and nothing but production sources`() {
+        val paths = ArchitectureScopes.contractsProduction().files.map { ArchitectureScopes.relativePath(it.path) }
+
+        listOf("kernel", "events", "commands").forEach { module ->
+            withClue("the production contracts scope holds no source of the '$module' module") {
+                paths.any { it.startsWith("${ArchitectureScopes.CONTRACTS_ROOT}/$module/src/main/") } shouldBe true
+            }
+        }
+        paths.filterNot { "/src/main/" in it }.shouldBeEmpty()
+    }
+
+    @Test
+    fun `the tooling scope holds the doctor and code rules sources`() {
+        val paths = ArchitectureScopes.tooling().files.map { ArchitectureScopes.relativePath(it.path) }
+
+        listOf("doctor", "code-rules").forEach { module ->
+            withClue("the tooling scope holds no source of the '$module' module") {
+                paths.any { it.startsWith("${ArchitectureScopes.TOOLING_ROOT}/$module/src/") } shouldBe true
+            }
+        }
+    }
+
+    @Test
     fun `the Kotlin source scope holds backend, tooling and build-logic sources and nothing below a hidden directory`() {
         val paths = ArchitectureScopes.kotlinSources().files.map { ArchitectureScopes.relativePath(it.path) }
 

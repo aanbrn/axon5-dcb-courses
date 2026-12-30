@@ -130,8 +130,7 @@ query service and the BFF add more.
   `SuppressReasonArchitectureTest`, `ContainerImageArchitectureTest`, `TestNamingArchitectureTest` and
   `ScopeSanityArchitectureTest`. These rules scan `build-logic`, `scripts/` and `tooling` as well as the backend. The
   scope sanity test is split with the scopes: `ScopeSanityArchitectureTest` checks the scopes of `ArchitectureScopes`,
-  and `BackendScopeSanityArchitectureTest` in `:architecture-rules` checks those of `BackendScopes`, except the scope
-  of the events, which `GoldenFileArchitectureTest` checks.
+  and `BackendScopeSanityArchitectureTest` in `:architecture-rules` checks those of `BackendScopes`.
   `KotlinCodeViewTest` and `SuppressAnnotationTest` move with the helpers.
 - **Shared helpers.** `ArchitectureScopes`, `KotlinCodeView` and `SuppressAnnotation` move to the `main` source set of
   `:code-rules` and are never duplicated. They are a small library for reading Kotlin sources that the rules of both
@@ -142,8 +141,9 @@ query service and the BFF add more.
   tests that do not name it (D-21), and `architectureTestImplementation(project(":code-rules"))` for its rules, because
   a registered test suite sees only the `api` dependencies of `main`. `ArchitectureScopes` holds the repository-wide
   scopes and tables, and those that the generator shares with the rules: the directory and the scopes of the contracts,
-  and the test suites of the backend. What only the backend rules read lives in `BackendScopes` of
-  `:architecture-rules`. The helpers use the package `io.github.aanbrn.courses.coderules`.
+  and the test suites of the backend. `TestFunctions.kt` says which functions are tests. What only the backend rules
+  read lives in `BackendScopes` of `:architecture-rules`. The helpers use the package
+  `io.github.aanbrn.courses.coderules`.
 - **What Konsist checks does not change.** Konsist resolves its scopes from the repository root, so the split changes
   ownership and naming, not what is checked. Both modules keep every current rule green, and `TOOLING_ROOT` and the
   other scope constants follow the new paths. The rule that keeps tooling packages out of the command service reads
