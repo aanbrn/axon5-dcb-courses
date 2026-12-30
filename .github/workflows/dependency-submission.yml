@@ -53,7 +53,7 @@ jobs:
           # The basic cache key is shared by every job of main, and a home that holds only resolved dependencies must
           # not be the entry that the build jobs restore.
           cache-read-only: true
-          # Like every setup-gradle step of ci.yml.
+          # As in every Gradle job of ci.yml.
           validate-wrappers: true
           # ADR-0045 names the excluded projects. They are a list of what does not ship, so a new service or library
           # is covered with no edit here.

@@ -69,6 +69,9 @@ assert_eq "the lint tools step comes before the mise action" \
   "$([[ -n $tools_line && $tools_line -lt $action_line ]] && echo yes)" "yes"
 assert_eq "the mise action installs exactly the output of the lint tools step" "$(install_args)" \
   "\${{ steps.lint-tools.outputs.tools }}"
+# Without this line mise-action would install every tool of mise.toml in each job that calls setup-mise.
+assert_eq "setup-mise passes the tools of its caller on to mise-action" \
+  "$(sed -n 's/^ *install_args: //p' "$REAL_ROOT/.github/actions/setup-mise/action.yml")" "\${{ inputs.install_args }}"
 
 # run_tools_step <case directory> <root>: the `run:` body of the lint tools step from that root, as GitHub runs a step
 # without `shell:`. It sets CODE to the exit status and leaves the step output in <case directory>/github-output.
