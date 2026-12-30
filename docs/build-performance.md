@@ -2,14 +2,14 @@
 
 The build is tuned for fast feedback, and its speed is measured with
 [`gradle-profiler`](https://github.com/gradle/gradle-profiler) scenarios committed in
-`performance.scenarios`. The scenarios run manually, never in CI: timings from shared CI runners are
+`build-performance.scenarios`. The scenarios run manually, never in CI: timings from shared CI runners are
 too noisy to compare, and a scheduled profiler job was considered and not adopted (decision D-20).
 
 ## Running the scenarios
 
 ```shell
 rm -rf profile-out
-mise x -- gradle-profiler --benchmark --project-dir . --scenario-file performance.scenarios \
+mise x -- gradle-profiler --benchmark --project-dir . --scenario-file build-performance.scenarios \
   clean_build noop_build abi_change config_cache_hit
 ```
 
@@ -49,7 +49,8 @@ Each of these is a deliberate choice, and the build fails rather than silently l
   below rather than by feel.
 - **No `kapt`**: annotation processing would force a slow Java stub generation step on every Kotlin
   compile, so mapping and boilerplate are written in plain Kotlin.
-- **Parallel test forks**: every test task uses half of the available processors as forks.
+- **Parallel test forks**: the unit and architecture tests of the modules use half of the available
+  processors as forks. Their component and integration tests run in one fork.
 
 ## Build Scans
 

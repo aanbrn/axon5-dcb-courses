@@ -125,7 +125,7 @@ last_mapped_at: 2026-12-06
 - Mermaid CLI container (catalog key `image-mermaid-cli`) - `renderDiagrams` / `checkDiagrams` root tasks
   (ADR-0017).
 - gradle-profiler (`github:gradle/gradle-profiler` in `mise.toml`) - manual benchmark scenarios in
-  `performance.scenarios`, results in `docs/performance.md`.
+  `build-performance.scenarios`, results in `docs/build-performance.md`.
 - lefthook (`mise.toml`) pre-commit hook (`lefthook.yml`): `scripts/format-staged.sh`, gitleaks, reuse, typos, vale,
   actionlint, zizmor, shellcheck - all through `mise x --`.
 - CLI lint tools via mise (versions in the `[tools]` table of `mise.toml`): gitleaks, actionlint, shellcheck, zizmor,

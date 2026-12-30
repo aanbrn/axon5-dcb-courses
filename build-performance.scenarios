@@ -1,7 +1,4 @@
-# gradle-profiler scenarios for the build (INFRA-10, D-20). They run manually, never in CI:
-#   mise x -- gradle-profiler --benchmark --project-dir . --scenario-file performance.scenarios \
-#     clean_build noop_build abi_change config_cache_hit
-# See docs/performance.md for how to read the results and for the recorded baseline.
+# gradle-profiler scenarios for the build (INFRA-10, D-20).
 # Warm-up and iteration counts keep the whole run under about 20 minutes.
 
 # Everything from scratch: the root project is cleaned and the build cache is bypassed, so the
