@@ -7,6 +7,8 @@ files:
   - docs/adr/0033-ci-execution-of-the-build-logic-testkit-suite.md:15
   - docs/adr/0033-ci-execution-of-the-build-logic-testkit-suite.md:153
   - docs/adr/0033-ci-execution-of-the-build-logic-testkit-suite.md:225
+completed: 2026-12-30
+status: completed
 ---
 
 ## Problem
@@ -23,3 +25,15 @@ the reference appendices of ADR-0035, ADR-0033 and ADR-0018" is related; "Move t
 owners" adds the `--rerun` amendment here.
 
 Verification: `./gradlew checkAdrs`; `mise x -- scripts/lint.sh` (link-cycles, Vale, typos). Size M.
+
+## Outcome
+
+Closed in quick task 261230-ctg on 2026-12-30.
+
+- ADR-0033 is "Execution of the build-logic TestKit suite, locally and on CI", and its first section says which parts
+  hold for every run and which on CI only. The file is `0033-execution-of-the-build-logic-testkit-suite.md`. Records of
+  finished work keep the old name.
+- The fixture loading stays in ADR-0033. It was decided so that the fixtures can run at the same time, and the lanes
+  rest on it, so it has no reason to change of its own.
+- The `--rerun` amendment of ADR-0010 did not move here. It is ADR-0059.
+- No decision changed.

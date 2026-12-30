@@ -445,11 +445,13 @@ New ADR tied to UP-0004/UP-0005. Depends on F3 (ADR numbers). Size M. ~0.6M.
 New ADR, citations in `ci.yml`, `scripts/ci/wait-for-dependency-snapshots.sh` header, map documents **[map]**. Depends
 on D4 (poll helper), F4. Size M. Label (ci.yml, scripts/ci). ~0.6M.
 
-**F6. Quick (2 todos, both write ADR-0033): ADR-0010 amendments and ADR-0033 scope**
+**F6. Quick (2 todos, both write ADR-0033): ADR-0010 amendments and ADR-0033 scope** — done on 2026-12-30: quick task
+261230-ctg
 
 - Todos: "Retitle or split ADR-0033 to the scope it decides", "Move the two amendments of ADR-0010 to their owners".
-- Files: ADR-0033 (retitle, file rename, gains the `--rerun` amendment), ADR-0010, a new ADR for the test-fixtures
-  content rule, `.claude/CLAUDE.md` Build Rules citation, the KDoc of `TestFixturesCheck`, citations of ADR-0033.
+- Files: ADR-0033 (retitle, file rename), ADR-0010, a new ADR for the test-fixtures content rule (ADR-0058) and one for
+  the `--rerun` amendment (ADR-0059, because ADR-0033 decides another suite), `.claude/CLAUDE.md` Build Rules citation,
+  the KDoc of `TestFixturesCheck`, citations of ADR-0033.
 - Depends on E9 (where `checkTestFixtures` now lives), F5. Size 2×M. Label (buildlogic/testfixtures). Qodana. ~0.8M.
 
 **F7. Quick (4 todos, all edit README or the same docs/tooling.md sections)** — done on 2026-12-30: quick task

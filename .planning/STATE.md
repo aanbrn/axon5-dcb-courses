@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-30T09:03:21.000Z"
+last_updated: "2026-12-30T09:22:41.000Z"
 last_activity: 2026-12-30
-last_activity_desc: "Completed quick task 261230-l38: Say what is cleaned up when a task or an upstream pull request ends"
-state_head: 21e54d24a7ffdd8e0593b3ffa9ef1c847e32ea95
+last_activity_desc: "Completed quick task 261230-ctg: Give ADR-0033 the title of its scope and move the two amendments of ADR-0010 to their owners"
+state_head: dedcaccc24c6024f724437c3a1e08ef10df7f6a0
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-30 - Completed quick task 261230-l38: Say what is cleaned up when a task or an upstream pull request ends
+Last activity: 2026-12-30 - Completed quick task 261230-ctg: Give ADR-0033 the title of its scope and move the two amendments of ADR-0010 to their owners
 
 Progress: [██░░░░░░░░] 23%
 
@@ -166,7 +166,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Make update-dependencies the one owner of the Axon plugin checksum steps — [todo file](.planning/todos/pending/2026-12-20-make-update-dependencies-the-one-owner-of-the-axon-plugin-ch.md)
 - [2026-12-20] [backend] Move ConflictRetryExecutor into the command.retry package — [todo file](.planning/todos/pending/2026-12-20-move-conflictretryexecutor-into-the-command-retry-package.md)
 - [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
-- [2026-12-20] [docs] Move the two amendments of ADR-0010 to their owners — [todo file](.planning/todos/pending/2026-12-20-move-the-two-amendments-of-adr-0010-to-their-owners.md)
 - [2026-12-20] [planning] Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR — [todo file](.planning/todos/pending/2026-12-20-reduce-the-key-decision-rows-of-planning-project-md-to-decis.md)
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
@@ -174,7 +173,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Rename Doctor.kt to TestcontainersProbe.kt — [todo file](.planning/todos/pending/2026-12-20-rename-doctor-kt-to-testcontainersprobe-kt.md)
 - [2026-12-20] [backend] Rename retry/ConflictRetry.kt after its main declaration — [todo file](.planning/todos/pending/2026-12-20-rename-retry-conflictretry-kt-after-its-main-declaration.md)
 - [2026-12-20] [docs] Rename the file of ADR-0011 to its title — [todo file](.planning/todos/pending/2026-12-20-rename-the-file-of-adr-0011-to-its-title.md)
-- [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
 - [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
 - [2026-12-23] [docs] Cite the ADR template for the Coming from aggregates rule in the DOC-03 roadmap row — [todo file](.planning/todos/pending/2026-12-23-cite-the-adr-template-for-the-coming-from-aggregates-rule-in.md)
@@ -641,6 +639,7 @@ Recent decisions affecting current work:
 | 261229-x4w | Give the reports and the input files of the build-logic checks one implementation in ProblemReport.kt and InputFiles.kt, with every failure text unchanged | 2026-12-30 | f2167523 | [261229-x4w-share-one-helper-file-for-build-logic-ta](./quick/261229-x4w-share-one-helper-file-for-build-logic-ta/) |
 | 261230-kre | Bring the upstream records of the Axon pull requests and event tag issues (UP-0001, UP-0004, UP-0032) up to 2026-12-30 | 2026-12-30 | 23956bf8 | [261230-kre-bring-the-upstream-records-of-the-axon-p](./quick/261230-kre-bring-the-upstream-records-of-the-axon-p/) |
 | 261230-l38 | Say what is cleaned up when a task or an upstream pull request ends, with the common checks in one Working Rule | 2026-12-30 | 21e54d24 | [261230-l38-say-what-is-cleaned-up-when-a-task-or-an](./quick/261230-l38-say-what-is-cleaned-up-when-a-task-or-an/) |
+| 261230-ctg | Give ADR-0033 the title of its scope and move the two amendments of ADR-0010 to ADR-0058 and ADR-0059 | 2026-12-30 | dedcaccc | [261230-ctg-give-adr-0033-and-the-amendments-of-adr-](./quick/261230-ctg-give-adr-0033-and-the-amendments-of-adr-/) |
 
 ## Deferred Items
 

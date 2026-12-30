@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-29"
+date: "2026-12-30"
 decision-makers: ["repository author (decisions of 2026-11-26, 2026-11-28 and 2026-12-02, first recorded in ADR-0004)"]
 ---
 
@@ -96,8 +96,7 @@ readable.
 `build` runs `check`, and the `courses.test-suites` convention wires every JVM test suite into `check`, including
 `integrationTest`. The root `check` also reaches the `check` of the included `build-logic` with its TestKit suite, and
 `scripts/qodana.sh` then runs the `qodana` job. The test gate therefore covers CI's `build`, `integration-test`,
-`functional-test` and `qodana` jobs together, except `checkDependencyLicences`, which CI's `build` job names explicitly
-and `check` does not include.
+`functional-test` and `qodana` jobs together.
 
 The gate needs a running Docker-compatible engine, because the integration suites use Testcontainers and Qodana runs in
 a container.
@@ -129,8 +128,7 @@ Axon Server singleton the command service's suite exercises through its `:test-s
 component suites, compilation and Qodana. Local `check` and `build` are unchanged. One execution per gate is one more
 sample, not a proof that no test is flaky. `workflow.build_command` is unchanged, because `assemble` runs no test task.
 
-CI makes the same change in its `integration-test` and `compose-smoke` jobs, recorded in
-[ADR-0010](0010-test-levels-as-jvm-test-suites.md).
+CI makes the same change, as [ADR-0059](0059-ci-re-runs-the-command-service-integration-suite.md) decides.
 
 Cost: measured on Gradle 9.9.2 with unchanged inputs, the Gradle part of the gate took 6 seconds with every task cached
 and 41 seconds with the re-run, so each gate costs about 35 seconds more. That is the price of one real execution of the
@@ -142,10 +140,10 @@ guarantee, as options 7 to 11 show.
 The build-logic TestKit suite joins the test gate (quick task 261202-eop, author decision of 2026-12-02). The command
 drops only the exclusion of the suite. `build` reaches the suite because the root `build.gradle.kts` makes the root
 `check` depend on the `check` of the included `build-logic`, whose `check` depends on `functionalTestLanes`, which runs
-the suite in four lanes ([ADR-0033, The lanes](0033-ci-execution-of-the-build-logic-testkit-suite.md#the-lanes)).
+the suite in four lanes ([ADR-0033, The lanes](0033-execution-of-the-build-logic-testkit-suite.md#the-lanes)).
 `--rerun` stays on `:command-service:integrationTest` alone. Why now: the revisit trigger about the suite's speed fired.
 Since the parallel fixtures of 2026-12-02
-([ADR-0033](0033-ci-execution-of-the-build-logic-testkit-suite.md#more-information)) the suite runs in four forks,
+([ADR-0033](0033-execution-of-the-build-logic-testkit-suite.md#more-information)) the suite runs in four forks,
 locally 3 minutes 41 seconds with a cold TestKit home and 3 minutes 51 seconds with a warm one, and a wave that breaks a
 convention plugin end to end now fails the gate after the merge instead of CI's `functional-test` job after the push.
 
@@ -236,13 +234,16 @@ tasks that ran and the result of Qodana. The evidence so far is the runs measure
   commands are described and no longer quoted, because `.planning/config.json` holds them (ADR-0029, rule 2). What
   ADR-0010 recorded about the lanes, the forks and the skip rule of the TestKit suite is cited from ADR-0033, which
   holds it since 2026-12-16.
+- Updated on 2026-12-30 (quick task 261230-ctg): no decision changed. The re-run in CI is cited from ADR-0059, which
+  holds it since that day. The text said that `check` does not include `checkDependencyLicences`. It does, in every
+  Kotlin module, so the test gate covers CI's `build` job without an exception.
 
 ### When to revisit
 
 - When a gate run approaches the 2700-second limit, or when a gate times out.
 - When CI's `build` or `integration-test` job changes the tasks it runs.
 - When another module gets its own Axon Server integration suite (add its path to the gate command, the policy and both
-  CI jobs of [ADR-0010](0010-test-levels-as-jvm-test-suites.md)).
+  CI jobs of [ADR-0059](0059-ci-re-runs-the-command-service-integration-suite.md)).
 - When the build-logic TestKit suite proves flaky in a gate or slows waves noticeably (it joined the gate on
   2026-12-02, quick task 261202-eop), when a component or unit test proves flaky, or when a gate replays a cached pass
   of a test that is later found flaky.

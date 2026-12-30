@@ -11,7 +11,7 @@ import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
-/** Proves the rule of ADR-0010 that test fixtures are consumed only by tests, through `checkTestFixtures`. */
+/** Proves the rule of ADR-0058 that test fixtures are consumed only by tests, through `checkTestFixtures`. */
 class TestFixturesCheckFunctionalTest {
     @TempDir lateinit var projectDir: Path
 
@@ -100,7 +100,10 @@ class TestFixturesCheckFunctionalTest {
 
         val result = fixture.runAndFail(":lib:checkTestFixtures")
 
-        withClue(result.output) { result.output shouldContain ":lib: testFixtures holds code but main holds none" }
+        withClue(result.output) {
+            result.output shouldContain ":lib: testFixtures holds code but main holds none"
+            result.output shouldContain "See docs/adr/0058-test-fixtures-hold-only-test-helpers.md."
+        }
     }
 
     private fun consumerScript(declaration: String): String =

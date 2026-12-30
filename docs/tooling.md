@@ -106,7 +106,7 @@ For a fast loop while developing, run `./gradlew test` or `./gradlew componentTe
 `./gradlew build` run every suite, including the integration tests and the TestKit functional tests of `build-logic` (CI
 runs each of these in a parallel job of its own, and skips the TestKit suite on a pull request that changes none of its
 inputs, as `scripts/ci/functional-test-inputs.sh` decides; see
-[ADR-0033](adr/0033-ci-execution-of-the-build-logic-testkit-suite.md#which-runs-execute-the-suite)). `check` and CI run
+[ADR-0033](adr/0033-execution-of-the-build-logic-testkit-suite.md#which-runs-execute-the-suite)). `check` and CI run
 the TestKit suite of `build-logic` through `functionalTestLanes`, in four balanced single-fork lanes;
 `./gradlew :build-logic:functionalTest --tests ...` runs a focused part of it in four round-robin forks (ADR-0033). In CI
 the `functional-test` job gives the fixtures a TestKit home of their own through `COURSES_TESTKIT_DIR` and restores its

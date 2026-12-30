@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-29"
+date: "2026-12-30"
 decision-makers: ["repository author"]
 ---
 
@@ -35,8 +35,6 @@ fast and complete.
 - The shared Axon Server container holder of `axoniq-testcontainer` (`SharedAxonServerContainer`) as the singleton.
 - Purging the shared Axon Server between tests.
 - Adding Kover (coverage) in Phase 3, as RESEARCH first proposed.
-- A Konsist rule over the `*.gradle.kts` scripts instead of a build-logic check, for the test-fixtures rule (amendment of
-  2026-12-05).
 
 ## Decision Outcome
 
@@ -56,21 +54,22 @@ settle the details:
   with `mustRunAfter`. There is no `quickCheck` and no `fullCheck`. A human who wants a fast loop runs `./gradlew test` or
   `componentTest`. The Gradle build cache keeps unchanged integration tests from re-running, with one exception: the
   command service's suite re-runs in the GSD gates
-  ([ADR-0054](0054-gsd-execute-phase-gates-run-gradle-and-qodana.md)) and in the two CI jobs below.
-- **Parallel CI jobs (D-20).** `build` runs
-  `./gradlew build checkDependencyLicences checkStaleSuppressions checkTestFixtures -x integrationTest -x :build-logic:functionalTestLanes -x :koverVerify -x :checkCoverageTiers`
-  (amendment of 2026-12-05), `integration-test` runs
-  `./gradlew integrationTest :command-service:integrationTest --rerun` with the Kover tasks, and `functional-test`
-  runs the TestKit suite of `build-logic` as [ADR-0033](0033-ci-execution-of-the-build-logic-testkit-suite.md)
-  decides; `ci-success` aggregates all three, so together they are `check`. The
-  TestKit suite of `build-logic` got its own job on 2026-11-25: it ran its fixtures one at a time then and took about 9
-  of the 13.5 minutes of the `build` job (CI run 45507745588). Locally, `check` still runs it (D-19).
-- **Shared infrastructure.** Testcontainers singletons live in a small `:test-support` module (D-18), because
-  they belong to no module's types. Helpers for a module's own types live in that module's `testFixtures`: ID fixtures and
-  `Arb` generators in the kernel, builders in events, the capture fixtures in the command service. The module owns its
-  Axon Server singleton, started from the digest-pinned catalog image, instead of the `SharedAxonServerContainer` holder
-  of `axoniq-testcontainer`, whose image is a hard-coded floating `latest` that bypasses the pin (UP-0007). Reuse across
-  JVMs is opt-in and local only (`testcontainers.reuse.enable`), and CI never enables it.
+  ([ADR-0054](0054-gsd-execute-phase-gates-run-gradle-and-qodana.md)) and in two CI jobs
+  ([ADR-0059](0059-ci-re-runs-the-command-service-integration-suite.md)).
+- **Parallel CI jobs (D-20).** Three jobs of `ci.yml`, which holds their commands, share the work. `build` runs the
+  Gradle `build` without the integration tests, the TestKit suite of `build-logic` and the coverage verification over all
+  modules. `integration-test` runs the integration tests and that verification. `functional-test` runs the TestKit suite
+  as [ADR-0033](0033-execution-of-the-build-logic-testkit-suite.md) decides. `ci-success` aggregates all three, so
+  together they are `check`. The TestKit suite of `build-logic` got its own job on 2026-11-25: it ran its fixtures one at
+  a time then and took about 9 of the 13.5 minutes of the `build` job (CI run 45507745588). Locally, `check` still runs
+  it (D-19).
+- **Shared infrastructure.** Testcontainers singletons live in a small `:test-support` module (D-18), because they
+  belong to no module's types. Helpers for a module's own types live in that module's `testFixtures`, under the rule of
+  [ADR-0058](0058-test-fixtures-hold-only-test-helpers.md): ID fixtures in the kernel and the capture fixtures in the
+  command service. The module owns its Axon Server singleton, started from the digest-pinned catalog image, instead of
+  the `SharedAxonServerContainer` holder of `axoniq-testcontainer`, whose image is a hard-coded floating `latest` that
+  bypasses the pin (UP-0007). Reuse across JVMs is opt-in and local only (`testcontainers.reuse.enable`), and CI never
+  enables it.
 - **Isolation by fresh data (D-16).** Tests on the shared Axon Server create their own entities from fresh TypeIDs and
   never purge the store. That is parallel-safe because DCB criteria select events by tag, and a global check such as
   name uniqueness uses unique data. A test whose subject is one fixed value, such as the longest course name key, cannot
@@ -90,45 +89,6 @@ settle the details:
   `test`, `componentTest` and `integrationTest` all feed the module's coverage report. Aggregation across modules,
   thresholds and the CI reporting are left to TEST-08 in Phase 3. Leaving Kover itself to Phase 3, as RESEARCH first
   proposed, was rejected because TEST-11 is a Phase 2 requirement.
-
-Amendment of 2026-11-28 (author decision): CI's Gradle jobs restore a Gradle user home that `setup-gradle` wrote from
-main with `cache-provider: basic`. Its `~/.gradle/caches` includes the local build cache and cannot be narrowed (the
-integration job of main push run 45839542899 loaded build-logic tasks FROM-CACHE). A pull request that leaves the
-command service unchanged could therefore replay main's result, and a replayed pass of a suite that races a real
-Axon Server proves nothing. The `integration-test` and `compose-smoke` jobs now name
-`:command-service:integrationTest --rerun`. In `compose-smoke` a replay would also skip the host scenario against the
-stack the job starts, because the running stack is no task input. The `:test-support` smoke suite, the unit and
-component suites and compilation stay cacheable.
-
-The cost is none for a pull request that changes the command service, because the suite executes anyway. Otherwise it
-is about one minute in `integration-test` (the Phase 2 suite took about 57 seconds in CI run 46099471930) and a JVM
-and Spring start in `compose-smoke`. Locally, the job command took 40 seconds warm with the re-run. The re-run cannot
-make a job slower than a run in which every task executes. The cold local run of the job command took 71 seconds, and
-cold CI runs of the Phase 2 job took 2 minutes 31 seconds to 3 minutes 8 seconds. So `timeout-minutes` stays 30 for
-`integration-test` and 20 for `compose-smoke`. The gate side of the change is in
-[ADR-0054](0054-gsd-execute-phase-gates-run-gradle-and-qodana.md).
-
-Amendment of 2026-12-05 (author decision of 2026-12-05, quick task 261205-k9d): a `testFixtures` source set holds only
-test helpers that tests of other modules consume. Code that any `main` source set needs lives in `main` and is consumed
-with a plain project dependency. A module whose only code is test fixtures is a design error. The cause was the first
-plan of quick task 261205-dbi, which put shared helpers into the test fixtures of one module, consumed them from `main`
-of another through `implementation(testFixtures(...))` and needed a Dokka workaround because the first module's `main`
-would have been empty. Review caught it; the build did not.
-
-The build now does. `checkTestFixtures`, registered by `courses.test-suites` in every Kotlin module and run by
-`check`, resolves the compile and runtime classpaths of `main` and fails when either reaches a variant with a
-test-fixtures capability. The failure names the classpath, the edge and the capability. It also fails a module whose
-`testFixtures` source set holds code while `main` holds none. The test configurations (`testImplementation`, the
-configurations of the JVM test suites, `testFixturesApi` and `testFixturesImplementation`) never reach those classpaths,
-so they consume test fixtures freely. CI's Build step names the task for the same reason as the licence and
-stale-suppression checks: a build that lost the gate fails instead of skipping it.
-
-The choice of a build-logic check over a Konsist rule rests on what each one sees. Every production configuration
-(`api`, `implementation`, `compileOnly`, `compileOnlyApi`, `runtimeOnly`) feeds the compile or the runtime classpath of
-`main`, so the resolved graph covers every spelling of the dependency and fixtures that reach `main` through another
-module's `api`. A rule over the scripts sees only the text `testFixtures(` on a production line. The check runs per
-module, reads the graph through lazy providers, is cacheable, and is safe under the configuration cache and isolated
-projects. The empty-`main` flag is included because it is cheap and catches the second sign of the incident.
 
 ### Consequences
 
@@ -153,10 +113,6 @@ projects. The empty-`main` flag is included because it is cheap and catches the 
 - `koverXmlReport` of any module that applies the convention lists the code reached by every suite; no module needs
   coverage configuration of its own.
 - `ci.yml` has the three jobs and the `ci-success` aggregate, which makes all three required through ADR-0001.
-- `TestFixturesCheckFunctionalTest` proves that `implementation`, `api`, `compileOnly`, `runtimeOnly`, a
-  `requireCapability` declaration and a transitive `api` exposure each fail `checkTestFixtures`, that the test
-  configurations pass and an unchanged rerun is up to date, and that test fixtures without `main` code fail;
-  `checkTestFixtures` runs from `check` in every Kotlin module, and CI's Build step names it (amendment of 2026-12-05).
 
 ## Pros and Cons of the Options
 
@@ -202,31 +158,22 @@ projects. The empty-`main` flag is included because it is cheap and catches the 
 - Bad, because TEST-11 asks for coverage per level in this phase, and adding the plugin later would leave the first suites
   without numbers.
 
-### A Konsist rule over the Gradle scripts for the test-fixtures rule
-
-- Good, because it runs without TestKit and reads like the configuration rule of `ContractsArchitectureTest`.
-- Bad, because it sees only one spelling. It misses `requireCapability`, variables, bundles, conventions and transitive
-  exposure through another module's `api`, and it reports from the suite of another module.
-
 ## More Information
 
 - Decisions: D-15 to D-22, D-11 (test ID sources) and TEST-11, TEST-12, TEST-14.
 - Upstream record: [UP-0007](../upstream/0007-shared-testcontainer-latest-image.md), reported as AxonIQ/axoniq-framework#812.
-- The amendment of 2026-11-28 (author decision, recorded by quick task 261128-fk7) changes the `integration-test` and
-  `compose-smoke` jobs. Revisit it when another module gets an Axon Server integration suite (add its path to both jobs
-  and to the gate command that ADR-0054 describes) and when a job approaches its timeout.
-- The amendment of 2026-12-05 (quick task 261205-k9d) adds `checkTestFixtures`. When a module gets a second production
-  source set, for example the `aot` source set of Spring Boot's AOT plugin, add its classpaths to the check, which reads
-  only `main` today.
 - Revisit the fork settings when measurements justify in-fork parallelism, the level boundaries when the Axon Server
   boundary stops being the cost driver, and the convention when the JVM Test Suite API leaves incubation.
 - The update of 2026-12-16 (quick task 261216-anq) changed no decision. The decisions of the amendment of 2026-12-01
   and of both amendments of 2026-12-02 on how CI runs the TestKit suite of `build-logic` moved to
-  [ADR-0033](0033-ci-execution-of-the-build-logic-testkit-suite.md), which supersedes them, because they change for
+  [ADR-0033](0033-execution-of-the-build-logic-testkit-suite.md), which supersedes them, because they change for
   CI-runtime reasons and not for test-level reasons (ADR-0029, Rule 1).
 - The update of 2026-12-25 (quick task 261225-mhx) adds the case of a fixed value to the isolation rule, for the test of
   the longest course name key.
-- The update of 2026-12-29 (quick task 261229-knc) changed no decision. `checkTestFixtures` moved from
-  `courses.kotlin-library`, now `courses.kotlin-jvm`, to `courses.test-suites`, which declares the suites that consume
-  the fixtures. `:doctor` was the one module that applied only the first plugin. It applies the second one now, so every
-  Kotlin module still has the check.
+- The update of 2026-12-30 (quick task 261230-ctg) changed no decision. Two amendments moved to records of their own,
+  which supersede them, because they change for other reasons than the test levels (ADR-0029, Rule 1): the amendment of
+  2026-11-28, on the re-run of the command service's integration suite in CI, to
+  [ADR-0059](0059-ci-re-runs-the-command-service-integration-suite.md), and the amendment of 2026-12-05, on what test
+  fixtures may hold, to [ADR-0058](0058-test-fixtures-hold-only-test-helpers.md). The bullet on the parallel CI jobs no
+  longer copies their commands, which `ci.yml` owns, and the one on the shared infrastructure names only test fixtures
+  that exist.
