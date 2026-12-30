@@ -8,11 +8,11 @@ decision-makers: ["repository author (decisions of 2026-12-18, first recorded in
 
 ## Context and Problem Statement
 
-A maintainer wants a pull request to fail when it brings a dependency version that a published advisory covers. An alert
-of [ADR-0045](0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md) comes too late for that, because it
-appears after the merge. While the dependency graph was submitted to GitHub from `main` only, a pull request that added
-a vulnerable version, or moved a dependency into the range of an advisory, passed every check, an update that Renovate
-merged by itself included.
+A maintainer wants a pull request to fail when it brings a dependency version that a published advisory covers. A
+Dependabot alert ([ADR-0045](0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md)) comes too late for
+that, because it appears after the merge. While the dependency graph was submitted to GitHub from `main` only, a pull
+request that added a vulnerable version, or moved a dependency into the range of an advisory, passed every check, an
+update that Renovate merged by itself included.
 
 GitHub can compare the dependency graphs of two commits, and `actions/dependency-review-action` fails a pull request
 when the comparison of its base and its head commit shows an added version that an advisory covers. The comparison holds
@@ -46,10 +46,11 @@ version that an advisory covers, and a pull request from a fork gets no write to
 
 - **The graph of a pull request.** `.github/workflows/dependency-submission.yml`, the workflow that submits the graph of
   `main`, also runs on every pull request from a branch of this repository. The snapshot of a pull request carries the
-  ref and the head commit of the pull request, and the same job key as the snapshots of `main`. The graph of `main` and
-  its alerts therefore read only the snapshots of `main`, and the review compares one snapshot per commit. The review in
-  `ci.yml` waits for this workflow instead of needing its jobs. ADR-0045 decides what the workflow submits, why it has
-  two jobs and stays outside `ci.yml`, and what makes up the job key.
+  ref and the head commit of the pull request, and the same job key, which names the job that generated the graph, as
+  the snapshots of `main`. The graph of `main` and its alerts therefore read only the snapshots of `main`, and the
+  review compares one snapshot per commit. The review in `ci.yml` waits for this workflow instead of needing its jobs.
+  ADR-0045 decides what the workflow submits, why it has two jobs and stays outside `ci.yml`, and what makes up the job
+  key.
 - **The review of a pull request.** The graph that alerts read now also guards the merge. A pull request from a branch
   of this repository fails the required job `Dependency review` of `ci.yml` when it adds a version that an advisory
   covers. The job runs `actions/dependency-review-action`, pinned by commit SHA as
@@ -71,9 +72,10 @@ version that an advisory covers, and a pull request from a fork gets no write to
     the action compares, waits until the answer carries no snapshot warning and fails after its bound. The decision per
     poll is written in the script and in its shell test, which also guards the wiring in both workflows. The retry
     input of the action is not used, because after its timeout the action logs that it proceeds and passes. The bound is
-    180 polls 10 seconds apart, 30 minutes, which is at least the 20 + 10 minutes of the timeouts of the two submission
-    jobs, so a submission that GitHub still lets run is never cut off. The runs of that workflow on `main` took 70 to 160
-    seconds on 2026-12-17 and 2026-12-18. The job times out at 40 minutes.
+    180 polls 10 seconds apart, 30 minutes, which is at least the 20 + 10 minutes of the timeouts of the job that
+    generates the graph and the job that submits it, so a submission that GitHub still lets run is never cut off. The
+    runs of that workflow on `main` took 70 to 160 seconds on 2026-12-17 and 2026-12-18. The job times out at 40
+    minutes.
   - A pull request from a fork: it gets no submission and no write token, and nothing here uses `pull_request_target`
     or `workflow_run`. The wait would never end for it, so the job skips the wait and the action reviews what GitHub
     reads from the tree, the pins of the workflows. The Gradle dependencies of a fork pull request are covered by the
@@ -87,7 +89,8 @@ version that an advisory covers, and a pull request from a fork gets no write to
 - Good, because a pull request can no longer bring a version that an advisory covers, an automerged update included.
 - Good, because a missing graph of a pull request now fails the review instead of passing it.
 - Good, because a version bump shows the Maven packages it changes in the summary of the review.
-- Bad, because every pull request from a branch of this repository runs the Gradle generation once more.
+- Bad, because every pull request from a branch of this repository runs the Gradle build that generates the
+  graph once more.
 - Bad, because a pull request from a fork gets no submission, so its Gradle dependencies are reviewed only by the alert
   after the merge.
 - Bad, because the code of a pull request generates the graph that its own review reads, and the submitted file names
@@ -108,8 +111,8 @@ version that an advisory covers, and a pull request from a fork gets no write to
 - The default zizmor persona of the Lint job fails on a `workflow_run` or `pull_request_target` trigger, so a workflow
   that would hand a fork a privileged run does not merge.
 - The pull request that brings a change of the review or of the submission shows it working: its Dependency submission
-  run ends with both jobs, and its Dependency review job prints that both commits have a snapshot and has no snapshot
-  warning in its job summary.
+  run generates and submits the graph, and its Dependency review job prints that both commits have a snapshot and has no
+  snapshot warning in its job summary.
 
 ## More Information
 
