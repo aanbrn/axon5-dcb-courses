@@ -43,6 +43,11 @@ assert_code "cooldown: another number in one package rule" 1
 assert_out "cooldown: another number in one package rule" \
   '"7 days" in mise\.toml and "3 days, 7 days" in renovate\.json5'
 
+# Both numbers stand on one line of the fixture here.
+run_cooldown 7d "7 days" '3 days", minor: { minimumReleaseAge: "7 days" }, note: "'
+assert_code "cooldown: another number before the right one on its line" 1
+assert_out "cooldown: another number before the right one on its line" '"3 days, 7 days" in renovate\.json5'
+
 run_cooldown "" "" ""
 assert_code "cooldown: no number of days in either file" 1
 

@@ -11,7 +11,15 @@
 set -euo pipefail
 
 in_mise=$(sed -nE 's/^minimum_release_age = "([0-9]+)d"$/\1 days/p' mise.toml)
-in_renovate=$(sed -nE -e '/^ *\/\//d' -e 's/.*minimumReleaseAge: "([0-9][^"]*)".*/\1/p' renovate.json5 | sort -u)
+in_renovate=$(
+  awk '!/^ *\/\// {
+    while (match($0, /minimumReleaseAge: "[0-9][^"]*"/)) {
+      split(substr($0, RSTART, RLENGTH), parts, "\"")
+      print parts[2]
+      $0 = substr($0, RSTART + RLENGTH)
+    }
+  }' <renovate.json5 | sort -u
+)
 if [[ -z $in_mise || $in_renovate != "$in_mise" ]]; then
   echo "cooldown: \"$in_mise\" in mise.toml and \"${in_renovate//$'\n'/, }\" in renovate.json5 must be the same" \
     "number of days, the one that ADR-0046 decides"
