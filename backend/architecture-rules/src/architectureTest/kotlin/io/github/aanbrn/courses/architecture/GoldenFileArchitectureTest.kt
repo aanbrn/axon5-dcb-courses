@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.architecture
 
-import com.lemonappdev.konsist.api.container.KoScope
 import io.github.aanbrn.courses.coderules.ArchitectureScopes
 import io.github.aanbrn.courses.coderules.KotlinCodeView
 import io.kotest.assertions.withClue
@@ -21,11 +20,7 @@ import org.junit.jupiter.api.Test
  * walk. A class that is missing from the catalogue, or a version without a file, fails here.
  */
 class GoldenFileArchitectureTest {
-    private val eventsProduction: KoScope =
-        BackendScopes.contracts().slice { file ->
-            ArchitectureScopes.sourceSetOf(file.path) == ArchitectureScopes.PRODUCTION_SOURCE_SET &&
-                file.path.replace('\\', '/').contains("/${BackendScopes.CONTRACTS_ROOT}/events/src/")
-        }
+    private val eventsProduction = BackendScopes.eventsProduction()
 
     private val events: List<EventRef> =
         eventsProduction.classes().mapNotNull { declaration ->
@@ -59,8 +54,7 @@ class GoldenFileArchitectureTest {
 
     @Test
     fun `every event class is listed in the event catalogue`() {
-        val catalogue =
-            Files.readString(ArchitectureScopes.repositoryRoot.resolve(CATALOGUE_FILE)).let(KotlinCodeView::of)
+        val catalogue = KotlinCodeView.of(eventsProduction.files.single { it.name == "EventCatalogue" }.text)
 
         withClue("an @Event class is missing from EventCatalogue (D-23)") {
             unlisted(events, catalogue).shouldBeEmpty()
@@ -105,8 +99,6 @@ class GoldenFileArchitectureTest {
 
     private companion object {
         const val GOLDEN_DIRECTORY = "backend/serialization-jackson/src/test/resources/golden/events"
-        const val CATALOGUE_FILE =
-            "backend/contracts/events/src/main/kotlin/io/github/aanbrn/courses/contracts/events/EventCatalogue.kt"
 
         val STRING_LITERAL = Regex(""""([^"]*)"""")
 

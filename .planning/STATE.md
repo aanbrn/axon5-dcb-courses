@@ -160,10 +160,8 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Document the CI secrets and how to rotate them — [todo file](.planning/todos/pending/2026-12-20-document-the-ci-secrets-and-how-to-rotate-them.md)
 - [2026-12-20] [ci] Drop the page and skill pointers from the Kotlin backend skills pin — [todo file](.planning/todos/pending/2026-12-20-drop-the-page-and-skill-pointers-from-the-kotlin-backend-ski.md)
 - [2026-12-20] [ci] Drop the pointer to docs/tooling.md from the Qodana profile — [todo file](.planning/todos/pending/2026-12-20-drop-the-pointer-to-docs-tooling-md-from-the-qodana-profile.md) — Needs Drop the sentence.
-- [2026-12-20] [testing] Give each shared piece of the catalogue package one owner — [todo file](.planning/todos/pending/2026-12-20-give-each-shared-piece-of-the-catalogue-package-one-owner.md)
 - [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
 - [2026-12-20] [ci] Make ADR-0046 the one owner of the seven-day cooldown — [todo file](.planning/todos/pending/2026-12-20-make-adr-0046-the-one-owner-of-the-seven-day-cooldown.md)
-- [2026-12-20] [testing] Make ArchitectureScopes the owner of the backend suites and relative paths — [todo file](.planning/todos/pending/2026-12-20-make-architecturescopes-the-owner-of-the-backend-suites-and.md)
 - [2026-12-20] [backend] Make FullJitterRetryPolicy the one owner of the back-off validity rule — [todo file](.planning/todos/pending/2026-12-20-make-fulljitterretrypolicy-the-one-owner-of-the-back-off-val.md)
 - [2026-12-20] [docs] Make .github/CONTRIBUTING.md cite owners instead of restating them — [todo file](.planning/todos/pending/2026-12-20-make-github-contributing-md-cite-owners-instead-of-restating.md)
 - [2026-12-20] [ci] Make update-dependencies the one owner of the Axon plugin checksum steps — [todo file](.planning/todos/pending/2026-12-20-make-update-dependencies-the-one-owner-of-the-axon-plugin-ch.md)
@@ -638,6 +636,7 @@ Recent decisions affecting current work:
 | 427 | Read the release notes of Axon Server before its image is updated (update-dependencies) | 2026-12-29 | 30015c9a | — |
 | 261229-wde | Say in upstream-contribution how to lead a dialogue in an upstream thread, and allow a later thought in a further reply in ADR-0030 | 2026-12-30 | 978fac7b | [261229-wde-say-in-upstream-contribution-how-to-lead](./quick/261229-wde-say-in-upstream-contribution-how-to-lead/) |
 | 261229-x4u | Give the required dependency review of pull requests its own record, ADR-0057, and leave the vulnerability alerts in ADR-0045 | 2026-12-30 | f0b4d034 | [261229-x4u-split-the-pull-request-review-out-of-adr](./quick/261229-x4u-split-the-pull-request-review-out-of-adr/) |
+| 261229-x4y | Give every architecture scope and every shared piece of the catalogues one owner, and check every scope for its modules | 2026-12-30 | 3840d8a4 | [261229-x4y-give-the-architecture-scopes-and-the-cat](./quick/261229-x4y-give-the-architecture-scopes-and-the-cat/) |
 | 261230-8si | Give each subject of the README and the tooling page one owner, move the local runtime to its own page, and let ADR-0050 own the Renovate rebase rule | 2026-12-30 | 55266247 | [261230-8si-the-readme-and-the-tooling-page-each-hol](./quick/261230-8si-the-readme-and-the-tooling-page-each-hol/) |
 
 ## Deferred Items

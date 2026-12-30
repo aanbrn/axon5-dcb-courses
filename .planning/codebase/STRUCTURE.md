@@ -94,7 +94,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 
 **`backend/architecture-rules`:**
 - Purpose: Backend structure rules (Konsist) and the catalogue generator.
-- Key files: `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/BackendScopes.kt`, `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt` (`RuleCatalogue.kt`, `RejectionCatalogue.kt`, `Requirements.kt`, `MarkdownTable.kt`), `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/SliceArchitectureTest.kt`
+- Key files: `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/BackendScopes.kt`, `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt` (`RuleCatalogue.kt`, `RejectionCatalogue.kt`, `Requirements.kt`, `MarkdownTable.kt`, `PageOrigin.kt`), `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/SliceArchitectureTest.kt`
 
 **`tooling/code-rules`:**
 - Purpose: Repository-wide Konsist rules and the shared `ArchitectureScopes`/`KotlinCodeView`/`SuppressAnnotation`.
