@@ -202,7 +202,8 @@ the same shape in `SubscribeStudentTest.kt`, `CreateCourseTest.kt`, `RegisterStu
   functions) only so a later test can use them.
 - Tag every decision test with the requirement ID it proves, `@Tag("SUBS-05")`, on the function or on an enclosing class.
   A test may carry several tags. Decision tests are the tests in the slice packages, plus the race, narrow-boundary,
-  overload and idempotency tests. IDs match `^[A-Z]+-[0-9]{2}$` and must exist in `.planning/REQUIREMENTS.md`
+  overload and idempotency tests. IDs have the form of `Requirements.ID_FORMAT` and must exist in
+  `.planning/REQUIREMENTS.md`
   (`backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/RuleTagArchitectureTest.kt`,
   `CatalogueArchitectureTest.kt`). Infrastructure tests carry no requirement tag.
 - Reference every rejection code from at least one test. The business-rules and rejection-code pages in

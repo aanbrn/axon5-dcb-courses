@@ -7,25 +7,22 @@ import io.github.aanbrn.courses.coderules.ArchitectureScopes
 import java.nio.file.Path
 
 /**
- * The backend scopes, directories and tables that only the rules of this module and the catalogue generator read. The
- * repository-wide scopes live in `ArchitectureScopes` of `:code-rules`.
+ * The backend scopes, directories and tables that only the rules of this module read. What the catalogue generator or
+ * `:code-rules` reads too lives in `ArchitectureScopes` of `:code-rules`.
  *
  * Every path is relative to the repository root, which Konsist finds by walking up from the working directory of the
  * test task. A scope that points at a wrong directory is empty, so every rule asserts with `strict = true` and
  * `BackendScopeSanityArchitectureTest` names the modules each scope must contain.
  */
 object BackendScopes {
-    /** The directory of the four contracts modules, relative to the repository root (D-02). */
-    const val CONTRACTS_ROOT = "backend/contracts"
-
     /** The directory of the command service, relative to the repository root. */
-    const val COMMAND_SERVICE_ROOT = "backend/command-service"
+    const val COMMAND_SERVICE_ROOT = "${ArchitectureScopes.BACKEND_ROOT}/command-service"
 
     /** The directory of the JVM-backend test library, relative to the repository root. */
-    const val TEST_SUPPORT_ROOT = "backend/test-support"
+    const val TEST_SUPPORT_ROOT = "${ArchitectureScopes.BACKEND_ROOT}/test-support"
 
     /** The directory of this module, relative to the repository root. */
-    const val ARCHITECTURE_RULES_ROOT = "backend/architecture-rules"
+    const val ARCHITECTURE_RULES_ROOT = "${ArchitectureScopes.BACKEND_ROOT}/architecture-rules"
 
     /** The package that holds one sub-package per decision slice of the command service (D-26). */
     const val SLICE_PACKAGE = "io.github.aanbrn.courses.command.slice"
@@ -33,7 +30,7 @@ object BackendScopes {
     /** The only package of the events whose messages live in the diagnostics namespace (D-06). */
     const val DIAGNOSTICS_PACKAGE = "io.github.aanbrn.courses.contracts.events.diagnostics"
 
-    /** The four contracts modules of D-02, which are the directories under [CONTRACTS_ROOT]. */
+    /** The four contracts modules of D-02, which are the directories under `ArchitectureScopes.CONTRACTS_ROOT`. */
     val contractsModules: List<String> = listOf("kernel", "commands", "events", "queries")
 
     /** The Axon packages whose annotations the contracts may import as metadata (D-04). */
@@ -62,10 +59,13 @@ object BackendScopes {
 
     /** The directory of the contracts modules on disk. */
     val contractsDirectory: Path
-        get() = ArchitectureScopes.repositoryRoot.resolve(CONTRACTS_ROOT)
+        get() = ArchitectureScopes.repositoryRoot.resolve(ArchitectureScopes.CONTRACTS_ROOT)
 
-    /** Every source set of the four contracts modules. */
-    fun contracts(): KoScope = Konsist.scopeFromDirectory(CONTRACTS_ROOT)
+    /** The production sources (`src/main/kotlin`) of the events module of the contracts. */
+    fun eventsProduction(): KoScope =
+        Konsist.scopeFromDirectory(
+            "${ArchitectureScopes.CONTRACTS_ROOT}/events/src/${ArchitectureScopes.PRODUCTION_SOURCE_SET}/kotlin",
+        )
 
     /**
      * Every source set of the modules around the product: the tooling modules, the backend test library and this rules

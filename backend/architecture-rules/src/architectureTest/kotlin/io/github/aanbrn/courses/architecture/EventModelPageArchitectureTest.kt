@@ -11,7 +11,6 @@ import io.kotest.matchers.maps.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import java.nio.file.Files
 import java.nio.file.Path
-import kotlin.io.path.invariantSeparatorsPathString
 import org.junit.jupiter.api.Test
 
 /**
@@ -65,7 +64,12 @@ class EventModelPageArchitectureTest {
 
     /** The keys of the tag registry, because one such as `course-name` has the form of a rejection code. */
     private val tagKeys: Set<String> =
-        BackendScopes.contracts().objects().single { it.name == "Tags" }.properties().mapNotNull { it.value }.toSet()
+        ArchitectureScopes.contracts()
+            .objects()
+            .single { it.name == "Tags" }
+            .properties()
+            .mapNotNull { it.value }
+            .toSet()
 
     /** The pages of the slices and the overview, by the name that a page shares with its diagram files. */
     private val pages: List<String> = handledCommands.map(::kebabCase) + OVERVIEW
@@ -376,6 +380,7 @@ class EventModelPageArchitectureTest {
         const val EVENT_MODEL_DIRECTORY = "docs/event-model"
         const val OVERVIEW = "overview"
 
+        /** Wider than `isTest` of `:code-rules`, because a page may also cite a repeated test or a test factory. */
         val TEST_FUNCTION_ANNOTATIONS = listOf("Test", "ParameterizedTest", "RepeatedTest", "TestFactory")
 
         val CITED_TEST = Regex("""^\s*(?:[-*]\s+)?Test:\s*`([^`]+)`""", RegexOption.MULTILINE)
@@ -511,7 +516,7 @@ class EventModelPageArchitectureTest {
          * Konsist resolves the path of a file against the repository root, so the absolute path is made relative to it.
          */
         fun testFunctionNames(file: Path): Set<String> =
-            Konsist.scopeFromFile(ArchitectureScopes.repositoryRoot.relativize(file).invariantSeparatorsPathString)
+            Konsist.scopeFromFile(ArchitectureScopes.relativePath(file.toString()))
                 .classes(includeNested = true)
                 .flatMap { it.functions() }
                 .filter { function -> function.hasAnnotationWithName(TEST_FUNCTION_ANNOTATIONS) }

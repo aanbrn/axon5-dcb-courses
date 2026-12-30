@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-30T00:41:34.000Z"
+last_updated: "2026-12-30T01:15:47.000Z"
 last_activity: 2026-12-30
-last_activity_desc: "Completed quick task 261229-x4u: Split the dependency review of pull requests out of ADR-0045"
-state_head: f0b4d034b398f00972488735d5be00db7f6aed4a
+last_activity_desc: "Completed quick task 261229-x4y: Give the architecture scopes and the catalogue pieces one owner"
+state_head: 3840d8a4355619c482a07f40c485553fa7f6d5df
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-30 - Completed quick task 261229-x4u: Split the dependency review of pull requests out of ADR-0045
+Last activity: 2026-12-30 - Completed quick task 261229-x4y: Give the architecture scopes and the catalogue pieces one owner
 
 Progress: [██░░░░░░░░] 23%
 
@@ -160,12 +160,10 @@ Recent decisions affecting current work:
 - [2026-12-20] [docs] Document the CI secrets and how to rotate them — [todo file](.planning/todos/pending/2026-12-20-document-the-ci-secrets-and-how-to-rotate-them.md)
 - [2026-12-20] [ci] Drop the page and skill pointers from the Kotlin backend skills pin — [todo file](.planning/todos/pending/2026-12-20-drop-the-page-and-skill-pointers-from-the-kotlin-backend-ski.md)
 - [2026-12-20] [ci] Drop the pointer to docs/tooling.md from the Qodana profile — [todo file](.planning/todos/pending/2026-12-20-drop-the-pointer-to-docs-tooling-md-from-the-qodana-profile.md) — Needs Drop the sentence.
-- [2026-12-20] [testing] Give each shared piece of the catalogue package one owner — [todo file](.planning/todos/pending/2026-12-20-give-each-shared-piece-of-the-catalogue-package-one-owner.md)
 - [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
 - [2026-12-20] [docs] Make ADR-0029 Confirmation the only text of the review trigger — [todo file](.planning/todos/pending/2026-12-20-make-adr-0029-confirmation-the-only-text-of-the-review-trigg.md)
 - [2026-12-20] [ci] Make ADR-0046 the one owner of the seven-day cooldown — [todo file](.planning/todos/pending/2026-12-20-make-adr-0046-the-one-owner-of-the-seven-day-cooldown.md)
 - [2026-12-20] [docs] Make an ADR-0046 amendment the owner of the Renovate rebase rule — [todo file](.planning/todos/pending/2026-12-20-make-an-adr-0046-amendment-the-owner-of-the-renovate-rebase.md)
-- [2026-12-20] [testing] Make ArchitectureScopes the owner of the backend suites and relative paths — [todo file](.planning/todos/pending/2026-12-20-make-architecturescopes-the-owner-of-the-backend-suites-and.md)
 - [2026-12-20] [docs] Make docs/tooling.md the one owner of the install-and-build steps — [todo file](.planning/todos/pending/2026-12-20-make-docs-tooling-md-the-one-owner-of-the-install-and-build.md)
 - [2026-12-20] [backend] Make FullJitterRetryPolicy the one owner of the back-off validity rule — [todo file](.planning/todos/pending/2026-12-20-make-fulljitterretrypolicy-the-one-owner-of-the-back-off-val.md)
 - [2026-12-20] [docs] Make .github/CONTRIBUTING.md cite owners instead of restating them — [todo file](.planning/todos/pending/2026-12-20-make-github-contributing-md-cite-owners-instead-of-restating.md)
@@ -642,6 +640,7 @@ Recent decisions affecting current work:
 | 427 | Read the release notes of Axon Server before its image is updated (update-dependencies) | 2026-12-29 | 30015c9a | — |
 | 261229-wde | Say in upstream-contribution how to lead a dialogue in an upstream thread, and allow a later thought in a further reply in ADR-0030 | 2026-12-30 | 978fac7b | [261229-wde-say-in-upstream-contribution-how-to-lead](./quick/261229-wde-say-in-upstream-contribution-how-to-lead/) |
 | 261229-x4u | Give the required dependency review of pull requests its own record, ADR-0057, and leave the vulnerability alerts in ADR-0045 | 2026-12-30 | f0b4d034 | [261229-x4u-split-the-pull-request-review-out-of-adr](./quick/261229-x4u-split-the-pull-request-review-out-of-adr/) |
+| 261229-x4y | Give every architecture scope and every shared piece of the catalogues one owner, and check every scope for its modules | 2026-12-30 | 3840d8a4 | [261229-x4y-give-the-architecture-scopes-and-the-cat](./quick/261229-x4y-give-the-architecture-scopes-and-the-cat/) |
 
 ## Deferred Items
 

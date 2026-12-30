@@ -2,7 +2,6 @@
 package io.github.aanbrn.courses.coderules
 
 import com.lemonappdev.konsist.api.declaration.KoClassDeclaration
-import com.lemonappdev.konsist.api.declaration.KoFunctionDeclaration
 import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
 import org.junit.jupiter.api.Test
@@ -48,8 +47,6 @@ class TestNamingArchitectureTest {
             .filter { it.isTest() }
             .assertFalse(strict = true) { function -> function.hasExpressionBody }
     }
-
-    private fun KoFunctionDeclaration.isTest(): Boolean = hasAnnotationWithName("Test", "ParameterizedTest")
 
     private fun sourceSetOfClass(declaration: KoClassDeclaration): String? =
         ArchitectureScopes.sourceSetOf(declaration.containingFile.path)
