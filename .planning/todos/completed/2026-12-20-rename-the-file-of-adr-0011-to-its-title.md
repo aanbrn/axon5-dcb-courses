@@ -6,6 +6,8 @@ severity: minor
 files:
   - docs/adr/0011-local-runtime-and-doctor.md:7
   - docs/adr/0011-local-runtime-and-doctor.md:112-113
+completed: 2026-12-30
+status: completed
 ---
 
 ## Problem
@@ -20,3 +22,11 @@ completed todos and records).
 
 Verification: `./gradlew checkAdrs`; `mise x -- scripts/lint.sh` (link-cycles finds no broken link); `git grep -n
 0011-local-runtime-and-doctor` finds only records. Size S.
+
+## Outcome
+
+Closed in quick task 261230-puz on 2026-12-30.
+
+- The file has the name that this todo proposed, and its text did not change.
+- No live text named the old file, so no reference had to follow.
+- `link-cycles` finds cycles and no missing files, so a search for the old name proved that instead.
