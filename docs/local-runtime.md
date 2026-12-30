@@ -1,4 +1,4 @@
-# Quick start
+# Local runtime
 
 This page starts the local runtime of the course system: a DCB-capable Axon Server and a PostgreSQL server, both
 in containers. The domain services arrive in later phases and join the same compose project.
@@ -6,10 +6,8 @@ in containers. The domain services arrive in later phases and join the same comp
 ## Prerequisites
 
 - A Docker engine with Docker Compose: colima or Docker Desktop. See [Tooling](tooling.md) for the details.
-- [mise](https://mise.jdx.dev/) with the repository tools installed: run `mise install` once in the repository root.
-  Docker alone is enough to start the runtime; mise and the JDK it provides are needed for the Gradle commands below.
-- Optional, for Claude Code users: install the project's plugins once per clone, as described in
-  [Tooling](tooling.md#how-skills-are-installed). The diagnosis below warns while one is missing.
+- The repository tools, installed as [Getting started](tooling.md#getting-started) says. Docker alone is enough to start
+  the runtime; the tools, the JDK among them, are needed for the Gradle commands below.
 
 No `.env` file and no Gradle run are needed in a fresh clone.
 
@@ -80,6 +78,15 @@ docker compose --profile probe run --rm probe
 
 The command exits with status 0 when both are reachable.
 
+## Run the integration tests against the compose Axon Server
+
+The integration tests start their own Axon Server with Testcontainers. To run them against the one that you started
+above instead, pass its address:
+
+```shell
+./gradlew :command-service:integrationTest -Pcourses.axonserver.external=localhost:8124
+```
+
 ## Stop
 
 ```shell
@@ -91,18 +98,4 @@ volumes as well and start from empty databases and an empty event store:
 
 ```shell
 docker compose down -v
-```
-
-## Build and test
-
-Run these with the repository tools on `PATH` (see [Tooling](tooling.md)):
-
-- `./gradlew build` builds and checks everything, including every test suite.
-- `./gradlew test` runs the unit tests only and is the fast loop while developing.
-
-The integration tests start their own Axon Server with Testcontainers. To run them against the compose Axon Server
-instead, pass its address:
-
-```shell
-./gradlew :command-service:integrationTest -Pcourses.axonserver.external=localhost:8124
 ```

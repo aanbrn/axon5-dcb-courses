@@ -6,6 +6,8 @@ severity: minor
 files:
   - README.md:17-20
   - docs/tooling.md:8-17
+completed: 2026-12-30
+status: completed
 ---
 
 ## Problem
@@ -19,3 +21,13 @@ The author decided on 2026-12-20: `docs/tooling.md` owns the steps, because it i
 links to them.
 
 Verification: `mise x -- scripts/lint.sh` (link-cycles, Vale, typos); follow the steps once on a clean checkout. Size S.
+
+## Outcome
+
+Closed in quick task 261230-8si on 2026-12-30.
+
+- The README keeps the clone command, which stands nowhere else, and links Getting started of `docs/tooling.md`. That
+  section now says which steps build the project and which prepare a change, and that the build needs Docker.
+- Three copies that this todo misses are gone as well: `mise install` and the plugins of Claude Code on the page of the
+  local runtime, and `lefthook install` in `.github/CONTRIBUTING.md`. The comment in `lefthook.yml` stays, because the
+  file does nothing before that command has run.
