@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-30T00:41:34.000Z"
+last_updated: "2026-12-30T01:36:06.000Z"
 last_activity: 2026-12-30
-last_activity_desc: "Completed quick task 261229-x4u: Split the dependency review of pull requests out of ADR-0045"
-state_head: f0b4d034b398f00972488735d5be00db7f6aed4a
+last_activity_desc: "Completed quick task 261230-8si: Give each subject of the README and the tooling page one owner"
+state_head: 5526624793768290cb2c52ed302b448731b9e3d4
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-30 - Completed quick task 261229-x4u: Split the dependency review of pull requests out of ADR-0045
+Last activity: 2026-12-30 - Completed quick task 261230-8si: Give each subject of the README and the tooling page one owner
 
 Progress: [██░░░░░░░░] 23%
 
@@ -162,11 +162,8 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Drop the pointer to docs/tooling.md from the Qodana profile — [todo file](.planning/todos/pending/2026-12-20-drop-the-pointer-to-docs-tooling-md-from-the-qodana-profile.md) — Needs Drop the sentence.
 - [2026-12-20] [testing] Give each shared piece of the catalogue package one owner — [todo file](.planning/todos/pending/2026-12-20-give-each-shared-piece-of-the-catalogue-package-one-owner.md)
 - [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
-- [2026-12-20] [docs] Make ADR-0029 Confirmation the only text of the review trigger — [todo file](.planning/todos/pending/2026-12-20-make-adr-0029-confirmation-the-only-text-of-the-review-trigg.md)
 - [2026-12-20] [ci] Make ADR-0046 the one owner of the seven-day cooldown — [todo file](.planning/todos/pending/2026-12-20-make-adr-0046-the-one-owner-of-the-seven-day-cooldown.md)
-- [2026-12-20] [docs] Make an ADR-0046 amendment the owner of the Renovate rebase rule — [todo file](.planning/todos/pending/2026-12-20-make-an-adr-0046-amendment-the-owner-of-the-renovate-rebase.md)
 - [2026-12-20] [testing] Make ArchitectureScopes the owner of the backend suites and relative paths — [todo file](.planning/todos/pending/2026-12-20-make-architecturescopes-the-owner-of-the-backend-suites-and.md)
-- [2026-12-20] [docs] Make docs/tooling.md the one owner of the install-and-build steps — [todo file](.planning/todos/pending/2026-12-20-make-docs-tooling-md-the-one-owner-of-the-install-and-build.md)
 - [2026-12-20] [backend] Make FullJitterRetryPolicy the one owner of the back-off validity rule — [todo file](.planning/todos/pending/2026-12-20-make-fulljitterretrypolicy-the-one-owner-of-the-back-off-val.md)
 - [2026-12-20] [docs] Make .github/CONTRIBUTING.md cite owners instead of restating them — [todo file](.planning/todos/pending/2026-12-20-make-github-contributing-md-cite-owners-instead-of-restating.md)
 - [2026-12-20] [ci] Make update-dependencies the one owner of the Axon plugin checksum steps — [todo file](.planning/todos/pending/2026-12-20-make-update-dependencies-the-one-owner-of-the-axon-plugin-ch.md)
@@ -177,7 +174,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
 - [2026-12-20] [docs] Rename docs/performance.md to docs/build-performance.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-performance-md-to-docs-build-performance-md.md)
-- [2026-12-20] [docs] Rename docs/quick-start.md to docs/local-runtime.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-quick-start-md-to-docs-local-runtime-md.md)
 - [2026-12-20] [tooling] Rename Doctor.kt to TestcontainersProbe.kt — [todo file](.planning/todos/pending/2026-12-20-rename-doctor-kt-to-testcontainersprobe-kt.md)
 - [2026-12-20] [backend] Rename retry/ConflictRetry.kt after its main declaration — [todo file](.planning/todos/pending/2026-12-20-rename-retry-conflictretry-kt-after-its-main-declaration.md)
 - [2026-12-20] [docs] Rename the file of ADR-0011 to its title — [todo file](.planning/todos/pending/2026-12-20-rename-the-file-of-adr-0011-to-its-title.md)
@@ -642,6 +638,7 @@ Recent decisions affecting current work:
 | 427 | Read the release notes of Axon Server before its image is updated (update-dependencies) | 2026-12-29 | 30015c9a | — |
 | 261229-wde | Say in upstream-contribution how to lead a dialogue in an upstream thread, and allow a later thought in a further reply in ADR-0030 | 2026-12-30 | 978fac7b | [261229-wde-say-in-upstream-contribution-how-to-lead](./quick/261229-wde-say-in-upstream-contribution-how-to-lead/) |
 | 261229-x4u | Give the required dependency review of pull requests its own record, ADR-0057, and leave the vulnerability alerts in ADR-0045 | 2026-12-30 | f0b4d034 | [261229-x4u-split-the-pull-request-review-out-of-adr](./quick/261229-x4u-split-the-pull-request-review-out-of-adr/) |
+| 261230-8si | Give each subject of the README and the tooling page one owner, move the local runtime to its own page, and let ADR-0050 own the Renovate rebase rule | 2026-12-30 | 55266247 | [261230-8si-the-readme-and-the-tooling-page-each-hol](./quick/261230-8si-the-readme-and-the-tooling-page-each-hol/) |
 
 ## Deferred Items
 
