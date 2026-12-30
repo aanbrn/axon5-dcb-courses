@@ -1,6 +1,6 @@
 ---
 name: ship-pull-request
-description: How the session ships its own branch of this repository through a pull request, with the push, the pull request body, squash auto-merge, a further push while auto-merge is on, and leaving the worktree after the merge. Use it when a quick-task or docs branch is ready to ship, before a further push to a pull request whose auto-merge is on, and when the pull request of a branch that the session worked on in a worktree has merged.
+description: How the session ships its own branch of this repository through a pull request, with the push, the pull request body, squash auto-merge, a further push while auto-merge is on, and cleaning up after the merge. Use it when a quick-task or docs branch is ready to ship, before a further push to a pull request whose auto-merge is on, and when the pull request of a branch of the session has merged.
 ---
 
 # Ship a pull request
@@ -17,7 +17,7 @@ repository follows until it merges and right after are the `merge-pull-request` 
    GitHub would cross-reference the upstream thread.
 3. Run `gh pr merge --squash --auto`.
 4. Until it merges and right after, follow `merge-pull-request`.
-5. Leave the worktree as "Leaving a worktree" says.
+5. Clean up as "Cleaning up after the merge" says.
 
 ## A further push while auto-merge is on
 
@@ -35,20 +35,24 @@ A further commit is to be pushed to a pull request whose auto-merge is enabled. 
 - Reason: pull request #168 merged on 2026-12-14 before two further pushes to its branch, whose commits reached `main`
   only through pull request #169.
 
-## Leaving a worktree
+## Cleaning up after the merge
 
 While the session sits in a worktree, the sandbox refuses git aimed at the main checkout, so take these steps yourself
 once the pull request has merged.
 
-1. Leave the worktree with `ExitWorktree` (`action: remove`). Pass `discard_changes: true` only when its branch is
-   already squash-merged.
-2. In the main checkout, check `git status --short`.
+1. When the session entered the worktree with `EnterWorktree`, leave it with `ExitWorktree` (`action: remove`). Pass
+   `discard_changes: true` only when its branch is already squash-merged.
+2. In the main checkout, check `git status --short`, and switch to `main` when the branch of the task is checked out
+   there.
 3. Run `git pull --ff-only`.
-4. Delete the local branch.
+4. Remove every worktree that the task still has with `git worktree remove`, then delete the local branches of the task.
 5. Run `git fetch --prune`.
 6. When `mise.toml` or `mise.lock` changed, run `mise install`.
+7. Delete what else the task left on the disk: scratch clones, logs, the manifests of worktree merges, Docker volumes,
+   and a Qodana work directory other than the default one of `scripts/qodana.sh`.
 
 When the human deleted the session's worktree, run `ExitWorktree` (`action: keep`) before `EnterWorktree` creates a new
 one.
 
-Reason: the agent git workflow of 2026-11-22 (pull request #15).
+Reason: the agent git workflow of 2026-11-22 (pull request #15), and for step 7 the disk on 2026-12-28, when 17 of
+460 GB were free and Qodana work directories of closed tasks and temporary clones held about 34 GB.

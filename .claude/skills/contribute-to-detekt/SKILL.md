@@ -80,6 +80,10 @@ repository. With an empty Gradle cache it took eight minutes, and the second one
 the checkout over the whole repository with the rules of `config/detekt/detekt.yml`, which the detekt tasks of the
 plugin do not use.
 
+The published detekt stays in `~/.m2/repository/dev/detekt` until the clean-up after the pull request. It has the
+version of the last release (`2.0.0-alpha.8` on 2026-12-28), so any other build that reads that repository takes the
+patch for the release.
+
 Without an Android SDK the Android tests are skipped, and the build still passes. The SDK needs the platform 34 and the
 Build-Tools 36.0.0 before the run, because otherwise the parallel tests download the Build-Tools at the same time and
 break the archive. `rm` deletes the build cache of the builds that the functional tests start. With an old one,
