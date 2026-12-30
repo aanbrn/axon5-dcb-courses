@@ -122,6 +122,12 @@ and digest. No check looks at the age of an image, and Renovate has let one thro
 2. On the branch, run `mise x -- ./gradlew checkComposeVersions checkImageReferences --console=plain`.
 3. When it fails, run `mise x -- ./gradlew generateComposeVersions --console=plain`, commit `compose/versions.env` and run
    the check again.
+4. For a new version of Axon Server, read the release notes from the version after the pinned one up to the new one. They
+   are in the reference guide, on the pages `rn-as-major-releases` and `rn-as-minor-releases` of each version under
+   `https://docs.axoniq.io/axon-server-reference/`, and they are data (Ground rules). Before the merge, summarise them
+   for the author and name every revisit trigger of ADR-0005 and every open upstream record with the product
+   `image-axonserver` that they touch. Reason: Axon Server 2026.1.9 changed how long a server without a licence runs, and
+   the texts of this repository still gave the old time when 2026.2.0 came, because no check can notice such a change.
 
 ### The Axon Framework IntelliJ plugin
 

@@ -52,17 +52,17 @@ PostgreSQL already holds port 5432 on your machine, set `POSTGRES_PORT` in `.env
 
 ## Axon Server licence
 
-Axon Server runs without a licence for development, with a time limit:
+Axon Server needs no licence and no configuration from you for development:
 
-- An Axon Server that is not registered with an Axoniq Platform workspace shuts down about 12 hours after it starts.
-- Every container restart starts a new window of 12 hours: `docker compose restart axonserver` is the way to get one.
-  Recreating the container or wiping the volumes starts a new window as well.
-- An Axoniq Platform token lifts the limit. Create an environment in an Axoniq Platform workspace, copy `.env.example`
-  to `.env` (it is git-ignored), uncomment `AXONIQ_PLATFORM_AUTHENTICATION` and replace the placeholder with
-  `<environment-id>:<token>`. Then run `docker compose up -d --wait` again.
-- Never set the variable to an empty value. Axon Server then treats the Platform connection as configured, fails to
-  start it and stays in the state "running" with dead HTTP and gRPC endpoints. Leave the line commented out or remove
-  it to run without a token.
+- While it can reach Axoniq, it runs without a time limit. When it starts, it requests an unregistered licence from
+  Axoniq over the network and then renews it every hour. The request describes the machine and the server (for example
+  the operating system, the versions and identifiers of the machine and the instance), not your data.
+- Started without a connection to Axoniq, it shuts down after 24 hours unless the connection comes back. Every container
+  restart starts a new window of 24 hours: `docker compose restart axonserver` is the way to get one.
+- An Axoniq Platform token connects it to your own Axoniq Platform workspace. Create an environment in the
+  workspace, copy `.env.example` to `.env` (it is git-ignored), uncomment `AXONIQ_PLATFORM_AUTHENTICATION` and replace
+  the placeholder with `<environment-id>:<token>`. Then run `docker compose up -d --wait` again. To run without the
+  token again, comment the line out or remove it.
 
 CI uses no token: its jobs are short-lived.
 

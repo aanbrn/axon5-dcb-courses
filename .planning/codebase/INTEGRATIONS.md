@@ -21,7 +21,7 @@ last_mapped_at: 2026-12-06
   - DCB context: created at boot by `AXONIQ_AXONSERVER_STANDALONE_DCB=true`, with no init container (ADR-0011). Dev mode
     `AXONIQ_AXONSERVER_DEVMODE_ENABLED=true`, update checker off (`AXONIQ_UPDATE_CHECKER_DISABLED=true`).
   - Auth: none (development Axon Server has no access control). Optional `AXONIQ_PLATFORM_AUTHENTICATION` passed
-    through from `.env` (ADR-0005). Never set it to an empty value (UP-0006).
+    through from `.env` (ADR-0005).
   - Licence: Axoniq Terms of Service, free for development and CI; exceptions recorded in
     `governance/dependency-licences.json` and `NOTICE`.
 
@@ -159,7 +159,7 @@ version comment on each `uses:` line names its version).
 - None. A fresh clone runs `docker compose up -d --wait` without a `.env`; every Compose variable has a default.
 
 **Optional env vars (documented in `.env.example`):**
-- `AXONIQ_PLATFORM_AUTHENTICATION` - Axon Server Platform token; leave unset rather than empty.
+- `AXONIQ_PLATFORM_AUTHENTICATION` - Axon Server Platform token (ADR-0005).
 - `POSTGRES_PASSWORD`, `QUERY_SERVICE_DB_PASSWORD`, `AUTOMATION_SERVICE_DB_PASSWORD` - development passwords.
 - `POSTGRES_PORT` - host port of PostgreSQL.
 - `COURSES_TESTKIT_DIR` - TestKit home for build-logic functional tests (set in CI; read in
@@ -180,7 +180,8 @@ version comment on each `uses:` line names its version).
 - None.
 
 **Outgoing:**
-- None from application code. Axon Server optionally connects outbound to the AxonIQ Platform when a token is set.
+- None from application code. Axon Server requests its licence from Axoniq when no token is set, and connects to the
+  AxonIQ Platform when one is (ADR-0005).
   `scripts/qodana.sh` downloads the pinned Axon IntelliJ plugin from the JetBrains Marketplace and verifies its sha256.
 
 ## Developer Tooling Integrations

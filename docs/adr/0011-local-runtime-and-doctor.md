@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-29"
 decision-makers: ["repository author"]
 ---
 
@@ -65,15 +65,13 @@ keeps one source for every version.
 - Good, because no version appears in a compose file, and a stale generated file fails the build instead of the runtime.
 - Bad, because the in-network scenario is proven at network level only, so a gRPC problem that affects containers and not the
   host would first show up with the first service container.
-- Bad, because Axon Server's own setting creates the context: a defect there cannot be worked around by a script. Upstream
-  record UP-0013 shows a related trap, the v1 endpoint `/v1/public/context` reports `dcbContext: false` for the DCB
-  context, which only matters to tooling that reads that endpoint.
+- Bad, because Axon Server's own setting creates the context: a defect there cannot be worked around by a script.
 - Bad, because of an open concern that is not verified on this version. A forum report (Axoniq forum topic 6639, February
   2026, Axon Server Enterprise 2025.2.4) describes `standalone-dcb=true` together with a valid Platform token on fresh
   volumes leaving the `_admin` context in a pre-vote loop, so the `default` DCB context is never created; Axoniq's
   workaround there is `axoniq.axonserver.autocluster.dcb=true`. This compose file uses `standalone-dcb` with an optional token
-  on fresh volumes and was tested on 2026.1.8 without a token only. Check this combination before relying on the token with
-  empty volumes.
+  on fresh volumes and was tested without a token only, last on 2026.2.0. Check this combination before relying on the
+  token with empty volumes.
 
 ### Confirmation
 
@@ -109,6 +107,8 @@ keeps one source for every version.
 
 ## More Information
 
+- Updated on 2026-12-29 (quick task 261229-t45), when the image moved to Axon Server 2026.2.0: the list of consequences
+  no longer names the wrong `dcbContext` flag of the v1 context endpoint, because UP-0013 is fixed. No decision changed.
 - Updated on 2026-12-16 (quick task 261216-anr): how the environment is checked, the `doctor` decision with its
   refinement of 2026-12-15, moved to ADR-0034, because it changes for other reasons than the runtime (ADR-0029, rule 1).
   No decision changed.
@@ -116,6 +116,6 @@ keeps one source for every version.
   `.planning/spikes/004-axon-server-licence-restart-token/README.md` (the token, ADR-0005).
 - Decisions: D-23 to D-26 and D-46, and INFRA-03 and INFRA-04. Loopback-only ports come from the threat model of plan
   02-10 (T-02-24 to T-02-27).
-- Upstream record: [UP-0013](../upstream/0013-axon-server-dcb-context-flag.md) (the v1 context flag).
+- Upstream record: [UP-0013](../upstream/0013-axon-server-dcb-context-flag.md) (the v1 context flag, fixed upstream).
 - Revisit the in-network proof when the first service container joins the compose project, and the context creation when
-  the forum report above is resolved or reproduced on 2026.1.8.
+  the forum report above is resolved or reproduced here.

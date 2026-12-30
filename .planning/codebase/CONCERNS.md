@@ -120,9 +120,9 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Recommendations: This is acceptable for a local demo. A deployed profile (Phase 6) must never reuse these defaults.
 
 **Axon Server licence window:**
-- Risk: Without a Platform token, Axon Server shuts itself down 12 hours after each boot (ADR-0005). An empty token value leaves the server "running" with HTTP and gRPC dead (UP-0006).
-- Files: `compose/infra.yaml:17-22` (`AXONIQ_PLATFORM_AUTHENTICATION`), `.env.example:14`, `scripts/doctor.sh:595`, `docs/adr/0005-axon-server-licence-and-platform-token.md`
-- Current mitigation: The variable is passed by bare name, only when it is defined. `scripts/doctor.sh` warns about an empty value. CI uses short-lived Testcontainers.
+- Risk: Without a Platform token, Axon Server requests its licence from Axoniq over the network. A server that starts without a connection to Axoniq shuts itself down after 24 hours unless the connection comes back (ADR-0005).
+- Files: `compose/infra.yaml:17-19` (`AXONIQ_PLATFORM_AUTHENTICATION`), `.env.example:10-12`, `docs/adr/0005-axon-server-licence-and-platform-token.md`
+- Current mitigation: The variable is passed by bare name, only when it is defined. CI uses short-lived Testcontainers.
 - Recommendations: Treat the window as a quick-start constraint. Never commit a token.
 
 **Commands carry no authentication:**
@@ -243,7 +243,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 **Axoniq commercial components:**
 - Risk: Axon Server and `io.axoniq.framework` (`axoniq-spring-boot-starter`, `axon-server-connector`, `axoniq-testcontainer`) are under Axoniq licence terms (ADR-0005, `governance/dependency-licences.json`).
 - Impact: The licence model limits use beyond development, CI and demos. A change in the terms could break the quick start.
-- Migration plan: Revisit ADR-0005 when Axoniq changes the unregistered window or the licence model.
+- Migration plan: Revisit ADR-0005 when Axoniq changes the licence model (its More Information names the triggers).
 
 **Axon Framework paired with Spring Boot (catalog keys `axon` and `spring-boot`):**
 - Risk: Axon builds against an older Spring Boot line than the catalog's and covers the newer lines only in its compatibility matrix, and one Boot release broke Axon handler registration (`.planning/research/STACK.md`).
