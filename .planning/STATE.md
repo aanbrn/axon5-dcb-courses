@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-30T01:39:47.000Z"
+last_updated: "2026-12-30T08:40:58.000Z"
 last_activity: 2026-12-30
-last_activity_desc: "Completed quick task 261229-x4w: Give the reports and input files of the build-logic checks one implementation"
-state_head: f2167523be15bd9f52940f59ea9c0077f32c7730
+last_activity_desc: "Completed quick task 261230-kre: Bring the upstream records of the Axon pull requests up to 2026-12-30"
+state_head: 23956bf893e675c049756aee10d477a524365ef0
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-30 - Completed quick task 261229-x4w: Give the reports and input files of the build-logic checks one implementation
+Last activity: 2026-12-30 - Completed quick task 261230-kre: Bring the upstream records of the Axon pull requests up to 2026-12-30
 
 Progress: [██░░░░░░░░] 23%
 
@@ -639,6 +639,7 @@ Recent decisions affecting current work:
 | 261230-8si | Give each subject of the README and the tooling page one owner, move the local runtime to its own page, and let ADR-0050 own the Renovate rebase rule | 2026-12-30 | 55266247 | [261230-8si-the-readme-and-the-tooling-page-each-hol](./quick/261230-8si-the-readme-and-the-tooling-page-each-hol/) |
 | 261230-9bo | Let the Vale step fail when a rule or a setting cannot run, take in the Google style v0.8.0 and give each of its 14 new rules a level with a reason | 2026-12-30 | 4064b8f6 | [261230-9bo-the-vale-gate-fails-when-a-rule-cannot-r](./quick/261230-9bo-the-vale-gate-fails-when-a-rule-cannot-r/) |
 | 261229-x4w | Give the reports and the input files of the build-logic checks one implementation in ProblemReport.kt and InputFiles.kt, with every failure text unchanged | 2026-12-30 | f2167523 | [261229-x4w-share-one-helper-file-for-build-logic-ta](./quick/261229-x4w-share-one-helper-file-for-build-logic-ta/) |
+| 261230-kre | Bring the upstream records of the Axon pull requests and event tag issues (UP-0001, UP-0004, UP-0032) up to 2026-12-30 | 2026-12-30 | 23956bf8 | [261230-kre-bring-the-upstream-records-of-the-axon-p](./quick/261230-kre-bring-the-upstream-records-of-the-axon-p/) |
 
 ## Deferred Items
 
