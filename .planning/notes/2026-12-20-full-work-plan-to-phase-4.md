@@ -398,7 +398,7 @@ on 2026-12-29: quick task 261229-qay
 **E12. Quick: Share one helper file for build-logic task reports and file reads** — done on 2026-12-30: quick task
 261229-x4w
 
-- Files: new `ProblemReport.kt` and `InputFiles.kt` and 16 classes across the build-logic packages; last among
+- Files: new `ProblemReport.kt` and `InputFiles.kt` and 19 classes across the build-logic packages; last among
   build-logic code because it touches most checks. The outcome of the todo names the tasks that keep their own write.
   Depends on E4-E11. Size S (wide). Label. Qodana. ~0.6M.
 
