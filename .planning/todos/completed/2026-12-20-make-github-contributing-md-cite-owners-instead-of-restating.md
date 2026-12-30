@@ -45,6 +45,9 @@ Closed in quick task 261230-pv2 on 2026-12-30.
   261220-b9r. Three copies that the todo did not name went as well: two sentences of Getting started of the tooling page
   and the data rule of ADR-0048.
 - After the verification the section "Without Claude Code" asks for GSD too, because `scripts/lint.sh` fails without it.
+- Step 5 asks the contributor to type only "Open a pull request.". The `ship-pull-request` skill finds out whether it
+  works for the maintainer or for a contributor and holds the steps of both, and the rules "Shipping" and "Branches" of
+  `.claude/CLAUDE.md` hold for a fork too.
 - The bullet "Contributing guide." in the Notes of `docs/tooling.md` says that the page restates these rules, which is
   no longer so. The todo that trims the tooling page corrects it and keeps its second half: a change to the required
   contexts, the template or the label rule still updates the page in the same pull request.

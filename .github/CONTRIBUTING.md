@@ -64,13 +64,12 @@ You prepare the change in your fork and open a pull request, and the maintainer 
    the other tools. Sign in once with `gh auth login`, then type into Claude Code:
 
    ```text
-   Push this branch to my fork and open a pull request against main of aanbrn/axon5-dcb-courses, as
-   .github/CONTRIBUTING.md asks. Show me the title and the description first. Leave the merge to
-   the maintainer and do not turn on auto-merge.
+   Open a pull request.
    ```
 
-   Read the title and the description before you agree, because they appear under your name. Do they say what the change
-   does and why, and did the checks that they list really run?
+   It pushes the branch to your fork, shows you the title and the description, and opens the pull request when you
+   agree. Read both first, because they appear under your name. Do they say what the change does and why, and did the
+   checks that they list really run?
 
    To open it yourself instead, push the branch to your fork and create the pull request on GitHub, against `main` of
    this repository.
