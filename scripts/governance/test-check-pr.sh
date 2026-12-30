@@ -990,7 +990,7 @@ boundary_case .gitleaksignore governed
 boundary_case qodana.yml governed
 boundary_case scripts/doctor.sh governed
 boundary_case tooling/doctor/build.gradle.kts governed
-boundary_case tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/Doctor.kt governed
+boundary_case tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/TestcontainersProbe.kt governed
 # Recorded exclusions of the gate configs, each explained in governance/governed-paths.txt.
 boundary_case lefthook.yml ungoverned
 boundary_case scripts/format-staged.sh ungoverned

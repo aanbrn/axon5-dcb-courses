@@ -326,7 +326,7 @@ the root level (`backend/command-service/src/componentTest/resources/logback-tes
 - Log the store's own exception inside the service and send the caller a causeless typed error, so no Axon Server text
   crosses the hop (`ConflictRetry.kt`, `UPSTREAM: UP-0003`).
 - In Gradle tasks, use the task `logger` (`UpstreamRecordCheck.kt`). In the CLI tool, print with `println`
-  (`tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/Doctor.kt`).
+  (`tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/TestcontainersProbe.kt`).
 
 ## Comments
 

@@ -165,7 +165,7 @@ last_mapped_at: 2026-12-06
   in the classloader-isolated worker of `staleSuppressionVariants`.
 - `dev.detekt:detekt-core` - non-transitive `architectureTestRuntimeOnly` jar for the detekt-suppression rule
   (`tooling/code-rules/build.gradle.kts`).
-- `org.testcontainers:testcontainers` - also used by `:doctor` (`tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/Doctor.kt`)
+- `org.testcontainers:testcontainers` - also used by `:doctor` (`tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/TestcontainersProbe.kt`)
   for the `testcontainersProbe` task.
 
 **Not present in the codebase:** Flyway, Spring Data JDBC, `JdbcTokenStore`, springdoc, OpenTelemetry, Micrometer Axon
