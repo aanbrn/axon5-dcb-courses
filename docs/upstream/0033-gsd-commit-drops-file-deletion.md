@@ -14,11 +14,11 @@ updated: "2026-12-24"
 ## Symptom
 
 In `/gsd-capture --list`, GSD 1.24.0, choosing "Work on it now" for a todo moves the file from
-`.planning/todos/pending/` to `.planning/todos/completed/` and then commits with the message `docs: start work on todo -
-<title>`. The commit holds the new copy under `completed/` and `STATE.md`, and nothing else. `gsd_run query commit`
-answers `{"committed": true, "hash": "...", "reason": "committed"}`, so the step looks complete. The removal of the
-pending file is not in the commit: HEAD still has the todo under both `pending/` and `completed/`, and `git status`
-shows the removal staged (`D `). Observed with Node.js v24.20.0 and git 2.54.0 on macOS.
+`.planning/todos/pending/` to `.planning/todos/completed/` and then commits with the message
+`docs: start work on todo - <title>`. The commit holds the new copy under `completed/` and `STATE.md`, and nothing else.
+`gsd_run query commit` answers `{"committed": true, "hash": "...", "reason": "committed"}`, so the step looks complete.
+The removal of the pending file is not in the commit: HEAD still has the todo under both `pending/` and `completed/`,
+and `git status` shows the removal staged (`D `). Observed with Node.js v24.20.0 and git 2.54.0 on macOS.
 
 Every use of the action on a tracked todo does this while `commit_docs` is on. Nothing is lost: the next commit without
 `--files`, or any plain `git commit`, takes the staged removal along under its own message, and a later commit that is

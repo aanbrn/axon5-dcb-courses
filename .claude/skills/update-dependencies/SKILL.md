@@ -354,8 +354,10 @@ Check whenever Renovate proposes a Vale update.
 
 4. Run the commands of the section Verify against the new tag commit, and update the release, the date, the tag commit
    and the checksum everywhere in the README, its Verify commands included.
-5. Review the levels in `.vale.ini` against changed and new rules by the severity rule of ADR-0019, then run both gates
-   over every tracked file with `mise x -- scripts/lint.sh typos vale`.
+5. Measure each new rule with a temporary copy of `.vale.ini` beside it that sets `MinAlertLevel = suggestion`.
+   Give each new or changed rule a level in `.vale.ini` by the severity rule of ADR-0019, and a suggestion-level one as
+   the header of that file says. Then run both gates over every tracked file with
+   `mise x -- scripts/lint.sh typos vale`.
 
 ### The Claude Code settings schema
 

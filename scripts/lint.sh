@@ -191,13 +191,14 @@ files_to_check() {
 
 # typos reads only _typos.toml and applies its exclusions to the files git lists. Vale reads only .vale.ini, whose
 # section header selects the human-facing documents among the Markdown files; the Google style is vendored, so nothing
-# is downloaded at lint time (ADR-0019).
+# is downloaded at lint time (ADR-0019). --no-skip fails the step when a rule or a setting cannot run. Without it Vale
+# may only warn, so the step could pass without having checked.
 step_typos() {
   files_to_check | xargs -0 -r typos --isolated --config _typos.toml --force-exclude
 }
 
 step_vale() {
-  files_to_check '*.md' | xargs -0 -r vale --no-global --config .vale.ini
+  files_to_check '*.md' | xargs -0 -r vale --no-global --no-skip --config .vale.ini
 }
 
 step_latin_script() {

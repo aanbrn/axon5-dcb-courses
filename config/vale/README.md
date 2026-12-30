@@ -8,14 +8,14 @@ the repository root, and the decision is ADR-0019.
 ## Source
 
 - Repository: https://github.com/vale-cli/Google (formerly `errata-ai/Google`)
-- Release: `v0.7.2` of 2026-11-12, asset `Google.zip` with SHA-256
-  `c1f61ae1c4cee3f2c2ffb2912fbbdff48a02c0e47e114dfd6435b15438171d97`
-- Tag commit: `a52f66760a243816c8004d3b57399d62100ebf18`
+- Release: `v0.8.0` of 2026-12-12, asset `Google.zip` with SHA-256
+  `b30d78b6a574c998dacb96a42c67b7820160ec570d8ea19dc2d322b227ca78f1`
+- Tag commit: `ec1d265d724fc54803b90b88a7b62cfc08a2163e`
 - Licence: MIT, "Copyright (c) 2018 - 2019 Joseph Kato"; the text is in `styles/Google/LICENSE` and
   `LICENSES/MIT.txt`, and `REUSE.toml` and `NOTICE` record it
-- Approval: by the repository author on 2026-11-27
+- Approval: by the repository author, in the pull request that brought the release in
 
-The style holds 36 rules of the types existence, substitution, conditional and capitalization, plus `meta.json`, an
+The style holds 50 rules of the types existence, substitution, conditional and capitalization, plus `meta.json`, an
 empty `vocab.txt` and the licence. It has no script or metric rule, so it runs no code.
 
 ## Why vendored
@@ -27,7 +27,7 @@ Vendoring instead of Vale's package download is the decision of ADR-0019, so `.v
 The checksum of the release archive:
 
 ```shell
-gh release download v0.7.2 -R vale-cli/Google -p Google.zip -D <empty directory>
+gh release download v0.8.0 -R vale-cli/Google -p Google.zip -D <empty directory>
 shasum -a 256 <empty directory>/Google.zip
 ```
 
@@ -41,7 +41,7 @@ equal those of the tag commit on GitHub, where the paths below `Google/` are the
 repository's root `LICENSE`:
 
 ```shell
-gh api 'repos/vale-cli/Google/git/trees/a52f66760a243816c8004d3b57399d62100ebf18?recursive=1' --jq '.tree[] | select(.type == "blob") | [.sha, .path] | @tsv'
+gh api 'repos/vale-cli/Google/git/trees/ec1d265d724fc54803b90b88a7b62cfc08a2163e?recursive=1' --jq '.tree[] | select(.type == "blob") | [.sha, .path] | @tsv'
 ```
 
 ## Update
