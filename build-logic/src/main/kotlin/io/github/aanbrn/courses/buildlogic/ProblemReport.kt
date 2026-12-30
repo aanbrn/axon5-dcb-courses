@@ -31,7 +31,11 @@ internal fun reportProblems(problems: List<String>, report: File, summary: Strin
  */
 internal fun failOnProblems(problems: List<String>, summary: String, hint: String? = null) {
     if (problems.isNotEmpty()) {
-        val lines = listOf(summary) + problems.map { "  $it" } + listOfNotNull(hint?.let { "\n$it" })
+        val lines = buildList {
+            add(summary)
+            problems.mapTo(this) { "  $it" }
+            hint?.let { add("\n$it") }
+        }
         throw GradleException(lines.joinToString(separator = "\n"))
     }
 }
