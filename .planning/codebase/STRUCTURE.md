@@ -34,7 +34,7 @@ axon5-dcb-courses/
 │   ├── event-model/                 # one page + .mmd + light/dark SVG per command, overview board
 │   ├── upstream/                    # upstream records (ADR-0013)
 │   ├── templates/                   # adr, doc-page, event-model-slice, upstream-issue, upstream-record
-│   └── local-runtime.md, tooling.md, performance.md
+│   └── local-runtime.md, tooling.md, build-performance.md
 ├── config/                          # detekt (detekt.yml, stale-suppression-variants.yml), spotless headers, vale styles
 ├── governance/                      # governed-paths.txt, gsd-config-policy.json, dependency-licences.json, gsd-version
 ├── scripts/                         # doctor.sh, qodana.sh, format-staged.sh, github-settings.sh,
@@ -51,7 +51,7 @@ axon5-dcb-courses/
 ├── lefthook.yml                     # pre-commit hook (format, gitleaks, reuse, ...)
 ├── qodana.yaml, renovate.json5      # Qodana gate, Renovate config
 ├── .vale.ini, _typos.toml           # prose lint and spell check (ADR-0019)
-└── performance.scenarios            # gradle-profiler scenarios
+└── build-performance.scenarios      # gradle-profiler scenarios
 ```
 
 Planned top-level and backend directories that do not exist yet (ADR-0009, `settings.gradle.kts` header comment): `backend/query-service`, `backend/automation-service`, `backend/bff`, `frontend/`, `docs-site/`.
@@ -102,7 +102,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 
 **`tooling/doctor`:**
 - Purpose: The Testcontainers probe and the `doctor` aggregate task.
-- Key files: `tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/Doctor.kt`, `tooling/doctor/build.gradle.kts`
+- Key files: `tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/TestcontainersProbe.kt`, `tooling/doctor/build.gradle.kts`
 
 **`platform`:**
 - Purpose: `java-platform` with every BOM and a few constraints; the only place versions enter module builds.
@@ -138,7 +138,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceApplication.kt`: command service `main`
 - `compose.yaml`: `docker compose up -d --wait` starts Axon Server and PostgreSQL
 - `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt`: `generateCatalogues` task main
-- `tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/Doctor.kt`: `testcontainersProbe` main
+- `tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/TestcontainersProbe.kt`: `testcontainersProbe` main
 
 **Configuration:**
 - `settings.gradle.kts`: project list and `projectDir` mapping

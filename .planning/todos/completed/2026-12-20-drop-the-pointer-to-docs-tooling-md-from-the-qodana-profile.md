@@ -5,6 +5,8 @@ area: ci
 severity: minor
 files:
   - .qodana/profiles/courses.xml:4-5
+completed: 2026-12-30
+status: completed
 ---
 
 ## Problem
@@ -17,3 +19,12 @@ points to a page that uses it, a link back to a user (question 3 of ADR-0029). A
 Drop the sentence.
 
 Verification: `./gradlew checkQodanaConfiguration`; `scripts/qodana.sh`. Size S.
+
+## Outcome
+
+Closed in quick task 261230-pv3 on 2026-12-30.
+
+- The whole sentence is gone from the header of the profile, the half that named `checkQodanaConfiguration` too, because
+  the check uses the profile as well.
+- ADR-0018 says that the check pins the profile, and `docs/tooling.md` keeps the import steps.
+- No element of the profile changed.

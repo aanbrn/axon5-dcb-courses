@@ -46,7 +46,9 @@ The author decided on 2026-12-20: first trim the page to one page of tool refere
 Getting started, Tool reference and Reviews pages only if kinds still mix after the trim. Move each copied or foreign
 section to the owner named above (procedures into skills, rules into ADRs, as ADR-0048 says); the survey and verdict
 tables become records under ADR-0014 More Information; move the vendored-skill review criteria back into ADR-0014 or the
-`update-dependencies` skill; drop the tooling side of the SECURITY and CONTRIBUTING links and the note at `:1016-1018`.
+`update-dependencies` skill; drop the tooling side of the SECURITY and CONTRIBUTING links. In the note at `:1016-1018` drop only the
+statement that the guide restates the rules (quick task 261230-pv2 ended that), and keep the duty that no other file
+holds: a change to the required contexts, the template or the label rule updates the guide in the same pull request.
 
 Depends on "Make an ADR-0046 amendment the owner of the Renovate rebase rule", "Make ADR-0029 Confirmation the only text
 of the review trigger", "Give the shell-test isolation rule one owner and a named step", "Make docs/tooling.md the one

@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-30T12:30:36.000Z"
+last_updated: "2026-12-30T13:52:46.000Z"
 last_activity: 2026-12-30
-last_activity_desc: "Completed quick task 261230-pud: Reduce the key decision rows of PROJECT.md to the decision and its ADR"
-state_head: c01e7f1286213beeef861289b9d6f3c729e0658f
+last_activity_desc: "Completed quick task 261230-pv6: The file with the Testcontainers probe is named after it, the last item of quick batch 261230-puy"
+state_head: 42b241411b38ab518d9e8ce5562dda98ec86a74c
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-30 - Completed quick task 261230-pud: Reduce the key decision rows of PROJECT.md to the decision and its ADR
+Last activity: 2026-12-30 - Completed quick task 261230-pv6: The file with the Testcontainers probe is named after it, the last item of quick batch 261230-puy
 
 Progress: [██░░░░░░░░] 23%
 
@@ -152,25 +152,15 @@ Recent decisions affecting current work:
 - [2026-12-16] [upstream] Implement the GSD section fingerprint after PR 7103 merges — [todo file](.planning/todos/pending/2026-12-16-implement-the-gsd-section-fingerprint-after-pr-7103-merges.md)
 - [2026-12-16] [upstream] Resume the GSD embed-mode fix PR after 7103 and 7127 merge — [todo file](.planning/todos/pending/2026-12-16-resume-the-gsd-embed-mode-fix-pr-after-7103-and-7127-merge.md)
 - [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
-- [2026-12-17] [ci] Keep the TestKit dependency cache from growing — [todo file](.planning/todos/pending/2026-12-17-keep-the-testkit-dependency-cache-from-growing.md)
 - [2026-12-19] [planning] Close the milestone with archive-quick — [todo file](.planning/todos/pending/2026-12-19-close-the-milestone-with-archive-quick.md)
 - [2026-12-19] [docs] Review the reference appendices of ADR-0035, ADR-0033 and ADR-0018 — [todo file](.planning/todos/pending/2026-12-19-review-the-reference-appendices-of-adr-0035-0033-and-0018.md)
 - [2026-12-20] [docs] Document the CI secrets and how to rotate them — [todo file](.planning/todos/pending/2026-12-20-document-the-ci-secrets-and-how-to-rotate-them.md)
-- [2026-12-20] [ci] Drop the page and skill pointers from the Kotlin backend skills pin — [todo file](.planning/todos/pending/2026-12-20-drop-the-page-and-skill-pointers-from-the-kotlin-backend-ski.md)
-- [2026-12-20] [ci] Drop the pointer to docs/tooling.md from the Qodana profile — [todo file](.planning/todos/pending/2026-12-20-drop-the-pointer-to-docs-tooling-md-from-the-qodana-profile.md) — Needs Drop the sentence.
 - [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
-- [2026-12-20] [ci] Make ADR-0046 the one owner of the seven-day cooldown — [todo file](.planning/todos/pending/2026-12-20-make-adr-0046-the-one-owner-of-the-seven-day-cooldown.md)
 - [2026-12-20] [backend] Make FullJitterRetryPolicy the one owner of the back-off validity rule — [todo file](.planning/todos/pending/2026-12-20-make-fulljitterretrypolicy-the-one-owner-of-the-back-off-val.md)
-- [2026-12-20] [docs] Make .github/CONTRIBUTING.md cite owners instead of restating them — [todo file](.planning/todos/pending/2026-12-20-make-github-contributing-md-cite-owners-instead-of-restating.md)
-- [2026-12-20] [ci] Make update-dependencies the one owner of the Axon plugin checksum steps — [todo file](.planning/todos/pending/2026-12-20-make-update-dependencies-the-one-owner-of-the-axon-plugin-ch.md)
 - [2026-12-20] [backend] Move ConflictRetryExecutor into the command.retry package — [todo file](.planning/todos/pending/2026-12-20-move-conflictretryexecutor-into-the-command-retry-package.md)
-- [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
-- [2026-12-20] [docs] Rename docs/performance.md to docs/build-performance.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-performance-md-to-docs-build-performance-md.md)
-- [2026-12-20] [tooling] Rename Doctor.kt to TestcontainersProbe.kt — [todo file](.planning/todos/pending/2026-12-20-rename-doctor-kt-to-testcontainersprobe-kt.md)
 - [2026-12-20] [backend] Rename retry/ConflictRetry.kt after its main declaration — [todo file](.planning/todos/pending/2026-12-20-rename-retry-conflictretry-kt-after-its-main-declaration.md)
-- [2026-12-20] [docs] Rename the file of ADR-0011 to its title — [todo file](.planning/todos/pending/2026-12-20-rename-the-file-of-adr-0011-to-its-title.md)
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
 - [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
 - [2026-12-23] [docs] Cite the ADR template for the Coming from aggregates rule in the DOC-03 roadmap row — [todo file](.planning/todos/pending/2026-12-23-cite-the-adr-template-for-the-coming-from-aggregates-rule-in.md)
@@ -184,6 +174,7 @@ Recent decisions affecting current work:
 - [2026-12-24] [upstream] Check the GSD records whose fixes wait for a GSD release — [todo file](.planning/todos/pending/2026-12-24-check-the-gsd-records-whose-fixes-wait-for-a-gsd-release.md)
 - [2026-12-26] [upstream] Check a pull request for AxonFramework 3761 against stored tags — [todo file](.planning/todos/pending/2026-12-26-check-a-pull-request-for-axonframework-3761-against-stored-t.md)
 - [2026-12-28] [upstream] Report that a decorator bean can get lost silently to AxonFramework — [todo file](.planning/todos/pending/2026-12-28-report-that-a-decorator-bean-can-get-lost-silently-to-axonfr.md)
+- [2026-12-30] [docs] Check the pull request path of a contributor on the first one from a fork — [todo file](.planning/todos/pending/2026-12-30-check-the-pull-request-path-of-a-contributor-on-the-first-one-from-a-fork.md)
 - [2026-12-30] [ci] Decide on Vale's IgnoredPaths key and digest-pinned packages — [todo file](.planning/todos/pending/2026-12-30-decide-on-vale-s-ignoredpaths-key-and-digest-pinned-packages.md)
 - [2026-12-30] [docs] Remove every retelling of a decision that an ADR owns — [todo file](.planning/todos/pending/2026-12-30-remove-every-retelling-of-a-decision-that-an-adr-owns.md)
 
@@ -643,6 +634,15 @@ Recent decisions affecting current work:
 | 261230-oee | Say how an issue text opens and shows its cases, drop the ban on a cause in the opening, and say when an issue offers a pull request | 2026-12-30 | b371dd5f | [261230-oee-say-how-an-issue-text-opens-and-shows-it](./quick/261230-oee-say-how-an-issue-text-opens-and-shows-it/) |
 | 261230-cte | Keep axoniq-testcontainer and the libraries it brings off the runtime classpath of the command service, guarded by a test over the shipped jars | 2026-12-30 | 0be18c35 | [261230-cte-keep-axoniq-testcontainer-off-the-runtim](./quick/261230-cte-keep-axoniq-testcontainer-off-the-runtim/) |
 | 261230-pud | The Key Decision rows of PROJECT.md whose decision an ADR owns name that ADR and no longer retell its rationale | 2026-12-30 | c01e7f12 | [261230-pud-reduce-the-key-decision-rows-of-project-](./quick/261230-pud-reduce-the-key-decision-rows-of-project-/) |
+| 261230-oqs | One local action each sets up Gradle and mise in CI, and the TestKit cache of main starts empty when its key changes | 2026-12-30 | a1971de3 | [261230-oqs-give-the-cache-setup-of-ci-one-owner-and](./quick/261230-oqs-give-the-cache-setup-of-ci-one-owner-and/) |
+| 261230-puz | The file of ADR-0011 is named after its title | 2026-12-30 | 172fa262 | .planning/quick/261230-puz-the-file-of-adr-0011-is-named-after-its-title-end-state-the |
+| 261230-pv0 | ADR-0046 is the one owner of the seven-day cooldown, and a lint step compares the numbers of mise and Renovate | 2026-12-30 | 49d9f47d | .planning/quick/261230-pv0-adr-0046-is-the-one-owner-of-the-seven-day-cooldown-end-stat |
+| 261230-pv1 | The page about the performance of the build and its scenario file say so in their names | 2026-12-30 | 2d1043bf | .planning/quick/261230-pv1-the-page-about-the-performance-of-the-build-says-so-in-its-n |
+| 261230-pv2 | The contributing guide says what to do and cites the owners of its rules, and a contributor asks for a pull request in one sentence | 2026-12-30 | 42b24141 | .planning/quick/261230-pv2-github-contributing-md-cites-the-owners-of-its-rules-instea |
+| 261230-pv3 | The Qodana profile does not point to the page and the check that use it | 2026-12-30 | ee703c84 | .planning/quick/261230-pv3-the-qodana-profile-does-not-point-to-the-page-that-uses-it-e |
+| 261230-pv4 | The pin file of the Kotlin backend skills does not point to its users | 2026-12-30 | 1ba8199b | .planning/quick/261230-pv4-the-pin-file-of-the-kotlin-backend-skills-does-not-point-to |
+| 261230-pv5 | The update-dependencies skill is the one owner of the steps that renew the checksum of the Axon Framework plugin | 2026-12-30 | 4887be6c | .planning/quick/261230-pv5-the-update-dependencies-skill-is-the-one-owner-of-the-steps |
+| 261230-pv6 | The file with the Testcontainers probe is named after it | 2026-12-30 | d14cfe00 | .planning/quick/261230-pv6-the-file-with-the-testcontainers-probe-is-named-after-it-end |
 
 ## Deferred Items
 

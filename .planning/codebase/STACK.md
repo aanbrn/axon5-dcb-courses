@@ -125,7 +125,7 @@ last_mapped_at: 2026-12-06
 - Mermaid CLI container (catalog key `image-mermaid-cli`) - `renderDiagrams` / `checkDiagrams` root tasks
   (ADR-0017).
 - gradle-profiler (`github:gradle/gradle-profiler` in `mise.toml`) - manual benchmark scenarios in
-  `performance.scenarios`, results in `docs/performance.md`.
+  `build-performance.scenarios`, results in `docs/build-performance.md`.
 - lefthook (`mise.toml`) pre-commit hook (`lefthook.yml`): `scripts/format-staged.sh`, gitleaks, reuse, typos, vale,
   actionlint, zizmor, shellcheck - all through `mise x --`.
 - CLI lint tools via mise (versions in the `[tools]` table of `mise.toml`): gitleaks, actionlint, shellcheck, zizmor,
@@ -165,7 +165,7 @@ last_mapped_at: 2026-12-06
   in the classloader-isolated worker of `staleSuppressionVariants`.
 - `dev.detekt:detekt-core` - non-transitive `architectureTestRuntimeOnly` jar for the detekt-suppression rule
   (`tooling/code-rules/build.gradle.kts`).
-- `org.testcontainers:testcontainers` - also used by `:doctor` (`tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/Doctor.kt`)
+- `org.testcontainers:testcontainers` - also used by `:doctor` (`tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/TestcontainersProbe.kt`)
   for the `testcontainersProbe` task.
 
 **Not present in the codebase:** Flyway, Spring Data JDBC, `JdbcTokenStore`, springdoc, OpenTelemetry, Micrometer Axon

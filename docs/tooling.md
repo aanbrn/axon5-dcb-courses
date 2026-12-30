@@ -319,7 +319,7 @@ staged files, so it does not replace the script. Commit first and then run:
 mise x -- scripts/lint.sh
 ```
 
-- **Steps.** Nineteen, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
+- **Steps.** Twenty, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
   `latin-script` (letters outside the Latin script in every tracked file, see **Latin script** below),
   `claude-tracking` (every file under `.claude/skills/` is tracked and every tracked skill directory has its
   `SKILL.md`, and no file under `.claude/` is tracked against `.gitignore`, see **Tracked Claude Code files** below),
@@ -335,12 +335,14 @@ mise x -- scripts/lint.sh
   `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below), `link-anchors` (links
   to a heading that does not exist, see **Link anchors** below), `eol` (line endings and attributes, checked on a copy
   of the index), `renovate` (validates the configuration, then checks each of its pull request notes against the note
-  rule of the update-dependencies skill), `compose` (validates the compose files) and `shell-tests-and-isolation` (runs
-  every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh` in the environment of a runner, and checks that no test
-  hands its environment to a script it starts, see **Shell tests** below). The steps `latin-script`, `claude-tracking`,
-  `skill-mapping`, `claude-md`, `claude-md-citations`, `settings-schema`, `link-cycles`, `link-anchors` and
-  `shell-tests-and-isolation` are checks of the repository's own: each is a script under `scripts/lint/` named after its
-  step, with its test `scripts/lint/test-{name}.sh`. Each step that calls a tool holds the command that the job ran as a
+  rule of the update-dependencies skill), `cooldown` (`mise.toml` and `renovate.json5` hold the same cooldown, see
+  [ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md#confirmation)), `compose` (validates the compose
+  files) and `shell-tests-and-isolation` (runs every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh` in the
+  environment of a runner, and checks that no test hands its environment to a script it starts, see **Shell tests**
+  below). The steps `latin-script`, `claude-tracking`, `skill-mapping`, `claude-md`, `claude-md-citations`,
+  `settings-schema`, `link-cycles`, `link-anchors`, `cooldown` and `shell-tests-and-isolation` are checks of the
+  repository's own: each is a script under `scripts/lint/` named after its step, with its test
+  `scripts/lint/test-{name}.sh`. Each step that calls a tool holds the command that the job ran as a
   separate workflow step before 2026-12-10. Two of these steps run a check of the repository's own after that command,
   and it has its test beside it too: `renovate` runs the note check, `scripts/lint/renovate-notes.sh`, and `shellcheck`
   runs the locale check, `scripts/lint/locale-assignments.sh`, which keeps the crash of
@@ -438,7 +440,8 @@ mise x -- scripts/lint.sh
   `scripts/lint/` prove the steps with fake tools, except that the `latin-script` cases run the real `rg` and `jq` on
   fixture repositories, the `skill-mapping` cases the real `git` and `jq`, the `link-cycles` and `claude-md-citations`
   cases run the real `awk` and `sort` on them, the `link-anchors` cases the real `awk` and `jq`, the `settings-schema`
-  cases the real `sed` and SHA-256 command, and the `claude-md` cases use a fake `node` as the generator.
+  cases the real `sed` and SHA-256 command, the `cooldown` cases the real `awk`, `sed` and `sort`, and the `claude-md`
+  cases use a fake `node` as the generator.
 - **Not part of it.** Qodana runs separately, through `scripts/qodana.sh` (see [Qodana](#qodana)).
 
 ## Prose and spelling

@@ -1,13 +1,42 @@
 ---
 name: ship-pull-request
-description: How the session ships its own branch of this repository through a pull request, with the push, the pull request body, squash auto-merge, a further push while auto-merge is on, and cleaning up after the merge. Use it when a quick-task or docs branch is ready to ship, before a further push to a pull request whose auto-merge is on, and when the pull request of a branch of the session has merged.
+description: How a session opens a pull request against this repository and ships it, the maintainer's from a branch of the repository or a contributor's from a fork, with the push, the title and the body, squash auto-merge, a further push while auto-merge is on, and cleaning up after the merge. Use it when asked to open a pull request, when a quick-task or docs branch is ready to ship, before a further push to a pull request whose auto-merge is on, and when the pull request of a branch of the session has merged.
 ---
 
 # Ship a pull request
 
-This skill takes a branch of the session's own from the push to the cleanup after its pull request merges, a phase
-pull request that `/gsd-ship` opened included for its last two sections. The rules that every pull request of the
-repository follows until it merges and right after are the `merge-pull-request` skill.
+This skill takes a branch of the session's own from the push to the cleanup after its pull request merges, a phase pull
+request that `/gsd-ship` opened included for its last two sections. For a contributor it ends once the pull request is
+open. The rules that every pull request of the repository follows until it merges and right after are the
+`merge-pull-request` skill.
+
+## Whose pull request it is
+
+The maintainer and a contributor both just ask for a pull request, so find out first which of the two you work for:
+
+```bash
+gh repo view aanbrn/axon5-dcb-courses --json viewerPermission --jq .viewerPermission
+```
+
+- `ADMIN` is the maintainer. Every section of this skill applies except the next one.
+- Any other answer is a contributor. Only the next section applies.
+- When `gh` is not signed in, ask the person to run `gh auth login`, and ask GitHub again.
+
+## A contributor's pull request
+
+The rules are in `.github/CONTRIBUTING.md`, sections "Open the pull request" and "Get it merged". Read them first. The
+branch may have any name.
+
+1. Push the branch to the person's fork. `git remote -v` shows which remote that is. When there is no fork yet, ask
+   before you create one with `gh repo fork`.
+2. Write the title and the description that the page asks for, and list only checks that ran. Show both to the person
+   and wait until they agree.
+3. Run `gh pr create --repo aanbrn/axon5-dcb-courses --base main --head <login of the person>:<branch>` with both, and
+   give the person the link.
+4. Stop there. The merge is the maintainer's, and so is the label `governance-approved` for a change of a governed path,
+   so ask for no auto-merge and set no label.
+
+Before a further push, tell the person that it starts the maintainer's review again.
 
 ## Shipping a quick-task or docs branch
 

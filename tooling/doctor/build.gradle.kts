@@ -15,7 +15,7 @@ val testcontainersProbe =
     tasks.register<JavaExec>("testcontainersProbe") {
         group = "help"
         description = "Checks Testcontainers connectivity through the Testcontainers library; changes nothing."
-        mainClass.set("io.github.aanbrn.courses.doctor.DoctorKt")
+        mainClass.set("io.github.aanbrn.courses.doctor.TestcontainersProbeKt")
         classpath = sourceSets.main.get().runtimeClasspath
         // The catalog pins the image (INFRA-09): the probe starts the same Ryuk reaper as the tests.
         environment("TESTCONTAINERS_RYUK_CONTAINER_IMAGE", libs.versions.image.ryuk.get())

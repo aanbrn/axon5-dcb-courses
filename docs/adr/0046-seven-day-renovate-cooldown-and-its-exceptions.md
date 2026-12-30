@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-27"
+date: "2026-12-30"
 decision-makers:
   [
     "repository author (CICD-04 and D-11 of phase 01, the exceptions approved on 2026-11-22 and 2026-12-01, the decisions of 2026-12-07 and 2026-12-09, moved here by quick task 261217-kf1)",
@@ -119,6 +119,8 @@ that the author approves.
 
 - The `renovate` step of `scripts/lint.sh` runs `renovate-config-validator --strict` over `renovate.json5`, in the Lint
   job and locally.
+- mise and Renovate each need the seven days in their own file, so the `cooldown` step of `scripts/lint.sh` fails when
+  `mise.toml` and `renovate.json5` hold different values.
 - Observed for Docker digests: every digest of pull requests 35, 67 and 99 and the Axon Server pin of pull request 28
   entered its branch seven days and two to ten hours after the push of its tag.
 - Observed for mise: on 2026-12-07 a scratch refresh with the setting held back `jose` 6.3.0 and `undici` 7.30.5, which
@@ -154,3 +156,5 @@ that the author approves.
   ([`docker/index.ts`](https://github.com/renovatebot/renovate/blob/45.47.1/lib/modules/datasource/docker/index.ts#L1134-L1270)),
   so it could age the new digest by the push time of the one before it, which had passed the seven days by that day
   (pull request 332).
+- Update of 2026-12-30 (quick task 261230-pv0): no decision changed. The `cooldown` step of Confirmation is new, and the
+  comments of `mise.toml` no longer repeat this record.

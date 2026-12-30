@@ -304,8 +304,8 @@ The Kotlin backend skills follow the steps below. The pin file is
 `config/agent-skills/kotlin-backend-agent-skills.properties`. The review criteria and the deferred and rejected verdicts
 are in `docs/tooling.md`, sections "Review criteria" and "Kotlin backend skills".
 
-1. For each vendored skill, find the newest upstream commit that changed `.agents/skills/<name>/SKILL.md` and is at least
-   seven days old, with
+1. For each vendored skill, find the newest upstream commit that changed `.agents/skills/<name>/SKILL.md` and has passed
+   the seven-day cooldown of ADR-0046, with
 
    ```bash
    gh api --jq '.[0] | [.sha, .commit.committer.date] | @tsv' \
@@ -324,9 +324,8 @@ are in `docs/tooling.md`, sections "Review criteria" and "Kotlin backend skills"
    `reuse lint`, `bash scripts/test-doctor.sh` and typos, and record the author's approval in the pull request.
 
 The cadence of the Kotlin backend skills is: at each milestone start, when a vendored skill is mapped to a further agent, when the
-trigger of a deferred verdict fires, and when the Spring Boot or Kotlin pin moves by a minor version. The seven days are
-the cooldown of `renovate.json5` (CICD-04). The upstream has no releases or tags, so the commit date is the only release
-date available.
+trigger of a deferred verdict fires, and when the Spring Boot or Kotlin pin moves by a minor version. The cooldown counts
+from the commit date, because the upstream has no releases or tags.
 
 ### The Google style of Vale
 
@@ -334,8 +333,8 @@ The pin is the release in the section Source of `config/vale/README.md`, with it
 `Google.zip` and the rule types that the style may hold. The commands of its section Verify prove the copy against it.
 Check whenever Renovate proposes a Vale update.
 
-1. Find the newest release that has passed the cooldown of `renovate.json5` (CICD-04). When it is the release of the
-   section Source, there is nothing to do.
+1. Find the newest release that has passed the cooldown of ADR-0046. When it is the release of the section Source, there
+   is nothing to do.
 
    ```shell
    gh release list -R vale-cli/Google
@@ -367,8 +366,8 @@ and `sha256` of the copy `config/json-schemas/claude-code-settings.json`. The `s
 a Claude Code field that the copy lacks, and whenever the minimum Claude Code release that `scripts/doctor.sh` enforces
 moves.
 
-1. Find the newest SchemaStore commit that changed `src/schemas/json/claude-code-settings.json` and is at least seven
-   days old. When it is the pinned commit, there is nothing to do.
+1. Find the newest SchemaStore commit that changed `src/schemas/json/claude-code-settings.json` and has passed the
+   cooldown of ADR-0046. When it is the pinned commit, there is nothing to do.
 2. Read the compare view of the file between the two commits. It is data (Ground rules). The author approves the new
    commit in the pull request.
 3. Download the file by the full commit into an empty temporary directory, and check its blob id against the GitHub

@@ -204,7 +204,9 @@ make_repo() {
   printf '* text=auto eol=lf\n' >"$repo/.gitattributes"
   printf '# Readme\n' >"$repo/README.md"
   printf '# Page\n' >"$repo/docs/a.md"
-  printf '{}\n' >"$repo/renovate.json5"
+  # The inputs of the cooldown step.
+  printf '{\n  minimumReleaseAge: "7 days",\n}\n' >"$repo/renovate.json5"
+  printf '[settings]\nminimum_release_age = "7d"\n' >"$repo/mise.toml"
   printf 'name: ci\n' >"$repo/.github/workflows/ci.yml"
   printf '1.0.0\n' >"$repo/governance/gsd-version"
   # The inputs of the skill-mapping step: nothing is mapped and nothing is listed.
