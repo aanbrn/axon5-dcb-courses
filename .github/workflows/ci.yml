@@ -237,11 +237,8 @@ jobs:
       # cached metadata per repository, so the mirror script is part of the key below: it defines the repository the
       # entry was written under. The cache spares the downloads from the mirror and, between dependency updates, the
       # downloads of CiMavenMirrorFunctionalTest's declared-repository runs from Maven Central. The lock and cleanup
-      # files are deleted before the save. Sizes, timings and the reasons for keeping the cache are in ADR-0033; the
-      # mirror and its retry are in ADR-0016.
-      # Only main saves an entry, so only main goes without the prefix restore key. After an input of the key changed,
-      # it starts empty and saves what its own fixtures resolved. With the prefix it would save the older entry too,
-      # with every version that the fixtures no longer resolve.
+      # files are deleted before the save. Sizes, timings, the reasons for keeping the cache and why main goes without
+      # the prefix restore key are in ADR-0033; the mirror and its retry are in ADR-0016.
       - id: testkit-deps
         if: steps.suite-inputs.outputs.skip != 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
