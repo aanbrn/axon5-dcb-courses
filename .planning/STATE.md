@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-30T00:41:34.000Z"
+last_updated: "2026-12-30T01:39:47.000Z"
 last_activity: 2026-12-30
-last_activity_desc: "Completed quick task 261229-x4u: Split the dependency review of pull requests out of ADR-0045"
-state_head: f0b4d034b398f00972488735d5be00db7f6aed4a
+last_activity_desc: "Completed quick task 261229-x4w: Give the reports and input files of the build-logic checks one implementation"
+state_head: f2167523be15bd9f52940f59ea9c0077f32c7730
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-30 - Completed quick task 261229-x4u: Split the dependency review of pull requests out of ADR-0045
+Last activity: 2026-12-30 - Completed quick task 261229-x4w: Give the reports and input files of the build-logic checks one implementation
 
 Progress: [██░░░░░░░░] 23%
 
@@ -182,7 +182,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [backend] Rename retry/ConflictRetry.kt after its main declaration — [todo file](.planning/todos/pending/2026-12-20-rename-retry-conflictretry-kt-after-its-main-declaration.md)
 - [2026-12-20] [docs] Rename the file of ADR-0011 to its title — [todo file](.planning/todos/pending/2026-12-20-rename-the-file-of-adr-0011-to-its-title.md)
 - [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
-- [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
 - [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
 - [2026-12-23] [docs] Cite the ADR template for the Coming from aggregates rule in the DOC-03 roadmap row — [todo file](.planning/todos/pending/2026-12-23-cite-the-adr-template-for-the-coming-from-aggregates-rule-in.md)
@@ -642,6 +641,7 @@ Recent decisions affecting current work:
 | 427 | Read the release notes of Axon Server before its image is updated (update-dependencies) | 2026-12-29 | 30015c9a | — |
 | 261229-wde | Say in upstream-contribution how to lead a dialogue in an upstream thread, and allow a later thought in a further reply in ADR-0030 | 2026-12-30 | 978fac7b | [261229-wde-say-in-upstream-contribution-how-to-lead](./quick/261229-wde-say-in-upstream-contribution-how-to-lead/) |
 | 261229-x4u | Give the required dependency review of pull requests its own record, ADR-0057, and leave the vulnerability alerts in ADR-0045 | 2026-12-30 | f0b4d034 | [261229-x4u-split-the-pull-request-review-out-of-adr](./quick/261229-x4u-split-the-pull-request-review-out-of-adr/) |
+| 261229-x4w | Give the reports and the input files of the build-logic checks one implementation in ProblemReport.kt and InputFiles.kt, with every failure text unchanged | 2026-12-30 | f2167523 | [261229-x4w-share-one-helper-file-for-build-logic-ta](./quick/261229-x4w-share-one-helper-file-for-build-logic-ta/) |
 
 ## Deferred Items
 
