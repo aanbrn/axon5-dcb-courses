@@ -130,8 +130,9 @@ The `typos` and `vale` steps of `scripts/lint.sh`, which the CI Lint job runs
 ([ADR-0036](0036-one-lint-script-for-local-and-ci-runs.md)), run both tools, and the lefthook pre-commit hook runs the
 same two steps on the staged files. `checkClaudeGovernanceSettings` checks the ask rules of the governed configuration.
 A deliberately misspelled word and a rejected term in a scratch file under `docs/` fail both entry points, and the same
-text under `.planning/` passes. A line of `.vale.ini` that names a missing rule fails both entry points too, because the
-`vale` step passes `--no-skip`, which `scripts/test-lint.sh` checks. These probes are never committed. The
+text under `.planning/` passes. A line of `.vale.ini` that names a missing rule fails the `vale` step, because
+the step passes `--no-skip`, which `scripts/test-lint.sh` checks. The hook runs Vale only when a Markdown file is
+staged, so CI is the one that always notices such a line. These probes are never committed. The
 `latin-script` step of `scripts/lint.sh`, with its cases in `scripts/lint/test-latin-script.sh`, confirms the amendment.
 
 ## More Information

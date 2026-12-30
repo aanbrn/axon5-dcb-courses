@@ -45,7 +45,7 @@ key-files:
 
 key-decisions:
   - "A Vale level follows from whether the advice is right in this repository, not from the number of findings"
-  - "No suggestion-level rule runs with its findings hidden, because with --no-skip a hidden rule that times out would fail the gate"
+  - "No suggestion-level rule keeps its level, because MinAlertLevel leaves such a rule out without a word"
   - "config/vale/README.md is the only file that names the pinned release of the Google style"
 
 requirements-completed: [CICD-08]
@@ -180,21 +180,29 @@ ok    vale (7s)
 all five runs as expected
 ```
 
+## Gap closure after the first verification
+
+- `.vale.ini` and the update-dependencies skill said that a rule below `MinAlertLevel` still runs. The verifier measured
+  that it does not. The levels stay, the header of `.vale.ini` gives the true reason, and the skill points to it.
+- ADR-0019 said that a line naming a missing rule fails the hook too. The hook runs Vale only for a staged Markdown
+  file, and the record says so now.
+- Three older comments of `.vale.ini` stand where they belong and say what the rules find here: `Ordinal`,
+  `Anthropomorphism` with the rules after it, and `CodeLineLength`.
+
 ## The levels of the new rules
 
-The findings were counted with v0.8.0 and every rule switched on, on the documents of `c3c22b3f`, so before the fixes of
-task 3. "Files" counts the 114 files in scope.
-
-The counts come from the planning step and were not counted again during execution. "Task 3" is commit `84e4974d`.
+The findings were counted with v0.8.0 and every rule switched on, on the documents of `c3c22b3f`, so before this
+change fixed the three table headings. "Files" counts the 114 files in scope. The verifier counted again with the same
+result.
 
 | Rule                      | Level of the style | Findings (files) | What it reports, and why it has this level here                                                                                                                                       | Level here |
 | ------------------------- | ------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | `AltText`                 | warning            | 0                | An alternative text that starts with "image of". The default stays                                                                                                                    | warning    |
 | `LinkText`                | warning            | 0                | A link text such as "here" or "this page". The default stays                                                                                                                          | warning    |
 | `TableHeadingPunctuation` | warning            | 0                | A table heading that ends with punctuation. The default stays                                                                                                                         | warning    |
-| `TableHeadings`           | warning            | 3 (2)            | A table heading in lower case. All three are true, beside headings with a capital letter, and task 3 fixes them. The default stays                                                    | warning    |
+| `TableHeadings`           | warning            | 3 (2)            | A table heading in lower case. All three are true, beside headings with a capital letter, and this change fixes them. The default stays                                                   | warning    |
 | `Placeholders`            | suggestion         | 0                | `MY_NAME` and `YOUR_NAME`. Our placeholder is `<name>`, so every finding in our own text would be right                                                                               | warning    |
-| `UIElements`              | suggestion         | 0                | "hamburger menu", "navigation pane", "menu item", "toggle the". Our instructions name an element by its label, as in "Settings, Editor, Inspections", so a finding would be right     | warning    |
+| `UIElements`              | suggestion         | 0                | "hamburger menu", "navigation pane", "menu item", "toggle the". Our instructions name an element by its label, such as "Inspections", so a finding would be right     | warning    |
 | `CodeLineLength`          | suggestion         | 1,218 (37)       | A line of a code block with more than 80 characters. The blocks hold commands, recorded output and drafts, which stay verbatim                                                        | off        |
 | `CodeOmissions`           | suggestion         | 0                | A line of a code block that holds only an ellipsis; it wants a comment there. 148 of the 202 blocks hold recorded output or Markdown drafts, where the line belongs to the quoted text | off        |
 | `ListCapitalization`      | suggestion         | 157 (38)         | A list item in lower case. That is the house style: 133 items, most of them continuing their introducing sentence, and 24 names                                                       | off        |
