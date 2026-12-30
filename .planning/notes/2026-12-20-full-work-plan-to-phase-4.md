@@ -395,11 +395,11 @@ on 2026-12-29: quick task 261229-qay
   `_typos.toml`, `.vale.ini`, `scripts/format-staged.sh`. Why one quick: both derive formatter settings from the
   Spotless plugin that E8 creates. Depends on E8, D2. Size 2×S. Label. Qodana. ~0.6M.
 
-**E12. Quick: Share one helper file for build-logic task reports and file reads**
+**E12. Quick: Share one helper file for build-logic task reports and file reads** — done on 2026-12-30: quick task
+261229-x4w
 
-- Files: new `TaskReports.kt` and about 15 task classes across all build-logic packages; last among build-logic code
-  because it touches every check. The todo misses five tasks that write a report the same way: `StaleSuppressionCheck`,
-  `QodanaConfigurationCheck`, `DaemonJvmConsistencyCheck`, `VerifyFormatterBinary` and `VerifyNodeVersion`.
+- Files: new `ProblemReport.kt` and `InputFiles.kt` and 19 classes across the build-logic packages; last among
+  build-logic code because it touches most checks. The outcome of the todo names the tasks that keep their own write.
   Depends on E4-E11. Size S (wide). Label. Qodana. ~0.6M.
 
 **E13. Quick (2 todos, same scripts): Reduce scripts/doctor.sh and remove the shellcheck disables** — done on

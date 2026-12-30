@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-30T01:36:25.000Z"
+last_updated: "2026-12-30T01:39:47.000Z"
 last_activity: 2026-12-30
-last_activity_desc: "Completed quick task 261230-9bo: Let the Vale step fail when a rule cannot run and take in the Google style v0.8.0"
-state_head: 4064b8f63ae58c4014909443c8ca87d343c76f9a
+last_activity_desc: "Completed quick task 261229-x4w: Give the reports and input files of the build-logic checks one implementation"
+state_head: f2167523be15bd9f52940f59ea9c0077f32c7730
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-30 - Completed quick task 261230-9bo: Let the Vale step fail when a rule cannot run and take in the Google style v0.8.0
+Last activity: 2026-12-30 - Completed quick task 261229-x4w: Give the reports and input files of the build-logic checks one implementation
 
 Progress: [██░░░░░░░░] 23%
 
@@ -176,7 +176,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [backend] Rename retry/ConflictRetry.kt after its main declaration — [todo file](.planning/todos/pending/2026-12-20-rename-retry-conflictretry-kt-after-its-main-declaration.md)
 - [2026-12-20] [docs] Rename the file of ADR-0011 to its title — [todo file](.planning/todos/pending/2026-12-20-rename-the-file-of-adr-0011-to-its-title.md)
 - [2026-12-20] [docs] Retitle or split ADR-0033 to the scope it decides — [todo file](.planning/todos/pending/2026-12-20-retitle-or-split-adr-0033-to-the-scope-it-decides.md)
-- [2026-12-20] [tooling] Share one helper file for build-logic task reports and file reads — [todo file](.planning/todos/pending/2026-12-20-share-one-helper-file-for-build-logic-task-reports-and-file.md)
 - [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
 - [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
 - [2026-12-23] [docs] Cite the ADR template for the Coming from aggregates rule in the DOC-03 roadmap row — [todo file](.planning/todos/pending/2026-12-23-cite-the-adr-template-for-the-coming-from-aggregates-rule-in.md)
@@ -640,6 +639,7 @@ Recent decisions affecting current work:
 | 261229-x4y | Give every architecture scope and every shared piece of the catalogues one owner, and check every scope for its modules | 2026-12-30 | 3840d8a4 | [261229-x4y-give-the-architecture-scopes-and-the-cat](./quick/261229-x4y-give-the-architecture-scopes-and-the-cat/) |
 | 261230-8si | Give each subject of the README and the tooling page one owner, move the local runtime to its own page, and let ADR-0050 own the Renovate rebase rule | 2026-12-30 | 55266247 | [261230-8si-the-readme-and-the-tooling-page-each-hol](./quick/261230-8si-the-readme-and-the-tooling-page-each-hol/) |
 | 261230-9bo | Let the Vale step fail when a rule or a setting cannot run, take in the Google style v0.8.0 and give each of its 14 new rules a level with a reason | 2026-12-30 | 4064b8f6 | [261230-9bo-the-vale-gate-fails-when-a-rule-cannot-r](./quick/261230-9bo-the-vale-gate-fails-when-a-rule-cannot-r/) |
+| 261229-x4w | Give the reports and the input files of the build-logic checks one implementation in ProblemReport.kt and InputFiles.kt, with every failure text unchanged | 2026-12-30 | f2167523 | [261229-x4w-share-one-helper-file-for-build-logic-ta](./quick/261229-x4w-share-one-helper-file-for-build-logic-ta/) |
 
 ## Deferred Items
 

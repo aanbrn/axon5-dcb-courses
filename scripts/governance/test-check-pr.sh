@@ -880,6 +880,9 @@ boundary_case \
   build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/governance/ConfigPolicyCheck.kt governed
 # The excluded directories take files out of Spotless and of the repository scans, so their one list is governed.
 boundary_case build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/ExcludedDirectories.kt governed
+# Many checks fail and read their files through these two helpers, so an edit there can let them all pass.
+boundary_case build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/ProblemReport.kt governed
+boundary_case build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/InputFiles.kt governed
 boundary_case scripts/github-settings.sh governed
 # The shared shell libraries that the lint checks and the hooks source are governed.
 boundary_case scripts/lib/claude-md-sections.sh governed

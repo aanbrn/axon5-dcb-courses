@@ -5,6 +5,7 @@ import java.io.File
 import java.nio.file.Path
 import java.util.zip.ZipFile
 import javax.inject.Inject
+import kotlin.io.path.invariantSeparatorsPathString
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
@@ -166,7 +167,7 @@ internal abstract class WriteStaleSuppressionVariants : WorkAction<StaleSuppress
         literal: SuppressedId,
         accepted: Set<String>,
     ): StaleSuppressionManifest.Entry {
-        val path = listOf(parameters.modulePath.get(), relative.toString().replace(File.separatorChar, '/'))
+        val path = listOf(parameters.modulePath.get(), relative.invariantSeparatorsPathString)
         return StaleSuppressionManifest.Entry(
             index = index,
             path = path.filter { it.isNotEmpty() }.joinToString("/"),

@@ -297,7 +297,8 @@ the checks that enforce a rule are named where they exist.
   (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/licences/NoticeCheck.kt`,
   `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/daemonjvm/DaemonJvmConsistencyCheck.kt`,
   `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/JavaVersionFile.kt`, which names `.java-version` when
-  the file is empty or not numeric).
+  the file is empty or not numeric). `reportProblems` does both (`ProblemReport.kt` in the root package of build-logic),
+  and `requiredFile` and `parseJson` name an input file that is missing or is not valid JSON (`InputFiles.kt` beside it).
 - Catch broad exceptions only where a worker must survive, and say why in the `@Suppress` reason
   (`DecisionRecordPublisher.kt`). Fail fast at startup when a required component is missing (the `RecorderGuard` in
   `CommandServiceConfigurationEnhancer.kt`).

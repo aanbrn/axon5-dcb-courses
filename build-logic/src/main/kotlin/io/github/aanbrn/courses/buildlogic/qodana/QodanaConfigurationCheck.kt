@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.qodana
 
+import io.github.aanbrn.courses.buildlogic.failOnProblems
 import io.github.aanbrn.courses.buildlogic.parseSecurely
-import java.io.File
+import io.github.aanbrn.courses.buildlogic.requiredFile
 import org.gradle.api.DefaultTask
-import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.MapProperty
@@ -75,18 +75,24 @@ abstract class QodanaConfigurationCheck : DefaultTask() {
     /** Compares the three files with the policy and fails with every difference. */
     @TaskAction
     fun check() {
-        val profileRoot = parseSecurely(existing(profileFile, PROFILE_PATH), PROFILE_PATH)
-        val entryPointsRoot = parseSecurely(existing(entryPointsFile, ENTRY_POINTS_PATH), ENTRY_POINTS_PATH)
-        val configText = existing(configFile, QODANA_CONFIG_PATH).readText()
+        val profileRoot = parseSecurely(requiredFile(profileFile, PROFILE_PATH), PROFILE_PATH)
+        val entryPointsRoot = parseSecurely(requiredFile(entryPointsFile, ENTRY_POINTS_PATH), ENTRY_POINTS_PATH)
+        val configText = requiredFile(configFile, QODANA_CONFIG_PATH).readText()
         val policy = ProfilePolicy(profileName.get(), toolLevels.get(), toolOptions.get(), disabledTools.get())
         val problems = buildList {
             addAll(profileProblems(profileRoot, policy))
             addAll(entryPointProblems(entryPointsRoot, entryPoints.get()))
             addAll(excludeProblems(configText, excludes.get()))
         }
-        if (problems.isNotEmpty()) {
-            throw GradleException(failureMessage(problems))
-        }
+        failOnProblems(
+            problems,
+            summary =
+                "The Qodana profile, entry-point list or exclude list of qodana.yaml deviates from the committed policy:",
+            hint =
+                "The policy is declared in courses.governance.gradle.kts and explained in ADR-0018; change it " +
+                    "deliberately in the same pull request (governed paths). The build directories that the exclude " +
+                    "list must cover follow the projects of the build.",
+        )
         report.get().asFile.apply {
             parentFile.mkdirs()
             writeText(
@@ -94,21 +100,5 @@ abstract class QodanaConfigurationCheck : DefaultTask() {
                     "${entryPoints.get().size} entry points, ${excludes.get().size} excludes\n",
             )
         }
-    }
-
-    private fun existing(files: ConfigurableFileCollection, path: String): File =
-        files.files.singleOrNull()?.takeIf { it.isFile } ?: throw GradleException("$path is missing.")
-
-    private fun failureMessage(problems: List<String>): String = buildString {
-        appendLine(
-            "The Qodana profile, entry-point list or exclude list of qodana.yaml deviates from the committed policy:",
-        )
-        problems.forEach { appendLine("  $it") }
-        appendLine()
-        append(
-            "The policy is declared in courses.governance.gradle.kts and explained in ADR-0018; change it " +
-                "deliberately in the same pull request (governed paths). The build directories that the exclude list " +
-                "must cover follow the projects of the build.",
-        )
     }
 }

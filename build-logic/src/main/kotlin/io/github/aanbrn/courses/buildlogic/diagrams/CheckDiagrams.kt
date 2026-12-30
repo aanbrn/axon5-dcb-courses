@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.diagrams
 
+import io.github.aanbrn.courses.buildlogic.reportProblems
 import java.io.File
 import javax.inject.Inject
 import org.gradle.api.DefaultTask
-import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.ProjectLayout
 import org.gradle.api.file.RegularFileProperty
@@ -54,13 +54,15 @@ abstract class CheckDiagrams @Inject constructor(private val layout: ProjectLayo
         val files = diagramFiles.files
         val sources = files.filter { it.extension == DiagramVariant.SOURCE_EXTENSION }
         val problems = (sources.flatMap { sourceProblems(it) } + files.mapNotNull { orphanProblem(it) }).sorted()
-        report.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(problems.joinToString(separator = "") { "$it\n" })
-        }
-        if (problems.isNotEmpty()) {
-            throw GradleException(failureMessage(problems))
-        }
+        reportProblems(
+            problems,
+            report.get().asFile,
+            summary = "${problems.size} diagram problem(s):",
+            hint =
+                "Committed diagram SVGs are generated from their .mmd sources by the pinned mermaid-cli image (D-36). " +
+                    "Run ./gradlew renderDiagrams, which needs Docker, and commit the changed SVGs; never edit one " +
+                    "by hand.",
+        )
     }
 
     /** The problems of the variants of one [source]. */
@@ -100,18 +102,7 @@ abstract class CheckDiagrams @Inject constructor(private val layout: ProjectLayo
         }
     }
 
-    private fun relative(file: File): String =
-        layout.projectDirectory.asFile.toPath().relativize(file.toPath()).joinToString("/")
-
-    private fun failureMessage(problems: List<String>): String = buildString {
-        appendLine("${problems.size} diagram problem(s):")
-        problems.forEach { appendLine("  $it") }
-        appendLine()
-        append(
-            "Committed diagram SVGs are generated from their .mmd sources by the pinned mermaid-cli image (D-36). " +
-                "Run ./gradlew renderDiagrams, which needs Docker, and commit the changed SVGs; never edit one by hand.",
-        )
-    }
+    private fun relative(file: File): String = file.relativeTo(layout.projectDirectory.asFile).invariantSeparatorsPath
 
     private companion object {
         const val FIX = "run ./gradlew renderDiagrams"

@@ -220,7 +220,7 @@ class DiagramsFunctionalTest {
 
         val output = fixture.runAndFail(RENDER).output
 
-        output shouldContain "slice.mmd"
+        output shouldContain "rendering $SOURCE_PATH (light)"
         output shouldContain "Parse error on line 2"
     }
 

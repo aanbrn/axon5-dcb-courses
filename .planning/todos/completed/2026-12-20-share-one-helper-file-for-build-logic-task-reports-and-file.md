@@ -36,6 +36,8 @@ files:
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/daemonjvm/DaemonJvmConsistencyCheck.kt:61-62
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/qodana/QodanaConfigurationCheck.kt:99-100
   - build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/generatedfiles/GeneratedFileCheck.kt:50-51
+completed: 2026-12-30
+status: completed
 ---
 
 ## Problem
@@ -65,3 +67,18 @@ Create `TaskReports.kt` in the root `buildlogic` package with the four helpers, 
 Depends on "Split the build-logic packages by concern". Verification: `./gradlew :build-logic:check` (detekt, Dokka,
 unit and functional tests, run in its lanes) and the root `check` with the configuration cache and isolated projects;
 `scripts/qodana.sh`. Size S.
+
+## Outcome
+
+Closed in quick task 261229-x4w on 2026-12-30.
+
+- The helpers are two files, because reports and file reads change for different reasons. `ProblemReport.kt` holds
+  `reportProblems` and `failOnProblems`, and `InputFiles.kt` holds `requiredFile` and `parseJson`. Both are governed.
+- The repository-relative path got no helper. The four copies became `relativeTo(...).invariantSeparatorsPath` of the
+  Kotlin standard library, which the convention plugins already used. A fifth, in `StaleSuppressionVariants`, which
+  the list above misses, uses `invariantSeparatorsPathString` for the same purpose.
+- Tasks that write a text of their own keep their own write: `CoverageSummary`, `GenerateUpstreamIndex`,
+  `ExportUpstreamRecords`, `ComposeVersions`, `GeneratedFileCheck`, `VerifyFormatterBinary`, `VerifyNodeVersion`,
+  `QodanaConfigurationCheck`, `DaemonJvmConsistencyCheck` and `StaleSuppressionManifest`. They share no form that could
+  drift apart.
+- `LicencePolicy` had a further copy of the failure form, which the list above misses.
