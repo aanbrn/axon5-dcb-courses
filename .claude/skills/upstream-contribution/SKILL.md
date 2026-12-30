@@ -75,9 +75,8 @@ record or the issue that prompted it.
 - An issue opens with an introduction: what came before, if anything, such as an earlier issue or a remark in a review,
   then why it comes up now, and the problem in a sentence or two. The sections of the template then show the problem.
   For the pattern and the checks of `writing-for-readers` the introduction counts as the first paragraph, and each part
-  of it is needed. Neither promise nor offer a fix: the one pointer to the likely place that ADR-0030 allows is enough.
-  Reason: AxonIQ/AxonFramework#5446, whose draft was correct after its reviews on 2026-12-30, but opened with the
-  versions and ended with the offer of a fix.
+  of it is needed. Reason: AxonIQ/AxonFramework#5446, whose draft was correct after its reviews on 2026-12-30, but
+  opened with the versions.
 - An issue with several cases names all of them together in the steps, in the order in which they happen in the life of
   an application, and keeps that order in every section. Each case is one that an application really has: an account
   opened twice, and not an event published by hand to an account that already has events. Reason: the draft of

@@ -38,5 +38,5 @@ What happens instead: the output, with the exact error message or stack trace ex
 
 ## Likely place
 
-Optional. At most one pointer, such as one permalink, to where the defect probably sits. The design of the fix stays in
-the record.
+Optional. At most one pointer, such as one permalink, to where the defect probably sits, and one optional sentence that
+offers to send a fix. The design of the fix stays in the record.
