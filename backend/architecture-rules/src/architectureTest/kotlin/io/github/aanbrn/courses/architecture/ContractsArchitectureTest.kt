@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.architecture
 
-import com.lemonappdev.konsist.api.container.KoScope
 import com.lemonappdev.konsist.api.verify.assertTrue
 import io.github.aanbrn.courses.coderules.ArchitectureScopes
 import io.kotest.assertions.withClue
@@ -23,14 +22,11 @@ import org.junit.jupiter.api.Test
  * the framework.
  */
 class ContractsArchitectureTest {
-    private val contractsProduction: KoScope =
-        BackendScopes.contracts().slice { file ->
-            ArchitectureScopes.sourceSetOf(file.path) == ArchitectureScopes.PRODUCTION_SOURCE_SET
-        }
+    private val contractsProduction = ArchitectureScopes.contractsProduction()
 
     @Test
     fun `contracts import no Spring in any source set`() {
-        BackendScopes.contracts().files.assertTrue(strict = true) { file ->
+        ArchitectureScopes.contracts().files.assertTrue(strict = true) { file ->
             file.imports.none { it.name.startsWith("org.springframework") }
         }
     }
@@ -67,7 +63,7 @@ class ContractsArchitectureTest {
                 directories.filter { Files.isRegularFile(it.resolve("build.gradle.kts")) }.map { it.name }.toSet()
             }
 
-        withClue("the modules with a build script under ${BackendScopes.CONTRACTS_ROOT} differ from D-02") {
+        withClue("the modules with a build script under ${ArchitectureScopes.CONTRACTS_ROOT} differ from D-02") {
             found shouldBe BackendScopes.contractsModules.toSet()
         }
     }
@@ -81,7 +77,7 @@ class ContractsArchitectureTest {
                     val code = line.trim()
                     val declaresFramework = code.contains("libs.axon") || code.contains("libs.jackson")
                     if (declaresFramework && !code.startsWith("//") && !ALLOWED_DECLARATION.containsMatchIn(code)) {
-                        "${BackendScopes.CONTRACTS_ROOT}/$module/build.gradle.kts:${index + 1}: $code"
+                        "${ArchitectureScopes.CONTRACTS_ROOT}/$module/build.gradle.kts:${index + 1}: $code"
                     } else {
                         null
                     }

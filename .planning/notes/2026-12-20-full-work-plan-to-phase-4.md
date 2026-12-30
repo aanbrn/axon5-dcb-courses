@@ -557,10 +557,14 @@ the codes and types in code spans and the commands and events of the diagrams.
 - `docs/templates/event-model-slice.md`, the four `docs/event-model/*.md` pages, `EventModelPageArchitectureTest.kt`.
   Depends on G9 (final names), before G12 (the test moves). Size M. Qodana. ~0.6M.
 
-**G11. Quick (2 todos):** "Make ArchitectureScopes the owner of the backend suites and relative paths", "Give each
-shared piece of the catalogue package one owner". Files: `ArchitectureScopes.kt`, `BackendScopes`, catalogue files,
-`RuleTagArchitectureTest.kt`, `EventModelPageArchitectureTest.kt`. Depends on G10, E3 (mask API). Size S+M. Qodana.
-~0.7M.
+**G11. Quick (2 todos):** — done on 2026-12-30: quick task 261229-x4y gave the contracts scopes, the test suites of the
+backend and the relative paths one owner in `ArchitectureScopes`, and each shared piece of the catalogue package one
+owner; the rules find the same violations, and the generated catalogues did not change.
+
+- Todos: "Make ArchitectureScopes the owner of the backend suites and relative paths", "Give each shared piece of the
+  catalogue package one owner". Files: `ArchitectureScopes.kt`, `BackendScopes`, catalogue files,
+  `RuleTagArchitectureTest.kt`, `EventModelPageArchitectureTest.kt`. Depends on G10, E3 (mask API). Size S+M. Qodana.
+  ~0.7M.
 
 **G12. Quick: Split :architecture-rules into :backend-rules and :catalogues** — `settings.gradle.kts`, module build
 scripts, `qodana.yaml`, coverage rules, CI commands, ADRs, map documents **[map]**, skills. Depends on G4, G11, E5

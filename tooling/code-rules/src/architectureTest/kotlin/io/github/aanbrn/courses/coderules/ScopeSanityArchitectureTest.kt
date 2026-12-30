@@ -9,18 +9,37 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
 /**
- * Proves that the repository-wide scopes of the other rules see the modules they are meant to see. A Konsist rule on an
- * empty or misplaced scope passes silently, so this test names the module that is missing from a scope (RESEARCH
- * Pitfall 4). The backend scopes are checked by `BackendScopeSanityArchitectureTest` of `:architecture-rules`.
+ * Proves that the scopes of `ArchitectureScopes` see the modules they are meant to see. A Konsist rule on an empty or
+ * misplaced scope passes silently, so this test names the module that is missing from a scope (RESEARCH Pitfall 4). The
+ * scopes of `BackendScopes` are checked by `BackendScopeSanityArchitectureTest` of `:architecture-rules`.
  */
 class ScopeSanityArchitectureTest {
     @Test
     fun `the backend scope holds the serialization and command service sources`() {
-        val paths = ArchitectureScopes.backend().files.map { it.path.replace('\\', '/') }
+        val paths = ArchitectureScopes.backend().files.map { ArchitectureScopes.relativePath(it.path) }
 
         listOf("serialization-jackson", "command-service").forEach { module ->
             withClue("the backend scope holds no source of the '$module' module") {
-                paths.any { it.contains("/${ArchitectureScopes.BACKEND_ROOT}/$module/src/") } shouldBe true
+                paths.any { it.startsWith("${ArchitectureScopes.BACKEND_ROOT}/$module/src/") } shouldBe true
+            }
+        }
+    }
+
+    @Test
+    fun `the backend test scope holds the suites of every level and neither production nor architecture sources`() {
+        val sourceSets = ArchitectureScopes.backendTests().files.mapNotNull { ArchitectureScopes.sourceSetOf(it.path) }
+
+        sourceSets.toSet() shouldContainAll setOf("test", "componentTest", "integrationTest")
+        sourceSets.intersect(setOf("main", "testFixtures", "architectureTest")).shouldBeEmpty()
+    }
+
+    @Test
+    fun `the contracts scope holds the kernel, events and commands sources`() {
+        val paths = ArchitectureScopes.contracts().files.map { ArchitectureScopes.relativePath(it.path) }
+
+        listOf("kernel", "events", "commands").forEach { module ->
+            withClue("the contracts scope holds no source of the '$module' module") {
+                paths.any { it.startsWith("${ArchitectureScopes.CONTRACTS_ROOT}/$module/src/") } shouldBe true
             }
         }
     }

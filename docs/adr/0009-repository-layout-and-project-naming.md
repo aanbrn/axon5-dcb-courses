@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2026-12-30"
 decision-makers: ["repository author"]
 ---
 
@@ -120,17 +120,18 @@ query service and the BFF add more.
   bare `architecture` reads as a module that holds the architecture itself, while `architecture-tests` names the
   mechanism, which the `architectureTest` suite and the `courses.architecture-tests` plugin already show, and would not
   cover the generator; `-rules` pairs with `:code-rules` and fits the generator, which builds the business-rule and
-  rejection catalogues from the same rules and `RuleTag` tags. It owns the tables that only its rules and the generator
-  read, in `BackendScopes` in `main`: the contracts and command-service directories, the slice, diagnostics and
-  cross-cutting packages, the contracts modules, the allowed Axon and Jackson packages, and the scope of the support
+  rejection catalogues from the same rules and `RuleTag` tags. It owns the tables that only its rules read, in
+  `BackendScopes` in `main`: the command-service directory, the slice, diagnostics and cross-cutting packages, the
+  contracts modules, the allowed Axon and Jackson packages, the scope of the events, and the scope of the support
   modules `tooling/`, `backend/test-support` and `backend/architecture-rules`. `BackendScopeSanityArchitectureTest`
   checks that those scopes see their modules.
 - **`tooling/code-rules` (`:code-rules`).** Mapped with `projectDir`. It gets the repository-wide Kotlin hygiene rules,
   `CompilerSuppressionArchitectureTest`, `BuildLogicDetektSuppressionArchitectureTest`,
   `SuppressReasonArchitectureTest`, `ContainerImageArchitectureTest`, `TestNamingArchitectureTest` and
   `ScopeSanityArchitectureTest`. These rules scan `build-logic`, `scripts/` and `tooling` as well as the backend. The
-  scope sanity test is split with the scopes: `ScopeSanityArchitectureTest` keeps the checks of the repository-wide
-  scopes, and the checks of the backend scopes move to `BackendScopeSanityArchitectureTest` in `:architecture-rules`.
+  scope sanity test is split with the scopes: `ScopeSanityArchitectureTest` checks the scopes of `ArchitectureScopes`,
+  and `BackendScopeSanityArchitectureTest` in `:architecture-rules` checks those of `BackendScopes`, except the scope
+  of the events, which `GoldenFileArchitectureTest` checks.
   `KotlinCodeViewTest` and `SuppressAnnotationTest` move with the helpers.
 - **Shared helpers.** `ArchitectureScopes`, `KotlinCodeView` and `SuppressAnnotation` move to the `main` source set of
   `:code-rules` and are never duplicated. They are a small library for reading Kotlin sources that the rules of both
@@ -139,9 +140,10 @@ query service and the BFF add more.
   `ArchitectureScopes`. `:architecture-rules` therefore declares `compileOnly(project(":code-rules"))` and
   `runtimeOnly(project(":code-rules"))` for the generator, which keeps the module off the compile classpath of its unit
   tests that do not name it (D-21), and `architectureTestImplementation(project(":code-rules"))` for its rules, because
-  a registered test suite sees only the `api` dependencies of `main`. `ArchitectureScopes` keeps the repository-wide
-  scopes and tables, while the backend tables live in `BackendScopes` of `:architecture-rules`, so each module owns
-  the tables its rules check. The helpers use the package `io.github.aanbrn.courses.coderules`.
+  a registered test suite sees only the `api` dependencies of `main`. `ArchitectureScopes` holds the repository-wide
+  scopes and tables, and those that the generator shares with the rules: the directory and the scopes of the contracts,
+  and the test suites of the backend. What only the backend rules read lives in `BackendScopes` of
+  `:architecture-rules`. The helpers use the package `io.github.aanbrn.courses.coderules`.
 - **What Konsist checks does not change.** Konsist resolves its scopes from the repository root, so the split changes
   ownership and naming, not what is checked. Both modules keep every current rule green, and `TOOLING_ROOT` and the
   other scope constants follow the new paths. The rule that keeps tooling packages out of the command service reads
@@ -258,5 +260,10 @@ paths.
   test-scope allowance, the import and configuration scope of `ContractsArchitectureTest` and the author's acceptance of
   2026-11-23, moved to ADR-0038, which supersedes that part of this record, so that each ADR has one reason to change
   (ADR-0029). No decision changed.
+- Update of 2026-12-30 (quick task 261229-x4y): the rule on who owns a table changed. Until then each module owned the
+  tables its rules check. Now `BackendScopes` owns only what nothing but the backend rules reads, and
+  `ArchitectureScopes` also owns what the catalogue generator reads with them: the directory and the scopes of the
+  contracts, and the test suites of the backend. So the generator does not read a table of the rules (ADR-0029). The
+  modules, their names and their rules did not change; only the sanity test of the contracts scope moved with the scope.
 
 [empty-projects]: https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html#avoid_empty_projects

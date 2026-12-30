@@ -5,6 +5,7 @@ import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.declaration.KoClassDeclaration
 import io.github.aanbrn.courses.architecture.catalogue.RuleCatalogue
 import io.github.aanbrn.courses.coderules.ArchitectureScopes
+import io.github.aanbrn.courses.coderules.KotlinCodeView
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
@@ -31,11 +32,8 @@ import org.junit.jupiter.api.io.TempDir
  */
 class RuleTagArchitectureTest {
     private val decisionClasses: List<KoClassDeclaration> =
-        ArchitectureScopes.backend()
-            .slice { file ->
-                file.path.contains("/${BackendScopes.COMMAND_SERVICE_ROOT}/") &&
-                    ArchitectureScopes.sourceSetOf(file.path) in TEST_SOURCE_SETS
-            }
+        ArchitectureScopes.backendTests()
+            .slice { ArchitectureScopes.relativePath(it.path).startsWith("${BackendScopes.COMMAND_SERVICE_ROOT}/") }
             .classes(includeNested = false)
             .filter { declaration ->
                 RuleCatalogue.testFunctions(listOf(declaration)).isNotEmpty() && isDecisionTest(declaration)
@@ -69,10 +67,7 @@ class RuleTagArchitectureTest {
 
     @Test
     fun `every decision test and every nested class of one has a backticked prose name`() {
-        val unnamed =
-            decisionTests
-                .filterNot { (val proseName, val nestedProseNames) -> proseName && nestedProseNames }
-                .map { "${it.path}: ${it.label} is not named in prose" }
+        val unnamed = decisionTests.filterNot(::isNamedInProse).map { "${it.path}: ${it.label} is not named in prose" }
 
         unnamed shouldBe emptyList()
     }
@@ -125,14 +120,28 @@ class RuleTagArchitectureTest {
                     .trimIndent(),
             )
 
-        functions
-            .filterNot { (val proseName, val nestedProseNames) -> proseName && nestedProseNames }
-            .map { it.name } shouldBe listOf("camelCaseName", "a prose name inside")
+        functions.filterNot(::isNamedInProse).map { it.name } shouldBe listOf("camelCaseName", "a prose name inside")
     }
 
     private fun isDecisionTest(declaration: KoClassDeclaration): Boolean =
         declaration.containingFile.packagee?.name?.startsWith("${BackendScopes.SLICE_PACKAGE}.") == true ||
             DECISION_CLASS_NAME.matches(declaration.name)
+
+    /**
+     * Whether the function and every class around it, except the top-level one, have a backticked name. The source is
+     * read through `KotlinCodeView`, so a name in a comment is never taken for the declared one.
+     */
+    private fun isNamedInProse(test: RuleCatalogue.TestFunction): Boolean {
+        val classes =
+            generateSequence(test.declaration.containingDeclaration as? KoClassDeclaration) {
+                it.containingDeclaration as? KoClassDeclaration
+            }
+        return startsWithBacktick(FUNCTION_NAME_START, test.declaration.text) &&
+            classes.toList().dropLast(1).all { startsWithBacktick(CLASS_NAME_START, it.text) }
+    }
+
+    private fun startsWithBacktick(pattern: Regex, declarationText: String): Boolean =
+        pattern.find(KotlinCodeView.of(declarationText))?.groupValues?.get(1) == BACKTICK
 
     private fun probeFunctions(directory: Path, testSource: String): List<RuleCatalogue.TestFunction> {
         val tests = directory.resolve("src/test/kotlin").createDirectories()
@@ -142,7 +151,9 @@ class RuleTagArchitectureTest {
     }
 
     private companion object {
-        val TEST_SOURCE_SETS = setOf("test", "componentTest", "integrationTest")
+        val FUNCTION_NAME_START = Regex("""\bfun\s+(?:<[^>\n]*>\s*)?(.)""")
+        val CLASS_NAME_START = Regex("""\bclass\s+(.)""")
+        const val BACKTICK = "`"
 
         /** The decision tests outside the slice packages: race, narrow-boundary, overload and idempotency tests. */
         val DECISION_CLASS_NAME = Regex("""(.*(Race|NarrowBoundaries|Overload).*)|(Idempotency.*)""")

@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test
  */
 class DiagnosticsIsolationArchitectureTest {
     private val diagnosticsClasses: List<KoClassDeclaration> =
-        BackendScopes.contracts().classes().filter { it.packagee?.name == BackendScopes.DIAGNOSTICS_PACKAGE }
+        ArchitectureScopes.contracts().classes().filter { it.packagee?.name == BackendScopes.DIAGNOSTICS_PACKAGE }
 
     @Test
     fun `every event tag in the diagnostics package names the decision key`() {
