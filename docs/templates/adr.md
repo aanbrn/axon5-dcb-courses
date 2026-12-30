@@ -51,8 +51,6 @@ criteria for revisiting the decision there or under More Information. When the e
 and no test checks the decision yet, Confirmation says so and names the check that is to follow. A bound that the
 decision derives (a limit, a count, a timeout) has the values measured against it beside its derivation, in the
 Decision Outcome or under More Information, so a reader sees the margin.
-
-Answer the review question in the Confirmation section of ADR-0029 for the new record before its review.
 -->
 
 # ADR-NNNN: <short title of the problem and its solution>

@@ -452,13 +452,15 @@ on D4 (poll helper), F4. Size M. Label (ci.yml, scripts/ci). ~0.6M.
   content rule, `.claude/CLAUDE.md` Build Rules citation, the KDoc of `TestFixturesCheck`, citations of ADR-0033.
 - Depends on E9 (where `checkTestFixtures` now lives), F5. Size 2×M. Label (buildlogic/testfixtures). Qodana. ~0.8M.
 
-**F7. Quick (4 todos, all edit README or the same docs/tooling.md sections)**
+**F7. Quick (4 todos, all edit README or the same docs/tooling.md sections)** — done on 2026-12-30: quick task
+261230-8si
 
 - Todos: "Make ADR-0029 Confirmation the only text of the review trigger", "Make docs/tooling.md the one owner of the
   install-and-build steps", "Rename docs/quick-start.md to docs/local-runtime.md", "Make an ADR-0046 amendment the owner
   of the Renovate rebase rule".
 - Files: `README.md`, `docs/tooling.md`, `docs/templates/doc-page.md`, `docs/quick-start.md` → `docs/local-runtime.md`,
-  ADR-0046 (amendment), `.planning/PROJECT.md:149`, `renovate.json5:468-469`.
+  ADR-0050 (the owner of the rebase rule, not ADR-0046 as the todo said), `.planning/PROJECT.md:149`,
+  `renovate.json5:468-469`.
 - Depends on C3 (ADR-0046 merge-time edit), D3. Size 4×S. Label (renovate.json5). ~0.7M.
 
 **F8. Batch (8 items): small owners and renames**
