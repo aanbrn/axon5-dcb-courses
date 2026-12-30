@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-30T11:38:14.000Z"
+last_updated: "2026-12-30T12:30:36.000Z"
 last_activity: 2026-12-30
-last_activity_desc: "Completed quick task 261230-cte: Keep axoniq-testcontainer off the runtime classpath"
-state_head: 0be18c350ded1ee63db353bef818a1038d50b8bd
+last_activity_desc: "Completed quick task 261230-pud: Reduce the key decision rows of PROJECT.md to the decision and its ADR"
+state_head: c01e7f1286213beeef861289b9d6f3c729e0658f
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-30 - Completed quick task 261230-cte: Keep axoniq-testcontainer off the runtime classpath
+Last activity: 2026-12-30 - Completed quick task 261230-pud: Reduce the key decision rows of PROJECT.md to the decision and its ADR
 
 Progress: [██░░░░░░░░] 23%
 
@@ -165,7 +165,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [ci] Make update-dependencies the one owner of the Axon plugin checksum steps — [todo file](.planning/todos/pending/2026-12-20-make-update-dependencies-the-one-owner-of-the-axon-plugin-ch.md)
 - [2026-12-20] [backend] Move ConflictRetryExecutor into the command.retry package — [todo file](.planning/todos/pending/2026-12-20-move-conflictretryexecutor-into-the-command-retry-package.md)
 - [2026-12-20] [ci] Move the mise and Gradle cache setup of ci.yml into composite actions — [todo file](.planning/todos/pending/2026-12-20-move-the-mise-and-gradle-cache-setup-of-ci-yml-into-composit.md)
-- [2026-12-20] [planning] Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR — [todo file](.planning/todos/pending/2026-12-20-reduce-the-key-decision-rows-of-planning-project-md-to-decis.md)
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
 - [2026-12-20] [docs] Rename docs/performance.md to docs/build-performance.md — [todo file](.planning/todos/pending/2026-12-20-rename-docs-performance-md-to-docs-build-performance-md.md)
@@ -186,6 +185,7 @@ Recent decisions affecting current work:
 - [2026-12-26] [upstream] Check a pull request for AxonFramework 3761 against stored tags — [todo file](.planning/todos/pending/2026-12-26-check-a-pull-request-for-axonframework-3761-against-stored-t.md)
 - [2026-12-28] [upstream] Report that a decorator bean can get lost silently to AxonFramework — [todo file](.planning/todos/pending/2026-12-28-report-that-a-decorator-bean-can-get-lost-silently-to-axonfr.md)
 - [2026-12-30] [ci] Decide on Vale's IgnoredPaths key and digest-pinned packages — [todo file](.planning/todos/pending/2026-12-30-decide-on-vale-s-ignoredpaths-key-and-digest-pinned-packages.md)
+- [2026-12-30] [docs] Remove every retelling of a decision that an ADR owns — [todo file](.planning/todos/pending/2026-12-30-remove-every-retelling-of-a-decision-that-an-adr-owns.md)
 
 ### Blockers/Concerns
 
@@ -642,6 +642,7 @@ Recent decisions affecting current work:
 | 261230-of1 | Record UP-0039: ConflictDiagnosingEventStorageEngine can lose the append rejection of an aggregate-based engine, with its evidence and the proof of the cause | 2026-12-30 | 22d54254 | [261230-of1-record-the-lost-append-rejection-reporte](./quick/261230-of1-record-the-lost-append-rejection-reporte/) |
 | 261230-oee | Say how an issue text opens and shows its cases, drop the ban on a cause in the opening, and say when an issue offers a pull request | 2026-12-30 | b371dd5f | [261230-oee-say-how-an-issue-text-opens-and-shows-it](./quick/261230-oee-say-how-an-issue-text-opens-and-shows-it/) |
 | 261230-cte | Keep axoniq-testcontainer and the libraries it brings off the runtime classpath of the command service, guarded by a test over the shipped jars | 2026-12-30 | 0be18c35 | [261230-cte-keep-axoniq-testcontainer-off-the-runtim](./quick/261230-cte-keep-axoniq-testcontainer-off-the-runtim/) |
+| 261230-pud | The Key Decision rows of PROJECT.md whose decision an ADR owns name that ADR and no longer retell its rationale | 2026-12-30 | c01e7f12 | [261230-pud-reduce-the-key-decision-rows-of-project-](./quick/261230-pud-reduce-the-key-decision-rows-of-project-/) |
 
 ## Deferred Items
 
