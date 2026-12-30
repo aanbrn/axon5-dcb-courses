@@ -5,6 +5,9 @@ check does. The decisions behind the tools are in the records that the page cite
 
 ## Getting started
 
+Steps 1 to 4 set up a clone and build the project, and step 6 helps when one of them fails. The other steps are for
+preparing a change.
+
 1. Install [mise](https://mise.jdx.dev/) and activate it in your shell, so that Node.js, shfmt and
    taplo are on `PATH` when Spotless runs. Without activation, prefix commands with `mise x --`
    (for example `mise x -- ./gradlew build`).
@@ -14,7 +17,8 @@ check does. The decisions behind the tools are in the records that the page cite
 3. Run `lefthook install` once per clone to enable the git hooks. `lefthook run` also installs a missing hook, into the
    git directory that every worktree of the clone shares, so run a hook by hand in a worktree with
    `lefthook run pre-commit --no-auto-install`, and add `--colors off` for plain output.
-4. Run `./gradlew build` to build and check the whole multi-project build.
+4. Run `./gradlew build` to build and check the whole multi-project build. It runs the integration tests too, so it
+   needs a running Docker engine (see [Docker engine and Testcontainers](#docker-engine-and-testcontainers)).
 5. Before every push, commit your work and run `mise x -- scripts/lint.sh`. It runs every check of the CI Lint job over
    the whole repository (see [Lint](#lint)).
 6. Run `scripts/doctor.sh` whenever something fails for no obvious reason. It checks the environment and
