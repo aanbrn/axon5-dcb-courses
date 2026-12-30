@@ -17,7 +17,7 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/pull/5440",
   ]
 reported: "2026-12-11"
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # UP-0032: `AnnotationBasedTagResolver` has no written contract for the members and values it tags
@@ -263,8 +263,8 @@ payloads. None of them found a tagged member of that kind in a core test; the sc
 ## Workaround
 
 None, and none is needed: no code of this repository depends on a gray zone. The Kotlin resolver of #5387 states its
-boundary rule. The probe matrix shows core at the commit named above, before #5392 changed it, and the classification
-says where.
+boundary rule. The probe matrix shows core at the commit named above, before #5392 and #5439 changed it, and the
+classification says where.
 
 ## Removal criteria
 
@@ -629,14 +629,13 @@ On the same day the five issues got the milestone Release 5.4.4, the assignees `
 
 At 10:54:21Z `smcvb` opened [#5439](https://github.com/AxonIQ/AxonFramework/pull/5439) for `main`, in the milestone
 Release 5.5.0. It fixes all five cases and corrects the sentence on the empty text, so this project makes no fix of its
-own.
+own. MateuszNaKodach [approved it](https://github.com/AxonIQ/AxonFramework/pull/5439#pullrequestreview-6545954488), and
+it was merged at 16:31:56Z as `04b3deade8`. `smcvb` then closed #5432 to #5436 as completed.
 
-The branch `axon-5.4.x` already has the docs and the fixes. `smcvb` backported #5437 and #5439 together in
+The branch `axon-5.4.x` has the docs and the fixes too. `smcvb` backported #5437 and #5439 together in
 [#5440](https://github.com/AxonIQ/AxonFramework/pull/5440), merged at 12:17:36Z as `b3bcd99f27`, in the milestone
 Release 5.4.4.
 
-Next steps:
-
-- the merge of #5439, which waits for the reviews of `schananas`, `hatzlj` and MateuszNaKodach, and which #5387 then
-  takes in ([UP-0004](0004-tag-resolver-value-classes.md));
-- the release 5.4.4, with which this record moves to `fixed-upstream` (section Removal criteria).
+#5387 has taken in the merge of #5439 ([UP-0004](0004-tag-resolver-value-classes.md)). This record waits for the first
+release with the docs and the fixes, 5.4.4, whose milestone has no due date, or 5.5.0 (due 2027-01-14), which this
+project then takes in. With that release it moves to `fixed-upstream` (section Removal criteria).
