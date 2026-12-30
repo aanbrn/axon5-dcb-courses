@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5327"]
 reported: "2026-11-23"
-updated: "2026-12-29"
+updated: "2026-12-30"
 ---
 
 # UP-0002: ConflictDiagnosingEventStorageEngine does not unwrap CompletionException, so it never diagnoses on Axon Server
@@ -110,6 +110,8 @@ In a scratch test on the Axon release, wrap the engine of an Axon Server contain
 is present. Then let the capture engine rely on Axon's class, delete the `diagnose` function and its marker, and run
 `mise x -- ./gradlew :command-service:integrationTest --tests '*DecisionCaptureIntegrationTest*'`: every conflict
 record still names the conflicting event.
+
+UP-0039, another defect of that class, does not stand in the way: it needs an aggregate-based storage engine.
 
 ## Prior reports
 

@@ -1,12 +1,14 @@
 <!--
 Skeleton for an upstream issue, written for the maintainers of the product, who do not know this repository. Fill it
 into the "Upstream issue draft" section of the record in docs/upstream/. When the upstream project has an issue form,
-its layout wins and the scenario opens its first free-text field. ADR-0030 decides how the draft reads, as a user who
-hit the problem would write it, what stays in the record, and how the draft is searched for, reviewed, approved and
-published.
+its layout wins, and the introduction stands above its first section or opens its first free-text field. ADR-0030
+decides how the draft reads, as a user who hit the problem would write it, what stays in the record, and how the draft
+is searched for, reviewed, approved and published.
 -->
 
 # <short summary of the defect>
+
+<the introduction, with the problem in plain words>
 
 ## Where a user hits this
 
