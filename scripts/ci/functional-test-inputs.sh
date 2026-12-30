@@ -25,8 +25,8 @@
 #   2. The repository files the functional-test tasks of build-logic/build.gradle.kts declare as inputs, which are the
 #      files the fixtures copy (GradleFixture.copyFromRepo) or read. scripts/ci is a directory input because the mirror
 #      init script lives there and the job runs the other scripts of that directory.
-#   3. The environment of the job itself: the workflow, the local maven-central-mirror action, and the mise locations
-#      that governance/governed-paths.txt names, which decide the shfmt and taplo the job installs. Node.js and the JDK
+#   3. The environment of the job itself: the workflow, the local actions, and the mise locations that
+#      governance/governed-paths.txt names, which decide the shfmt and taplo the job installs. Node.js and the JDK
 #      come from .nvmrc and .java-version (groups 2 and 1). Of mise.toml and mise.lock the job reads only `min_version`,
 #      `[settings]`, `[env]` and the entries of the two tools it installs, so a change of either file counts only when it
 #      changes more than the `[tools]` entries of other tools (below). .mise/locks holds the sidecar lock files of npm
@@ -96,12 +96,12 @@ INPUTS=(
   scripts/ci
   scripts/governance/governed-paths.sh
 
-  # 3. The environment of the job: the workflow, its local action and, added below, the mise locations.
+  # 3. The environment of the job: the workflow, its local actions and, added below, the mise locations.
   .github/workflows/ci.yml
-  .github/actions/maven-central-mirror
+  .github/actions
 )
 
-# The tools the job installs: equal to the `install_args` of the mise-action step of the functional-test job in
+# The tools the job installs: equal to the `install_args` of the setup-mise step of the functional-test job in
 # .github/workflows/ci.yml (scripts/ci/test-functional-test-inputs.sh guards that), and the only `[tools]` entries of
 # mise.toml and mise.lock that count.
 readonly JOB_TOOLS=(aqua:mvdan/sh aqua:tamasfe/taplo)
