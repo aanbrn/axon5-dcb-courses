@@ -60,12 +60,8 @@ maintainers mostly give every section its own material: what happens today stand
 options under Wanted Behaviour, as in
 [AxonIQ/AxonFramework#5311](https://github.com/AxonIQ/AxonFramework/issues/5311).
 
-Do not offer a fix in the issue. Say in the text where the defect sits, as
-[AxonIQ/AxonFramework#5446](https://github.com/AxonIQ/AxonFramework/issues/5446) does, and leave it to the maintainers
-who fixes it. Reason: the author's remark on the draft of that issue on 2026-12-30.
-
-Without push access the REST API silently drops the type of an issue, as it did for that one, so a maintainer has to
-set it.
+Without push access the REST API silently drops the type of an issue, so a maintainer has to set it, as for
+[AxonIQ/AxonFramework#5446](https://github.com/AxonIQ/AxonFramework/issues/5446).
 
 ## How people write there
 
