@@ -20,9 +20,8 @@ the Renovate pull request, or in the README beside a vendored copy, that says ho
 ## A Renovate pull request merged by hand
 
 A pull request that Renovate does not automerge, such as a Gradle wrapper, GitHub Actions or MCP server update, is
-rebased only when it conflicts with `main` (`rebaseWhen: "conflicted"`, the last package rule of `renovate.json5`). The
-`main` ruleset requires an up-to-date branch, so such a pull request usually sits behind `main`, and its checks ran on
-an older base. Let Renovate rebase it before the merge:
+rebased only when it conflicts with `main` (ADR-0050). The `main` ruleset requires an up-to-date branch, so such a pull
+request usually sits behind `main`, and its checks ran on an older base. Let Renovate rebase it before the merge:
 
 1. Note the head commit: `gh pr view <N> --json headRefOid --jq .headRefOid`.
 2. Tick the rebase/retry checkbox of the pull request body. Its line carries the marker `<!-- rebase-check -->`.
@@ -355,8 +354,10 @@ Check whenever Renovate proposes a Vale update.
 
 4. Run the commands of the section Verify against the new tag commit, and update the release, the date, the tag commit
    and the checksum everywhere in the README, its Verify commands included.
-5. Review the levels in `.vale.ini` against changed and new rules by the severity rule of ADR-0019, then run both gates
-   over every tracked file with `mise x -- scripts/lint.sh typos vale`.
+5. Measure each new rule with a temporary copy of `.vale.ini` beside it that sets `MinAlertLevel = suggestion`.
+   Give each new or changed rule a level in `.vale.ini` by the severity rule of ADR-0019, and a suggestion-level one as
+   the header of that file says. Then run both gates over every tracked file with
+   `mise x -- scripts/lint.sh typos vale`.
 
 ### The Claude Code settings schema
 

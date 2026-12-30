@@ -8,7 +8,7 @@ axon:
     # Axon converts message payloads with the Jackson mapper of Spring Boot, which carries the CoursesJsonModule bean.
     general: jackson
   axonserver:
-    # Compose and the quick start publish the gRPC port of Axon Server on this address; Phase 6 sets it per environment.
+    # Compose publishes the gRPC port of Axon Server on this address; Phase 6 sets it per environment.
     servers: localhost:8124
 
 management:

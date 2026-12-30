@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-29"
+date: "2026-12-30"
 decision-makers: ["repository author (decision of 2026-11-27, quick task 261127-d2o)"]
 ---
 
@@ -42,7 +42,8 @@ in the documentation are a quality risk of their own. The constraints that apply
   Google raised 42 errors that are not spelling errors, 39 of them from `Google.Quotes`, which is switched off below;
   Microsoft raised 422, 364 of them from `Microsoft.Contractions`, which demands contractions at error level.
 - For distribution, vendoring the style at a pinned release with checksum and blob verification (chosen) against Vale's
-  package download in the hook or in CI, which runs unpinned third-party content at lint time.
+  package download in the hook or in CI, which at adoption ran unpinned third-party content at lint time. Since 3.29.0
+  Vale can pin a package to the digest of its archive.
 
 ## Decision Outcome
 
@@ -53,8 +54,8 @@ seven days old at pinning time, the cooldown that Renovate enforces.
 **Scope of Vale.** The section header of `.vale.ini` selects `README.md`, `docs/**/*.md` and `.github/**/*.md`; the
 planning artifacts under `.planning/` and the agent files under `.claude/` are never linted. The scope lives in this one
 governed place: both entry points pass every Markdown file and Vale lints only the matched ones. Both run
-`vale --no-global --config .vale.ini`, so the global Vale configuration and every other configuration file name are
-ignored.
+`vale --no-global --no-skip --config .vale.ini`. The global Vale configuration and every other configuration file name
+are ignored, and the run fails when a rule or a setting cannot run.
 
 **Scope of typos.** Every tracked file except the exclusions of `_typos.toml`: the GSD planning artifacts, the vendored
 copies (the DCB skill and the Google style), the TypeID test vectors, licence texts, generated files and lockfiles,
@@ -71,19 +72,23 @@ error, a warning or off, and the reason for each deviation from the defaults is 
 - Errors, at the defaults: `Vale.Spelling`, `Vale.Terms`, `Vale.Avoid`, `Vale.Repetition` and the Google rules for
   spacing, slang, exclamation marks, periods, optional plurals, times, Latin abbreviations, gender and gender bias.
   `Courses.Axoniq` is an error as well.
-- Warnings: `Google.Will`, `Google.We`, `Google.FirstPerson`, `Google.HeadingPunctuation`, `Google.Ranges`, and three
-  rules lowered because their findings are a matter of taste or valid British usage: `Google.EmDash`, `Google.Units`
-  and `Google.LyHyphens`.
+- Warnings: `Google.Will`, `Google.We`, `Google.FirstPerson`, `Google.HeadingPunctuation`, `Google.Ranges`,
+  `Google.AltText`, `Google.LinkText`, `Google.TableHeadings`, `Google.TableHeadingPunctuation`, three rules lowered
+  because their findings are a matter of taste or valid British usage (`Google.EmDash`, `Google.Units` and
+  `Google.LyHyphens`), and two suggestion-level rules raised because they agree with how the documentation is written
+  (`Google.Placeholders` and `Google.UIElements`).
 - Off, with a reason each: the rules that prescribe American spelling, quote punctuation, American dates, the serial
   comma, Title Case or sentence case headings that MADR fixes, capital letters after colons, Google's product
   vocabulary, ordinals, ellipses and contractions, and the suggestion-level rules (acronyms, parentheses, passive voice,
   semicolons, anthropomorphism, timelessness, excessive claims and jargon), which raised 2,222 suggestions over the 41
-  documents.
+  documents. Later suggestion-level rules are off where their advice does not fit: those on code samples, the case of
+  list items, slashes, file types, the length of alternative text, phone numbers and labels in a user interface.
 
 **Vocabulary.** `config/vale/styles/config/vocabularies/Courses/accept.txt` holds the canonical spellings of product
 names as exact entries, so `Vale.Terms` enforces their case everywhere, and generic domain words as `(?i)` entries that
 accept any case. `reject.txt` holds forms that are always wrong, such as `AxonServer`, which `Vale.Avoid` reports.
-Commands, paths, flags and identifiers belong in code spans, which Vale does not check, and not in the vocabulary.
+Commands, paths, flags and identifiers belong in code spans, where Vale checks neither spelling nor terms, and not in
+the vocabulary.
 
 **Vendor name.** The prose writes the vendor's name as "Axoniq", the spelling on the vendor's own website. The form `AxonIQ`
 survives only in GitHub organisation paths such as `AxonIQ/AxonFramework`. The project rule `Courses.Axoniq` reports
@@ -107,16 +112,17 @@ scope.
 ### Consequences
 
 - Good, because terminology is consistent and checked, and the pre-commit hook catches a misspelling before CI does.
-- Good, because a lint run needs no network: the style is a pinned copy in the repository, and the run takes about one
-  second over the whole repository (0.3 s for 309 Markdown files with Vale and 1.1 s for 667 files with typos).
+- Good, because a lint run needs no network: the style is a pinned copy in the repository, and at adoption the run took
+  about one second over the whole repository (0.3 s for 309 Markdown files with Vale and 1.1 s for 667 files with typos).
 - Bad, because the vendored style is updated by hand, with the steps of the update-dependencies skill.
 - Bad, because a product name that starts a sentence keeps its canonical case, so a name such as "mise" cannot be
   capitalised there.
 - Bad, because `Vale.Terms` also reads the front matter values of a Markdown file and `TokenIgnores` does not reach
   them, so a name whose lowercase form is a literal value, such as `gradle` in an upstream record, is accepted in any
   case.
-- Bad, because Vale 3.28 has no key that excludes paths, so the scope list grows with each new root-level document,
-  such as the community files of GH-03. Verbatim third-party texts, such as a code of conduct, stay outside it.
+- Bad, because the scope lists the documents to check, so it grows with each new root-level document, such as the
+  community files of GH-03. Verbatim third-party texts, such as a code of conduct, stay outside it. Vale has had a key
+  that excludes paths, `IgnoredPaths`, since 3.29.0, and the configuration does not use it.
 
 ### Confirmation
 
@@ -124,8 +130,10 @@ The `typos` and `vale` steps of `scripts/lint.sh`, which the CI Lint job runs
 ([ADR-0036](0036-one-lint-script-for-local-and-ci-runs.md)), run both tools, and the lefthook pre-commit hook runs the
 same two steps on the staged files. `checkClaudeGovernanceSettings` checks the ask rules of the governed configuration.
 A deliberately misspelled word and a rejected term in a scratch file under `docs/` fail both entry points, and the same
-text under `.planning/` passes; these probes are never committed. The `latin-script` step of `scripts/lint.sh`, with its
-cases in `scripts/lint/test-latin-script.sh`, confirms the amendment.
+text under `.planning/` passes. A line of `.vale.ini` that names a missing rule fails the `vale` step, because
+the step passes `--no-skip`, which `scripts/test-lint.sh` checks. The hook runs Vale only when a Markdown file is
+staged, so CI is the one that always notices such a line. These probes are never committed. The
+`latin-script` step of `scripts/lint.sh`, with its cases in `scripts/lint/test-latin-script.sh`, confirms the amendment.
 
 ## More Information
 
@@ -134,8 +142,9 @@ cases in `scripts/lint/test-latin-script.sh`, confirms the amendment.
   https://www.axoniq.io/.
 - Vale 3.27 installs tree-sitter grammars and non-English language models through its package download command; neither
   is needed for English Markdown, so nothing of the kind is vendored.
-- Revisit this decision when Vale's `IgnoredPaths` key and digest-pinned packages (Vale 3.29.0) pass the cooldown, when
-  Harper matures for editor use, and when the documentation site adds MDX in Phase 4 or 5.
+- Revisit this decision when Harper matures for editor use, and when the documentation site adds MDX in Phase 4 or 5.
+  Vale's `IgnoredPaths` key and digest-pinned packages, both of 3.29.0, passed the cooldown on 2026-12-03. The open todo
+  "Decide on Vale's IgnoredPaths key and digest-pinned packages", of 2026-12-30, holds their review.
 - Quick task 261127-d2o took this number, so the Phase 3 decision records that plan 03-20 reserves move to ADR-0020
   through ADR-0024.
 - Updated on 2026-12-17 (quick task 261217-kf1): no decision changed. The exception for upstream issue drafts, decided
@@ -147,3 +156,9 @@ cases in `scripts/lint/test-latin-script.sh`, confirms the amendment.
 - Updated on 2026-12-29 (quick task 261229-kne): no decision changed. The pre-commit hook runs the `typos` and `vale`
   steps of `scripts/lint.sh` with `--staged` instead of a copy of each command, and `_typos.toml` and `.vale.ini` no
   longer describe the commands (ADR-0029, rule 2).
+- Updated on 2026-12-30 (quick task 261230-9bo): the `vale` step passes `--no-skip`. Since Vale 3.33 a rule whose
+  pattern does not finish within two seconds is skipped on that file with a warning, and the run fails only when that
+  happens on more than three files. A setting that names a missing rule gives a warning too. Without the option the gate
+  could therefore pass without having checked. The same task took in the Google style v0.8.0 with 14 new rules. Its four
+  new warnings keep their level, and of its ten new suggestion-level rules two became warnings and eight are off. The
+  statements on path exclusion, package pins and code spans describe Vale 3.33.1.

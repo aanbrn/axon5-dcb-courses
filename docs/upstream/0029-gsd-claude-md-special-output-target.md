@@ -181,7 +181,7 @@ draft names `npx -y -p @opengsd/gsd-core@1.24.0 gsd-tools generate-claude-md`, w
 4. Which step blocks when a Node.js child reads its own `/dev/stdout`, the open or the read (a child that calls
    `fs.openSync('/dev/stdout', 'r')`, then `fs.readSync`, killed after 5 s):
 
-   | stdout of the child | macOS                                                                           | Linux                                                                 |
+   | Where `stdout` goes | macOS                                                                           | Linux                                                                 |
    | ------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
    | Node.js pipe        | the open returns a descriptor at once (`isSocket=true`); the read never returns | the open fails at once with `ENXIO`                                   |
    | shell pipe          | the open fails at once with `EACCES`                                            | the open returns a descriptor (`isFIFO=true`); the read never returns |

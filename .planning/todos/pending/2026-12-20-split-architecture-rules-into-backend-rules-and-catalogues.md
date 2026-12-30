@@ -26,3 +26,20 @@ commands, ADRs, map documents and skills updated.
 Depends on "Give each shared piece of the catalogue package one owner". Verification: `./gradlew build`; `./gradlew
 :catalogues:generateCatalogues` with no diff; `./gradlew checkQodanaConfiguration`; `scripts/qodana.sh`; `mise x --
 scripts/lint.sh`. Size L.
+
+## What the split has to know
+
+Noted in quick task 261229-x4y on 2026-12-30, which gave the shared pieces their owners.
+
+- The modules can depend on each other in one direction only: `:backend-rules` on `:catalogues`, and both on
+  `:code-rules`. Two rules read the catalogue package: `EventModelPageArchitectureTest` uses `Requirements.ID_FORMAT`,
+  and `RuleTagArchitectureTest` uses `RuleCatalogue.testFunctions`. The catalogue package reads nothing of
+  `BackendScopes`.
+- What both modules need is in `:code-rules` already: the scopes of the contracts, the test suites of the backend and
+  the relative paths in `ArchitectureScopes`, and `isTest` in `TestFunctions.kt`.
+- `CatalogueArchitectureTest`, `RequirementsTest` and `MarkdownTableTest` test the catalogue package only.
+- `BackendScopes.ARCHITECTURE_RULES_ROOT` puts this module into `supportModules()`. Both new modules must be there, or
+  the rule that the command service imports no tooling package misses one of them.
+- Only the rules read `BackendScopes` now, so nothing in a `main` source set needs it.
+- `.planning/codebase/ARCHITECTURE.md` has a row for `BackendScopes` with the generator and one for
+  `ArchitectureScopes`. The second one does not name the contracts scopes, the backend suites and `isTest` yet.

@@ -5,6 +5,9 @@ check does. The decisions behind the tools are in the records that the page cite
 
 ## Getting started
 
+Steps 1 to 4 set up a clone and build the project, and step 6 helps when one of them fails. The other steps are for
+preparing a change.
+
 1. Install [mise](https://mise.jdx.dev/) and activate it in your shell, so that Node.js, shfmt and
    taplo are on `PATH` when Spotless runs. Without activation, prefix commands with `mise x --`
    (for example `mise x -- ./gradlew build`).
@@ -14,7 +17,8 @@ check does. The decisions behind the tools are in the records that the page cite
 3. Run `lefthook install` once per clone to enable the git hooks. `lefthook run` also installs a missing hook, into the
    git directory that every worktree of the clone shares, so run a hook by hand in a worktree with
    `lefthook run pre-commit --no-auto-install`, and add `--colors off` for plain output.
-4. Run `./gradlew build` to build and check the whole multi-project build.
+4. Run `./gradlew build` to build and check the whole multi-project build. It runs the integration tests too, so it
+   needs a running Docker engine (see [Docker engine and Testcontainers](#docker-engine-and-testcontainers)).
 5. Before every push, commit your work and run `mise x -- scripts/lint.sh`. It runs every check of the CI Lint job over
    the whole repository (see [Lint](#lint)).
 6. Run `scripts/doctor.sh` whenever something fails for no obvious reason. It checks the environment and
@@ -591,8 +595,6 @@ The reviews of this repository cover different kinds of work, and none replaces 
   [ADR-0030](adr/0030-upstream-publication-after-reviews-and-approval.md#reviews) owns the rules of these reviews and
   [ADR-0044](adr/0044-findings-by-meaning-and-clarity-by-the-author.md) decides how their findings count. The skill for
   independent reviews holds the brief for an upstream issue draft.
-- Every review also answers the review questions in the Confirmation section of
-  [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md).
 
 **How these reviews start and what to expect.** Ask Claude Code to review a draft, for example in a `/gsd-quick` task,
 or let the task that writes such a text or patch run the reviews. The agent follows its skill for independent reviews by
@@ -944,19 +946,10 @@ fails for a reason outside the change.
   [UP-0030](upstream/0030-renovate-digest-stability-check-pending.md) the upstream issue and the steps to remove the
   rule). A pending status that Renovate set before the rule existed stays on its commit until Renovate pushes a new
   one.
-- Renovate rebases a pull request that it does not automerge only when the pull request conflicts with `main`. The
-  setting is `rebaseWhen: "conflicted"`, set by the last package rule of `renovate.json5` and in
-  `vulnerabilityAlerts`. Renovate's default, `auto`, rebased every open pull request whenever `main` moved, because the
-  `main` ruleset requires up-to-date branches. Each rebase reran every CI job, including the build-logic TestKit suite
-  of about 14 minutes, and on 2026-12-01 Renovate runs queued ahead of project pull requests. Pull requests that
-  automerge still rebase whenever they fall behind, because platform automerge merges only an up-to-date branch;
-  [ADR-0050](adr/0050-routine-renovate-updates-cost-little-review-and-ci-time.md) lists them and the one exception.
-  To merge a manual Renovate pull request, name it and ask Claude Code to merge it: the update-dependencies skill
-  holds the steps, which let Renovate rebase the branch first. A group pull request that mixes an automerge update with
-  a manual one is never automerged and rebases like its first update.
-  `prHourlyLimit` and `prConcurrentLimit` stay at Renovate's defaults. The first limits only how fast pull requests
-  are created, not rebases. The second limits only how many are open, by holding updates back. `commitHourlyLimit`,
-  which caps every push including automatic rebases, is the next step if CI still queues.
+- To merge a Renovate pull request that does not merge itself, name it and ask Claude Code to merge it. The
+  update-dependencies skill holds the steps, which let Renovate rebase the branch first.
+  [ADR-0050](adr/0050-routine-renovate-updates-cost-little-review-and-ci-time.md) decides which pull requests merge
+  themselves and when Renovate rebases one.
 - Trying a Renovate change locally. `renovate-config-validator --strict` (the `renovate` step of Lint) can print a
   warning that RE2 is not usable, with a stack trace, and still exit 0, so the exit status is the verdict. Without RE2
   the JavaScript engine checks the regular expressions, and it can accept a pattern that the hosted app rejects. Claude

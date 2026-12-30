@@ -452,13 +452,15 @@ on D4 (poll helper), F4. Size M. Label (ci.yml, scripts/ci). ~0.6M.
   content rule, `.claude/CLAUDE.md` Build Rules citation, the KDoc of `TestFixturesCheck`, citations of ADR-0033.
 - Depends on E9 (where `checkTestFixtures` now lives), F5. Size 2×M. Label (buildlogic/testfixtures). Qodana. ~0.8M.
 
-**F7. Quick (4 todos, all edit README or the same docs/tooling.md sections)**
+**F7. Quick (4 todos, all edit README or the same docs/tooling.md sections)** — done on 2026-12-30: quick task
+261230-8si
 
 - Todos: "Make ADR-0029 Confirmation the only text of the review trigger", "Make docs/tooling.md the one owner of the
   install-and-build steps", "Rename docs/quick-start.md to docs/local-runtime.md", "Make an ADR-0046 amendment the owner
   of the Renovate rebase rule".
 - Files: `README.md`, `docs/tooling.md`, `docs/templates/doc-page.md`, `docs/quick-start.md` → `docs/local-runtime.md`,
-  ADR-0046 (amendment), `.planning/PROJECT.md:149`, `renovate.json5:468-469`.
+  ADR-0050 (the owner of the rebase rule, not ADR-0046 as the todo said), `.planning/PROJECT.md:149`,
+  `renovate.json5:468-469`.
 - Depends on C3 (ADR-0046 merge-time edit), D3. Size 4×S. Label (renovate.json5). ~0.7M.
 
 **F8. Batch (8 items): small owners and renames**
@@ -559,10 +561,14 @@ the codes and types in code spans and the commands and events of the diagrams.
 - `docs/templates/event-model-slice.md`, the four `docs/event-model/*.md` pages, `EventModelPageArchitectureTest.kt`.
   Depends on G9 (final names), before G12 (the test moves). Size M. Qodana. ~0.6M.
 
-**G11. Quick (2 todos):** "Make ArchitectureScopes the owner of the backend suites and relative paths", "Give each
-shared piece of the catalogue package one owner". Files: `ArchitectureScopes.kt`, `BackendScopes`, catalogue files,
-`RuleTagArchitectureTest.kt`, `EventModelPageArchitectureTest.kt`. Depends on G10, E3 (mask API). Size S+M. Qodana.
-~0.7M.
+**G11. Quick (2 todos):** — done on 2026-12-30: quick task 261229-x4y gave the contracts scopes, the test suites of the
+backend and the relative paths one owner in `ArchitectureScopes`, and each shared piece of the catalogue package one
+owner; the rules find the same violations, and the generated catalogues did not change.
+
+- Todos: "Make ArchitectureScopes the owner of the backend suites and relative paths", "Give each shared piece of the
+  catalogue package one owner". Files: `ArchitectureScopes.kt`, `BackendScopes`, catalogue files,
+  `RuleTagArchitectureTest.kt`, `EventModelPageArchitectureTest.kt`. Depends on G10, E3 (mask API). Size S+M. Qodana.
+  ~0.7M.
 
 **G12. Quick: Split :architecture-rules into :backend-rules and :catalogues** — `settings.gradle.kts`, module build
 scripts, `qodana.yaml`, coverage rules, CI commands, ADRs, map documents **[map]**, skills. Depends on G4, G11, E5
