@@ -21,8 +21,8 @@ scripts/doctor.sh
 
 It prints every check as `ok`, `warn`, `fail` or `skip`, and a `fix:` line with the exact command under each problem. It
 never changes anything. Its last step runs `./gradlew doctor`, so it needs the JDK that mise provides; if you only want
-the runtime, you can skip it. It also reports a skipped step of Getting started, such as GSD, which the runtime does not
-need. What it checks is described in [Tooling](tooling.md#environment-check-doctor).
+the runtime, you can skip it. Until GSD is installed (Getting started), the diagnosis reports a failure that does not
+matter for the runtime. What it checks is described in [Tooling](tooling.md#environment-check-doctor).
 
 ## Start
 

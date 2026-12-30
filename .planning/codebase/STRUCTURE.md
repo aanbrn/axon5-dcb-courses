@@ -34,7 +34,7 @@ axon5-dcb-courses/
 │   ├── event-model/                 # one page + .mmd + light/dark SVG per command, overview board
 │   ├── upstream/                    # upstream records (ADR-0013)
 │   ├── templates/                   # adr, doc-page, event-model-slice, upstream-issue, upstream-record
-│   └── quick-start.md, tooling.md, performance.md
+│   └── local-runtime.md, tooling.md, performance.md
 ├── config/                          # detekt (detekt.yml, stale-suppression-variants.yml), spotless headers, vale styles
 ├── governance/                      # governed-paths.txt, gsd-config-policy.json, dependency-licences.json, gsd-version
 ├── scripts/                         # doctor.sh, qodana.sh, format-staged.sh, github-settings.sh,
