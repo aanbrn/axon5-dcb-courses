@@ -80,6 +80,13 @@ version that an advisory covers, and a pull request from a fork gets no write to
     or `workflow_run`. The wait would never end for it, so the job skips the wait and the action reviews what GitHub
     reads from the tree, the pins of the workflows. The Gradle dependencies of a fork pull request are covered by the
     alert after the merge.
+  - The pins of a local action: GitHub reads action pins from `.github/workflows` only
+    ([documentation](https://docs.github.com/en/code-security/reference/supply-chain-security/dependency-graph-supported-package-ecosystems)),
+    so the pins in `.github/actions`, `jdx/mise-action` and `gradle/actions/setup-gradle`, are neither in the graph nor
+    in the comparison that the review reads. That is accepted. It costs no alert, because Dependabot raises alerts only
+    for actions that a workflow names by semantic version, and ADR-0040 pins every action by commit SHA. Whether the
+    review would report an advisory on such a pin is not measured. Renovate updates the pins of local actions like those
+    of the workflows.
   - What stays off: `license-check`, because [ADR-0012](0012-dependency-licence-policy.md) owns the licence policy
     through `checkDependencyLicences`, and a second check would read other data; and `show-openssf-scorecard`, because
     it looks up a third-party service on every run and raises warnings that no rule acts on.
@@ -151,6 +158,10 @@ version that an advisory covers, and a pull request from a fork gets no write to
 - Revisit when the review action fails on snapshot warnings by itself (then the wait script goes), when GitHub lets a
   pull request from a fork submit without a privileged workflow, when pull requests from forks arrive regularly, or when
   the compare endpoint changes how it reports a missing snapshot.
+- Updated on 2026-12-30 (quick task 261230-oqs): the two pins moved into the local actions `setup-mise` and
+  `setup-gradle-ci`, and the bullet on the pins of a local action says what that costs. On that day the SBOM of the
+  repository still listed both, each with its full path. Renovate 45.44.5 found both in the `action.yml` files with
+  `--platform=local --dry-run=extract`.
 - Updates from the time when this text stood in ADR-0045:
   - Updated on 2026-12-23 (quick task 261222-x36): no decision changed. The step of `scripts/lint.sh` that runs the
     shell tests is named `shell-tests-and-isolation`, for both of its jobs.

@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-26"
+date: "2026-12-30"
 decision-makers: ["repository author (gap G-02-1 decision, 2026-11-25; amendment decisions, 2026-12-17 and 2026-12-24)"]
 ---
 
@@ -61,7 +61,8 @@ what local builds read or weakening the cache policy (amendment of 2026-12-24).
   script's contribution to the configuration-cache fingerprint is the same everywhere, on `main` and on pull requests.
 - `scripts/ci/retry-on-rate-limit.sh` (plan 02-24) stays as the second line: it reruns a Gradle step once, after a delay,
   when Gradle reports HTTP 429 from whichever host answered.
-- `cache-provider: basic` and `cache-read-only` on pull requests stay as they are.
+- `cache-provider: basic` and `cache-read-only` on pull requests stay as they are. Both stand once, in the local
+  composite action `.github/actions/setup-gradle-ci`, through which every Gradle job of `ci.yml` calls `setup-gradle`.
 
 Amendment of 2026-12-17 (author decision, recorded by quick task 261217-hbb; debug session
 testkit-429-after-dep-update): the TestKit fixture builds of the `functional-test` job resolve through the mirror too,
@@ -256,8 +257,8 @@ rebased.
   `governance-approved` label (ADR-0003, ADR-0015).
 - The amendment of 2026-12-17 (author decision, recorded by quick task 261217-hbb) brought the mirror and the one retry
   to the TestKit fixture builds. The evidence is run 49977514630 (attempt 1 failed 28 tests, the rerun passed) and the
-  debug session `.planning/debug/testkit-429-after-dep-update.md`. The growth of the TestKit cache is a separate todo
-  and not part of it.
+  debug session `.planning/debug/testkit-429-after-dep-update.md`. The growth of the TestKit cache is not part of it
+  ([ADR-0033](0033-execution-of-the-build-logic-testkit-suite.md), amendment of 2026-12-30).
 - The amendment of 2026-12-24 (author decision, recorded by quick task 261224-uh3) extended the mirror to Renovate's
   lookups. The evidence is the Mend job log of 2026-12-24 (read by the author), pull request 276, the dry runs of that
   quick task, the todo `2026-12-24-point-the-renovate-maven-lookups-at-a-maven-central-mirror` and these Renovate source
@@ -268,3 +269,6 @@ rebased.
 - Update of 2026-12-26 (quick task 261226-q85): the advisory job of ADR-0031 runs Gradle too, so it uses the mirror and
   the one retry like the five Gradle jobs above. It never writes the cache, because what one task resolves must not be
   the entry that the build jobs restore.
+- Updated on 2026-12-30 (quick task 261230-oqs): no decision changed. The jobs repeated the `setup-gradle` step with its
+  cache settings; the step now stands once in `.github/actions/setup-gradle-ci`. An action cannot read a secret, so each
+  job still passes the cache encryption key, and the advisory job passes none and asks for a read-only cache.
