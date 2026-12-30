@@ -105,3 +105,9 @@ back.
 AxonIQ/AxonFramework#5437 is merged, and `smcvb` fixes the five issues in AxonIQ/AxonFramework#5439, so no fix is left
 for this project (UP-0032). The todo stays pending until #5439 is merged and #5387 has taken it in (UP-0004), because
 only then do both resolvers follow the agreed contract.
+
+## Closed (2026-12-30)
+
+Closed in quick task 261230-kre. AxonIQ/AxonFramework#5439 was merged on 2026-12-29, and #5387 took it in on the same
+day (UP-0032, UP-0004), so core and the Kotlin resolver of #5387 follow the agreed contract. The release with it is a
+row of the table "Waits on outside people" of `.planning/notes/2026-12-20-full-work-plan-to-phase-4.md`.
