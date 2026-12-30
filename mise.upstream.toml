@@ -3,7 +3,7 @@
 # other contributors never install what it pins.
 #
 # `[settings]` such as `locked = true` come from `mise.toml`: the tools below install only from the
-# checksums that `mise.upstream.lock` pins. The pin is the newest release at least seven days old.
+# checksums that `mise.upstream.lock` pins.
 # Renovate proposes updates; the lockfile is refreshed by hand (docs/tooling.md, Upstream pull request
 # review).
 

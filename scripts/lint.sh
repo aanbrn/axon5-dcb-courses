@@ -40,7 +40,8 @@ readonly ROOT
 # The steps in CI order, and the binaries each one needs from mise. The docker and gh binaries are optional and handled
 # in their steps.
 readonly STEP_IDS=(actionlint zizmor shellcheck editorconfig reuse typos vale latin-script claude-tracking skill-mapping
-  claude-md claude-md-citations settings-schema link-cycles link-anchors eol renovate compose shell-tests-and-isolation)
+  claude-md claude-md-citations settings-schema link-cycles link-anchors eol renovate cooldown compose
+  shell-tests-and-isolation)
 # The mise tool ids of the tools the Lint job installs, read by its step "Read the lint tools" through `--print-tools`.
 readonly MISE_TOOLS=(aqua:rhysd/actionlint zizmor shellcheck editorconfig-checker python uv pipx:reuse npm:renovate typos vale
   aqua:BurntSushi/ripgrep jq)
@@ -260,6 +261,10 @@ step_renovate() {
   run_check renovate-notes || notes_status=$?
   if [[ $validator_status -ne 0 || $notes_status -ne 0 ]]; then return 1; fi
   return 0
+}
+
+step_cooldown() {
+  run_check cooldown
 }
 
 # No .env exists on the runner and no secret is involved: compose/versions.env supplies the image references and every

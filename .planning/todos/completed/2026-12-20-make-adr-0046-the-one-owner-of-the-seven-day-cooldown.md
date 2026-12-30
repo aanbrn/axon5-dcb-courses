@@ -14,6 +14,8 @@ files:
   - .claude/skills/update-dependencies/SKILL.md:8
   - .claude/skills/update-dependencies/SKILL.md:302
   - .claude/skills/update-dependencies/SKILL.md:311
+completed: 2026-12-30
+status: completed
 ---
 
 ## Problem
@@ -31,3 +33,18 @@ other configuration checks), so the copy is guarded.
 
 Verification: the new check fails on a planted mismatch in its test; `mise x -- scripts/lint.sh` (renovate step, taplo).
 Size S.
+
+## Outcome
+
+Closed in quick task 261230-pv0 on 2026-12-30.
+
+- `mise.toml` cites ADR-0046 at `minimum_release_age` and repeats the record nowhere. `mise.upstream.toml`, which this
+  todo did not name, lost the same sentence.
+- The update-dependencies skill cites ADR-0046 wherever it means the cooldown. Beside the two places above, the first
+  steps of the Kotlin backend skills and of the settings schema named no owner.
+- The `cooldown` step of `scripts/lint.sh` fails when the two files hold different values, and
+  `scripts/lint/test-cooldown.sh` proves it with planted mismatches.
+- The comments of `renovate.json5` stay. Each explains the setting or rule below it, and the first cites ADR-0046.
+- `docs/tooling.md` still describes the cooldown in three places. The todo "Trim docs/tooling.md to tool reference and
+  person how-tos" owns that page.
+- No decision changed.
