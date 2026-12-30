@@ -40,22 +40,27 @@ of the pattern). When the reader's first question has no answer yet, such as whe
 through the public entry points of a project, find it out first (for a defect, a check through those entry points)
 instead of drafting around the gap. Reason: the first version of AxonIQ/AxonFramework#5379 could not say who meets the
 hang, because nobody had checked yet; a rewrite of that text alone opened with the symptom but still not with who meets
-it (quick task 261212-e7v). Typical readers are a maintainer who has not seen the problem, a developer who knows Axon
-Framework 4 aggregates, and the author who decides between options.
+it (quick task 261212-e7v). It is also too early to write when the problem cannot be said in one plain sentence. Typical
+readers are a maintainer who has not seen the problem, a developer who knows Axon Framework 4 aggregates, and the author
+who decides between options.
 
 ## The pattern
 
-1. Enter through what the reader sees or knows: a scene, a symptom, their own task. Never enter through the inner
-   workings of the code.
-2. The first paragraph carries the reader's entry point and tells the reader whether and how much the text concerns
-   them. A fix, a cause found in the code or a verdict never opens the text.
+1. Enter through what the reader sees or knows: a scene, a symptom, their own task. Never open with versions, a test or
+   a walk through the code.
+2. The first paragraph says in plain words what happens, whom it concerns and how much. It names the cause too when the
+   cause fits into one plain sentence next to its effect.
 3. Bring new ideas one at a time, each when the story cannot move on without it. Every term is known to the reader or
-   explained where it first appears, in words the reader already has. Details go further down or into the record.
+   explained where it first appears, in words the reader already has. Say what the code does and not your own name for a
+   mechanism: "the call can throw an exception, and nothing handles it" instead of "that call is not covered by the
+   fallback", which a draft of AxonIQ/AxonFramework#5446 said. Details go further down or into the record.
 4. The analysis, the evidence chains and the history of the work are working material, not the text. They stay in the UP
    record or the planning artifacts, and the text carries at most one pointer to them.
 5. Length is not the measure; completeness and clarity of the meaning are. An addition that makes the meaning fuller or
-   clearer for the reader belongs even when the text grows, as the full scope did in topic 6865. An addition that only
-   proves what the reader already accepts, or retells how the work was done, does not.
+   clearer for the reader belongs even when the text grows, as the full scope did in topic 6865. An addition that
+   explains what the reader knows, repeats what follows from the rest, only proves what the reader already accepts, or
+   retells how the work was done, does not. Reason: the drafts of AxonIQ/AxonFramework#5446 showed the maintainers how
+   to declare a bean and ended with paragraphs that followed from the text above them.
 6. Lay out the detail as a tree, from general to specific: the detail tree. A reader holds about 5-7 details at once, so
    the text, and every section of it, opens with its top level of about 5-7 points and, where the problem needs it, goes
    one level down, again about 5-7 points per step, and so on down the tree. A longer list splits into labelled groups,
