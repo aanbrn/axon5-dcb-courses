@@ -52,9 +52,10 @@ dependencies {
 
 // The runtime classpath that ships: the jars of the backend modules listed above and of every library that they bring.
 // `:test-support` ships nowhere. `RuntimeClasspathArchitectureTest` looks for test libraries in these jars. The list is
-// read when the classpath is resolved, so a module that a later block adds is in it too.
-val shippedRuntimeClasspath: Configuration =
-    configurations.create("shippedRuntimeClasspath") {
+// read when the classpath is resolved, so a module that a later block adds is in it too. The name does not end in
+// `RuntimeClasspath`, because `courses.licences` puts every configuration with that ending into the SBOM of the module.
+val shippedLibraries: Configuration =
+    configurations.create("shippedLibraries") {
         isCanBeConsumed = false
         isCanBeResolved = true
         attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME)) }
@@ -84,7 +85,7 @@ tasks.named<Test>("architectureTest") {
             files(backendProductionClasses, sourceSets.main.get().output.classesDirs),
         ),
     )
-    jvmArgumentProviders.add(ClasspathProperty("courses.shippedRuntimeClasspath", shippedRuntimeClasspath))
+    jvmArgumentProviders.add(ClasspathProperty("courses.shippedRuntimeClasspath", shippedLibraries))
 }
 
 // The catalogues (D-17, D-34, TEST-15) are Markdown pages that the generator in `main` derives from the Kotlin sources
