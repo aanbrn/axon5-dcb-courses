@@ -7,13 +7,13 @@ in containers. The domain services arrive in later phases and join the same comp
 
 - A Docker engine with Docker Compose: colima or Docker Desktop. See [Tooling](tooling.md) for the details.
 - The repository tools, installed as [Getting started](tooling.md#getting-started) says. Docker alone is enough to start
-  the runtime; the tools, the JDK among them, are needed for the Gradle commands below.
+  the runtime; the tools, the JDK among them, are needed for the Gradle command below.
 
 No `.env` file and no Gradle run are needed in a fresh clone.
 
 ## Check your environment
 
-Run the diagnosis once before the first start, and again whenever something fails for no obvious reason:
+Run the diagnosis whenever something fails for no obvious reason:
 
 ```shell
 scripts/doctor.sh
@@ -21,7 +21,8 @@ scripts/doctor.sh
 
 It prints every check as `ok`, `warn`, `fail` or `skip`, and a `fix:` line with the exact command under each problem. It
 never changes anything. Its last step runs `./gradlew doctor`, so it needs the JDK that mise provides; if you only want
-the runtime, you can skip it. What it checks is described in [Tooling](tooling.md#environment-check-doctor).
+the runtime, you can skip it. It also reports a skipped step of Getting started, such as GSD, which the runtime does not
+need. What it checks is described in [Tooling](tooling.md#environment-check-doctor).
 
 ## Start
 

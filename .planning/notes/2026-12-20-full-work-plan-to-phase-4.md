@@ -457,7 +457,8 @@ Label (ci.yml, scripts/ci). ~0.6M.
   install-and-build steps", "Rename docs/quick-start.md to docs/local-runtime.md", "Make an ADR-0046 amendment the owner
   of the Renovate rebase rule".
 - Files: `README.md`, `docs/tooling.md`, `docs/templates/doc-page.md`, `docs/quick-start.md` → `docs/local-runtime.md`,
-  ADR-0046 (amendment), `.planning/PROJECT.md:149`, `renovate.json5:468-469`.
+  ADR-0050 (the owner of the rebase rule, not ADR-0046 as the todo said), `.planning/PROJECT.md:149`,
+  `renovate.json5:468-469`.
 - Depends on C3 (ADR-0046 merge-time edit), D3. Size 4×S. Label (renovate.json5). ~0.7M.
 
 **F8. Batch (8 items): small owners and renames**

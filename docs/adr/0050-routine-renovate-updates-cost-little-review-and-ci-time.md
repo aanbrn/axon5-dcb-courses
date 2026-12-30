@@ -86,8 +86,8 @@ included, only when it conflicts with `main` (`rebaseWhen: "conflicted"`):
 - A group pull request that mixes an update that merges itself with one that waits for a person does not merge itself,
   and it is rebased like its first update.
 - `prHourlyLimit` and `prConcurrentLimit` stay at the defaults of Renovate, because neither limits rebases: the first
-  limits how fast pull requests are created, the second how many are open. `commitHourlyLimit` limits every push,
-  automatic rebases included, and is the next step if CI still queues.
+  limits how fast pull requests are created, the second how many are open. `commitHourlyLimit` also limits
+  the automatic rebases, though not a requested one or a security pull request, and is the next step if CI still queues.
 
 ### Consequences
 
@@ -106,8 +106,8 @@ included, only when it conflicts with `main` (`rebaseWhen: "conflicted"`):
   exposure.
 - Good, because at most four pull requests of `npm:renovate` a night, by the release times of December 2026, replace up
   to six a day.
-- Good, because a merge to `main` runs CI again only for the open Renovate pull requests that merge themselves or
-  conflict.
+- Good, because a merge to `main` no longer runs CI again for most open Renovate pull requests that wait for a person.
+  The exceptions are one that conflicts and a group whose first update merges itself.
 - Bad, because a pull request that waits for a person usually sits behind `main`, with checks that ran on an older base,
   so it has to be rebased before its merge.
 - Bad, because a pull request of `npm:renovate` that is still open when `main` moves outside the window waits for the
