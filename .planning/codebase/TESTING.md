@@ -465,7 +465,7 @@ val ids = inParallel(THREADS) { List(ROUNDS / THREADS) { CourseId.random() } }.f
 - Declare another module's types that the public signatures of a fixture use with `testFixturesApi`, otherwise the
   consuming suites do not compile (`backend/command-service/build.gradle.kts` exposes `axon-eventsourcing`,
   `:contracts-events` and `axon-test` this way).
-- What test fixtures may hold: the test fixtures rule of Build Rules in `.claude/CLAUDE.md` (ADR-0010,
+- What test fixtures may hold: the test fixtures rule of Build Rules in `.claude/CLAUDE.md` (ADR-0058,
   `checkTestFixtures`). Document fixtures with full KDoc: detekt does not exempt `testFixtures`.
 - Shared container environments live in `main` of `:test-support`, one lazy container per JVM:
   `AxonServerEnvironment.address` (DCB context, dev mode, reuse opt-in locally) and `PostgresEnvironment`
@@ -531,7 +531,8 @@ mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain
   through the Spring application. Covers conditional appends, registration, the capacity and per-student races, narrow
   boundaries, overload, idempotency, decision capture and records, and Axon Server serialization
   (`backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/`). CI runs
-  `:command-service:integrationTest` with `--rerun`, so a cached pass never stands in for a race.
+  `:command-service:integrationTest` with `--rerun`, so a cached pass never stands in for a race
+  (ADR-0059).
 
 **Architecture Tests:**
 - Konsist rules over the whole repository's Kotlin sources, scripts, golden files, Event Modeling pages, catalogues and

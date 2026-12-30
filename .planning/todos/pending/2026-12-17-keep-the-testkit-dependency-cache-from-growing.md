@@ -5,7 +5,7 @@ area: ci
 severity: minor
 files:
   - .github/workflows/ci.yml (functional-test job, steps testkit-deps, "Delete the lock files of the TestKit dependency cache", "Save the TestKit dependency cache")
-  - docs/adr/0033-ci-execution-of-the-build-logic-testkit-suite.md
+  - docs/adr/0033-execution-of-the-build-logic-testkit-suite.md
   - .planning/debug/testkit-429-after-dep-update.md
 ---
 

@@ -9,6 +9,8 @@ files:
   - docs/adr/0010-test-levels-as-jvm-test-suites.md:110
   - .github/workflows/ci.yml:102-104
   - .claude/CLAUDE.md:484-485
+completed: 2026-12-30
+status: completed
 ---
 
 ## Problem
@@ -25,3 +27,16 @@ and cite `ci.yml` instead of copying the command.
 
 Verification: `./gradlew checkAdrs checkTestFixtures`; `mise x -- scripts/lint.sh`; regenerated CLAUDE.md if a cited
 source changed. Size M.
+
+## Outcome
+
+Closed in quick task 261230-ctg on 2026-12-30.
+
+- The content rule of test fixtures is ADR-0058, and the failure message of `checkTestFixtures` names it.
+- The re-run of the command service's integration suite in CI is ADR-0059 and not a part of ADR-0033, which this todo
+  proposed. ADR-0033 decides the TestKit suite of `build-logic` alone, and this rule concerns another suite for another
+  reason.
+- ADR-0010 describes the three CI jobs by what they run and leave out, and `ci.yml` holds the commands.
+- Eleven mentions of ADR-0010 in `ci.yml`, a script, the build script of `build-logic`, its test settings and the map
+  meant decisions that ADR-0033 holds since 2026-12-16. They cite ADR-0033 now.
+- No decision changed.
