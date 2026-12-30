@@ -8,7 +8,7 @@
 # minutes in four lanes, while most pull requests (documentation, upstream records, domain code) change nothing it
 # reads. The job still has to end with `success`: the required `ci-success` context counts a job that was skipped as a
 # whole as a failure (docs/adr/0001-workflow-permissions-and-required-checks.md), so the skip happens step by step
-# inside a job that always runs. docs/adr/0033-ci-execution-of-the-build-logic-testkit-suite.md records the decision,
+# inside a job that always runs. docs/adr/0033-execution-of-the-build-logic-testkit-suite.md records the decision,
 # the parallel suite and the mise comparison.
 #
 # The base. For a `pull_request` event actions/checkout checks out a merge commit of the pull request into its base

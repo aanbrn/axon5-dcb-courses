@@ -385,7 +385,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - **No `RetryScheduler` component (ADR-0024):** The enhancer registers none (`retry/ConflictRetry.kt:32`).
 - **A `DecisionRecorder` is mandatory:** `RecorderGuard` resolves it at `Phase.EXTERNAL_CONNECTIONS`, so a missing recorder stops startup.
 - **New state-changing commands must be added to `STATE_CHANGING_COMMANDS`** (`idempotency/StateChangingCommands.kt`). `StateChangingCommandsTest` fails when one is missing.
-- **Test fixtures:** the test fixtures rule of Build Rules in `.claude/CLAUDE.md` (ADR-0010), checked by `checkTestFixtures` (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/testfixtures/TestFixturesCheck.kt`).
+- **Test fixtures:** the test fixtures rule of Build Rules in `.claude/CLAUDE.md` (ADR-0058), checked by `checkTestFixtures` (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/testfixtures/TestFixturesCheck.kt`).
 - **Architecture rules fail the build:** Konsist suites in `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/` (`SliceArchitectureTest`, `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`, `EventsPackageArchitectureTest`, `EventTagValueArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `IdentifierArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest`, `CatalogueArchitectureTest`, `EventModelPageArchitectureTest`, `BackendScopeSanityArchitectureTest`) and repository rules in `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/` (no compiler or detekt suppressions, `@Suppress` reasons, no container image literals, test naming, no backticked production function names, scope sanity, `PackageCycleArchitectureTest` for package rings).
 ## Anti-Patterns
 
@@ -483,7 +483,7 @@ sections do not state are CICD-02, GH-05, GH-07, INFRA-09, INFRA-10, INFRA-11 an
 Rules of the build that every plan and change must follow from the start; each has a check that fails the build.
 
 - Java Test Fixtures hold only test helpers that tests of other modules consume, and `checkTestFixtures` fails the
-  build otherwise ([ADR-0010](../docs/adr/0010-test-levels-as-jvm-test-suites.md), amendment of 2026-12-05).
+  build otherwise ([ADR-0058](../docs/adr/0058-test-fixtures-hold-only-test-helpers.md)).
 - A shell test starts every repository script it runs (a bash script whose name ends in `.sh` and does not start with
   `test-`), and every copy of one, with `env -i` and an explicit allowlist: `PATH` with the fakes first and then a
   directory of links to the real tools that the script and the fakes run, `bash` and `env` included for a fake's

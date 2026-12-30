@@ -64,11 +64,7 @@ fun testFixturesConsumers(classpath: String, root: ResolvedComponentResult): Lis
 
 /**
  * Fails the build when a module consumes test fixtures from production code, or has test fixtures and no production
- * code (ADR-0010).
- *
- * The rule: a `testFixtures` source set holds only test helpers that tests of other modules consume. Code that any
- * `main` source set needs lives in `main` and is consumed with a plain project dependency. A module whose only code is
- * test fixtures is a design error.
+ * code (ADR-0058).
  *
  * Two things trip it. The first is a finding in [productionConsumers]: the compile or runtime classpath of `main`
  * reaches a variant with a test-fixtures capability, whichever way the dependency was declared (the `testFixtures(...)`
@@ -127,6 +123,6 @@ abstract class TestFixturesCheck : DefaultTask() {
     }
 
     private companion object {
-        const val ADR_PATH = "docs/adr/0010-test-levels-as-jvm-test-suites.md"
+        const val ADR_PATH = "docs/adr/0058-test-fixtures-hold-only-test-helpers.md"
     }
 }

@@ -5,7 +5,7 @@ area: docs
 severity: minor
 files:
   - docs/adr/0035-detekt-rule-set-and-stale-suppression-gate.md
-  - docs/adr/0033-ci-execution-of-the-build-logic-testkit-suite.md
+  - docs/adr/0033-execution-of-the-build-logic-testkit-suite.md
   - docs/adr/0018-qodana-profile-and-axon-framework-plugin.md
   - docs/adr/0053-bounded-pull-of-the-qodana-image.md
 ---
