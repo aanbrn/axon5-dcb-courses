@@ -439,9 +439,11 @@ on 2026-12-29: quick task 261229-qay
 
 New ADR tied to UP-0004/UP-0005. Depends on F3 (ADR numbers). Size M. ~0.6M.
 
-**F5. Quick: Split the pull request review out of ADR-0045 or rename its file** — new ADR, citations in `ci.yml`,
-`scripts/ci/wait-for-dependency-snapshots.sh` header, map documents **[map]**. Depends on D4 (poll helper), F4. Size M.
-Label (ci.yml, scripts/ci). ~0.6M.
+**F5. Quick: Split the pull request review out of ADR-0045 or rename its file** — done on 2026-12-30: quick task
+261229-x4u
+
+New ADR, citations in `ci.yml`, `scripts/ci/wait-for-dependency-snapshots.sh` header, map documents **[map]**. Depends
+on D4 (poll helper), F4. Size M. Label (ci.yml, scripts/ci). ~0.6M.
 
 **F6. Quick (2 todos, both write ADR-0033): ADR-0010 amendments and ADR-0033 scope**
 
