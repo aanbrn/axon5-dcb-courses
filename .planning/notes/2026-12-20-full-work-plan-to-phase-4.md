@@ -479,8 +479,11 @@ on D4 (poll helper), F4. Size M. Label (ci.yml, scripts/ci). ~0.6M.
   must confirm the performance rename touches no map line (CONCERNS.md cites it) or move it after the Doctor item.
 - Depends on F7 (renovate.json5, ADR-0046), E9 (`tooling/doctor/build.gradle.kts`). Label. Qodana. ~2.3M.
 
-**F9. Quick: Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR** — `.planning/PROJECT.md`, regen.
-Depends on F7. Size M. ~0.6M.
+**F9. Quick: Reduce the Key Decision rows of .planning/PROJECT.md to decision and ADR** — done on 2026-12-30: quick task
+261230-pud
+
+- Files: `.planning/PROJECT.md`. The generated sections of `.claude/CLAUDE.md` did not change.
+- Depends on F7. Size M. ~0.6M.
 
 **F10. Quick: Trim docs/tooling.md to tool reference and person how-tos** — `docs/tooling.md`, ADR-0014 (review
 criteria back, survey records), skills that receive procedures, `.github/CONTRIBUTING.md:40`. Depends on the six todos

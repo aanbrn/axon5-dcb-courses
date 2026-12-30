@@ -1,0 +1,39 @@
+---
+created: 2026-12-30T12:32:02.379Z
+title: Remove every retelling of a decision that an ADR owns
+area: docs
+severity: minor
+files:
+  - .planning/PROJECT.md:18
+  - .planning/PROJECT.md:117
+  - docs/adr/0009-repository-layout-and-project-naming.md:100
+  - docs/adr/0009-repository-layout-and-project-naming.md:175-176
+---
+
+## Problem
+
+A decision has one owner, its ADR (question 2 of ADR-0029). Other artifacts still tell some decisions again, so a change
+of the ADR leaves them wrong unnoticed. The author decided on 2026-12-30 that all of these retellings go.
+
+Known after quick task 261230-pud, which cut twelve Key Decision rows of `.planning/PROJECT.md`:
+
+- `.planning/PROJECT.md:117`, the row on the `Coming from aggregates` sections, retells ADR-0044: the shape check, the
+  author's reading and the reader test that was removed
+- `.planning/PROJECT.md:18` gives the seven days of the cooldown, which ADR-0046 owns
+- `docs/adr/0009-repository-layout-and-project-naming.md:100` and `:175-176` say that the project path `:doctor` appears
+  in ADR-0011, but it has stood in ADR-0034 since 2026-12-16
+
+This list is not complete: nobody has compared the rest of the repository with the ADRs yet.
+
+## Solution
+
+End state: no tracked live artifact retells a decision that an ADR owns. It names the ADR, and it keeps only what is its
+own, such as a setting, an instruction or a record of delivery. Nothing is lost: a reason or a fact that no ADR holds
+moves into the owning ADR before its copy goes. Records of finished work stay as they are.
+
+How: go through the ADRs one by one and search the live artifacts for each decision, those above included: the other
+sections of `.planning/PROJECT.md`, `docs/`, the skills, the comments of configuration files and scripts, and the other
+ADRs. Proof: a table of every place found with its owner and what happened to it, and `mise x -- scripts/lint.sh` passes.
+
+Other todos own a part of this and keep it: the trim of `docs/tooling.md`, the meaning rule of ADR-0044 in the skills
+and the citation of the ADR template for the `Coming from aggregates` rule. Do this one after them.
