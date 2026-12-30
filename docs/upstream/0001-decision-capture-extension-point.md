@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5326"]
 reported: "2026-11-23"
-updated: "2026-12-29"
+updated: "2026-12-30"
 ---
 
 # UP-0001: No public extension point to observe the conditional append of a decision
@@ -124,9 +124,12 @@ queries were `AppendObserver`, "append observer", "append conflict metrics", `53
 at 00:00Z they were `AppendObserver`, "EventStorageEngine decorator append", "append outcome", `DecoratorOrder` and
 "conflict metrics append". Besides #5326 and #5338, no issue or pull request is on the subject.
 
+No search was recorded before the two replies of 2026-12-29 to MateuszNaKodach. They answer in the existing review
+thread.
+
 ## Contract
 
-The contract of AxonIQ/AxonFramework#5338 at the published head `b90adfe83a`. Core is the `EventStorageEngine` that the
+The contract of AxonIQ/AxonFramework#5338 at the published head `54954cdf25`. Core is the `EventStorageEngine` that the
 decorator wraps.
 
 - Difference from core: when an `AppendObserver` is registered, the outcome of each append is reported to it at most
@@ -215,6 +218,12 @@ each of them; after a run the binary had replaced itself with 0.9.9 without `cod
   transaction commits. It is true, and a known defect of Axon Framework itself,
   [AxonIQ/AxonFramework#5400](https://github.com/AxonIQ/AxonFramework/issues/5400) in the milestone Release 5.7.0. The
   author decided on 2026-12-29 to leave the code and the body as they are and to answer with #5400 if asked.
+- Run 20, 2026-12-29: CLI 1.20261221.1, base `2d23b7cd9a7236732b44dcedcc3926332e20561c`, head `c8d1f74e19`, a local
+  version of `54954cdf25`, mode OSS. 1 major finding, not about the contract: the new test would fail, because the
+  observer always logs `conflicting event [unknown]`. Refuted: the finding compares the test with the old file on
+  GitHub, and the test passes.
+- Run 21, 2026-12-29: the same CLI, base and mode, head `54954cdf25`. No new findings. The CLI still lists the one of
+  run 20.
 
 ## Upstream issue draft
 
@@ -435,9 +444,6 @@ Checks of `b90adfe83a`:
   Codex rated high changed no code: an engine that is declared under a concrete type fails with an observer, as it does
   with the tracing decorator, and an `Error` of the observer during a rollback, which is the third question of the body.
 
-The pull request waits for the answers to its three questions and for the reviews of `smcvb`, asked again on 2026-12-29,
-`schananas` and MateuszNaKodach. It is in the milestone Release 5.5.0 (due 2027-01-14).
-
 The published title and body, read back on 2026-12-29:
 
 Title: Report append outcomes to an AppendObserver
@@ -501,6 +507,48 @@ I have three questions, one about the logging and two about edge cases:
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
+
+### Review of MateuszNaKodach on AxonIQ/AxonFramework#5338 (2026-12-29)
+
+MateuszNaKodach [checked `b90adfe83a`](https://github.com/AxonIQ/AxonFramework/pull/5338#pullrequestreview-6545815200)
+with the Configuration API and with Spring Boot, "and it works as the guide says". He had
+[one question](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5086570529):
+
+> This logs `conflicting event [unknown]` for every rejection. Nothing fills `conflictingEvent()` unless a user registers `ConflictDiagnosingEventStorageEngine` by hand, inside this decorator (order below `DecoratorOrder.MONITORING`). Should the log leave the field out when it is empty, or should the guide show how to add the diagnosing decorator?
+
+`54954cdf25`, on the merge `4e35f95433` of upstream `main` at `2d23b7cd9a`, leaves the field out. The title and the body
+of the pull request stay as they are above. The
+[first reply](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5087450360) followed at 15:12:09Z:
+
+> Thanks for checking it again.
+>
+> I left the empty field out of the log in 54954cdf25, so the `LoggingAppendObserver` names the conflicting event only when the rejection carries one. `unknown` read as if Axon had looked for the event and not found it, while the storage engines simply don't report it.
+>
+> I'd keep `ConflictDiagnosingEventStorageEngine` out of the guide. It's a temporary aid to find out which event conflicted, and it adds a read for each rejected append.
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+The [second reply](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5087733955) followed at
+15:37:46Z:
+
+> I kept thinking about this one, and I gave the extra read too much weight: successful appends don't pay for it. And whoever sees a rejected append in the log will probably ask next which event it conflicted with.
+>
+> I'd still leave `ConflictDiagnosingEventStorageEngine` out of the guide. Steven mentioned in #5327 that it typically isn't used in production, and a section in the guide would read as a recommendation. But one sentence in the Javadoc of the `LoggingAppendObserver` could say that wrapping the storage engine in it can add the conflicting event to the log, for when you're looking into a specific conflict. What do you think?
+>
+> _Prepared with an AI coding agent; I reviewed and approved the text before posting._
+
+Checks of `54954cdf25`:
+
+- The full build with the integration tests and the build of the samples pass. The tests cover every line and branch of
+  the new classes. The CI passes on JDK 21 and 25.
+- The Javadoc check, the build of the guide and Qodana report only the kinds of findings that they reported for
+  `b90adfe83a`.
+- Opus and Codex reviewed the patch and the first reply and found no defect in the code. They also reviewed the second
+  reply in three rounds, and its last wording had no repeat.
+
+The pull request waits for the reviews of `smcvb`, asked again on 2026-12-29, and `schananas`, for the answers to the
+three questions of its body, and for the answer of MateuszNaKodach to the second reply. It is in the milestone Release
+5.5.0 (due 2027-01-14).
 
 ### Public extension point to observe the conditional append of a decision
 
