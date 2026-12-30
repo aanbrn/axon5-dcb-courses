@@ -536,10 +536,12 @@ UP-0037 (`docs/upstream/0037-axoniq-testcontainer-compile-scope.md`)
   the reviews of `independent-reviews`; publish only after the author's approval, then wait.
 - Files: the new record under `docs/upstream/`. Depends on: nothing. Size M. No label. ~0.6M.
 
-**G7. Quick: Keep axoniq-testcontainer off the runtime classpath** — `backend/command-service/build.gradle.kts`
-(exclusion with `UPSTREAM:` marker), a classpath/context test, ADR-0045 (split in F5) note. The record is G7a's, UP-0037
-(`docs/upstream/0037-axoniq-testcontainer-compile-scope.md`), and G7 sets `workaround: true` in it when it adds the
-marker. Depends on G7a, F5. Size M, major. Label if build scripts outside module are touched. Qodana. ~0.6M.
+**G7. Quick: Keep axoniq-testcontainer off the runtime classpath** — done on 2026-12-30: quick task 261230-cte excluded
+the module from the starter dependency of `:command-service`, and `RuntimeClasspathArchitectureTest` fails when a test
+library returns to the runtime classpath of a backend module that ships. UP-0037 says what removes the exclusion.
+
+- `backend/command-service/build.gradle.kts` (exclusion with `UPSTREAM:` marker), a classpath test, ADR-0045, UP-0037.
+  Depends on G7a, F5. Size M, major. No label. Qodana. ~0.6M.
 
 **G8. Quick (2 todos):** — done on 2026-12-29: quick task 261229-asq renamed the results, the rejection tables and the
 slice packages, and proved on a real Axon Server that the stored and sent names stay as they were.

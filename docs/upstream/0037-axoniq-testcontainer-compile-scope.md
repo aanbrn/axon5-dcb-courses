@@ -3,10 +3,10 @@ id: "UP-0037"
 product: "axon"
 product-version: "5.4.3"
 status: "reported"
-workaround: false
+workaround: true
 upstream: ["https://github.com/AxonIQ/axoniq-framework/issues/889"]
 reported: "2026-12-22"
-updated: "2026-12-23"
+updated: "2026-12-30"
 ---
 
 # UP-0037: `axoniq-spring-boot-autoconfigure` declares `axoniq-testcontainer` in compile scope, so test libraries ship in the application jar
@@ -18,17 +18,16 @@ compile scope without `optional`. So Testcontainers with docker-java and JNA, th
 Awaitility reach the runtime classpath of every application that uses the starter, and `bootJar` packages them into the
 application jar, although only tests use them.
 
-The impact on this repository, read on 2026-12-22 at 01:44Z from
+The impact on this repository before the workaround, read on 2026-12-22 at 01:44Z from
 `./gradlew :command-service:dependencies --configuration runtimeClasspath`:
 
-- The runtime classpath of `:command-service` lists `io.axoniq.framework:axoniq-testcontainer:5.4.3`,
+- The runtime classpath of `:command-service` listed `io.axoniq.framework:axoniq-testcontainer:5.4.3`,
   `org.testcontainers:testcontainers:2.0.5`, the JUnit Jupiter and Platform jars at 6.1.3 (requested at 6.0.3 and aligned
-  by the JUnit BOM of `:platform`) and `org.awaitility:awaitility:4.3.0`. `com.google.code.gson:gson` 2.14.0 is there on
-  two paths. The catalog key `axon` is `5.4.3` and also versions the Axoniq BOM, so it is the product key of this
+  by the JUnit BOM of `:platform`) and `org.awaitility:awaitility:4.3.0`. `com.google.code.gson:gson` 2.14.0 was there
+  on two paths. The catalog key `axon` is `5.4.3` and also versions the Axoniq BOM, so it is the product key of this
   record.
-- An image built from the service would ship all of them.
-- The dependency graph that the repository submits to GitHub, and its vulnerability alerts, carry them, as ADR-0045
-  (bullet "Test libraries that ship today") records.
+- An image built from the service would have shipped all of them.
+- The dependency graph that the repository submits to GitHub, and its vulnerability alerts (ADR-0045), carried them.
 
 ## Minimal reproduction
 
@@ -66,22 +65,33 @@ uses `AxonServerContainer` in its tests without declaring `axoniq-testcontainer`
 
 ## Workaround
 
-None in code yet, and no file carries a marker. The todo
-`.planning/todos/pending/2026-12-17-keep-axoniq-testcontainer-off-the-runtime-classpath.md` plans the exclusion from the
-runtime classpath of `:command-service`, not from its test suites, with its marker. By ADR-0013 (Markers), this record
-then gets `workaround: true`.
+`:command-service` excludes `axoniq-testcontainer` from its dependency on the starter. That keeps the test libraries off
+its runtime classpath and off its compile classpath, so main code cannot be compiled against a library that is missing
+at runtime. An exclusion on the runtime classpath alone would leave that gap. The integration tests get Testcontainers
+through `:test-support`, which declares `axoniq-testcontainer` itself.
+
+- `backend/command-service/build.gradle.kts`: the exclusion, with the marker.
+
+The service runs without the module. In `axoniq-spring-boot-autoconfigure` 5.4.3 only
+`AxonServerTestContainerConnectionDetailsFactory` and its nested class name `AxonServerContainer`. Their superclasses
+are in `spring-boot-testcontainers`, which was not on the runtime classpath before the exclusion either, and no library
+there asks Spring Boot's `ConnectionDetailsFactories` for a factory. On 2026-12-30 the service started with the jars of
+its runtime classpath alone against Axon Server 2026.2.0, with the module and without it, and the condition evaluation
+report of Spring Boot was the same line for line.
+
+`RuntimeClasspathArchitectureTest` fails when one of these libraries is on the runtime classpath of a backend module
+that ships, by this path or by another.
 
 ## Removal criteria
 
 An Axoniq Framework release whose `axoniq-spring-boot-autoconfigure` POM declares `axoniq-testcontainer` as optional,
-with test scope, or not at all. The POM at its release tag shows it. Until the exclusion lands there is nothing to
-remove.
+with test scope, or not at all. The POM at its release tag shows it.
 
 ## How to verify removal
 
 On that release, remove the exclusion and its marker and run
-`./gradlew :command-service:dependencies --configuration runtimeClasspath`: the runtime classpath of `:command-service`
-lists no `axoniq-testcontainer`, `testcontainers`, `junit-jupiter` or `awaitility`.
+`./gradlew :architecture-rules:architectureTest --tests '*RuntimeClasspathArchitectureTest'`. It passes when the starter
+brings none of the test libraries any more. On 5.4.3 without the exclusion it fails and names the jars.
 
 ## Prior reports
 
@@ -203,11 +213,15 @@ State read on 2026-12-22 at 01:44Z: open, no label, no comment. It awaits Axoniq
 
 The comment asks no question, makes no request and leaves no decision to the author, so by ADR-0030 (Answers to
 maintainer responses) it needs no answer, and a thank-you without content is not posted. The defect is accepted for a
-release, not fixed: the record stays `reported`, and the Removal criteria and the exclusion that the Workaround section
-plans are unchanged.
+release, not fixed: the record stays `reported`, and the Removal criteria are unchanged.
 
 State at 2026-12-23T09:24Z: open, type Enhancement, label `Priority 2: Should`, milestone `Release 5.6.0`, due on
 2027-04-15.
 
+State read on 2026-12-30: the same, with no new comment and no linked pull request. 5.4.3 is the newest release, and
+`main` at
+[`1918b744`](https://github.com/AxonIQ/axoniq-framework/blob/1918b744df057e23691fa4284a13decc612e5c31/dependency-injection/spring/spring-boot-autoconfigure/pom.xml#L246-L251)
+still declares the module in compile scope (lines 246 to 251).
+
 Next step: wait for an Axoniq Framework release whose `axoniq-spring-boot-autoconfigure` POM meets the Removal criteria;
-until then the exclusion that the Workaround section plans goes ahead.
+until then the exclusion stays.
