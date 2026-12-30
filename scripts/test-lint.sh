@@ -161,7 +161,7 @@ assert_calls "$D" "all pass: reuse" '^reuse lint \[token=\]$'
 assert_calls "$D" "all pass: typos" \
   '^typos --isolated --config _typos\.toml --force-exclude \.claude/CLAUDE\.md .*\.gitattributes .*README\.md .*docs/a\.md .*\[token=\]$'
 assert_calls "$D" "all pass: vale" \
-  '^vale --no-global --config \.vale\.ini \.claude/CLAUDE\.md README\.md docs/a\.md \[token=\]$'
+  '^vale --no-global --no-skip --config \.vale\.ini \.claude/CLAUDE\.md README\.md docs/a\.md \[token=\]$'
 assert_calls "$D" "all pass: node asks the identity of GSD" \
   '^node .*/\.claude/gsd-core/bin/gsd-tools\.cjs runtime-identity --raw \[token=\]$'
 assert_calls "$D" "all pass: node regenerates into a temporary copy" \
@@ -268,7 +268,7 @@ assert_code "--staged" 0
 assert_calls "$D" "--staged: typos gets the staged files, a renamed one included, the deleted and the unstaged not" \
   '^typos --isolated --config _typos\.toml --force-exclude README\.md docs/moved\.md docs/new page\.md notes\.txt \[token=\]$'
 assert_calls "$D" "--staged: vale gets the Markdown files among them" \
-  '^vale --no-global --config \.vale\.ini README\.md docs/moved\.md docs/new page\.md \[token=\]$'
+  '^vale --no-global --no-skip --config \.vale\.ini README\.md docs/moved\.md docs/new page\.md \[token=\]$'
 touch "$D/fail-typos"
 run_lint "$D" --staged typos vale
 assert_code "--staged with a finding" 1
