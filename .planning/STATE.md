@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-29T16:38:21.000Z"
-last_activity: 2026-12-29
-last_activity_desc: "Completed quick task 261229-t45: Move to Axon Server 2026.2.0"
-state_head: d7dca383893a4a3632fe96bb5f032c07b52e87ac
+last_updated: "2026-12-30T00:16:01.000Z"
+last_activity: 2026-12-30
+last_activity_desc: "Completed quick task 261229-wde: Say how to lead a dialogue in an upstream thread"
+state_head: 978fac7b87ff0a87adb67ff284c3bac9e895638f
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-29 - Completed quick task 261229-t45: Move to Axon Server 2026.2.0
+Last activity: 2026-12-30 - Completed quick task 261229-wde: Say how to lead a dialogue in an upstream thread
 
 Progress: [██░░░░░░░░] 23%
 
@@ -641,6 +641,7 @@ Recent decisions affecting current work:
 | 261229-qay | Give the grammar of the governed list and the matching of a path one implementation, the shell library, which the Gradle check and the functional-test inputs call | 2026-12-29 | 940de65c | [261229-qay-give-the-governed-paths-grammar-one-impl](./quick/261229-qay-give-the-governed-paths-grammar-one-impl/) |
 | 261229-t45 | Move to Axon Server 2026.2.0 and bring the licence texts, the doctor check and the records UP-0006 and UP-0013 to it | 2026-12-29 | d7dca383 | [261229-t45-move-to-axon-server-2026-2-0-and-bring-t](./quick/261229-t45-move-to-axon-server-2026-2-0-and-bring-t/) |
 | 427 | Read the release notes of Axon Server before its image is updated (update-dependencies) | 2026-12-29 | 30015c9a | — |
+| 261229-wde | Say in upstream-contribution how to lead a dialogue in an upstream thread, and allow a later thought in a further reply in ADR-0030 | 2026-12-30 | 978fac7b | [261229-wde-say-in-upstream-contribution-how-to-lead](./quick/261229-wde-say-in-upstream-contribution-how-to-lead/) |
 
 ## Deferred Items
 
