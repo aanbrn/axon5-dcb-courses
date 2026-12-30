@@ -462,7 +462,7 @@ that it was asked for.
 - The record logs each maintainer response and each answer to it with their dates and links, as UP-0003 does.
 - When a pull request is merged or closed, or the author gives up its patch before that, delete what it left on the
   disk: its worktree, the copies of the patch for reviews and inspections with the probe commits planted in them, the
-  caches, results and logs made for it alone, the formatter copies and unpacked archives, and what the skill of the
-  project names beside its commands. Until then its worktree and the cache of its inspections stay, also while the
-  patch waits to be published. The clone and the caches that other pull requests share stay after that, too. Reason: on
+  clones, caches, results and logs made for it alone, the formatter copies and unpacked archives, and what the skill of
+  the project names beside its commands. Until then its worktree and the cache of its inspections stay, also while the
+  patch waits to be published. A clone or a cache that another pull request shares stays after that, too. Reason: on
   2026-12-30 a sweep nearly deleted a worktree through which the Qodana script of an open pull request works.
