@@ -82,9 +82,9 @@ record or the issue that prompted it.
   opened twice, and not an event published by hand to an account that already has events. Reason: the draft of
   AxonIQ/AxonFramework#5446 announced one case and brought the second one, with `EventGateway.publish`, only in its last
   paragraphs.
-- An issue offers to take on the fix when the issue is critical for this repository or interesting to it. In every other
-  case, ask the author before the draft offers anything, because only the author can judge that. Reason: author decision
-  of 2026-12-30.
+- A defect is reported in any case. Whether the issue also offers a pull request with the fix is a separate question:
+  offer one when the defect is critical for this repository or interesting to it, and otherwise ask the author, because
+  only the author can judge that. Reason: author decision of 2026-12-30.
 - A forum topic says why the answer is needed, gives the problem underneath in one paragraph, groups the cases by
   meaning with the mechanism first and then the effect, and ends with one clear question. Reason: forum topic 6865 of
   UP-0032 on 2026-12-11, a text the author holds as good.
