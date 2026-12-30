@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.testfixtures
 
+import io.github.aanbrn.courses.buildlogic.reportProblems
 import org.gradle.api.DefaultTask
-import org.gradle.api.GradleException
 import org.gradle.api.artifacts.component.ComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedComponentResult
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
@@ -113,24 +113,16 @@ abstract class TestFixturesCheck : DefaultTask() {
                 add("$module: testFixtures holds code but main holds none")
             }
         }
-        report.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(problems.joinToString(separator = "\n", postfix = if (problems.isEmpty()) "" else "\n"))
-        }
-        if (problems.isNotEmpty()) {
-            throw GradleException(failureMessage(module, problems))
-        }
-    }
-
-    private fun failureMessage(module: String, problems: List<String>): String = buildString {
-        appendLine("${problems.size} test fixtures problem(s) in $module:")
-        problems.forEach { appendLine("  $it") }
-        appendLine()
-        append(
-            "Test fixtures hold only test helpers that tests of other modules consume. Consume testFixtures(...) only " +
-                "from test configurations (testImplementation, the configurations of a test suite, testFixturesApi, " +
-                "testFixturesImplementation). Code that main needs lives in main and is consumed with a plain " +
-                "project dependency. A module whose only code is test fixtures is a design error. See $ADR_PATH.",
+        reportProblems(
+            problems,
+            report.get().asFile,
+            summary = "${problems.size} test fixtures problem(s) in $module:",
+            hint =
+                "Test fixtures hold only test helpers that tests of other modules consume. Consume testFixtures(...) " +
+                    "only from test configurations (testImplementation, the configurations of a test suite, " +
+                    "testFixturesApi, testFixturesImplementation). Code that main needs lives in main and is " +
+                    "consumed with a plain project dependency. A module whose only code is test fixtures is a design " +
+                    "error. See $ADR_PATH.",
         )
     }
 

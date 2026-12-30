@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.buildscripts
 
+import io.github.aanbrn.courses.buildlogic.reportProblems
 import org.gradle.api.DefaultTask
-import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.FileVisitDetails
 import org.gradle.api.file.RegularFileProperty
@@ -50,13 +50,12 @@ abstract class BuildScriptLintCheck : DefaultTask() {
             },
         )
         val sorted = findings.sortedWith(compareBy({ it.path }, { it.line }, { it.rule }))
-        report.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(sorted.joinToString(separator = "") { it.render() + "\n" })
-        }
-        if (sorted.isNotEmpty()) {
-            throw GradleException(failureMessage(sorted))
-        }
+        reportProblems(
+            sorted.map { it.render() },
+            report.get().asFile,
+            summary = "${sorted.size} build script governance finding(s):",
+            hint = if (sorted.any { it.rule == ACTION_LAMBDA }) "$HINT\n$LAMBDA_HINT" else HINT,
+        )
     }
 
     private fun rulesFor(path: String, name: String): List<Rule> =
@@ -79,27 +78,6 @@ abstract class BuildScriptLintCheck : DefaultTask() {
     private fun isComment(trimmed: String): Boolean =
         trimmed.isEmpty() || COMMENT_PREFIXES.any { trimmed.startsWith(it) }
 
-    private fun failureMessage(findings: List<Finding>): String = buildString {
-        appendLine("${findings.size} build script governance finding(s):")
-        findings.forEach { appendLine("  ${it.render()}") }
-        appendLine()
-        appendLine(
-            "Versions belong in gradle/libs.versions.toml, and the JDK major version in .java-version (INFRA-09).",
-        )
-        append(
-            "Use lazy task APIs (register, named, configureEach) and configure each project " +
-                "from its own build script or a convention plugin (INFRA-10).",
-        )
-        if (findings.any { it.rule == ACTION_LAMBDA }) {
-            appendLine()
-            append(
-                "In build-logic Kotlin sources, pass an anonymous function with an explicit receiver, such as " +
-                    "fun ExecSpec.() { ... }, where a Gradle Action takes a lambda: detekt cannot resolve the " +
-                    "body of an Action lambda (docs/upstream/0016-detekt-compiler-plugins.md).",
-            )
-        }
-    }
-
     /** A rule that flags every line matching [pattern] under the name [name]. */
     private class Rule(val name: String, val pattern: Regex)
 
@@ -113,6 +91,16 @@ abstract class BuildScriptLintCheck : DefaultTask() {
         const val BUILD_LOGIC_SOURCES = "build-logic/src/main/kotlin/"
         const val KOTLIN_SOURCE_SUFFIX = ".kt"
         const val ACTION_LAMBDA = "action-lambda"
+        const val HINT =
+            "Versions belong in gradle/libs.versions.toml, and the JDK major version in .java-version (INFRA-09).\n" +
+                "Use lazy task APIs (register, named, configureEach) and configure each project " +
+                "from its own build script or a convention plugin (INFRA-10)."
+
+        /** The line that a finding of the rule [ACTION_LAMBDA] adds to [HINT]. */
+        const val LAMBDA_HINT =
+            "In build-logic Kotlin sources, pass an anonymous function with an explicit receiver, such as " +
+                "fun ExecSpec.() { ... }, where a Gradle Action takes a lambda: detekt cannot resolve the " +
+                "body of an Action lambda (docs/upstream/0016-detekt-compiler-plugins.md)."
         val COMMENT_PREFIXES = listOf("//", "/*", "*", "#")
 
         val SOURCE_RULES =

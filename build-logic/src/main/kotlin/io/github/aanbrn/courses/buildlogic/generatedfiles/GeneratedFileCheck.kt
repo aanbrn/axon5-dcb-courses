@@ -47,8 +47,8 @@ abstract class GeneratedFileCheck @Inject constructor(private val layout: Projec
             if (file.readText() == expected.get()) {
                 ""
             } else {
-                val path = layout.projectDirectory.asFile.toPath().relativize(file.toPath())
-                "${path.joinToString("/")} is stale; run ${fixCommand.get()}"
+                val path = file.relativeTo(layout.projectDirectory.asFile).invariantSeparatorsPath
+                "$path is stale; run ${fixCommand.get()}"
             }
         report.get().asFile.apply {
             parentFile.mkdirs()

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.documents
 
-import groovy.json.JsonException
-import groovy.json.JsonSlurper
+import io.github.aanbrn.courses.buildlogic.parseJson
+import io.github.aanbrn.courses.buildlogic.reportProblems
 import java.io.File
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
@@ -52,38 +52,18 @@ abstract class PrTemplateCheck : DefaultTask() {
                     add("actual:   ${actual.joinToString()}")
                 }
             }
-        report.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(
-                problems.joinToString(
-                    separator = "\n",
-                    postfix = if (problems.isEmpty()) "" else "\n",
-                ),
-            )
-        }
-        if (problems.isNotEmpty()) {
-            throw GradleException(failureMessage(problems))
-        }
-    }
-
-    private fun failureMessage(problems: List<String>): String = buildString {
-        appendLine("$TEMPLATE_PATH does not match the /gsd-ship pull request body:")
-        problems.forEach { appendLine("  $it") }
-        appendLine()
-        append(
-            "The template starts with the core headings, then every ship.pr_body_sections " +
-                "heading of $CONFIG_PATH whose enabled flag is not false, in config order.",
+        reportProblems(
+            problems,
+            report.get().asFile,
+            summary = "$TEMPLATE_PATH does not match the /gsd-ship pull request body:",
+            hint =
+                "The template starts with the core headings, then every ship.pr_body_sections " +
+                    "heading of $CONFIG_PATH whose enabled flag is not false, in config order.",
         )
     }
 
     private fun configuredHeadings(file: File): List<String> {
-        val root =
-            try {
-                JsonSlurper().parse(file)
-            } catch (e: JsonException) {
-                throw GradleException("${file.name} is not valid JSON: ${e.message}", e)
-            }
-        val sections = ((root as? Map<*, *>)?.get("ship") as? Map<*, *>)?.get("pr_body_sections")
+        val sections = ((parseJson(file) as? Map<*, *>)?.get("ship") as? Map<*, *>)?.get("pr_body_sections")
         return (sections as? List<*>).orEmpty().mapNotNull { section ->
             val entry = section as? Map<*, *> ?: return@mapNotNull null
             val heading = entry["heading"] as? String

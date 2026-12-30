@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.images
 
+import io.github.aanbrn.courses.buildlogic.reportProblems
 import javax.inject.Inject
 import org.gradle.api.DefaultTask
-import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.FileVisitDetails
 import org.gradle.api.file.ProjectLayout
@@ -70,18 +70,20 @@ abstract class ImageReferenceCheck @Inject constructor(private val layout: Proje
                     }
                 },
             )
-            val catalogPath =
-                layout.projectDirectory.asFile.toPath().relativize(catalog.get().asFile.toPath()).joinToString("/")
-            addAll(catalogProblems(catalogPath, catalog.get().asFile.readLines()))
+            val catalogFile = catalog.get().asFile
+            val catalogPath = catalogFile.relativeTo(layout.projectDirectory.asFile).invariantSeparatorsPath
+            addAll(catalogProblems(catalogPath, catalogFile.readLines()))
         }
         val problems = findings.sortedWith(compareBy({ it.path }, { it.line }, { it.message })).map { it.message }
-        report.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(problems.joinToString(separator = "") { "$it\n" })
-        }
-        if (problems.isNotEmpty()) {
-            throw GradleException(failureMessage(problems))
-        }
+        reportProblems(
+            problems,
+            report.get().asFile,
+            summary = "${problems.size} container image reference problem(s):",
+            hint =
+                $$"Compose files reference images only as ${VARIABLE}, which ./gradlew generateComposeVersions writes " +
+                    "from the image-* entries of gradle/libs.versions.toml, and each entry is pinned by tag and " +
+                    "digest and written in the form the Renovate image manager reads (INFRA-09).",
+        )
     }
 
     /**
@@ -174,17 +176,6 @@ abstract class ImageReferenceCheck @Inject constructor(private val layout: Proje
                 text
             }
         }
-
-    private fun failureMessage(problems: List<String>): String = buildString {
-        appendLine("${problems.size} container image reference problem(s):")
-        problems.forEach { appendLine("  $it") }
-        appendLine()
-        append(
-            $$"Compose files reference images only as ${VARIABLE}, which ./gradlew generateComposeVersions writes " +
-                "from the image-* entries of gradle/libs.versions.toml, and each entry is pinned by tag and " +
-                "digest and written in the form the Renovate image manager reads (INFRA-09).",
-        )
-    }
 
     private companion object {
         const val QUOTES = "\"'"

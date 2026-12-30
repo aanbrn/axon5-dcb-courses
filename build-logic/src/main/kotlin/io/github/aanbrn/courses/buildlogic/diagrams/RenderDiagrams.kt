@@ -144,8 +144,7 @@ constructor(private val execOperations: ExecOperations, private val layout: Proj
             addAll(listOf("-t", variant.theme, "-b", "transparent"))
         }
 
-    private fun relative(file: File): String =
-        layout.projectDirectory.asFile.toPath().relativize(file.toPath()).joinToString("/")
+    private fun relative(file: File): String = file.relativeTo(layout.projectDirectory.asFile).invariantSeparatorsPath
 
     private fun dockerHint(reason: String): String =
         "$reason. renderDiagrams runs the pinned mermaid-cli image (${image.get()}) with Docker; install and start " +

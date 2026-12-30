@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.governance
 
-import groovy.json.JsonException
-import groovy.json.JsonSlurper
+import io.github.aanbrn.courses.buildlogic.parseJson
+import io.github.aanbrn.courses.buildlogic.reportProblems
 import java.io.ByteArrayOutputStream
 import java.io.File
 import javax.inject.Inject
@@ -86,28 +86,14 @@ abstract class ClaudeSettingsGovernanceCheck @Inject constructor(private val exe
             } else {
                 governed.errors.ifEmpty { listOf("$LIBRARY_PATH gave no answer, exit value ${governed.exitValue}") }
             }
-        report.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(
-                problems.joinToString(
-                    separator = "\n",
-                    postfix = if (problems.isEmpty()) "" else "\n",
-                ),
-            )
-        }
-        if (problems.isNotEmpty()) {
-            throw GradleException(failureMessage(problems))
-        }
-    }
-
-    private fun failureMessage(problems: List<String>): String = buildString {
-        appendLine("$SETTINGS_PATH does not match $GOVERNED_PATH:")
-        problems.forEach { appendLine("  $it") }
-        appendLine()
-        append(
-            "Every governed path needs exactly one Edit(/<path>) rule in permissions.ask, plus " +
-                "$CONFIG_SET_RULE, and hooks.PreToolUse must register each governance hook once (ADR-0015). " +
-                "$SETTINGS_PATH is itself a governed path.",
+        reportProblems(
+            problems,
+            report.get().asFile,
+            summary = "$SETTINGS_PATH does not match $GOVERNED_PATH:",
+            hint =
+                "Every governed path needs exactly one Edit(/<path>) rule in permissions.ask, plus " +
+                    "$CONFIG_SET_RULE, and hooks.PreToolUse must register each governance hook once (ADR-0015). " +
+                    "$SETTINGS_PATH is itself a governed path.",
         )
     }
 
@@ -167,15 +153,8 @@ abstract class ClaudeSettingsGovernanceCheck @Inject constructor(private val exe
         }
     }
 
-    private fun parse(file: File): Map<*, *> {
-        val parsed =
-            try {
-                JsonSlurper().parse(file)
-            } catch (e: JsonException) {
-                throw GradleException("${file.name} is not valid JSON: ${e.message}", e)
-            }
-        return parsed as? Map<*, *> ?: throw GradleException("${file.name} is not a JSON object")
-    }
+    private fun parse(file: File): Map<*, *> =
+        parseJson(file) as? Map<*, *> ?: throw GradleException("${file.name} is not a JSON object")
 
     private companion object {
         const val SETTINGS_PATH = ".claude/settings.json"

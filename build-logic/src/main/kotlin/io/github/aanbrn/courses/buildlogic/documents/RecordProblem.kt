@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.documents
 
+import io.github.aanbrn.courses.buildlogic.reportProblems
 import java.io.File
 import org.gradle.api.GradleException
 
@@ -23,18 +24,12 @@ internal class RecordProblem(val path: String, val line: Int, val message: Strin
          */
         fun failOn(problems: List<RecordProblem>, report: File, kind: String, hint: String) {
             val lines = problems.sortedWith(compareBy({ it.path }, { it.line }, { it.message })).map { it.render() }
-            report.parentFile.mkdirs()
-            report.writeText(lines.joinToString(separator = "") { it + "\n" })
-            if (lines.isNotEmpty()) {
-                throw GradleException(
-                    buildString {
-                        appendLine("${lines.size} $kind problem(s), also written to ${report.path}:")
-                        lines.forEach { appendLine("  $it") }
-                        appendLine()
-                        append(hint)
-                    },
-                )
-            }
+            reportProblems(
+                lines,
+                report,
+                summary = "${lines.size} $kind problem(s), also written to ${report.path}:",
+                hint = hint,
+            )
         }
     }
 }
