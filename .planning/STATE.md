@@ -185,6 +185,7 @@ Recent decisions affecting current work:
 - [2026-12-26] [upstream] Check a pull request for AxonFramework 3761 against stored tags — [todo file](.planning/todos/pending/2026-12-26-check-a-pull-request-for-axonframework-3761-against-stored-t.md)
 - [2026-12-28] [upstream] Report that a decorator bean can get lost silently to AxonFramework — [todo file](.planning/todos/pending/2026-12-28-report-that-a-decorator-bean-can-get-lost-silently-to-axonfr.md)
 - [2026-12-30] [ci] Decide on Vale's IgnoredPaths key and digest-pinned packages — [todo file](.planning/todos/pending/2026-12-30-decide-on-vale-s-ignoredpaths-key-and-digest-pinned-packages.md)
+- [2026-12-30] [docs] Remove every retelling of a decision that an ADR owns — [todo file](.planning/todos/pending/2026-12-30-remove-every-retelling-of-a-decision-that-an-adr-owns.md)
 
 ### Blockers/Concerns
 
