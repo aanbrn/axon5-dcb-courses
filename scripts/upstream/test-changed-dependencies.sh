@@ -106,7 +106,7 @@ replace_in() {
 
 build_baseline() {
   local dir=$BASELINE
-  mkdir -p "$dir/gradle/wrapper" "$dir/.github/workflows"
+  mkdir -p "$dir/gradle/wrapper" "$dir/.github/workflows" "$dir/.github/actions/local"
   git_in "$dir" init -q -b main
   git_in "$dir" config user.name test
   git_in "$dir" config user.email test@example.com
@@ -154,6 +154,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@$SHA_A # v6.4.1
       - uses: ./.github/actions/local
       - run: echo "uses: example/not-an-action@$SHA_A"
+YAML
+
+  cat >"$dir/.github/actions/local/action.yml" <<YAML
+name: Local
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@$SHA_A # v5.6.1
 YAML
 
   # The fake wrapper serves records.json as the export, and fails when that file is missing.
@@ -316,6 +324,12 @@ commit_all "$CASE_DIR" "bump setup-gradle"
 run_advisory "$BASE_SHA"
 expect "an action without a record matches nothing" contains "$SUMMARY" "No upstream records affected."
 expect "the sub-path action is keyed by owner and repository" contains "$SUMMARY" "Changed keys: ${BT}action:gradle/actions${BT}"
+
+new_case
+replace_in "$CASE_DIR/.github/actions/local/action.yml" "jdx/mise-action@$SHA_A" "jdx/mise-action@$SHA_B"
+commit_all "$CASE_DIR" "bump the action of a local action"
+run_advisory "$BASE_SHA"
+expect "an action of a local action is reported" contains "$SUMMARY" "Changed keys: ${BT}action:jdx/mise-action${BT}"
 
 new_case
 replace_in "$CASE_DIR/.github/workflows/ci.yml" "example/not-an-action@$SHA_A" "example/not-an-action@$SHA_B"

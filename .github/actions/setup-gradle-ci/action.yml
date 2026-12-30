@@ -1,0 +1,23 @@
+name: Set up Gradle
+description: Validate the Gradle wrapper and restore the Gradle home, which only a run of main may save.
+
+# See docs/adr/0016-ci-dependency-downloads.md.
+inputs:
+  cache-encryption-key:
+    description: The key that encrypts the configuration cache. An action cannot read a secret, so the job passes it.
+    required: false
+    default: ""
+  cache-read-only:
+    description: Set to true for a job that must not save the Gradle home on main either.
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    # The cache is written from main only, so a pull request can never poison what main restores.
+    - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      with:
+        cache-provider: basic
+        cache-read-only: ${{ inputs.cache-read-only == 'true' || github.ref != 'refs/heads/main' }}
+        cache-encryption-key: ${{ inputs.cache-encryption-key }}

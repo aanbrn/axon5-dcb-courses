@@ -260,6 +260,8 @@ SPEC_PATHS=(
   scripts/governance/governed-paths.sh
   .github/workflows/ci.yml
   .github/actions/maven-central-mirror/action.yml
+  .github/actions/setup-gradle-ci/action.yml
+  .github/actions/setup-mise/action.yml
   mise.toml
   mise.lock
   .mise.toml
@@ -594,7 +596,7 @@ expect "mise, npm:renovate bump with a build-logic change: counts only that path
 not_listed() { ! has_line "$1"; }
 expect "mise, npm:renovate bump with a build-logic change: does not name mise.toml" not_listed '  mise.toml'
 
-# Drift guard: the script's job-tool list equals the mise-action `install_args` of the functional-test job.
+# Drift guard: the script's job-tool list equals the setup-mise `install_args` of the functional-test job.
 script_tools=$(sed -n 's/^readonly JOB_TOOLS=(\(.*\))$/\1/p' "$SCRIPT")
 workflow_tools=$(
   sed -n '/^  functional-test:/,/^  [a-z][a-z-]*:$/p' "$REPO_ROOT/.github/workflows/ci.yml" |
