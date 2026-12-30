@@ -9,7 +9,7 @@
 # well, but after its timeout the action logs that it proceeds and reviews what came back. This script waits first and
 # fails when the snapshots do not come, so the review never passes on a graph it did not see. The Dependency submission
 # workflow posts the snapshot of the head commit of a pull request from a branch of this repository, and the push to
-# main posts the one of the base commit. docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md
+# main posts the one of the base commit. docs/adr/0057-required-dependency-review-of-pull-requests.md
 # decides the review.
 #
 # What it never does: treat a missing snapshot as success, or run, dispatch or re-run any workflow. It only reads.
