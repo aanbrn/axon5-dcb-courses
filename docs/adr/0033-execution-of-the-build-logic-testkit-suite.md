@@ -1,20 +1,31 @@
 ---
 status: "accepted"
-date: "2026-12-29"
+date: "2026-12-30"
 decision-makers:
   ["repository author (decisions of 2026-12-01, 2026-12-02, 2026-12-17 and 2026-12-24, restated by 261216-anq)"]
 ---
 
-# ADR-0033: CI execution of the build-logic TestKit suite
+# ADR-0033: Execution of the build-logic TestKit suite, locally and on CI
 
 ## Context and Problem Statement
 
-A contributor who opens a pull request sees the `Functional tests (build-logic)` job of the CI workflow either finish
-within seconds or run for minutes, and wants to know why. The job runs the TestKit suite of `build-logic`: throwaway
-Gradle builds that apply the convention plugins of this repository and prove what they do.
-[ADR-0010](0010-test-levels-as-jvm-test-suites.md) decides that the suite has its own CI job (D-20) and that the local
-`check` still runs it (D-19). This ADR decides how the job runs it. Those decisions change for CI-runtime and
-runner reasons and not for test-level reasons, so they sit here and not in ADR-0010 (ADR-0029, Rule 1).
+A contributor who changes a convention plugin runs `./gradlew check`, waits for minutes and wants to know what takes so
+long. Another one opens a pull request, sees the `Functional tests (build-logic)` job of the CI workflow either finish
+within seconds or run for minutes, and wants to know why. Both have met the TestKit suite of `build-logic`, the build
+that holds the convention plugins of this repository. TestKit is Gradle's library for testing plugins: the tests start
+throwaway Gradle builds, the _fixtures_, that apply the plugins and prove what they do.
+
+[ADR-0010](0010-test-levels-as-jvm-test-suites.md) decides that the local `check` runs the suite (its decision D-19) and
+that the suite has its own CI job (D-20). This ADR decides how the suite runs in both places. Those decisions change
+with the running time and the reliability of this one suite and not for test-level reasons, so they sit here and not in
+ADR-0010 (ADR-0029, Rule 1). Some of them hold for every run, the others on CI only:
+
+- **Every run.** How a fixture loads `build-logic`, how the test classes are spread over four test JVMs, the read-only
+  dependency cache, the time limit of a test and the memory of the Gradle processes that run the fixtures. `check` and
+  CI spread the classes in four groups of about the same length, the _lanes_. The read-only cache gives a fixture what
+  the build that runs the tests has already downloaded.
+- **CI only.** Which runs execute the suite, the dependency cache that the job restores, the time limit of the step, the
+  watchdog and the artifacts. The _watchdog_ writes down what every JVM is doing when a run takes too long.
 
 The problems, in the order of the parts of the decision that answer them:
 
@@ -85,7 +96,7 @@ Which dependency caches the fixture builds read:
 
 Chosen option, one per part: a repository script over plain git for the skip, a frozen plugin jar with an included mode
 for the loading, four explicit lanes, two dependency caches, and four layers of hang diagnostics. Together they are the
-one answer to "how does CI run this suite": the skip saves the run, the loading and the lanes shorten it, the caches
+one answer to "how does this suite run": the skip saves the run, the loading and the lanes shorten it, the caches
 lessen its downloads, and the diagnostics make it observable when it hangs. The decision has five parts:
 
 1. Which runs execute the suite.
@@ -149,9 +160,8 @@ rule of the `main` ruleset makes the tip of main the base, and every push to mai
 the repository, such as the runner image or a remote repository, shows on the next push to main, and a
 `workflow_dispatch` run on a branch forces a full run. The local `check` still runs the suite (D-19 of ADR-0010).
 
-When the suite runs, the job starts it through the rate-limit wrapper of
-[ADR-0016](0016-ci-dependency-downloads.md): `scripts/ci/retry-on-rate-limit.sh ./gradlew
-:build-logic:functionalTestLanes --console=plain`.
+When the suite runs, the job starts its lanes through the rate-limit wrapper of
+[ADR-0016](0016-ci-dependency-downloads.md).
 
 ### How a fixture loads `build-logic`
 
@@ -321,8 +331,8 @@ The first three layers derive from one measurement. The largest single test took
 slowest runner and 161 seconds locally with a cold TestKit home. The default timeout of 8 minutes is about three times
 that, so one hung test plus the slowest normal step, about 12.5 minutes, still ends inside the 22-minute step timeout.
 The 22 minutes leave the job's 30 minutes (`timeout-minutes: 30`) room for the dumps and the uploads. The watchdog fires
-at 18 minutes (`--after 1080`), beyond any normal run, and before the step timeout ends the Gradle client, whose
-cancellation stops the test workers.
+at 18 minutes, beyond any normal run, and before the step timeout ends the Gradle client, whose cancellation stops the
+test workers.
 
 The test timeout is set in `build-logic/src/functionalTest/resources/junit-platform.properties`. The test runs in a
 separate thread, so it fails at the timeout even when the TestKit call ignores the interrupt, and JUnit prints a dump of
@@ -330,14 +340,13 @@ every thread to the test's standard output before it interrupts the test. A prob
 tests of `CiMavenMirrorFunctionalTest` with timeout failures that name each test in 22 seconds, and the class XML held
 the stack of the blocked `GradleRunner` call in the failures and in the dump.
 
-The watchdog is `scripts/ci/dump-java-processes.sh --after 1080`, started in the background of the step, and a step
-after the suite runs the same script on a failure or a cancellation. The script writes, for every JVM, the thread dump
-with locks, the command line, the class-metadata summary (`VM.metaspace`) and the heap summary, and writes the process
-table and the TestKit daemon logs. It never asks for system properties or the environment, never copies a heap dump, and
-prints only fixed progress lines. The `functional-test-diagnostics` artifact holds the dumps of both steps and the
-binary test results of the lanes. While a lane runs, its results so far sit in `binary/in-progress-results-generic.bin`,
-and a finished lane has `binary/results-generic.bin`, so a hung run still shows which lanes ended and what the hung one
-ran.
+The watchdog is `scripts/ci/dump-java-processes.sh`, started in the background of the step, and a step after the suite
+runs the same script on a failure or a cancellation. The script writes, for every JVM, the thread dump with locks, the
+command line, the class-metadata summary (`VM.metaspace`) and the heap summary, and writes the process table and the
+TestKit daemon logs. It never asks for system properties or the environment, never copies a heap dump, and prints only
+fixed progress lines. The `functional-test-diagnostics` artifact holds the dumps of both steps and the binary test
+results of the lanes. While a lane runs, its results so far sit in `binary/in-progress-results-generic.bin`, and a
+finished lane has `binary/results-generic.bin`, so a hung run still shows which lanes ended and what the hung one ran.
 
 Two probes on the real suite, with a random value in the environment of every fixture build, dumped the live test
 workers with their `Test worker` thread inside `GradleRunner` and the fixture daemons of the TestKit home. The random
@@ -600,3 +609,8 @@ logs only then.
   from `governance/governed-paths.txt`, their one list, instead of a copy (ADR-0029). `.mise/` therefore counts through
   its configuration files and no longer as a whole: lock files, environment files and tasks below it, and a symbolic
   link of that name, are no inputs.
+- Updated on 2026-12-30 (quick task 261230-ctg): no decision changed. The title, the file name and the Context said that
+  this record decides how CI runs the suite, while the loading of the fixtures, their spread over test JVMs, the
+  read-only cache, the time limit of a test and the arguments of the fixture daemons hold for every run. They now say
+  how the suite runs. The file was named `0033-ci-execution-of-the-build-logic-testkit-suite.md` before, and the records
+  of finished work still call it that. The commands of the job stand in `ci.yml` only.
