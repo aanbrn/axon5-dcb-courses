@@ -44,5 +44,7 @@ Closed in quick task 261230-pv2 on 2026-12-30.
 - The list of types and the contradiction on suppressions had already left the page with quick tasks 261225-9th and
   261220-b9r. Three copies that the todo did not name went as well: two sentences of Getting started of the tooling page
   and the data rule of ADR-0048.
+- After the verification the section "Without Claude Code" asks for GSD too, because `scripts/lint.sh` fails without it.
 - The bullet "Contributing guide." in the Notes of `docs/tooling.md` says that the page restates these rules, which is
-  no longer so. The todo that trims the tooling page removes it.
+  no longer so. The todo that trims the tooling page corrects it and keeps its second half: a change to the required
+  contexts, the template or the label rule still updates the page in the same pull request.

@@ -99,13 +99,17 @@ You prepare the change in your fork and open a pull request, and the maintainer 
 
 ### Without Claude Code
 
-A pull request made by hand is welcome too. Follow steps 1 to 6 with two differences: make the change yourself instead
-of steps 3 and 4, and open the pull request yourself in step 5.
+A pull request made by hand is welcome too. Follow steps 1 to 6 with three differences:
+
+- In step 3, install only GSD. You do not work with it yourself, but `scripts/lint.sh` fails without it.
+- In step 4, make the change yourself, then run the checks that [Requirements for a contribution] lists.
+- In step 5, open the pull request yourself.
 
 Your pull request is a proposal and is not merged itself. Steps 7 to 9 therefore do not concern you, and you can leave a
 red check as it is. The maintainer reads your pull request and has Claude Code complete it in a second one, which adds
 what the requirements below still ask for, links yours and credits you as a co-author. When the second one is merged,
-yours is closed with a link to it.
+yours is closed with a link to it. If you push again after the maintainer has read your change, the reading starts
+again.
 
 ## Requirements for a contribution
 
