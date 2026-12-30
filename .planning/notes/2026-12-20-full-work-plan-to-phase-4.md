@@ -465,7 +465,7 @@ on D4 (poll helper), F4. Size M. Label (ci.yml, scripts/ci). ~0.6M.
   `renovate.json5:468-469`.
 - Depends on C3 (ADR-0046 merge-time edit), D3. Size 4×S. Label (renovate.json5). ~0.7M.
 
-**F8. Batch (8 items): small owners and renames**
+**F8. Batch (8 items): small owners and renames** — done on 2026-12-30: quick batch 261230-puy
 
 - Items: "Rename the file of ADR-0011 to its title" (no live link outside `.planning`, checked); "Make ADR-0046 the one
   owner of the seven-day cooldown" (`mise.toml`, `renovate.json5:16,159`, `update-dependencies/SKILL.md`, a new
