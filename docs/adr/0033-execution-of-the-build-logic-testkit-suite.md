@@ -129,10 +129,10 @@ The inputs come from what the suite reads, in the three groups of the script:
   catalog, the wrapper, the daemon JVM criteria and `.java-version`.
 - **The repository files the fixtures copy or read.** They are the files that the `functionalTest` tasks declare as
   inputs, plus `scripts/ci`.
-- **The environment of the job.** The workflow, the `maven-central-mirror` action and the mise locations that
+- **The environment of the job.** The workflow, the local actions and the mise locations that
   `governance/governed-paths.txt` names. The job reads from `mise.toml` and `mise.lock` only `min_version`,
   `[settings]`, `[env]` and the entries of the two tools it installs, `aqua:mvdan/sh` and `aqua:tamasfe/taplo` (the
-  `install_args` of its mise-action step). So a change of either file counts only through that. The script compares the
+  `install_args` of its setup-mise step). So a change of either file counts only through that. The script compares the
   base and head versions of each file with the standard library's `tomllib` under `python3 -I`, after dropping from the
   top-level `tools` table every entry of a tool the job does not install, and counts the file only when the rest
   differs. A change of `min_version`, of any other table, or of the shfmt and taplo entries and their lock entries
@@ -256,6 +256,7 @@ The fixture builds read two dependency caches, and one of them is kept although 
 - **The CI cache.** The job restores and saves the dependencies of that home.
 - **What stays out of it.** Lock files and `gc.properties`.
 - **The key.** The hash covers the mirror init script too (amendment of 2026-12-17).
+- **What an entry holds.** What the fixtures of one run resolved, and no version from before (amendment of 2026-12-30).
 - **Why it is kept.** It spares the mirror most of the fixture downloads, and Maven Central those of the
   declared-repository runs of `CiMavenMirrorFunctionalTest` between dependency updates (amendment of 2026-12-17). Until
   that amendment the reason was that it spared Maven Central about 400 MB per run.
@@ -281,19 +282,21 @@ tests` step sets to `${{ runner.temp }}/gradle-test-kit`. Elsewhere the variable
 The CI cache of that home works like this:
 
 - **Restore.** Before the suite, the job restores the one path `${{ runner.temp }}/gradle-test-kit/caches/modules-2`
-  with `actions/cache/restore`. The key is `testkit-deps-`, the runner OS and a hash of the version catalog, the wrapper
-  properties (a copied cache needs a compatible Gradle version), `platform/build.gradle.kts`, the `*.gradle.kts` files
-  of `build-logic`, its sources and, since the amendment of 2026-12-17, the mirror init script. Gradle keys the cached
-  metadata by repository, so the script that defines the mirror repository is part of what the entry holds. A prefix
-  restore key reuses the latest entry when one of them changes.
+  with `actions/cache/restore`. The key is `testkit-modules-`, the runner OS and a hash of the version catalog, the
+  wrapper properties (a copied cache needs a compatible Gradle version), `platform/build.gradle.kts`, the
+  `*.gradle.kts` files of `build-logic`, its sources and, since the amendment of 2026-12-17, the mirror init script.
+  Gradle keys the cached metadata by repository, so the script that defines the mirror repository is part of what the
+  entry holds. When one of them changes, a prefix restore key gives a pull request the latest entry, and a run on main
+  starts empty (amendment of 2026-12-30).
 - **Save.** Only a passing run on main without an exact hit saves the cache, so pull requests only read it. The save
   step lists the same path as the restore step, because a different path list is a different cache version.
 - **Lock files.** Gradle's guidance for a copied dependency cache leaves out the lock files and `gc.properties`. A
   negated entry in the cache steps' `path` cannot do that, because `actions/cache` resolves its paths without implicit
   descendants and archives a listed directory whole (actions/toolkit#713, actions/cache#494). A step with the save
   step's condition deletes every `*.lock` file and `gc.properties` below the path before the save.
-- **Size.** An entry holds about 430 MB (the comment of the job; the cold local run left 422 MB) and shares the
-  repository's 10 GB cache budget with the setup-gradle and Qodana entries.
+- **Size.** An entry takes about 500 MB (the local run of 2026-12-30 from an empty home left 498 MB, packed as
+  `actions/cache` packs it) and shares the repository's 10 GB cache budget with the setup-gradle, Qodana and mise
+  entries.
 - **The mirror.** The `init.d` of the TestKit home stays empty. On CI each fixture build gets the mirror from
   `GradleFixture` (ADR-0016, amendment of 2026-12-17), and `CiMavenMirrorFunctionalTest` opts out and keeps testing the
   declared repositories. The first run after that amendment fetches the fixture metadata from the mirror once, and
@@ -314,8 +317,22 @@ Axon Framework to 5.4.3. The first run on `main` restored an older cache entry b
 POMs, and the fixtures, which resolved from `mavenCentral()` with no mirror, fetched them from Maven Central while it
 rate-limited the runner's IP address (run 49977514630). So the fixture builds of CI now resolve through the mirror, which
 `GradleFixture` adds to each build when the `Functional tests` step switches it on, and the key hashes the mirror
-script. ADR-0016 owns the mirror, the switch and the retry of a 429; this ADR owns what the cache holds. The growth of
-the cache, which a key change carries along, is the separate todo "Keep the TestKit dependency cache from growing".
+script. ADR-0016 owns the mirror, the switch and the retry of a 429; this ADR owns what the cache holds.
+
+Amendment of 2026-12-30 (quick task 261230-oqs): a run on main no longer restores an older entry by prefix. Until then
+the first run on main after a change of the key restored the latest older entry, the fixtures added the versions that
+were new, and the run saved both. Nothing removed a version that no fixture resolved any more, so the entry grew from
+511 MB on 2026-12-10 to 686 MB on 2026-12-30, while a local run from an empty home left 498 MB. Only main saves, so only
+main goes without the prefix. Its run then starts empty and saves what its own fixtures resolved. The keys start with
+`testkit-modules-` instead of `testkit-deps-` since then, so no run restores one of the old entries.
+
+A pull request keeps the prefix, because it never saves and the latest entry spares it the downloads. The price is that
+the run on main downloads the dependencies again when the key changed, which 33 of the about 260 commits since
+2026-12-10 did. In the local run from an empty home the mirror served all but 1.2 MB of these downloads. A second run
+that started from what the first one left downloaded 0.4 MB, all of it from the mirror.
+
+Gradle's own cleanup before the save was rejected. Its public setting counts whole days since the last use, which says
+nothing about a home that is some minutes old, and the setting that takes a point in time is internal to Gradle.
 
 ### The hang diagnostics
 
@@ -413,7 +430,7 @@ logs only then.
   new input entry, and the shell test fails until it is there. The lane lists need rebalancing when one lane ends far
   after the others.
 - Bad, because the read-only cache reads a cache that a Gradle installation may be writing, a risk the author accepted.
-- Bad, because the CI dependency cache saves the runner little and uses about 430 MB of the 10 GB cache budget.
+- Bad, because the CI dependency cache saves the runner little and takes part of the 10 GB cache budget.
 - Bad, because every included-mode run holds a lock across forks, so those runs are serial.
 
 ### Confirmation
@@ -528,7 +545,7 @@ logs only then.
 
 ### A dependency cache of the fixtures' own on CI, dropped
 
-- Good, because it removes a cache entry of about 430 MB and three steps of the job.
+- Good, because it removes the cache entries and three steps of the job.
 - Bad, because every run then downloads the fixture dependencies from the mirror again, and the declared-repository
   runs of `CiMavenMirrorFunctionalTest` from Maven Central (amendment of 2026-12-17).
 

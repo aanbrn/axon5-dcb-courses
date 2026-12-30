@@ -14,6 +14,8 @@ files:
   - .github/workflows/ci.yml:518-523
   - .github/workflows/ci.yml:530-535
   - .github/workflows/ci.yml:580-585
+completed: 2026-12-30
+status: completed
 ---
 
 ## Problem
@@ -31,3 +33,16 @@ reason of its policy once; the jobs use them.
 
 Verification: `mise x -- scripts/lint.sh` (actionlint, zizmor, pinned actions); a CI run on the branch with every job
 green. Governed paths: the label. Size M.
+
+## Outcome
+
+Closed in quick task 261230-oqs on 2026-12-30.
+
+- `.github/actions/setup-mise` and `.github/actions/setup-gradle-ci` hold the two setups, each with the reason of its
+  policy once. A job names only what differs: its tools, the cache encryption key and, in `upstream-records`, the
+  read-only cache.
+- The variable `MISE_DISABLE_TOOLS` moved along. Five jobs set it with the same reason, which the list above misses.
+- Three scripts read the old places and changed with them: `functional-test-inputs.sh` counts every local action as an
+  input of the TestKit suite, `changed-dependencies.sh` reads the pins of the local actions too, and `test-lint.sh`
+  looks for the new step.
+- What a job installs, restores and saves did not change.
