@@ -65,8 +65,9 @@ the tests run.
 
 ### Confirmation
 
-No automated check proves that the two commands hold the option. To confirm it, read the log of each job: it shows the
-command with the option, and `Task :command-service:integrationTest` without `FROM-CACHE` behind it, as in CI run 52651333904.
+No automated check proves that the two commands hold the option. To confirm it, read the log of each job, for example
+that of CI run 52651333904: it shows the command with the option, and `Task :command-service:integrationTest` without
+`FROM-CACHE` behind it.
 
 ## More Information
 
