@@ -31,7 +31,7 @@ never need cleaning up for the build to pass. Remove them when you are done.
 
 ## Speed-ups in place
 
-Each of these is a deliberate choice, and the build fails rather than silently losing one.
+Each of these is a deliberate choice.
 
 - **Configuration cache**, with problems failing the build (`org.gradle.configuration-cache.problems=fail`
   in `gradle.properties`). Every build logic change has to stay cacheable.
