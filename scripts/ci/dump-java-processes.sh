@@ -9,7 +9,7 @@
 # Why. CI run 282 hung for more than 29 minutes until the job timeout ended it, and left nothing that showed where:
 # Gradle writes the XML results only when a Test task ends, and the post-job cleanup killed the test workers and the
 # fixture daemons without a trace. A thread dump of every live JVM while the hang lasts shows which test waits on what;
-# docs/adr/0010-test-levels-as-jvm-test-suites.md (second amendment of 2026-12-02) records the decision.
+# docs/adr/0033-execution-of-the-build-logic-testkit-suite.md (The hang diagnostics) records the decision.
 #
 # What it never does: print the content of a dump or a log (standard output gets only fixed progress lines), ask a JVM
 # for its system properties or environment, copy a heap dump (`*.hprof`), let a failing or hanging jcmd call end the

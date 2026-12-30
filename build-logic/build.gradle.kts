@@ -282,7 +282,7 @@ val pluginDependencies: FileCollection = sourceSets["main"].runtimeClasspath - s
 // snapshot jar, which only syncPluginUnderTest writes and before any functional-test task starts; the few fixtures that
 // include this directory as a build hold an exclusive lock across test JVMs; and the shared TestKit home is safe for
 // several processes. Four because a test JVM mostly waits on its fixture daemon; the measured numbers and memory are in
-// the ADR-0010 amendments of 2026-12-02. Gradle still marks the JVM Test Suite API @Incubating; it is the documented
+// ADR-0033, More Information. Gradle still marks the JVM Test Suite API @Incubating; it is the documented
 // way to declare test levels (TEST-11), and a Gradle upgrade that changes it fails this build in its Renovate pull
 // request.
 @Suppress("UnstableApiUsage")
@@ -350,13 +350,13 @@ tasks
         // so Gradle infers that the sync runs before these tasks.
         jvmArgumentProviders += PluginClasspath(files(files(syncPluginUnderTest).asFileTree, pluginDependencies))
         // Every fixture build reads the outer Gradle home's dependency cache read-only through GRADLE_RO_DEP_CACHE, so
-        // a fresh TestKit home does not download what the outer build already has. ADR-0010 records the trade-off
+        // a fresh TestKit home does not download what the outer build already has. ADR-0033 records the trade-off
         // against Gradle's guidance on live caches.
         systemProperty("outerGradleCaches", gradle.gradleUserHomeDir.resolve("caches").absolutePath)
         // One TestKit home for every fixture of all these tasks. CI sets COURSES_TESTKIT_DIR and restores the
-        // `caches/modules-2` of that home, because on the runner the read-only cache above serves the fixtures nothing
-        // (the ADR-0010 amendments of 2026-12-02 say why). Elsewhere the lanes and `functionalTest` share the default
-        // home below, the directory in which TestKit kept its default home for the forks of the one task before.
+        // `caches/modules-2` of that home; ADR-0033, The dependency caches, says why it does so next to the read-only
+        // cache above. Elsewhere the lanes and `functionalTest` share the default home below, the directory in which
+        // TestKit kept its default home for the forks of the one task before.
         jvmArgumentProviders +=
             TestKitHome(
                 providers
@@ -393,7 +393,7 @@ tasks
 // runner; four single-fork lanes therefore run together there, each with the classes listed for it. The lists come
 // from the normalised per-class times of those CI runs, assigned longest first. Lane 4 runs every class the lists do
 // not name, so a new or renamed class still runs. Rebalance the lists when the `functional-test-results` windows show
-// one lane ending far after the others (ADR-0010).
+// one lane ending far after the others (ADR-0033).
 val functionalTestLaneClasses: List<List<String>> =
     listOf(
         listOf(

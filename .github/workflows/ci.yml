@@ -6,7 +6,7 @@ name: CI
 # `paths` filter on purpose, so every job runs on every change and reports a result to `ci-success`. A job that can
 # prove its work is not needed decides that inside itself: `functional-test` skips its setup and Gradle steps on a pull
 # request that changes none of the inputs of the build-logic TestKit suite and still ends with `success`
-# (scripts/ci/functional-test-inputs.sh, docs/adr/0010-test-levels-as-jvm-test-suites.md).
+# (scripts/ci/functional-test-inputs.sh, docs/adr/0033-execution-of-the-build-logic-testkit-suite.md).
 #
 # Dependency downloads of the Gradle jobs (docs/adr/0016-ci-dependency-downloads.md). Pull-request runs of the
 # jobs that main does not run yet start with an empty cache (the `cache-read-only` comment below explains why a pull
@@ -93,7 +93,7 @@ jobs:
       # the licence gate fails instead of skipping it. The check does not run a second time.
       # `checkStaleSuppressions` is named for the same reason: no module registering it fails the build with
       # task-not-found instead of skipping the gate, and it runs once, because `check` already depends on it.
-      # `checkTestFixtures` is named for the same reason, so a build that lost the test-fixtures gate of ADR-0010
+      # `checkTestFixtures` is named for the same reason, so a build that lost the test-fixtures gate of ADR-0058
       # fails instead of skipping it, and it runs once.
       # The aggregated coverage verification (`:koverVerify` and `:checkCoverageTiers`, TEST-08) is excluded: it merges
       # every suite of every module and this job skips the integration suite, so it would measure an incomplete report.
@@ -124,7 +124,7 @@ jobs:
   # table and the HTML report behind. No external coverage service is involved: the table goes to the job summary and
   # the HTML report is kept as an artifact. The command service's suite re-runs on every job run, because the job
   # restores a build cache written from main, and a replayed pass of a suite that races a real Axon Server proves
-  # nothing. Every other task stays cacheable (ADR-0010).
+  # nothing. Every other task stays cacheable (ADR-0059).
   integration-test:
     name: Integration tests and coverage
     runs-on: ubuntu-latest
@@ -190,20 +190,19 @@ jobs:
 
   # The TestKit tests of build-logic, in their own job so that they run in parallel with `build` (D-20). The suite
   # runs in four balanced single-fork lanes through `functionalTestLanes`, its default fixtures loading build-logic from
-  # its jar (the reasons are in the two amendments of 2026-12-02 of docs/adr/0010-test-levels-as-jvm-test-suites.md);
+  # its jar (docs/adr/0033-execution-of-the-build-logic-testkit-suite.md records these decisions and those below);
   # while it ran serially it took about 14 minutes and was the longest job. Locally, `check` still runs it (D-19). The
   # job restores the fixtures' own dependency cache into a TestKit home of its own before the suite, saves it from main
-  # only, and keeps the XML results of every run that executes the suite as the `functional-test-results` artifact (the
-  # same amendment of ADR-0010). A run that fails, is cancelled or hangs past the step timeout leaves thread dumps of
-  # every JVM, the TestKit daemon logs and the binary test results as the `functional-test-diagnostics` artifact (the
-  # second amendment of 2026-12-02).
+  # only, and keeps the XML results of every run that executes the suite as the `functional-test-results` artifact. A
+  # run that fails, is cancelled or hangs past the step timeout leaves thread dumps of every JVM, the TestKit daemon logs
+  # and the binary test results as the `functional-test-diagnostics` artifact.
   # A pull request runs the suite only when its merge commit changes an input of it. The first step after the checkout
   # runs scripts/ci/functional-test-inputs.sh, and every step after that one carries
   # `if: steps.suite-inputs.outputs.skip != 'true'`, so the job still runs and ends with `success`. A job-level `if:`
   # would end the job as `skipped`, which `ci-success` counts as a failure (docs/adr/0001-workflow-permissions-and-
   # required-checks.md). Every push to main and every other event run the suite in full, and so does any step output
   # that is missing, because only a proven skip writes `skip=true`. The inputs and the reason for each are in the
-  # header of the script; docs/adr/0010-test-levels-as-jvm-test-suites.md records the decision.
+  # header of the script.
   functional-test:
     name: Functional tests (build-logic)
     runs-on: ubuntu-latest
