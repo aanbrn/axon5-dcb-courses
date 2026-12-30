@@ -946,19 +946,10 @@ fails for a reason outside the change.
   [UP-0030](upstream/0030-renovate-digest-stability-check-pending.md) the upstream issue and the steps to remove the
   rule). A pending status that Renovate set before the rule existed stays on its commit until Renovate pushes a new
   one.
-- Renovate rebases a pull request that it does not automerge only when the pull request conflicts with `main`. The
-  setting is `rebaseWhen: "conflicted"`, set by the last package rule of `renovate.json5` and in
-  `vulnerabilityAlerts`. Renovate's default, `auto`, rebased every open pull request whenever `main` moved, because the
-  `main` ruleset requires up-to-date branches. Each rebase reran every CI job, including the build-logic TestKit suite
-  of about 14 minutes, and on 2026-12-01 Renovate runs queued ahead of project pull requests. Pull requests that
-  automerge still rebase whenever they fall behind, because platform automerge merges only an up-to-date branch;
-  [ADR-0050](adr/0050-routine-renovate-updates-cost-little-review-and-ci-time.md) lists them and the one exception.
-  To merge a manual Renovate pull request, name it and ask Claude Code to merge it: the update-dependencies skill
-  holds the steps, which let Renovate rebase the branch first. A group pull request that mixes an automerge update with
-  a manual one is never automerged and rebases like its first update.
-  `prHourlyLimit` and `prConcurrentLimit` stay at Renovate's defaults. The first limits only how fast pull requests
-  are created, not rebases. The second limits only how many are open, by holding updates back. `commitHourlyLimit`,
-  which caps every push including automatic rebases, is the next step if CI still queues.
+- To merge a Renovate pull request that does not merge itself, name it and ask Claude Code to merge it. The
+  update-dependencies skill holds the steps, which let Renovate rebase the branch first.
+  [ADR-0050](adr/0050-routine-renovate-updates-cost-little-review-and-ci-time.md) decides which pull requests merge
+  themselves and when Renovate rebases one.
 - Trying a Renovate change locally. `renovate-config-validator --strict` (the `renovate` step of Lint) can print a
   warning that RE2 is not usable, with a stack trace, and still exit 0, so the exit status is the verdict. Without RE2
   the JavaScript engine checks the regular expressions, and it can accept a pattern that the hosted app rejects. Claude

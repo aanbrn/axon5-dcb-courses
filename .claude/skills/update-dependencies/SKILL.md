@@ -20,9 +20,8 @@ the Renovate pull request, or in the README beside a vendored copy, that says ho
 ## A Renovate pull request merged by hand
 
 A pull request that Renovate does not automerge, such as a Gradle wrapper, GitHub Actions or MCP server update, is
-rebased only when it conflicts with `main` (`rebaseWhen: "conflicted"`, the last package rule of `renovate.json5`). The
-`main` ruleset requires an up-to-date branch, so such a pull request usually sits behind `main`, and its checks ran on
-an older base. Let Renovate rebase it before the merge:
+rebased only when it conflicts with `main` (ADR-0050). The `main` ruleset requires an up-to-date branch, so such a pull
+request usually sits behind `main`, and its checks ran on an older base. Let Renovate rebase it before the merge:
 
 1. Note the head commit: `gh pr view <N> --json headRefOid --jq .headRefOid`.
 2. Tick the rebase/retry checkbox of the pull request body. Its line carries the marker `<!-- rebase-check -->`.
