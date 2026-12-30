@@ -595,8 +595,6 @@ The reviews of this repository cover different kinds of work, and none replaces 
   [ADR-0030](adr/0030-upstream-publication-after-reviews-and-approval.md#reviews) owns the rules of these reviews and
   [ADR-0044](adr/0044-findings-by-meaning-and-clarity-by-the-author.md) decides how their findings count. The skill for
   independent reviews holds the brief for an upstream issue draft.
-- Every review also answers the review questions in the Confirmation section of
-  [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md).
 
 **How these reviews start and what to expect.** Ask Claude Code to review a draft, for example in a `/gsd-quick` task,
 or let the task that writes such a text or patch run the reviews. The agent follows its skill for independent reviews by
