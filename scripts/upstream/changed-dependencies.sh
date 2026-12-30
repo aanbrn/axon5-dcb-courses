@@ -14,7 +14,8 @@
 #   gradle            gradle/wrapper/gradle-wrapper.properties differs
 #   java              .java-version differs
 #   node              .nvmrc differs
-#   action:<o>/<r>    the set of `uses: <o>/<r>@<ref>` lines under .github/workflows/ differs for <o>/<r>
+#   action:<o>/<r>    the set of `uses: <o>/<r>@<ref>` lines under .github/workflows/ and .github/actions/ differs for
+#                     <o>/<r>
 #
 # The records come from the Gradle task `exportUpstreamRecords`, which checks the records of the working
 # tree and exports those that are not settled. It runs only when a key changed and needs a Java runtime.
@@ -193,10 +194,10 @@ single_value_changed() {
     sed -e 's|^gradle/.*|gradle|' -e 's|^\.java-version$|java|' -e 's|^\.nvmrc$|node|'
 }
 
-# workflow_uses <rev>: every remote `uses:` reference of the workflows at the revision.
+# workflow_uses <rev>: every remote `uses:` reference of the workflows and the local actions at the revision.
 workflow_uses() {
   local path
-  git ls-tree -r --name-only "$1" -- .github/workflows | while IFS= read -r path; do
+  git ls-tree -r --name-only "$1" -- .github/workflows .github/actions | while IFS= read -r path; do
     case "$path" in
     *.yml | *.yaml) git show "$1:$path" | awk "${AWK_USES}" ;;
     *) ;;

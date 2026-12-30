@@ -583,10 +583,13 @@ scripts, `qodana.yaml`, coverage rules, CI commands, ADRs, map documents **[map]
 
 ### Stage H. CI cache and investigations
 
-**H1. Quick (2 todos, ci.yml cache setup):** "Move the mise and Gradle cache setup of ci.yml into composite actions",
-"Keep the TestKit dependency cache from growing" (measure first). Files: `.github/workflows/ci.yml`, new
-`.github/actions/setup-mise`, `setup-gradle-ci`, ADR-0033 (renamed in F6) note. Depends on D2, F5, F6. Size 2×M.
-Label. A green CI run on the branch is part of verification. ~0.7M.
+**H1. Quick (2 todos, ci.yml cache setup)** — done on 2026-12-30: quick task 261230-oqs
+
+- Todos: "Move the mise and Gradle cache setup of ci.yml into composite actions", "Keep the TestKit dependency cache
+  from growing" (measure first).
+- Files: `.github/workflows/ci.yml`, new `.github/actions/setup-mise` and `setup-gradle-ci`, three scripts that read the
+  workflow, ADR-0033 (amendment), notes in ADR-0016, ADR-0031 and ADR-0040. Depends on D2, F5, F6. Size 2×M. Label. A
+  green CI run on the branch is part of verification. ~0.7M.
 
 **H2. `/gsd-debug` session: Find a minimal reproduction for UP-0015** — done on 2026-12-22: the debug session
 `.planning/debug/resolved/up0015-standalone-repro.md` found it, and quick task 261222-qan recorded it in UP-0015

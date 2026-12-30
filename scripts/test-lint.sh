@@ -32,8 +32,8 @@ workflow_step() {
     found { print }'
 }
 
-# install_args: the `install_args` value of the lint job's mise-action, on one line, whether the workflow writes it on
-# one line or folds it.
+# install_args: the `install_args` value of the lint job's setup-mise step, on one line, whether the workflow writes it
+# on one line or folds it.
 install_args() {
   lint_job | awk '
     /install_args: >-/ { match($0, /^ */); base = RLENGTH; collecting = 1; next }
@@ -63,12 +63,15 @@ print_tools=$OUT
 # The Lint job installs what --print-tools prints: a step reads the list into its output, and the mise action takes it.
 tools_step=$(workflow_step 'Read the lint tools')
 tools_line=$(lint_job | grep -n -- '- name: Read the lint tools' | cut -d: -f1)
-action_line=$(lint_job | grep -n -- 'uses: jdx/mise-action' | cut -d: -f1)
+action_line=$(lint_job | grep -nF -- 'uses: ./.github/actions/setup-mise' | cut -d: -f1)
 assert_eq "the Lint job has an install_args value" "$([[ -n $(install_args) ]] && echo yes)" "yes"
 assert_eq "the lint tools step comes before the mise action" \
   "$([[ -n $tools_line && $tools_line -lt $action_line ]] && echo yes)" "yes"
 assert_eq "the mise action installs exactly the output of the lint tools step" "$(install_args)" \
   "\${{ steps.lint-tools.outputs.tools }}"
+# Without this line mise-action would install every tool of mise.toml in each job that calls setup-mise.
+assert_eq "setup-mise passes the tools of its caller on to mise-action" \
+  "$(sed -n 's/^ *install_args: //p' "$REAL_ROOT/.github/actions/setup-mise/action.yml")" "\${{ inputs.install_args }}"
 
 # run_tools_step <case directory> <root>: the `run:` body of the lint tools step from that root, as GitHub runs a step
 # without `shell:`. It sets CODE to the exit status and leaves the step output in <case directory>/github-output.
@@ -112,7 +115,7 @@ assert_eq "the Lint job has no token in its job-level env" \
 FETCH_NAME='Fetch the pinned GSD for the claude-md check'
 fetch_step=$(workflow_step "$FETCH_NAME")
 fetch_line=$(lint_job | grep -n -- "- name: $FETCH_NAME" | cut -d: -f1)
-mise_line=$(lint_job | grep -n -- 'uses: jdx/mise-action' | cut -d: -f1)
+mise_line=$(lint_job | grep -nF -- 'uses: ./.github/actions/setup-mise' | cut -d: -f1)
 other_line=$(lint_job | grep -n -- '- name: Run the other lint checks' | cut -d: -f1)
 assert_eq "the Lint job has the GSD fetch step" "$([[ -n $fetch_step ]] && echo yes)" "yes"
 assert_eq "the GSD fetch step comes after the mise action and before the lint checks" \
