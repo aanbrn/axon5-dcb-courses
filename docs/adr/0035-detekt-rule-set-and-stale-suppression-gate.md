@@ -163,7 +163,7 @@ The matrix shows the diagnostic for each construct. The last column is the conti
 documents: `val x = 1 + 2`, then `+ 3 + 4` on the next line, which the compiler reads as a binary call and not as an
 unused expression.
 
-| Compilation                                                     | `!!` on a non-null value | `?.` on a non-null value | impossible cast | unused unary `+2` | continuation `+ 3 + 4` |
+| Compilation                                                     | `!!` on a non-null value | `?.` on a non-null value | Impossible cast | Unused unary `+2` | Continuation `+ 3 + 4` |
 | --------------------------------------------------------------- | ------------------------ | ------------------------ | --------------- | ----------------- | ---------------------- |
 | `:contracts-kernel:compileKotlin` (language 2.4, with the flag) | error                    | error                    | error           | error             | no diagnostic          |
 | `:contracts-kernel:compileTestKotlin`                           | error                    | error                    | error           | error             | not probed             |

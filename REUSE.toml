@@ -68,9 +68,9 @@ precedence = "override"
 SPDX-FileCopyrightText = ["2026 Anton Yalyshev", "2026 Alexey Afanasyev"]
 SPDX-License-Identifier = "MIT"
 
-# The Vale Google style is copied byte for byte from the vale-cli/Google release v0.7.2 (Google.zip). The copies
-# stay under the upstream licence and cannot carry a header without ceasing to be byte-identical;
-# config/vale/README.md is the project's own file and keeps the aggregate annotation.
+# The Vale Google style is copied byte for byte from a release of vale-cli/Google (Google.zip). config/vale/README.md
+# names the pinned release. The copies stay under the upstream licence and cannot carry a header without ceasing to be
+# byte-identical; the README is the project's own file and keeps the aggregate annotation.
 [[annotations]]
 path = "config/vale/styles/Google/**"
 precedence = "override"
