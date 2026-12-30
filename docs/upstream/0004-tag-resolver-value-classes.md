@@ -13,7 +13,7 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/issues/5421",
   ]
 reported: "2026-11-23"
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -254,11 +254,12 @@ Before the rework was published, the search ran on 2026-12-28 at 17:00Z and on 2
 open pull requests. The only other open pull request that touched a tag resolver was #5437 of
 [UP-0032](0032-tag-resolver-contract.md). No competing report or change was found.
 
-No search was recorded before the reply of 2026-12-29 on `box-impl`. It answers in the existing review thread.
+No search was recorded before the reply of 2026-12-29 on `box-impl`. It answers in the existing review thread. Nor was
+one recorded before the push of 23:50Z on that day, which takes in #5439 and changes one sentence of the body.
 
 ## Contract
 
-The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `c74a511d22`. Core is
+The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `88e376f211`. Core is
 `AnnotationBasedTagResolver`, which the opt-in `AnnotationBasedKotlinTagResolver` of the Kotlin extension extends.
 Below, a value class is one with `@JvmInline`. Kotlin 2.5 also has experimental full value classes without it. Kotlin
 does not inline them, so core already tags them right.
@@ -267,15 +268,18 @@ does not inline them, so core already tags them right.
   its default key. They do what core did before, so its tags stay the same.
 - Differences from core, which come from overriding these two methods:
   - the value: a property of a value class type, or a function that returns one, is tagged with the `toString()` of the
-    value class instead of its unboxed value. A value class that only wraps an `Iterable` or a `Map` gives one tag;
+    value class instead of its unboxed value. A value class that only wraps an `Iterable`, a `Map`, an array or an
+    `Optional` gives one tag;
   - the default key: a getter or function whose name Kotlin mangles gets the key without the `-<hash>`. The `$<module>`
     part of an `internal` member stays, as core keeps it for other getters.
-- Boundary rule, from the guide at `c74a511d22`: "Everything else is tagged as `AnnotationBasedTagResolver` tags it."
+- Boundary rule, from the guide at `88e376f211`: "Everything else is tagged as `AnnotationBasedTagResolver` tags it."
 - Rejections, where core would tag the unboxed value without an error:
   - a value class without the method `box-impl` that the compiler generates, with a message that names the member and
     the value class;
   - the `@JvmStatic` getter of a value class type in an event that is an `object`. The function `javaGetter` of
-    kotlin-reflect throws an `ArrayIndexOutOfBoundsException` for it. The case is rare and fails loudly, so it is left.
+    kotlin-reflect 2.5.0 throws an `ArrayIndexOutOfBoundsException` for it, the open defect
+    [KT-92977](https://youtrack.jetbrains.com/issue/KT-92977). The case is rare and fails loudly, while skipping it
+    would store the event with a wrong tag, so it is left.
 - Known limit outside the fix: an event that is itself a value class with a tagged computed property still fails in
   core, which rejects the method with a parameter that Kotlin makes of it.
 - Known limits outside the contract: an inlined class that Kotlin 1.4.10 compiled, and one whose `@JvmInline` was
@@ -426,6 +430,11 @@ commit that introduced the code.
 - Run 28, 2026-12-29: the same CLI, base and mode, head `77ced6d40f`, a local version of `c74a511d22`. No verified
   finding and one unverified one, which is not about the contract: the tests might not compile without
   `-Xfull-value-classes`. Refuted: the `pom.xml` of the module sets the option, and the tests compile.
+- Run 29, 2026-12-29: the same CLI and mode, base `04b3deade845da077c82f90db3c02c6f1216dd80`, head `1d8dcdf798`, a local
+  version of the merge `bd0fd6774c`. No verified finding and one unverified one, the one of run 27.
+- Run 30, 2026-12-29: the same CLI, base and mode, head `a1cde6a799`, a local version of `88e376f211`. One major
+  finding, inside the contract: the one of run 27 again, now with the defect of kotlin-reflect as its cause. It stays,
+  as the section Contract says.
 
 ## Upstream issue draft
 
@@ -3128,10 +3137,10 @@ so `241723f188` is not reviewed yet; the pause stays until that pass, which star
    text read back equal to the approved one. The review request through the API returned 404 for a contributor from a
    fork, so the author's agent pressed "Re-request review from MateuszNaKodach" in the author's signed-in browser
    session; the pull request now awaits MateuszNaKodach, `hatzlj` and `schananas`.
-2. When `smcvb` agrees to the hook: switch this pull request to it, with an enum entry and a `@JvmExposeBoxed` getter
-   tagged through core, and update the guide section and the body. If he declines, keep the member handling and accept
-   both as core does.
-3. When the team answers in topic 6865: follow the answer in the guide and the tests.
+2. Done on 2026-12-29, after the review of `smcvb`: switch this pull request to the hook, with an enum entry and a
+   `@JvmExposeBoxed` getter tagged through core, and update the guide section and the body.
+3. Done on 2026-12-29: follow the answer of the team in topic 6865 in the guide and the tests. #5437 and #5439 do so in
+   core ([UP-0032](0032-tag-resolver-contract.md)), and this pull request has taken in both.
 
 ### Merge of AxonIQ/AxonFramework#4995 (2026-12-21)
 
@@ -3181,7 +3190,7 @@ requested from `schananas`, `hatzlj` and MateuszNaKodach.
 1. Done on 2026-12-28: after #5392 merged ([UP-0020](0020-record-component-tag-resolved-twice.md)), the pull request
    with docs and tests and the five issues that post 5 of topic 6865 promised
    ([UP-0032](0032-tag-resolver-contract.md)).
-2. Done on 2026-12-29 (last section of this record): switch #5387 to the hook. Core keeps deciding which members are
+2. Done on 2026-12-29, after the review of `smcvb`: switch #5387 to the hook. Core keeps deciding which members are
    tagged, and the Kotlin resolver only decides how the value of a member is read and what its default key is, through
    the two `protected` methods of the comment of 2026-12-18. This settled the open point above.
 3. Done on 2026-12-22 after the author's approval: the opt-in issue that MateuszNaKodach asked for on 2026-12-18,
@@ -3835,11 +3844,24 @@ Checks of `c74a511d22`: Opus reviewed the patch before its first commit, and Cod
 version whose files differ only in a comment. The author approved the commit and the reply, and the CI passes on
 JDK 21 and 25.
 
-The pull request waits for the reviews of `smcvb`, asked again on 2026-12-29, `schananas`, `hatzlj` and MateuszNaKodach.
-After the merge of [#5439](https://github.com/AxonIQ/AxonFramework/pull/5439), which fixes the five issues of
-[UP-0032](0032-tag-resolver-contract.md), it also has to take in `main`. A trial merge of `c74a511d22` with
-`9e21e134f5`, the head of #5439 on 2026-12-29, conflicts in `AnnotationBasedTagResolver.java` and
-`AnnotationBasedTagResolverTest.java`.
+At 23:50Z on 2026-12-29 the pull request took in [#5439](https://github.com/AxonIQ/AxonFramework/pull/5439), which
+fixes the five issues of [UP-0032](0032-tag-resolver-contract.md), with the merge `bd0fd6774c` of upstream `main` at
+`04b3deade8`. The fixes reach the Kotlin resolver through core. `88e376f211` adds arrays and `Optional`s to what the
+documentation says about a value class that only wraps its value, and a test with an `Optional`. One sentence of the
+body changed, because the fix for arrays is no longer a later one.
+
+Checks of the push:
+
+- The tests of the core resolver and of the Kotlin extension pass on `a1cde6a799`, a local version of `88e376f211` with
+  the same files, and the samples compile. The CI passes on JDK 21 and 25.
+- The Javadoc check and the build of the guide report nothing new. Qodana ran on the merge and reports what it reported
+  before it.
+- Opus and Codex reviewed the merge, before `88e376f211`. The author waived a repeat of these reviews and of Qodana for
+  that commit.
+
+The pull request waits for a new review of `smcvb`, who requested the changes on 2026-12-28 and was asked again on
+2026-12-29, and for the reviews of `schananas`, `hatzlj` and MateuszNaKodach. It is in the milestone Release 5.6.0 (due
+2027-04-15).
 
 The published title and body, read back on 2026-12-29, without the notes that CodeRabbit keeps at its end:
 
@@ -3888,7 +3910,7 @@ The resolver extends `AnnotationBasedTagResolver` and changes two things:
 - **Value:** a property of a value class type, or a function that returns one, is tagged with the `toString()` of the value class. A value class that only wraps a list gives one tag for the whole list, where core gives one tag per item. A value class that is an `Iterable` or a `Map` itself still gives one tag per item.
 - **Default key:** Kotlin usually adds a hash to the JVM name of a getter or function that returns a value class. When such a getter is tagged without a key (`@get:EventTag val courseId: CourseId`), the key is `courseId` instead of `courseId-<hash>`.
 
-Everything else comes from core, so a later fix there, such as tagging each element of an array (#5433), reaches the Kotlin resolver too.
+Everything else comes from core, so a fix there, such as a tag for each element of an array (#5433), reaches the Kotlin resolver too.
 
 The two new methods in core are the hook for this: `readValue` reads the value of a tagged member, and `defaultKeyOf` returns its default key. By default they do what core does today.
 

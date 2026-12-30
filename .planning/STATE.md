@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-30T01:39:47.000Z"
+last_updated: "2026-12-30T08:40:58.000Z"
 last_activity: 2026-12-30
-last_activity_desc: "Completed quick task 261229-x4w: Give the reports and input files of the build-logic checks one implementation"
-state_head: f2167523be15bd9f52940f59ea9c0077f32c7730
+last_activity_desc: "Completed quick task 261230-kre: Bring the upstream records of the Axon pull requests up to 2026-12-30"
+state_head: 23956bf893e675c049756aee10d477a524365ef0
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-30 - Completed quick task 261229-x4w: Give the reports and input files of the build-logic checks one implementation
+Last activity: 2026-12-30 - Completed quick task 261230-kre: Bring the upstream records of the Axon pull requests up to 2026-12-30
 
 Progress: [██░░░░░░░░] 23%
 
@@ -147,7 +147,6 @@ Recent decisions affecting current work:
 - [2026-12-07] [tooling] Re-enable Gradle lock file maintenance with a seven-day cooldown when Gradle lockfiles land — [todo file](.planning/todos/pending/2026-12-07-re-enable-gradle-lock-file-maintenance-with-a-seven-day-cool.md)
 - [2026-12-09] [tooling] Adopt the Feature-Sliced Design skill and the frontend agent skills — [todo file](.planning/todos/pending/2026-12-09-adopt-the-feature-sliced-design-skill-and-frontend-skills.md)
 - [2026-12-10] [planning] Plan Phase 4 and review its plans with Codex — [todo file](.planning/todos/pending/2026-12-10-plan-phase-4-and-review-its-plans-with-codex.md)
-- [2026-12-11] [docs] Propose an explicit contract for AnnotationBasedTagResolver from an analysis of its gray zones — [todo file](.planning/todos/pending/2026-12-11-analyse-the-full-contract-of-annotationbasedtagresolver-and.md)
 - [2026-12-15] [planning] Decide the Mode line of phases 4-13 before planning phase 4 — [todo file](.planning/todos/pending/2026-12-15-decide-the-mode-line-of-phases-4-13-before-planning-phase-4.md)
 - [2026-12-15] [upstream] Offer detekt a fix for the hidden CLI argument error — [todo file](.planning/todos/pending/2026-12-15-offer-detekt-a-fix-for-the-hidden-cli-argument-error.md)
 - [2026-12-16] [upstream] Implement the GSD section fingerprint after PR 7103 merges — [todo file](.planning/todos/pending/2026-12-16-implement-the-gsd-section-fingerprint-after-pr-7103-merges.md)
@@ -197,7 +196,7 @@ Recent decisions affecting current work:
 - [Phase 8/10]: `EventCriteria` expressiveness for schedule overlap and the waiting-list head is unverified; fallback is passing candidates in the command and re-validating in the decision
 - [Phases 2, 13]: Third-party skills/MCP servers and upstream issue publication need explicit author approval at execution time (Phase 1 repository settings and the `main` ruleset are applied)
 - [Optional hardening]: make `scripts/qodana.sh` refuse a `qodana.yml` (the Qodana CLI reads it before `qodana.yaml`; the path is governed since 261124-gju); once a `package.json` lands, decide on `minimumReleaseAgePackageManager: "7 days"` for the npm manager
-- [Upstream]: Author decided (2026-11-24) to contribute pull requests to AxonIQ/AxonFramework after the Phase 2 PR: first #5326 (UP-0001) as an opt-in decorator definition, the public way to observe the conditional append that lets the command service drop its decorator of the `@Internal` `EventStorageEngine` (5.5.0 milestone); then #5328 (UP-0004, Kotlin-aware tag resolver, upstream milestone 5.7.0), starting with where the code belongs (core or the Kotlin extension). Work in a fork cloned outside this repository; show the author the diff and PR text before `gh pr create`; update the UP records on merge and remove workarounds only after a release
+- [Upstream]: The pull requests to AxonIQ/AxonFramework that the author decided on (2026-11-24) are open: #5338 for #5326 (UP-0001) and #5387 for #5328 (UP-0004). The table "Waits on outside people" of `.planning/notes/2026-12-20-full-work-plan-to-phase-4.md` says what they wait for. The workarounds go only after a release that contains the changes
 - [Tooling]: GSD hooks fail in Claude Code sessions started inside a git worktree (hooks resolve under `$CLAUDE_PROJECT_DIR`, the worktree has no `.claude/hooks/`); deferred follow-up from UAT test 3
 
 ### Quick Tasks Completed
@@ -640,6 +639,7 @@ Recent decisions affecting current work:
 | 261230-8si | Give each subject of the README and the tooling page one owner, move the local runtime to its own page, and let ADR-0050 own the Renovate rebase rule | 2026-12-30 | 55266247 | [261230-8si-the-readme-and-the-tooling-page-each-hol](./quick/261230-8si-the-readme-and-the-tooling-page-each-hol/) |
 | 261230-9bo | Let the Vale step fail when a rule or a setting cannot run, take in the Google style v0.8.0 and give each of its 14 new rules a level with a reason | 2026-12-30 | 4064b8f6 | [261230-9bo-the-vale-gate-fails-when-a-rule-cannot-r](./quick/261230-9bo-the-vale-gate-fails-when-a-rule-cannot-r/) |
 | 261229-x4w | Give the reports and the input files of the build-logic checks one implementation in ProblemReport.kt and InputFiles.kt, with every failure text unchanged | 2026-12-30 | f2167523 | [261229-x4w-share-one-helper-file-for-build-logic-ta](./quick/261229-x4w-share-one-helper-file-for-build-logic-ta/) |
+| 261230-kre | Bring the upstream records of the Axon pull requests and event tag issues (UP-0001, UP-0004, UP-0032) up to 2026-12-30 | 2026-12-30 | 23956bf8 | [261230-kre-bring-the-upstream-records-of-the-axon-p](./quick/261230-kre-bring-the-upstream-records-of-the-axon-p/) |
 
 ## Deferred Items
 
