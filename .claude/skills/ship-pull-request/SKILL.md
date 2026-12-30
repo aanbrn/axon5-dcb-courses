@@ -33,7 +33,8 @@ branch may have any name.
    and wait until they agree.
 3. Run `gh pr create --repo aanbrn/axon5-dcb-courses --base main --head <login of the person>:<branch>` with both, and
    give the person the link.
-4. Stop there. The maintainer adds the label `governance-approved` and merges, so ask for no auto-merge.
+4. Stop there. The merge is the maintainer's, and so is the label `governance-approved` for a change of a governed path,
+   so ask for no auto-merge and set no label.
 
 Before a further push, tell the person that it starts the maintainer's review again.
 

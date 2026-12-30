@@ -17,7 +17,8 @@ branch of this repository or from Renovate.
 
 ## Solution
 
-Wait condition: the first pull request that a contributor opens from a fork.
+Wait condition: the first pull request from a fork that a contributor prepared through Claude Code. It carries planning
+files under `.planning/`. One made by hand does not take this path.
 
 End state: it is known whether that pull request came from the fork, targeted `main` of this repository, had the title
 and the description that the page asks for, and turned no auto-merge on. Correct the page or the skill where it did not.
