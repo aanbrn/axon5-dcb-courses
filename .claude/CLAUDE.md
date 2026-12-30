@@ -538,6 +538,10 @@ here ([ADR-0032](../docs/adr/0032-knowledge-reconciliation-before-a-phase-ships.
 - **Captured output.** In zsh `echo` corrupts JSON escapes: pass data with `printf '%s'`, a here-string or a file, and
   check the plumbing before blaming a tool. `status` is read-only in zsh, so a command keeps an exit status under
   another name (for example `rc`).
+- **Clean up after the work.** When a task or an upstream pull request ends, remove what it left on the disk, at once
+  and without a reminder. Before you delete anything, write down what a record or a summary still needs from it. Then
+  make sure that no work exists only there, uncommitted or committed, and that no script, no run in progress and no
+  open pull request still uses it. Show the author what you did not provably create instead of deleting it.
 - **Generated sections.** Only `generate-claude-md` writes the text between `<!-- GSD:<name>-start ... -->` and
   `<!-- GSD:<name>-end -->` markers. A rule goes outside the markers or into the source of its section
   (`.planning/PROJECT.md`, `.planning/codebase/*.md`, the `description` of a skill's `SKILL.md`), then

@@ -282,8 +282,8 @@ MVN=(./mvnw -B -ntp "-Dmaven.repo.local=<a copy of ~/.m2/repository>" -Pexamples
 ```
 
 `install` writes the modules of the branch into the Maven repository, where builds of other branches would find them, so
-it gets a copy (`cp -Rc` on macOS takes no extra space). Version 4.1.0 of Spring Boot fails and is expected to, as the
-comment in the matrix says.
+each pull request gets a copy of its own (`cp -Rc` on macOS takes no extra space), which stays until the clean-up after
+it. Version 4.1.0 of Spring Boot fails and is expected to, as the comment in the matrix says.
 
 ### The guide, for a change of documentation
 

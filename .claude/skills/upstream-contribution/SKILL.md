@@ -144,7 +144,7 @@ repositories share their rules and maintainers. Add it with the `add-project-ski
 - the commands of the checks of the project, each run once before it is written down, the coverage included if the
   project measures it. ADR-0030 (bullet What stays with the CI) decides which checks belong here, and the section names
   the ones that stay with the CI. A long check runs on one JDK or one version, and a check of a special area gets a
-  block whose heading names that area;
+  block whose heading names that area. What a command leaves outside the worktree stands beside it;
 - the path of the inspection profile that the project commits for IntelliJ IDEA, if there is one;
 - how people write there, in a section of that name;
 - where code, tests and texts go there, when a review or a rule of the project says something particular about it;
@@ -460,3 +460,9 @@ that it was asked for.
 - Watch only short expected events: the own pull request's CI and merge, or a bot review right after a push. Stop
   watching a pull request that only awaits maintainers, and check it when the author mentions it or asks for a status.
 - The record logs each maintainer response and each answer to it with their dates and links, as UP-0003 does.
+- When a pull request is merged or closed, or the author gives up its patch before that, delete what it left on the
+  disk: its worktree, the copies of the patch for reviews and inspections with the probe commits planted in them, the
+  caches, results and logs made for it alone, the formatter copies and unpacked archives, and what the skill of the
+  project names beside its commands. Until then its worktree and the cache of its inspections stay, also while the
+  patch waits to be published. The clone and the caches that other pull requests share stay after that, too. Reason: on
+  2026-12-30 a sweep nearly deleted a worktree through which the Qodana script of an open pull request works.
