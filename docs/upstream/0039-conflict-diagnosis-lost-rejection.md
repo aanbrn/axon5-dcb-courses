@@ -35,12 +35,12 @@ reading the class, and the test below confirmed it on 2026-12-30. No application
 
 ## Minimal reproduction
 
-The code and the steps are those of the published issue (section Upstream issue draft). On 2026-12-30 they ran as a test
-on JDK 21: Spring Boot with the auto-configured JPA engine, HSQLDB in memory with `hsqldb.tx=mvcc`, and commands sent
-through the `CommandGateway`, except for one scenario, which publishes its event through the `EventGateway`. A
-`ConfigurationEnhancer` bean wraps the engine in the class with `registerDecorator(EventStorageEngine.class, 0, ...)`.
-In the case with two entities the handler sends the competing command on another thread and waits for its end before it
-appends.
+The published issue (section Upstream issue draft) gives the code and the steps of the two cases, `OpenAccount` sent
+twice and `Transfer`. On 2026-12-30 they ran in a test with three more scenarios, on JDK 21: Spring Boot with the
+auto-configured JPA engine, HSQLDB in memory with `hsqldb.tx=mvcc`, and commands sent through the `CommandGateway`,
+except for one scenario, which publishes its event through the `EventGateway`. A `ConfigurationEnhancer` bean wraps
+the engine in the class with `registerDecorator(EventStorageEngine.class, 0, ...)`. A handler that loads one or two
+entities sends the competing command on another thread and waits for its end before it appends.
 
 Without the class, each of the five scenarios ends in the rejection. With it:
 
@@ -91,9 +91,9 @@ So the users of that engine meet the defect from Axon Framework 5.5.0 on, the mi
 The fix creates the condition inside the future whose failure is already handled. The three existing tests of the class
 pass with it on `main` at `04b3deade8`.
 
-No pull request is planned, because a maintainer may take the issue. When one asks for a pull request instead, it starts
-from this diff, with a test in the project and the section Contract of ADR-0030. The test above is kept outside this
-repository until the issue is settled.
+The diff proves the cause and is no fix that this repository prepares, because a maintainer may take the issue. When one
+asks for a pull request instead, it starts from this diff, with a test in the project and the section Contract of
+ADR-0030. The test above is kept outside this repository until the issue is settled.
 
 ```diff
 --- a/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/ConflictDiagnosingEventStorageEngine.java
@@ -257,8 +257,8 @@ paragraph.
 - **Fact pass of Codex:** one HIGH finding asked for the exact timing of the competing command. It was declined, because
   the steps say when the other command appends its event. Three MEDIUM findings asked for a narrower scope, for more on
   the case without an entity and for a title that covers both cases. The published text does all three. Three LOW
-  findings asked to shorten the impact but keep the workaround, to label the excerpts and trim the closing, and to move
-  the offer of a fix and the line on the approval out of Actual behaviour.
+  findings asked to shorten the impact but keep the workaround, to label the excerpts, attach the full test and trim the
+  closing, and to move the offer of a fix and the line on the approval out of Actual behaviour.
 - **Reader pass of both:** each lost the thread at the paragraph on the case without an entity. That case is now case 1,
   with its own code and output.
 
