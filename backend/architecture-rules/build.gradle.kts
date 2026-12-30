@@ -50,24 +50,41 @@ dependencies {
     backendProductionClasses(project(":command-service"))
 }
 
+// The runtime classpath that ships: the jars of the backend modules listed above and of every library that they bring.
+// `:test-support` ships nowhere. `RuntimeClasspathArchitectureTest` looks for test libraries in these jars. The list is
+// read when the classpath is resolved, so a module that a later block adds is in it too.
+val shippedRuntimeClasspath: Configuration =
+    configurations.create("shippedRuntimeClasspath") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+        attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME)) }
+        dependencies.addAllLater(
+            provider { backendProductionClasses.dependencies.filter { it.name != "test-support" } },
+        )
+    }
+
 /**
- * Hands the class directories of the backend production classes to the test JVM as the system property
- * `courses.backendProductionClasses`. Gradle calls it when the test task runs, so the files are resolved then and never
- * at configuration time, and the `@Classpath` input builds the listed modules first and re-runs the rules when a class
- * changes. A plain `systemProperty` would stringify the collection instead of resolving it.
+ * Hands [files] to the test JVM as the system property [property]. Gradle calls it when the test task runs, so the
+ * files are resolved then and never at configuration time, and the `@Classpath` input builds the listed modules first
+ * and re-runs the rules when a class or a library changes. A plain `systemProperty` would stringify the collection
+ * instead of resolving it.
  */
-class BackendProductionClasses(@get:Classpath val classes: FileCollection) : CommandLineArgumentProvider {
-    override fun asArguments(): List<String> =
-        listOf("-Dcourses.backendProductionClasses=" + classes.files.joinToString(File.pathSeparator))
+class ClasspathProperty(@get:Input val property: String, @get:Classpath val files: FileCollection) :
+    CommandLineArgumentProvider {
+    override fun asArguments(): List<String> = listOf("-D$property=" + files.files.joinToString(File.pathSeparator))
 }
 
 tasks.named<Test>("architectureTest") {
     description =
-        "Runs the Konsist rules over the sources of the repository and the ArchUnit identifier rules over the " +
-            "compiled backend production classes."
+        "Runs the Konsist rules over the sources of the repository, the ArchUnit identifier rules over the " +
+            "compiled backend production classes and the test library rule over the runtime classpath that ships."
     jvmArgumentProviders.add(
-        BackendProductionClasses(files(backendProductionClasses, sourceSets.main.get().output.classesDirs)),
+        ClasspathProperty(
+            "courses.backendProductionClasses",
+            files(backendProductionClasses, sourceSets.main.get().output.classesDirs),
+        ),
     )
+    jvmArgumentProviders.add(ClasspathProperty("courses.shippedRuntimeClasspath", shippedRuntimeClasspath))
 }
 
 // The catalogues (D-17, D-34, TEST-15) are Markdown pages that the generator in `main` derives from the Kotlin sources

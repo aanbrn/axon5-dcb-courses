@@ -16,7 +16,12 @@ dependencies {
     implementation(libs.axon.eventsourcing)
     // The decision models are `@EventSourced` Spring stereotypes, and the starter configures Axon for the Spring Boot
     // application of the service.
-    implementation(libs.axoniq.spring.boot.starter)
+    implementation(libs.axoniq.spring.boot.starter) {
+        // UPSTREAM: UP-0037 The starter brings `axoniq-testcontainer`, and with it Testcontainers, JUnit and
+        // Awaitility, in compile scope. Without the exclusion they would ship with the service. The integration tests
+        // get Testcontainers through `:test-support`.
+        exclude(group = "io.axoniq.framework", module = "axoniq-testcontainer")
+    }
     // The handlers of the slices are `@Component`s; the starter exposes Spring to its consumers at runtime only.
     implementation(libs.spring.context)
     // The settings of the service are `@ConfigurationProperties` classes; the starter exposes Spring Boot at runtime

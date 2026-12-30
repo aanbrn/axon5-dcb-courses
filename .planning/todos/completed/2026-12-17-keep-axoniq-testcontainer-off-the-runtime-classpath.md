@@ -6,6 +6,8 @@ severity: major
 files:
   - backend/command-service/build.gradle.kts
   - docs/upstream/
+completed: 2026-12-30
+status: completed
 ---
 
 ## Problem
@@ -34,3 +36,16 @@ Step 3 is done: UP-0037 (`docs/upstream/0037-axoniq-testcontainer-compile-scope.
 AxonIQ/axoniq-framework#889, and owns their facts. One correction to the Problem above: `gson` stays on the runtime
 classpath without `axoniq-testcontainer`, because `grpc-core` of `axon-server-connector` brings it too (UP-0037, Root
 cause). Steps 1, 2 and 4 are unit G7 of `.planning/notes/2026-12-20-full-work-plan-to-phase-4.md`.
+
+## Outcome
+
+Closed in quick task 261230-cte on 2026-12-30.
+
+- Step 1: the auto-configuration 5.4.3 names classes of the module in one factory for Spring Boot's Testcontainers
+  support, which the service does not have. The service started without the module, against a real Axon Server too.
+- Step 2: the exclusion stands at the dependency on the starter in `backend/command-service/build.gradle.kts`, so the
+  compile classpath of the service lost the module as well. The unit and component suites run without it, and
+  `CommandServiceComponentTest` proves that the context starts. The integration tests get it through `:test-support`.
+- `RuntimeClasspathArchitectureTest` reads the jars on the runtime classpath of every backend module that ships and
+  fails when one holds one of these test libraries, whichever dependency brings it.
+- Step 4: ADR-0045 says that test libraries stay out, and UP-0037 has `workaround: true` with the way back.
