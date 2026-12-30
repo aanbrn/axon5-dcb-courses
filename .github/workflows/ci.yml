@@ -666,7 +666,7 @@ jobs:
           if-no-files-found: ignore
 
   # Fails a pull request that brings a version that an advisory covers, before the merge, instead of the Dependabot alert
-  # after it (docs/adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md decides the review). It is
+  # after it (docs/adr/0057-required-dependency-review-of-pull-requests.md decides the review). It is
   # a need of `ci-success`, so it is required, and an automerged update cannot bring a vulnerable version either. The
   # steps carry the conditions and the job does not, because a skipped job fails `ci-success`, as for `functional-test`:
   # on a push or a dispatch there is nothing to compare and the job ends with `success`. The review compares the
