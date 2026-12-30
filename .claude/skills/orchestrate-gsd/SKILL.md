@@ -337,4 +337,4 @@ At the same phase start, re-select the agent skills with the `select-agent-skill
   `gsd-capabilities` warns for this checkout, install the capability first (`docs/tooling.md`, "Knowledge
   reconciliation"), or run the skill by hand before the push.
 - After the merge, follow step 9 of the `reconcile-knowledge` skill ("After the merge"), then the section "After the
-  merge" of `merge-pull-request` and the section "Leaving a worktree" of `ship-pull-request`.
+  merge" of `merge-pull-request` and the section "Cleaning up after the merge" of `ship-pull-request`.
