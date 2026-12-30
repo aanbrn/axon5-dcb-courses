@@ -122,9 +122,11 @@ backend, among them `ContractsArchitectureTest` (no framework logic in the contr
 (`tooling/code-rules`) holds the repository-wide hygiene rules, among them `TestNamingArchitectureTest` (test suffix per
 suite, block-bodied tests), `ContainerImageArchitectureTest` (no image literals) and `ScopeSanityArchitectureTest`
 (every rule sees the modules it must); `BackendScopeSanityArchitectureTest` does the same for the backend scopes. The
-scanned files are declared task inputs. `IdentifierArchitectureTest` is the exception to the Konsist reading: it reads
-the compiled `main` classes of the backend modules with ArchUnit, so the suite of `:architecture-rules` builds those
-modules first ([ADR-0025](adr/0025-uuidv7-identifiers-from-one-generator.md)).
+scanned files are declared task inputs. Two rules read compiled code instead, so the suite of
+`:architecture-rules` builds the backend modules first. `IdentifierArchitectureTest` reads their `main` classes with
+ArchUnit ([ADR-0025](adr/0025-uuidv7-identifiers-from-one-generator.md)), and `RuntimeClasspathArchitectureTest` looks
+for test libraries in the jars that ship
+([ADR-0045](adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md)).
 
 detekt runs from `check` with type resolution. Every Kotlin compilation of a module has its own task, `detekt` followed
 by the compilation name (for example `detektMain`, `detektTest`, `detektComponentTest`, and `detektFunctionalTest` in
