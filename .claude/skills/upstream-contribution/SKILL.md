@@ -87,6 +87,31 @@ record or the issue that prompted it.
   draft stage. Reason: a mention added by a later edit does not notify. Annotation names such as `@EventTag` stay in
   code spans, so that they never mention a user.
 
+## Replying in a thread
+
+Answer a maintainer response as ADR-0030 decides (part Texts for maintainers, bullets Answers to maintainer responses
+and Answer to an approach suggestion). The answer says what was tried or decided and answers every question, request or
+pending decision in the response. A reply reads like one of a person who went on thinking:
+
+- **Say what you did since.** When you come back after your answer with something new, do not start with the summary of
+  an analysis. Say that you looked further or thought again, and what you found: "I did some more digging on `box-impl`
+  and learned two new things"
+  ([AxonIQ/AxonFramework#5387](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5084410954)).
+- **Post a later thought as a new reply.** Good ideas often come after the answer is posted. The
+  [second reply in a thread of #5338](https://github.com/AxonIQ/AxonFramework/pull/5338#discussion_r5087733955) came 25
+  minutes after the first, which stayed as it was. Edit a published reply to correct a wrong statement or to
+  credit a person whom it forgot, while nobody has answered it, and never for a new thought.
+- **Do not be categorical when you change your opinion.** Write "I gave the extra read too much weight", as that second
+  reply does, and not "my earlier answer was wrong".
+- **Explain enough to follow without the links.** A link supports what you say and never replaces it. The reply on
+  `box-impl` says what this method does, with an example, before it links the design document that lists it.
+- **Leave the decision with the other person.** When you propose something, ask. The second reply on #5338 suggests one
+  sentence for the Javadoc and ends with "What do you think?" Never press, and never mention that somebody has not
+  answered. Offer nothing that nobody needs, and no follow-up work before somebody asks for it.
+- **Keep apart who said what.** Name the people who took part, and never let your own conclusion read as theirs. A
+  [reply on #5437](https://github.com/AxonIQ/AxonFramework/pull/5437#discussion_r5084534236) says that Mateusz confirmed
+  the behaviour on the forum, and draws its own conclusion in the next sentence.
+
 ## Size and scope of a fix pull request
 
 One human maintainer reviews the pull request, so the measure is how fast that person understands it. Every line either
@@ -434,7 +459,4 @@ that it was asked for.
   request steps" says, before the review starts.
 - Watch only short expected events: the own pull request's CI and merge, or a bot review right after a push. Stop
   watching a pull request that only awaits maintainers, and check it when the author mentions it or asks for a status.
-- Answer a maintainer response as ADR-0030 decides (part Texts for maintainers, bullets Answers to maintainer
-  responses and Answer to an approach suggestion). The answer says what was tried or decided and answers every
-  question, request or pending decision in the response. The record logs the response and each answer with their dates
-  and links, as UP-0003 does.
+- The record logs each maintainer response and each answer to it with their dates and links, as UP-0003 does.

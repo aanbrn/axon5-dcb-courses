@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-28"
+date: "2026-12-29"
 decision-makers:
   [
     "repository author (decisions of 2026-11-25 to 2026-12-12 in the section Publication (UPS-03) of ADR-0013 and its amendments, moved by quick task 261216-ano, 2026-12-16)",
@@ -130,8 +130,9 @@ texts went to the author.
   a try") or a decision that awaits the author's confirmation. A response with none of these needs no answer. When the
   outcome takes noticeable time, a short acknowledgment follows soon after the response, thanking the maintainer and
   naming the next step, and the outcome, such as an experiment result or a decision, follows in a later comment;
-  otherwise the response gets one answer. No answer states the obvious: a thank-you without content is not posted, and
-  neither is what a cross-reference already shows in the issue, such as a pull request that says "Resolves #N". Why: on
+  otherwise the response gets one answer. A thought that comes after the answer may follow in a further reply (author
+  decision of 2026-12-29). No answer states the obvious: a thank-you without content is not posted, and neither is what
+  a cross-reference already shows in the issue, such as a pull request that says "Resolves #N". Why: on
   AxonIQ/axoniq-framework#811 (UP-0003) a maintainer's reply of 2026-11-23 asked the author to try a suggestion and
   invited a pull request; the record was updated on 2026-11-24, but the issue stayed unanswered until 2026-11-28, when
   the experiment the reply waited for was done.
@@ -369,3 +370,5 @@ reports once a record leaves `open` ([ADR-0013](0013-upstream-records-and-workar
   repeated here. The list and the steps are in the upstream-contribution skill.
 - Update of 2026-12-28 (quick task 261228-v78): a local review runs with the automatic update of the CodeRabbit CLI
   turned off, and the version check stays. The command is in the upstream-contribution skill.
+- Update of 2026-12-29 (quick task 261229-wde): the author decided on 2026-12-29 that a thought that comes after the
+  answer to a maintainer may follow in a further reply. How such a reply reads is in the upstream-contribution skill.
