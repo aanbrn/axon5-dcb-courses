@@ -102,7 +102,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 
 **`tooling/doctor`:**
 - Purpose: The Testcontainers probe and the `doctor` aggregate task.
-- Key files: `tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/Doctor.kt`, `tooling/doctor/build.gradle.kts`
+- Key files: `tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/TestcontainersProbe.kt`, `tooling/doctor/build.gradle.kts`
 
 **`platform`:**
 - Purpose: `java-platform` with every BOM and a few constraints; the only place versions enter module builds.
@@ -138,7 +138,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceApplication.kt`: command service `main`
 - `compose.yaml`: `docker compose up -d --wait` starts Axon Server and PostgreSQL
 - `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt`: `generateCatalogues` task main
-- `tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/Doctor.kt`: `testcontainersProbe` main
+- `tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/TestcontainersProbe.kt`: `testcontainersProbe` main
 
 **Configuration:**
 - `settings.gradle.kts`: project list and `projectDir` mapping
