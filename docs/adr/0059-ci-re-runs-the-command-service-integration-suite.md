@@ -18,8 +18,8 @@ the command service is different. Its tests let commands compete on a real Axon 
 no input that Gradle knows.
 
 Gradle keeps results and downloads in one directory, `~/.gradle`, the _Gradle user home_. A job of CI starts on a fresh
-machine without it, so the action `setup-gradle` saves its caches in one job and restores them in later ones. `basic` is
-the open-source way of the action to do that, through the cache of GitHub Actions.
+machine without it, so the action `setup-gradle` saves its caches in one job and restores them in later ones. Its
+setting `cache-provider: basic` selects the open-source way to do that, through the cache of GitHub Actions.
 
 That is how CI could replay this suite. CI's Gradle jobs restore a Gradle user home that `setup-gradle` wrote from main
 with `cache-provider: basic`. Its `~/.gradle/caches` includes the local build cache and cannot be narrowed (the
@@ -65,8 +65,8 @@ the tests run.
 
 ### Confirmation
 
-No check proves that the two commands hold the option. The log of each job shows it: the command with the option, and
-`Task :command-service:integrationTest` without `FROM-CACHE` behind it, for example in CI run 52651333904.
+No automated check proves that the two commands hold the option. To confirm it, read the log of each job: it shows the
+command with the option, and `Task :command-service:integrationTest` without `FROM-CACHE` behind it, as in CI run 52651333904.
 
 ## More Information
 

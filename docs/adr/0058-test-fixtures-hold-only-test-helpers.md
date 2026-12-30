@@ -1,17 +1,19 @@
 ---
 status: "accepted"
 date: "2026-12-30"
-decision-makers: ["repository author (decision of 2026-12-05, first recorded in ADR-0010)"]
+decision-makers: ["repository author (decision of 2026-12-05, first recorded in ADR-0010; wording of 2026-12-30)"]
 ---
 
-# ADR-0058: Test fixtures hold only test helpers that tests of other modules consume
+# ADR-0058: Test fixtures hold only test helpers that several test suites share
 
 ## Context and Problem Statement
 
 A test of one module often needs a helper that another module already has, for example readable course IDs that are the
-same in every run. Gradle has a place for such helpers, the source set `testFixtures`: a module keeps them there, and
-another module takes them into its tests with `testFixtures(project(...))`. Two modules of this repository have test
-fixtures, `:contracts-kernel` and `:command-service` ([ADR-0010](0010-test-levels-as-jvm-test-suites.md)).
+same in every run. The test suites of one module need common helpers too, because each suite is a source set of its own.
+Gradle has a place for such helpers, the source set `testFixtures`: a module keeps them there, its own suites take them
+from there, and another module takes them into its tests with `testFixtures(project(...))`. Two modules of this
+repository have test fixtures, `:contracts-kernel` and `:command-service`
+([ADR-0010](0010-test-levels-as-jvm-test-suites.md)).
 
 Gradle does not ask who takes them. A build script can add the test fixtures of a module to production code as well, and
 the build stays green. That nearly happened here on 2026-12-05. The first plan of quick task 261205-dbi put shared
@@ -32,9 +34,9 @@ The question is what a `testFixtures` source set may hold, and what fails the bu
 Chosen option: "a check in build-logic that reads the resolved classpaths of `main`", because it finds test fixtures in
 production code however they got there.
 
-- **The rule.** A `testFixtures` source set holds only test helpers that tests of other modules consume. Code that any
-  `main` source set needs lives in `main` and is consumed with a plain project dependency. A module whose only code is
-  test fixtures is a design error.
+- **The rule.** A `testFixtures` source set holds only test helpers that several test suites share, those of its own
+  module or of others. Code that any `main` source set needs lives in `main` and is consumed with a plain project
+  dependency. A module whose only code is test fixtures is a design error.
 - **The check.** Gradle offers a module in several forms, its _variants_, and labels each with what it provides, its
   _capability_. The test fixtures of a module are such a variant, with a capability of their own. `checkTestFixtures`,
   registered by `courses.test-suites` in every Kotlin module and run by `check`, resolves the compile and runtime
@@ -60,7 +62,8 @@ production code however they got there.
 
 ### Consequences
 
-- Good, because a module that breaks the rule fails its own `check`, and the message says which dependency to change.
+- Good, because a module that breaks the rule fails its own `check`, and the message names the dependency to change or
+  the empty `main`.
 - Bad, because a second production source set stays unchecked until someone adds it to the check.
 
 ### Confirmation
@@ -86,7 +89,9 @@ production code however they got there.
 
 - This decision was first recorded in ADR-0010, on 2026-12-05 (quick task 261205-k9d). Quick task 261230-ctg moved it
   here on 2026-12-30, because it changes with the ways in which production code can take test fixtures, and the test
-  levels do not (ADR-0029, Rule 1). This record supersedes that part of ADR-0010. No decision changed.
+  levels do not (ADR-0029, Rule 1). This record supersedes that part of ADR-0010. One wording changed with the move:
+  ADR-0010 spoke only of helpers that tests of other modules consume, while the fixtures of `:command-service` have
+  served its own three suites. What the check enforces did not change.
 - When a module gets a second production source set, for example the `aot` source set of Spring Boot's AOT plugin, add
   its classpaths to the check, which reads only `main` today.
 - The update of 2026-12-29 (quick task 261229-knc) changed no decision. It was made in ADR-0010. `checkTestFixtures`

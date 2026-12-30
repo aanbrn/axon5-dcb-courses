@@ -127,7 +127,7 @@ tasks.named("check") {
     dependsOn(testing.suites.withType<JvmTestSuite>().map { suite -> suite.targets.map { target -> target.testTask } })
 }
 
-// Test fixtures hold only test helpers that tests of other modules consume (ADR-0058). Every production configuration
+// Test fixtures hold only test helpers that several test suites share (ADR-0058). Every production configuration
 // (`api`, `implementation`, `compileOnly`, `compileOnlyApi`, `runtimeOnly`) feeds the compile or the runtime classpath
 // of `main`, so reading the resolved graph of those two classpaths catches a test-fixtures variant whatever spelling
 // declared it: the `testFixtures(...)` helper, `requireCapability`, a variable, a bundle, a convention, or fixtures

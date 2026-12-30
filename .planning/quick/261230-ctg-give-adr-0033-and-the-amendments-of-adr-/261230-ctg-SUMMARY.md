@@ -306,3 +306,12 @@ None.
 ## Self-Check: PASSED
 
 The two new records, the renamed record, both completed todos and the three task commits exist.
+
+## Changed after the merge back
+
+- The rule on test fixtures now reads "test helpers that several test suites share", in ADR-0058 with its title, in
+  `.claude/CLAUDE.md`, in the message of `checkTestFixtures` and in the comment beside it. The old wording, "that tests of
+  other modules consume", did not fit the fixtures of `:command-service`, which its own three suites share. The author
+  approved the new wording on 2026-12-30. What the check enforces did not change.
+- ADR-0058 says what the message names in both findings, and ADR-0059 says how to confirm the option and what `basic`
+  belongs to.

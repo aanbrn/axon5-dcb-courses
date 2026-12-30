@@ -482,8 +482,9 @@ sections do not state are CICD-02, GH-05, GH-07, INFRA-09, INFRA-10, INFRA-11 an
 
 Rules of the build that every plan and change must follow from the start; each has a check that fails the build.
 
-- Java Test Fixtures hold only test helpers that tests of other modules consume, and `checkTestFixtures` fails the
-  build otherwise ([ADR-0058](../docs/adr/0058-test-fixtures-hold-only-test-helpers.md)).
+- Java Test Fixtures hold only test helpers that several test suites share, and `checkTestFixtures` fails the build when
+  production code consumes them or a module has nothing else
+  ([ADR-0058](../docs/adr/0058-test-fixtures-hold-only-test-helpers.md)).
 - A shell test starts every repository script it runs (a bash script whose name ends in `.sh` and does not start with
   `test-`), and every copy of one, with `env -i` and an explicit allowlist: `PATH` with the fakes first and then a
   directory of links to the real tools that the script and the fakes run, `bash` and `env` included for a fake's

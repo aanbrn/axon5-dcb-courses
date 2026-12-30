@@ -114,7 +114,7 @@ abstract class TestFixturesCheck : DefaultTask() {
             report.get().asFile,
             summary = "${problems.size} test fixtures problem(s) in $module:",
             hint =
-                "Test fixtures hold only test helpers that tests of other modules consume. Consume testFixtures(...) " +
+                "Test fixtures hold only test helpers that several test suites share. Consume testFixtures(...) " +
                     "only from test configurations (testImplementation, the configurations of a test suite, " +
                     "testFixturesApi, testFixturesImplementation). Code that main needs lives in main and is " +
                     "consumed with a plain project dependency. A module whose only code is test fixtures is a design " +
