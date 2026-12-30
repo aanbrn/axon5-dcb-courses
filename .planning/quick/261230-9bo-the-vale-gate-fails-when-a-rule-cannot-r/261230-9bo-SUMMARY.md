@@ -186,8 +186,8 @@ all five runs as expected
   that it does not. The levels stay, the header of `.vale.ini` gives the true reason, and the skill points to it.
 - ADR-0019 said that a line naming a missing rule fails the hook too. The hook runs Vale only for a staged Markdown
   file, and the record says so now.
-- Three older comments of `.vale.ini` stand where they belong and say what the rules find here: `Ordinal`,
-  `Anthropomorphism` with the rules after it, and `CodeLineLength`.
+- Three comments of `.vale.ini` stand where they belong and say what the rules find here: the older ones of `Ordinal`
+  and `Anthropomorphism`, and the new one of `CodeLineLength`.
 
 ## The levels of the new rules
 
@@ -203,7 +203,7 @@ result.
 | `TableHeadings`           | warning            | 3 (2)            | A table heading in lower case. All three are true, beside headings with a capital letter, and this change fixes them. The default stays                                                   | warning    |
 | `Placeholders`            | suggestion         | 0                | `MY_NAME` and `YOUR_NAME`. Our placeholder is `<name>`, so every finding in our own text would be right                                                                               | warning    |
 | `UIElements`              | suggestion         | 0                | "hamburger menu", "navigation pane", "menu item", "toggle the". Our instructions name an element by its label, such as "Inspections", so a finding would be right     | warning    |
-| `CodeLineLength`          | suggestion         | 1,218 (37)       | A line of a code block with more than 80 characters. The blocks hold commands, recorded output and drafts, which stay verbatim                                                        | off        |
+| `CodeLineLength`          | suggestion         | 1,218 (37)       | A line of a code block with more than 80 characters. The blocks hold commands, code samples, recorded output and drafts, which stay verbatim                                                        | off        |
 | `CodeOmissions`           | suggestion         | 0                | A line of a code block that holds only an ellipsis; it wants a comment there. 148 of the 202 blocks hold recorded output or Markdown drafts, where the line belongs to the quoted text | off        |
 | `ListCapitalization`      | suggestion         | 157 (38)         | A list item in lower case. That is the house style: 133 items, most of them continuing their introducing sentence, and 24 names                                                       | off        |
 | `Slashes`                 | suggestion         | 48 (16)          | A slash between two words or numbers. All findings are wrong: 42 repository names such as `detekt/detekt`, two API paths, two quotations and "decide/evolve" twice                     | off        |
