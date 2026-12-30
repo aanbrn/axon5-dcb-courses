@@ -10,6 +10,8 @@ files:
   - .github/CONTRIBUTING.md:104-106
   - .github/labels.yml:7-34
   - docs/tooling.md:1016-1018
+completed: 2026-12-30
+status: completed
 ---
 
 ## Problem
@@ -27,3 +29,20 @@ README mention link. The suppression sentence already lists suppressions as not 
 it to the citation of ADR-0035.
 
 Verification: `mise x -- scripts/lint.sh` (link-cycles, Vale, typos). Size M.
+
+## Outcome
+
+Closed in quick task 261230-pv2 on 2026-12-30.
+
+- The page says what a contributor does. The reasons and details of its rules stand only with their owners, ADR-0001,
+  ADR-0003, ADR-0035, ADR-0037, ADR-0041, ADR-0048 and ADR-0049, which its last section names. The types of a title come
+  from `.github/labels.yml`, where each one is explained.
+- The link to the README is gone.
+- After the author's reading the page also says how to install GSD and how Claude Code opens the pull request. Its links
+  are references with the addresses at the end of the file, and the handle-incoming-pull-request skill cites the
+  sections of the page by name.
+- The list of types and the contradiction on suppressions had already left the page with quick tasks 261225-9th and
+  261220-b9r. Three copies that the todo did not name went as well: two sentences of Getting started of the tooling page
+  and the data rule of ADR-0048.
+- The bullet "Contributing guide." in the Notes of `docs/tooling.md` says that the page restates these rules, which is
+  no longer so. The todo that trims the tooling page removes it.

@@ -16,7 +16,7 @@ Every pull request from outside the repository: one from a fork, or one opened b
 whether a person made it by hand or through Claude Code. Renovate and release-please pull requests stay out, because
 they are the repository's own automation.
 
-Step 3 of "Propose a change" in `.github/CONTRIBUTING.md` says that a change prepared through Claude Code carries the
+"Prepare the change" in `.github/CONTRIBUTING.md` says that a change prepared through Claude Code carries the
 planning files of a GSD run under `.planning/`, and a pull request without them was made by hand. Both kinds are
 untrusted, and their steps part only after step 2.
 
@@ -43,7 +43,7 @@ untrusted, and their steps part only after step 2.
    hash. The fetched commit sits in the object store that every worktree shares, so a later GSD run reads it by its
    hash. The command `git diff $(git merge-base origin/main <hash>) <hash>` shows the change.
 2. **Show it to the maintainer and wait.** Report as findings, in your own words: what the change does and which issue
-   it links (step 1 of "Propose a change" asks for an issue before a larger change); the files it touches, with the
+   it links ("Prepare the change" asks for an issue before a larger change); the files it touches, with the
    paths of `governance/governed-paths.txt` marked, because the pull request that merges the change then needs the
    label that `merge-pull-request` ("Until the pull request merges") waits for; the files that run code on the
    maintainer's machine beyond the build, such as `lefthook.yml` and the scripts it runs, `mise.toml`, `.claude/` and
@@ -66,8 +66,8 @@ untrusted, and their steps part only after step 2.
    draft a comment that thanks the contributor and links the merged pull request or gives the maintainer's reason. Post
    it with `gh pr comment <N> --body-file <file>` and close the proposal with `gh pr close <N>` only after the
    maintainer approves the text, as `change-outside-services` says.
-6. **Merge a pull request prepared through Claude Code.** It merges as steps 6 to 8 of "Propose a change" in
-   `.github/CONTRIBUTING.md` say (the held workflow runs of a first contribution, the label for a governed path, an
+6. **Merge a pull request prepared through Claude Code.** It merges as "Get it merged" in
+   `.github/CONTRIBUTING.md` says (the held workflow runs of a first contribution, the label for a governed path, an
    up-to-date branch), and only at the pinned hash. Until it merges, wait for its checks and keep its label as
    `merge-pull-request` says ("Until the pull request merges"). After the maintainer approves the merge as
    `change-outside-services` says, run `gh pr merge <N> --squash --match-head-commit <hash>`. GitHub refuses that merge
