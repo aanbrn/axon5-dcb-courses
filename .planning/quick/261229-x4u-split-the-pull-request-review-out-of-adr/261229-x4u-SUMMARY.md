@@ -187,6 +187,14 @@ These 24 sentences stand word for word in neither record:
 | "For the review: when the review action ..." | "Revisit when the review action ..." |
 | The three sentences of the note of 2026-12-18 | ADR-0045 keeps the email and names ADR-0057. The reversed rejection is told in ADR-0057, first version of ADR-0045 |
 
+After the first verification, commit 788eed98 made four more sentences clearer without changing what they say:
+
+- ADR-0057, the bound of the wait: "the two submission jobs" became "the job that generates the graph and the job that
+  submits it".
+- ADR-0057, Consequences: "the Gradle generation" became "the Gradle build that generates the graph".
+- ADR-0057, Confirmation: "ends with both jobs" became "generates and submits the graph".
+- ADR-0045, Consequences: "still" went from "On `main` a missing graph shows only in the check below".
+
 The new sentences of ADR-0057 stand in its Context and in the bullet "The graph of a pull request".
 
 ## Citations

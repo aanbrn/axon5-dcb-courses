@@ -32,6 +32,6 @@ Closed in quick task 261229-x4u on 2026-12-30.
 - The review of pull requests is ADR-0057, with the wait for the snapshots and the submission of the graph of a pull
   request, because the two decisions change for different reasons.
 - ADR-0045 keeps the alerts and has its first title back. Its file name fits again, so it needed no rename.
-- No decision changed. A comparison with the old text found every sentence in exactly one of the two records, except the
-  24 that the summary of the quick task lists with their new place.
+- No decision changed. A comparison with the old text found every sentence in exactly one of the two records, except
+  those that the summary of the quick task lists with their new place.
 - The header of `dependency-submission.yml`, which this todo did not name, cites both records.
