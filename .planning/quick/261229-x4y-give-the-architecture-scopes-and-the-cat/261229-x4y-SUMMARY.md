@@ -184,6 +184,24 @@ A new suite is one entry of suiteSuffixes
 | The old ID pattern in `TESTING.md` | 0 | 0 |
 | G11 line of the work plan note cites the task | 1 | 1 |
 
+## Gap closure after the first verification
+
+The verifier found one gap and three places to correct. Commit `30913456` closes them:
+
+- **Gap.** `stability()` took whatever the second paragraph of the KDoc of `RejectionCode` says. With the promise
+  deleted, the next paragraph went to the page of the rejection codes. The generator now refuses a second paragraph that
+  does not start with "A code", and the test has that case.
+- **Sanity tests.** Their KDoc and ADR-0009 said that every scope is checked, but four were not: `tooling()`,
+  `contractsProduction()`, `eventsProduction()` and `supportModules()`. Each has a test now, so an empty scope no longer
+  lets a rule pass silently.
+- **Test functions.** `EventModelPageArchitectureTest` keeps a wider list than `isTest`, because a page may also cite a
+  repeated test or a test factory, and a comment says so. ADR-0009 names `TestFunctions.kt`.
+- **Left as it is.** `CommandContractArchitectureTest` builds the scope of the commands module itself, because it is the
+  only reader of that scope.
+
+`docs/catalogues` did not change. After the fix `:architecture-rules:check :code-rules:check :koverVerify
+:checkCoverageTiers checkAdrs spotlessCheck` passed on that commit, and `scripts/qodana.sh` reported 0 problems.
+
 ## Issues Encountered
 
 None.
