@@ -34,7 +34,7 @@ axon5-dcb-courses/
 │   ├── event-model/                 # one page + .mmd + light/dark SVG per command, overview board
 │   ├── upstream/                    # upstream records (ADR-0013)
 │   ├── templates/                   # adr, doc-page, event-model-slice, upstream-issue, upstream-record
-│   └── quick-start.md, tooling.md, performance.md
+│   └── local-runtime.md, tooling.md, performance.md
 ├── config/                          # detekt (detekt.yml, stale-suppression-variants.yml), spotless headers, vale styles
 ├── governance/                      # governed-paths.txt, gsd-config-policy.json, dependency-licences.json, gsd-version
 ├── scripts/                         # doctor.sh, qodana.sh, format-staged.sh, github-settings.sh,
@@ -94,7 +94,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 
 **`backend/architecture-rules`:**
 - Purpose: Backend structure rules (Konsist) and the catalogue generator.
-- Key files: `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/BackendScopes.kt`, `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt` (`RuleCatalogue.kt`, `RejectionCatalogue.kt`, `Requirements.kt`, `MarkdownTable.kt`), `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/SliceArchitectureTest.kt`
+- Key files: `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/BackendScopes.kt`, `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt` (`RuleCatalogue.kt`, `RejectionCatalogue.kt`, `Requirements.kt`, `MarkdownTable.kt`, `PageOrigin.kt`), `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/SliceArchitectureTest.kt`
 
 **`tooling/code-rules`:**
 - Purpose: Repository-wide Konsist rules and the shared `ArchitectureScopes`/`KotlinCodeView`/`SuppressAnnotation`.

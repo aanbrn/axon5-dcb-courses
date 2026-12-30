@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.architecture
 
-import com.lemonappdev.konsist.api.container.KoScope
-import io.github.aanbrn.courses.coderules.ArchitectureScopes
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldNotBeEmpty
@@ -22,11 +20,7 @@ import org.junit.jupiter.api.Test
  * checked too, and a reference to a class of the module is sound.
  */
 class EventsPackageArchitectureTest {
-    private val eventsProduction: KoScope =
-        BackendScopes.contracts().slice { file ->
-            ArchitectureScopes.sourceSetOf(file.path) == ArchitectureScopes.PRODUCTION_SOURCE_SET &&
-                file.path.replace('\\', '/').contains("/${BackendScopes.CONTRACTS_ROOT}/events/src/")
-        }
+    private val eventsProduction = BackendScopes.eventsProduction()
 
     @Test
     fun `every property of an event module class has a permissive type`() {

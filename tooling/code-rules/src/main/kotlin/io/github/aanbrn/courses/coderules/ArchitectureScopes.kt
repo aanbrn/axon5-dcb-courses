@@ -9,8 +9,8 @@ import kotlin.io.path.Path
 import kotlin.io.path.invariantSeparatorsPathString
 
 /**
- * The repository-wide scopes, directories and naming tables that both rule modules share. The tables that only the
- * backend rules and the catalogue generator read live in `BackendScopes` of `:architecture-rules`.
+ * The scopes, directories and naming tables that the rules and the catalogue generator share. What only the backend
+ * rules read lives in `BackendScopes` of `:architecture-rules`.
  *
  * Every path is relative to the repository root, which Konsist finds by walking up from the working directory of the
  * test task until it meets `gradlew` and `settings.gradle.kts`. A scope that points at a wrong directory is empty, so
@@ -19,6 +19,9 @@ import kotlin.io.path.invariantSeparatorsPathString
 object ArchitectureScopes {
     /** The directory of every backend module, relative to the repository root. */
     const val BACKEND_ROOT = "backend"
+
+    /** The directory of the four contracts modules, relative to the repository root (D-02). */
+    const val CONTRACTS_ROOT = "$BACKEND_ROOT/contracts"
 
     /** The directory of the tooling modules, relative to the repository root. */
     const val TOOLING_ROOT = "tooling"
@@ -39,12 +42,27 @@ object ArchitectureScopes {
             "functionalTest" to "FunctionalTest",
         )
 
+    /**
+     * The suites of [suiteSuffixes] that test the code of the backend, from the lowest level up. The other two are
+     * `architectureTest`, which checks the sources, and `functionalTest`, which tests the build logic.
+     */
+    val backendTestSuites: Map<String, String> = suiteSuffixes - setOf("architectureTest", "functionalTest")
+
     /** The repository root as Konsist resolved it. */
     val repositoryRoot: Path
         get() = Path(Konsist.projectRootPath)
 
     /** Every source set of every backend module. */
     fun backend(): KoScope = Konsist.scopeFromDirectory(BACKEND_ROOT)
+
+    /** The sources of the [backendTestSuites] of every backend module. */
+    fun backendTests(): KoScope = backend().slice { file -> sourceSetOf(file.path) in backendTestSuites }
+
+    /** Every source set of the four contracts modules. */
+    fun contracts(): KoScope = Konsist.scopeFromDirectory(CONTRACTS_ROOT)
+
+    /** The production sources (`src/main`) of the four contracts modules. */
+    fun contractsProduction(): KoScope = contracts().slice { file -> sourceSetOf(file.path) == PRODUCTION_SOURCE_SET }
 
     /** Every source set of every tooling module. */
     fun tooling(): KoScope = Konsist.scopeFromDirectory(TOOLING_ROOT)
@@ -84,8 +102,8 @@ object ArchitectureScopes {
     /**
      * The path of a file relative to the repository root.
      *
-     * @param path the absolute path of a file below the repository root
-     * @return the relative path, with `/` separators on every platform
+     * @param path the absolute path of the file
+     * @return the relative path, with `/` separators on every platform; it starts with `..` for a file outside the root
      */
     fun relativePath(path: String): String = repositoryRoot.relativize(Path(path)).invariantSeparatorsPathString
 

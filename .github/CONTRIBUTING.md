@@ -47,8 +47,8 @@ Docker Desktop (see
 When something fails for no obvious reason, run `scripts/doctor.sh`. It checks the environment and prints the fix for
 each problem (see
 [Environment check](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/tooling.md#environment-check-doctor)).
-The [quick start page](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/quick-start.md) starts the local
-runtime, and `./gradlew test` is the fast loop while you develop.
+The [local runtime page](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/local-runtime.md) starts Axon
+Server and PostgreSQL, and `./gradlew test` is the fast loop while you develop.
 
 ## Propose a change
 
@@ -127,7 +127,7 @@ for the reasons.
   [dependency licence policy](https://github.com/aanbrn/axon5-dcb-courses/blob/main/governance/dependency-licences.json).
   [ADR-0012](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0012-dependency-licence-policy.md) gives the
   policy and its reasons.
-- **The git hooks and linters pass.** Set up the pre-commit hook with `lefthook install`. Before you push, run
+- **The git hooks and linters pass.** The pre-commit hook comes with the environment set up above. Before you push, run
   `mise x -- scripts/lint.sh`, the script that the CI lint job runs too (see
   [ADR-0036](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/adr/0036-one-lint-script-for-local-and-ci-runs.md)
   and [Lint](https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/tooling.md#lint), which list the checks).

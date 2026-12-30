@@ -12,14 +12,9 @@ The project enforces its rules this way and tests unique course names, course ca
 
 ## Quick start
 
-Clone the repository (`git clone https://github.com/aanbrn/axon5-dcb-courses.git`) and run the steps below in the clone.
+Clone the repository (`git clone https://github.com/aanbrn/axon5-dcb-courses.git`) and follow [Getting started](docs/tooling.md#getting-started) in the clone. It installs the pinned tools, builds and checks the whole project, and says which steps you need only to prepare a change.
 
-1. Install [mise](https://mise.jdx.dev/) and activate it in your shell, so that Node.js, shfmt and taplo are on `PATH` for the formatters. Without activation, prefix commands with `mise x --` (for example `mise x -- ./gradlew build`).
-2. Run `mise install` in the repository root to install every pinned tool.
-3. Run `lefthook install` once per clone to enable the git hooks.
-4. Run `./gradlew build` to build and check the whole multi-project build.
-
-[docs/quick-start.md](docs/quick-start.md) then starts the local runtime (Axon Server and PostgreSQL in Docker Compose), lists its endpoints and shows how to run the tests and stop the runtime again.
+[docs/local-runtime.md](docs/local-runtime.md) then starts the local runtime (Axon Server and PostgreSQL in Docker Compose), lists its endpoints and shows how to run the integration tests against it and how to stop it again.
 
 The full tool inventory, with the single place where each version is declared, is in [docs/tooling.md](docs/tooling.md).
 

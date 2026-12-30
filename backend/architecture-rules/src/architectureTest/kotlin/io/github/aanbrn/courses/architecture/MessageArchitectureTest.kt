@@ -73,10 +73,10 @@ class MessageArchitectureTest {
         messageClasses.assertTrue(strict = true) { declaration ->
             val annotation = declaration.annotations.first { it.name in MODULE_OF_MESSAGE_ANNOTATION }
             val module = MODULE_OF_MESSAGE_ANNOTATION.getValue(annotation.name)
-            val path = declaration.containingFile.path.replace('\\', '/')
+            val path = ArchitectureScopes.relativePath(declaration.containingFile.path)
             val isProduction = ArchitectureScopes.sourceSetOf(path) == ArchitectureScopes.PRODUCTION_SOURCE_SET
-            val expectedDirectory = "/${BackendScopes.CONTRACTS_ROOT}/$module/src/main/"
-            val inPlace = !isProduction || path.contains(expectedDirectory)
+            val expectedDirectory = "${ArchitectureScopes.CONTRACTS_ROOT}/$module/src/main/"
+            val inPlace = !isProduction || path.startsWith(expectedDirectory)
             if (!inPlace)
                 addFailureReason("${declaration.name}: a @${annotation.name} must live under $expectedDirectory")
             inPlace

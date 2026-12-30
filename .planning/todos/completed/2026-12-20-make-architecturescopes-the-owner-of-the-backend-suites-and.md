@@ -12,6 +12,8 @@ files:
   - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/RuleCatalogue.kt:264-267
   - backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/RuleTagArchitectureTest.kt:145
   - backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/EventModelPageArchitectureTest.kt:341
+completed: 2026-12-30
+status: completed
 ---
 
 ## Problem
@@ -27,3 +29,17 @@ Add a `backendTestSuites` derived from `suiteSuffixes`, and use it and `relative
 
 Verification: `./gradlew :architecture-rules:check :code-rules:check` (architecture suites included) and `./gradlew
 :architecture-rules:generateCatalogues` with no diff in `docs/catalogues/`; `scripts/qodana.sh`. Size S.
+
+## Outcome
+
+Closed in quick task 261229-x4y on 2026-12-30.
+
+- `ArchitectureScopes.backendTestSuites` is `suiteSuffixes` without the suites that test no backend code, and
+  `ArchitectureScopes.backendTests()` is the scope of these suites. The three copies of the set are gone, and the level
+  names of the catalogue come from the same map, so a new suite is one entry of `suiteSuffixes`.
+- Both catalogues and the page test take the path relative to the repository root from
+  `ArchitectureScopes.relativePath`. The rules that searched a directory name inside an absolute path compare the
+  relative path now.
+- The directory and the scopes of the contracts moved from `BackendScopes` to `ArchitectureScopes`, because the
+  catalogue generator reads them too.
+- Violations planted for every rule whose scope moved fail the same tests with the same findings before and after.

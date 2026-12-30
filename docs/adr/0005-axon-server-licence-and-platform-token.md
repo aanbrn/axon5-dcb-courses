@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-29"
+date: "2026-12-30"
 decision-makers: ["repository author"]
 ---
 
@@ -92,9 +92,9 @@ The facts behind the decision, on Axon Server 2026.2.0:
   it still runs for 24 hours after each start.
 - Good, because no credential is ever tracked, interpolated into a committed file or passed through a second file.
 - Bad, because every server without a token contacts Axoniq when it starts and then every hour, in CI and on a
-  contributor's machine. The quick start says so.
-- Bad, because a server that stays offline stops itself. The quick start names the remedy: restart the container for a
-  new window.
+  contributor's machine. The local runtime page says so.
+- Bad, because a server that stays offline stops itself. The local runtime page names the remedy: restart the container
+  for a new window.
 - Bad, because Axoniq sets the terms and changed them in 2026.1.9 and again in 2026.2.0, so an update of the image can
   change what a contributor without a token meets.
 
@@ -104,7 +104,7 @@ The facts behind the decision, on Axon Server 2026.2.0:
   `axonserver` service turns a server that does not answer into `unhealthy`.
 - `scripts/doctor.sh` has a `platform-token` check that says whether `.env` sets the variable. Both answers are `ok`,
   because the token is optional, and the check never prints the value.
-- `docs/quick-start.md` documents the licence and the token, and links to this ADR.
+- `docs/local-runtime.md` documents the licence and the token, and links to this ADR.
 - No check covers the renewal of the licence, the stop after 24 hours or a real token.
 
 ## Pros and Cons of the Options
@@ -156,5 +156,7 @@ The facts behind the decision, on Axon Server 2026.2.0:
     [2026.1.9](https://docs.axoniq.io/axon-server-reference/v2026.1/rn-as-minor-releases/)): the renewal every hour, the
     stop itself, the licence of a server with a token, that a server which had a licence stops 24 hours after that
     licence expired, and that a server with the calls switched off stops 24 hours after its start.
+- Update of 2026-12-30 (quick task 261230-8si): no decision changed. The page for contributors that this record names is
+  now `docs/local-runtime.md`. It was `docs/quick-start.md` before.
 - Revisit this decision when Axoniq changes the licence model of a server without a token or what the licence request
   carries, or when a service of this repository has to run for more than 24 hours without a connection to Axoniq.
