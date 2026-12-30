@@ -60,6 +60,9 @@ maintainers mostly give every section its own material: what happens today stand
 options under Wanted Behaviour, as in
 [AxonIQ/AxonFramework#5311](https://github.com/AxonIQ/AxonFramework/issues/5311).
 
+Without push access the REST API silently drops the type of an issue, so a maintainer has to set it, as for
+[AxonIQ/AxonFramework#5446](https://github.com/AxonIQ/AxonFramework/issues/5446).
+
 ## How people write there
 
 Read on 2026-12-27 in the files of AxonIQ/AxonFramework, in recently merged pull requests and in the conversations on

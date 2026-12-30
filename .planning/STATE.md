@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-30T11:15:44.000Z"
+last_updated: "2026-12-30T11:29:52.000Z"
 last_activity: 2026-12-30
-last_activity_desc: "Completed quick task 261230-of1: Record the lost append rejection of Axon Framework as UP-0039"
-state_head: 22d54254f2b076cd131071471cf34759bd4e6379
+last_activity_desc: "Completed quick task 261230-oee: Say how an issue text opens and shows its cases"
+state_head: b371dd5f7679879fa8be911d158359983521dcbd
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-30 - Completed quick task 261230-of1: Record the lost append rejection of Axon Framework as UP-0039
+Last activity: 2026-12-30 - Completed quick task 261230-oee: Say how an issue text opens and shows its cases
 
 Progress: [██░░░░░░░░] 23%
 
@@ -641,6 +641,7 @@ Recent decisions affecting current work:
 | 261230-l38 | Say what is cleaned up when a task or an upstream pull request ends, with the common checks in one Working Rule | 2026-12-30 | 21e54d24 | [261230-l38-say-what-is-cleaned-up-when-a-task-or-an](./quick/261230-l38-say-what-is-cleaned-up-when-a-task-or-an/) |
 | 261230-ctg | Give ADR-0033 the title of its scope and move the two amendments of ADR-0010 to ADR-0058 and ADR-0059 | 2026-12-30 | dedcaccc | [261230-ctg-give-adr-0033-and-the-amendments-of-adr-](./quick/261230-ctg-give-adr-0033-and-the-amendments-of-adr-/) |
 | 261230-of1 | Record UP-0039: ConflictDiagnosingEventStorageEngine can lose the append rejection of an aggregate-based engine, with its evidence and the proof of the cause | 2026-12-30 | 22d54254 | [261230-of1-record-the-lost-append-rejection-reporte](./quick/261230-of1-record-the-lost-append-rejection-reporte/) |
+| 261230-oee | Say how an issue text opens and shows its cases, drop the ban on a cause in the opening, and say when an issue offers a pull request | 2026-12-30 | b371dd5f | [261230-oee-say-how-an-issue-text-opens-and-shows-it](./quick/261230-oee-say-how-an-issue-text-opens-and-shows-it/) |
 
 ## Deferred Items
 
