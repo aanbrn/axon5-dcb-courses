@@ -184,6 +184,15 @@ class DependencyLicenceCheckFunctionalTest {
     }
 
     @Test
+    fun `an SBOM or a policy that is not valid JSON fails naming the file`() {
+        val brokenBom = fixture("{ not json").runAndFail(TASK).output
+        val brokenPolicy = fixture(bom(component("lib", id("MIT"))), "{ not json").runAndFail(TASK).output
+
+        brokenBom shouldContain "bom.json is not valid JSON"
+        brokenPolicy shouldContain "policy.json is not valid JSON"
+    }
+
+    @Test
     fun `a module with the Kotlin JVM convention writes its own SBOM and passes under the isolated projects flags`() {
         val fixture = GradleFixture.standard(projectDir)
 

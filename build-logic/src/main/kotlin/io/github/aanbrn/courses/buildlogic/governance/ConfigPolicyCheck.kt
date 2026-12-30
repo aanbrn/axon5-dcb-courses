@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.governance
 
-import groovy.json.JsonException
-import groovy.json.JsonSlurper
-import java.io.File
+import io.github.aanbrn.courses.buildlogic.parseJson
+import io.github.aanbrn.courses.buildlogic.reportProblems
 import java.math.BigDecimal
 import org.gradle.api.DefaultTask
-import org.gradle.api.GradleException
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.InputFile
@@ -39,42 +37,19 @@ abstract class ConfigPolicyCheck : DefaultTask() {
     @TaskAction
     fun check() {
         val deviations = mutableListOf<String>()
-        compare("", parse(policy.get().asFile), parse(config.get().asFile), deviations)
+        compare("", parseJson(policy.get().asFile), parseJson(config.get().asFile), deviations)
         deviations.sort()
-        report.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(
-                deviations.joinToString(
-                    separator = "\n",
-                    postfix = if (deviations.isEmpty()) "" else "\n",
-                ),
-            )
-        }
-        if (deviations.isNotEmpty()) {
-            throw GradleException(failureMessage(deviations))
-        }
-    }
-
-    private fun failureMessage(deviations: List<String>): String = buildString {
-        appendLine("$CONFIG_PATH deviates from the committed policy $POLICY_PATH:")
-        deviations.forEach { appendLine("  $it") }
-        appendLine()
-        appendLine(
-            "Transient GSD runtime keys (for example workflow._auto_chain_active) must be " +
-                "reset before committing.",
-        )
-        append(
-            "To change the policy deliberately, update $POLICY_PATH in the same pull request " +
-                "and record the decision (D-14); the policy file is a governed path.",
+        reportProblems(
+            deviations,
+            report.get().asFile,
+            summary = "$CONFIG_PATH deviates from the committed policy $POLICY_PATH:",
+            hint =
+                "Transient GSD runtime keys (for example workflow._auto_chain_active) must be " +
+                    "reset before committing.\n" +
+                    "To change the policy deliberately, update $POLICY_PATH in the same pull request " +
+                    "and record the decision (D-14); the policy file is a governed path.",
         )
     }
-
-    private fun parse(file: File): Any? =
-        try {
-            JsonSlurper().parse(file)
-        } catch (e: JsonException) {
-            throw GradleException("${file.name} is not valid JSON: ${e.message}", e)
-        }
 
     private fun compare(path: String, expected: Any?, actual: Any?, out: MutableList<String>) {
         when {

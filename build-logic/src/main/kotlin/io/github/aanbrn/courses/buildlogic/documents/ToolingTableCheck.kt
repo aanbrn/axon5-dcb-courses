@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.documents
 
+import io.github.aanbrn.courses.buildlogic.reportProblems
 import org.gradle.api.DefaultTask
-import org.gradle.api.GradleException
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.InputFile
@@ -46,27 +46,13 @@ abstract class ToolingTableCheck : DefaultTask() {
             (documented - pinned).sorted().mapTo(this) { "missing in $MISE_PATH: $it" }
             rows.filter { it.key == null }.mapTo(this) { "no backticked mise.toml key in row: ${it.tool}" }
         }
-        report.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(
-                problems.joinToString(
-                    separator = "\n",
-                    postfix = if (problems.isEmpty()) "" else "\n",
-                ),
-            )
-        }
-        if (problems.isNotEmpty()) {
-            throw GradleException(failureMessage(problems))
-        }
-    }
-
-    private fun failureMessage(problems: List<String>): String = buildString {
-        appendLine("$MISE_PATH and $INVENTORY_PATH list different mise tools:")
-        problems.forEach { appendLine("  $it") }
-        appendLine()
-        append(
-            "Every [tools] key needs a row with Version source `mise` and the exact key in " +
-                "backticks in the Tool cell, and the other way round (D-17).",
+        reportProblems(
+            problems,
+            report.get().asFile,
+            summary = "$MISE_PATH and $INVENTORY_PATH list different mise tools:",
+            hint =
+                "Every [tools] key needs a row with Version source `mise` and the exact key in " +
+                    "backticks in the Tool cell, and the other way round (D-17).",
         )
     }
 

@@ -2,6 +2,7 @@
 package io.github.aanbrn.courses.buildlogic.daemonjvm
 
 import io.github.aanbrn.courses.buildlogic.readJavaMajorVersion
+import io.github.aanbrn.courses.buildlogic.requiredFile
 import java.io.File
 import java.util.Properties
 import org.gradle.api.DefaultTask
@@ -43,8 +44,8 @@ abstract class DaemonJvmConsistencyCheck : DefaultTask() {
     /** Compares the two versions and fails with the regeneration command when they differ. */
     @TaskAction
     fun check() {
-        val expected = javaMajor(existing(javaVersionFile, JAVA_VERSION_PATH))
-        val actual = toolchainVersion(existing(daemonJvmProperties, PROPERTIES_PATH))
+        val expected = javaMajor(requiredFile(javaVersionFile, JAVA_VERSION_PATH, REGENERATE))
+        val actual = toolchainVersion(requiredFile(daemonJvmProperties, PROPERTIES_PATH, REGENERATE))
         if (expected != actual) {
             fail(
                 "$JAVA_VERSION_PATH requires JDK $expected, but $PROPERTIES_PATH has " +
@@ -57,9 +58,6 @@ abstract class DaemonJvmConsistencyCheck : DefaultTask() {
             writeText("JDK $expected\n")
         }
     }
-
-    private fun existing(files: ConfigurableFileCollection, path: String): File =
-        files.files.singleOrNull()?.takeIf { it.isFile } ?: fail("$path is missing. $REGENERATE")
 
     private fun javaMajor(file: File): Int {
         val text = file.readText()

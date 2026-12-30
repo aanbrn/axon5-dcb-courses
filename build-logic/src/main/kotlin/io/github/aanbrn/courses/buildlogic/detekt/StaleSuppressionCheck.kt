@@ -3,6 +3,7 @@ package io.github.aanbrn.courses.buildlogic.detekt
 
 import io.github.aanbrn.courses.buildlogic.childElements
 import io.github.aanbrn.courses.buildlogic.parseSecurely
+import io.github.aanbrn.courses.buildlogic.reportProblems
 import java.io.File
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
@@ -58,13 +59,15 @@ abstract class StaleSuppressionCheck : DefaultTask() {
             entries
                 .filterNot { entry -> found[entry.index].orEmpty().any { entry.names(it) } }
                 .sortedWith(compareBy({ it.path }, { it.line }, { it.id }))
-        report.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(stale.joinToString(separator = "") { it.render() + "\n" })
-        }
-        if (stale.isNotEmpty()) {
-            throw GradleException(failureMessage(stale))
-        }
+        reportProblems(
+            stale.map { it.render() },
+            report.get().asFile,
+            summary = "${stale.size} suppression(s) of detekt rules no longer silence a finding:",
+            hint =
+                "Remove the suppression. If an outer suppression already covers the finding, the inner one is " +
+                    "redundant. A rule that the shared configuration turns off or excludes for the path never " +
+                    "reports, so its suppression is stale too.",
+        )
     }
 
     /** The rule ids that detekt reported, per variant index, with the `detekt.` prefix removed. */
@@ -81,17 +84,6 @@ abstract class StaleSuppressionCheck : DefaultTask() {
             }
         }
         return result
-    }
-
-    private fun failureMessage(stale: List<StaleSuppressionManifest.Entry>): String = buildString {
-        appendLine("${stale.size} suppression(s) of detekt rules no longer silence a finding:")
-        stale.forEach { appendLine("  ${it.render()}") }
-        appendLine()
-        append(
-            "Remove the suppression. If an outer suppression already covers the finding, the inner one is " +
-                "redundant. A rule that the shared configuration turns off or excludes for the path never reports, " +
-                "so its suppression is stale too.",
-        )
     }
 
     /** Whether the suppression of this entry names [rule]. */

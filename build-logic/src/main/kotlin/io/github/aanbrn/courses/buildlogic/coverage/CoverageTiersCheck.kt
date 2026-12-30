@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.coverage
 
+import io.github.aanbrn.courses.buildlogic.reportProblems
 import org.gradle.api.DefaultTask
-import org.gradle.api.GradleException
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.InputFile
@@ -32,16 +32,11 @@ abstract class CoverageTiersCheck : DefaultTask() {
     fun check() {
         val violations =
             CoverageMeasurement.measure(KoverXmlReport.readClasses(xmlReport.get().asFile)).flatMap(::violationsOf)
-        report.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(violations.joinToString(separator = "") { "$it\n" })
-        }
-        if (violations.isNotEmpty()) {
-            throw GradleException(
-                "Coverage bounds are not met (the bounds only move up, D-32):\n" +
-                    violations.joinToString(separator = "\n") { "  $it" },
-            )
-        }
+        reportProblems(
+            violations,
+            report.get().asFile,
+            summary = "Coverage bounds are not met (the bounds only move up, D-32):",
+        )
     }
 
     private fun violationsOf(scope: ScopeCoverage): List<String> =

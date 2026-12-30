@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.buildlogic.licences
 
-import groovy.json.JsonException
-import groovy.json.JsonSlurper
+import io.github.aanbrn.courses.buildlogic.parseJson
+import io.github.aanbrn.courses.buildlogic.reportProblems
 import org.gradle.api.DefaultTask
-import org.gradle.api.GradleException
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.InputFile
@@ -39,29 +38,19 @@ abstract class DependencyLicenceCheck : DefaultTask() {
     fun check() {
         val licencePolicy = LicencePolicy.read(policy.get().asFile)
         val problems = components().sortedBy { it.coordinates }.mapNotNull { licencePolicy.problemWith(it) }
-        report.get().asFile.apply {
-            parentFile.mkdirs()
-            writeText(
-                problems.joinToString(
-                    separator = "\n",
-                    postfix = if (problems.isEmpty()) "" else "\n",
-                ),
-            )
-        }
-        if (problems.isNotEmpty()) {
-            throw GradleException(failureMessage(problems))
-        }
+        reportProblems(
+            problems,
+            report.get().asFile,
+            summary = "${problems.size} dependency licence problem(s) in ${bom.get().asFile.path}:",
+            hint =
+                "An unknown licence name is resolved by an alias, a justified exception for exactly one artifact, or " +
+                    "by replacing the dependency. Aliases and exceptions live in ${LicencePolicy.PATH}, a governed " +
+                    "path (D-31).",
+        )
     }
 
     private fun components(): List<LicencedComponent> {
-        val file = bom.get().asFile
-        val document =
-            try {
-                JsonSlurper().parse(file)
-            } catch (e: JsonException) {
-                throw GradleException("${file.name} is not valid JSON: ${e.message}", e)
-            }
-        val components = (document as? Map<*, *>)?.get("components") as? List<*>
+        val components = (parseJson(bom.get().asFile) as? Map<*, *>)?.get("components") as? List<*>
         return components.orEmpty().filterIsInstance<Map<*, *>>().map(::componentOf)
     }
 
@@ -82,17 +71,6 @@ abstract class DependencyLicenceCheck : DefaultTask() {
             licence != null -> (licence["id"] ?: licence["name"])?.let { LicenceEntry("$it", isExpression = false) }
             else -> map["expression"]?.let { LicenceEntry("$it", isExpression = true) }
         }
-    }
-
-    private fun failureMessage(problems: List<String>): String = buildString {
-        appendLine("${problems.size} dependency licence problem(s) in ${bom.get().asFile.path}:")
-        problems.forEach { appendLine("  $it") }
-        appendLine()
-        append(
-            "An unknown licence name is resolved by an alias, a justified exception for exactly one artifact, or " +
-                "by replacing the dependency. Aliases and exceptions live in ${LicencePolicy.PATH}, a governed " +
-                "path (D-31).",
-        )
     }
 
     private companion object {
