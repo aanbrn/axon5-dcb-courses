@@ -62,8 +62,13 @@ fun Test.useContainerImages() {
             axonServerExternal.set(providers.gradleProperty("courses.axonserver.external"))
         },
     )
-    environment("AXONIQ_UPDATE_CHECKER_DISABLED", "true")
-    environment("TESTCONTAINERS_RYUK_CONTAINER_IMAGE", libs.versions.image.ryuk.get())
+    val ryukImage = libs.versions.image.ryuk
+    // UPSTREAM: UP-0040 a variable set at configuration time freezes the whole environment in the configuration cache,
+    // so these are set when the task starts, and a `DOCKER_HOST` exported since the last run counts.
+    doFirst {
+        environment("AXONIQ_UPDATE_CHECKER_DISABLED", "true")
+        environment("TESTCONTAINERS_RYUK_CONTAINER_IMAGE", ryukImage.get())
+    }
 }
 
 // The JVM Test Suite API is still marked @Incubating. It is the documented way to declare test levels (TEST-11), and a
