@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-30T13:52:46.000Z"
-last_activity: 2026-12-30
-last_activity_desc: "Completed quick task 261230-pv6: The file with the Testcontainers probe is named after it, the last item of quick batch 261230-puy"
-state_head: 42b241411b38ab518d9e8ce5562dda98ec86a74c
+last_updated: "2026-12-31T02:22:52.000Z"
+last_activity: 2026-12-31
+last_activity_desc: "Completed quick task 261230-tgn: Split :architecture-rules into :backend-rules and :catalogues"
+state_head: 7ee49a4caa3a3b678e076c36958dc55e77e37795
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-30 - Completed quick task 261230-pv6: The file with the Testcontainers probe is named after it, the last item of quick batch 261230-puy
+Last activity: 2026-12-31 - Completed quick task 261230-tgn: Split :architecture-rules into :backend-rules and :catalogues
 
 Progress: [██░░░░░░░░] 23%
 
@@ -161,7 +161,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
 - [2026-12-20] [backend] Rename retry/ConflictRetry.kt after its main declaration — [todo file](.planning/todos/pending/2026-12-20-rename-retry-conflictretry-kt-after-its-main-declaration.md)
-- [2026-12-20] [testing] Split :architecture-rules into :backend-rules and :catalogues — [todo file](.planning/todos/pending/2026-12-20-split-architecture-rules-into-backend-rules-and-catalogues.md)
 - [2026-12-20] [docs] Trim docs/tooling.md to tool reference and person how-tos — [todo file](.planning/todos/pending/2026-12-20-trim-docs-tooling-md-to-tool-reference-and-person-how-tos.md)
 - [2026-12-23] [docs] Cite the ADR template for the Coming from aggregates rule in the DOC-03 roadmap row — [todo file](.planning/todos/pending/2026-12-23-cite-the-adr-template-for-the-coming-from-aggregates-rule-in.md)
 - [2026-12-23] [tooling] Drop the fixed UP-0024 defect as a reason in add-project-skill — [todo file](.planning/todos/pending/2026-12-23-drop-the-fixed-up-0024-defect-as-a-reason-in-add-project-ski.md)
@@ -644,6 +643,7 @@ Recent decisions affecting current work:
 | 261230-pv4 | The pin file of the Kotlin backend skills does not point to its users | 2026-12-30 | 1ba8199b | .planning/quick/261230-pv4-the-pin-file-of-the-kotlin-backend-skills-does-not-point-to |
 | 261230-pv5 | The update-dependencies skill is the one owner of the steps that renew the checksum of the Axon Framework plugin | 2026-12-30 | 4887be6c | .planning/quick/261230-pv5-the-update-dependencies-skill-is-the-one-owner-of-the-steps |
 | 261230-pv6 | The file with the Testcontainers probe is named after it | 2026-12-30 | d14cfe00 | .planning/quick/261230-pv6-the-file-with-the-testcontainers-probe-is-named-after-it-end |
+| 261230-tgn | Split :architecture-rules into :backend-rules (the DCB rules) and :catalogues (the generator of docs/catalogues with its tests) | 2026-12-31 | 7ee49a4c | [261230-tgn-split-architecture-rules-into-backend-ru](./quick/261230-tgn-split-architecture-rules-into-backend-ru/) |
 
 ## Deferred Items
 
