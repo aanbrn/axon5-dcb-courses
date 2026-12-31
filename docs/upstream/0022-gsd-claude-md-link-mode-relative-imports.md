@@ -781,5 +781,4 @@ Codex read an earlier version, and the author approved the publication without a
 The push, a fast-forward on `02cf1b03a7`, the new body and the
 [reply](https://github.com/open-gsd/gsd-core/pull/7127#issuecomment-8245062076) of 05:15:31Z followed.
 
-Next step: the author requests trek-e's review again in the browser, and then the review is awaited. The record stays
-`reported`.
+The author requested trek-e's review again at 05:20:56Z, and the review is awaited. The record stays `reported`.

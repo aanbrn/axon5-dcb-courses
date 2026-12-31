@@ -3860,8 +3860,8 @@ Checks of the push:
   that commit.
 
 MateuszNaKodach [approved `88e376f211`](https://github.com/AxonIQ/AxonFramework/pull/5387#pullrequestreview-6567656522)
-at 23:07:07Z on 2026-12-30. He tested it in his Kotlin sample application with the resolver registered as a
-`TagResolver` bean, and the stored tags of its value class events stay the same.
+at 23:07:07Z on 2026-12-30, after a test in a Kotlin sample application with the resolver registered as a `TagResolver`
+bean. The stored tags of its value class events stay the same.
 
 The pull request waits for a new review of `smcvb`, who requested the changes on 2026-12-28 and was asked again on
 2026-12-29, and for the reviews of `schananas` and `hatzlj`. It is in the milestone Release 5.6.0 (due 2027-04-15).
