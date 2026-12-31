@@ -4,8 +4,7 @@
 #
 # `[settings]` such as `locked = true` come from `mise.toml`: the tools below install only from the
 # checksums that `mise.upstream.lock` pins.
-# Renovate proposes updates; the lockfile is refreshed by hand (docs/tooling.md, Upstream pull request
-# review).
+# Renovate proposes updates; the lockfile is refreshed by hand, as the update-dependencies skill says.
 
 [tools."http:coderabbit"]
 version = "1.20261221.1"

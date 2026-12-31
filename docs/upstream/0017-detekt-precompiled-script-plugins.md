@@ -59,7 +59,7 @@ imports and the generated accessors. detekt/detekt#5501 (open since detekt 1.22,
 The scripts are analysed by `detektPrecompiledScripts`, a type-resolved task of build-logic with the classpath and the
 language version of `detektMain`, because the rules that need type information report the script code that resolves, and
 analysing the scripts without type information would drop those findings. Every other detekt task of this repository
-fails on compiler errors in its analysis (`DetektCompilerErrorGate`, see docs/tooling.md): the type-resolved tasks of
+fails on compiler errors in its analysis (`DetektCompilerErrorGate`, ADR-0035): the type-resolved tasks of
 every module, and in build-logic `detektMain` (the `.kt` sources), `detektTest` and `detektFunctionalTest`.
 `detektPrecompiledScripts` is the one task outside that gate, because its compiler errors are this defect, and the
 marker `UPSTREAM: UP-0017` sits above its registration in `build-logic/build.gradle.kts`. Code that needs full type

@@ -80,8 +80,9 @@ its six items in six waves one after another, and its items regenerated the skil
 - Give each lane its own `gsd/phase-<N>-<slug>` branch from `origin/main` and its own executor worktrees. The second
   lane also needs a git worktree of its own for the orchestrator's records, because the main checkout holds the first
   lane's branch. That worktree has no GSD installation, only the tracked files of `.claude/`, so run `gsd-tools` from
-  the installation of the main checkout. The agents of the second lane read and write only under the path of that
-  worktree, except its executor, which works in its own. Reason: quick task 261222-njy, the first second lane.
+  the installation of the main checkout. There the `gsd` check of `scripts/doctor.sh` fails and names an install command,
+  which is not the fix. The agents of the second lane read and write only under the path of that worktree, except its
+  executor, which works in its own. Reason: quick task 261222-njy, the first second lane.
 - Dispatch a lane's executor as "Executor worktrees" says, with the lane's plan commit as `EXPECTED_BASE` in the
   embedded `worktree_branch_check` block, and merge its branch back with `gsd-tools query worktree.cleanup-wave` run
   from the lane's worktree.
@@ -154,6 +155,9 @@ milestone is to run at the same time as the current one.
 
 ## Plan checker
 
+- Before a phase installs one of the planned tools that `docs/tooling.md` lists, a blocking checkpoint of its plan asks
+  the author to vet the tool and every package that it brings, and nothing is installed before the answer. Send a plan
+  without that checkpoint back to the planner. Reason: the tool installs of phases 1 and 2 (plans 01-03 and 02-02).
 - A plan-checker warning that `type="tracer"` is not a valid task type is a known false positive of GSD 1.24.0
   (UP-0031, open-gsd/gsd-core#7162). Keep the tracer and do not revise the plan for it.
 - A revision prompt for other issues leaves this warning out and tells the planner to keep `type="tracer"`.
@@ -200,8 +204,9 @@ milestone is to run at the same time as the current one.
   verbatim JSON. After the planner returns, check the plan for the `<threat_model>` block and for the detector outcomes
   before dispatching. Reason: evaluated in quick task 261204-i2i and approved on 2026-12-04.
 - When a plan changes the git hook (`lefthook.yml` or a script it runs), the prompt tells the executor to prove the hook
-  with `lefthook run pre-commit --no-auto-install` and never to install it. The author installs it once per clone.
-  Reason: plan 01-08, because the hook lives in the shared `.git/hooks`, which every worktree sees.
+  with `lefthook run pre-commit --no-auto-install` and never to install it, with `--colors off` for plain output. The
+  author installs it once per clone. Reason: plan 01-08, because the hook lives in the shared `.git/hooks`, which every
+  worktree sees.
 - When the sandbox refuses the plan ledger in the shared `.git`, the executor measures `plan_head_before` and the
   commit count from the base SHA of the worktree branch check. Reason: plans 03-11 and 03-19.
 - The prompt reminds the executor that each `verification[].kind` of the SUMMARY `coverage:` block holds one value of
@@ -335,6 +340,8 @@ At the same phase start, re-select the agent skills with the `select-agent-skill
 - The merge waits for the check of "Verification before the merge" above.
 - At `ship:pre`, the `reconcile-knowledge` capability injects the reconciliation. When the doctor step
   `gsd-capabilities` warns for this checkout, install the capability first (`docs/tooling.md`, "Knowledge
-  reconciliation"), or run the skill by hand before the push.
+  reconciliation"), or run the skill by hand before the push. In a linked worktree without GSD that step skips, so look
+  for the capability in the output of `loop render-hooks ship:pre --raw` there. The worktree of an executor never ships
+  and needs neither GSD nor the capability.
 - After the merge, follow step 9 of the `reconcile-knowledge` skill ("After the merge"), then the section "After the
   merge" of `merge-pull-request` and the section "Cleaning up after the merge" of `ship-pull-request`.

@@ -68,8 +68,8 @@ assert_out "claude-md: the diff shows the committed line" '^-Fixture project tex
 assert_out "claude-md: the diff shows the generated line" '^\+Changed by the generator\.$'
 assert_out "claude-md: the output says where the text belongs" \
   '^where it belongs: .*\.planning/PROJECT\.md.*What This Is, Core Value and Constraints'
-assert_out "claude-md: the hint says who writes the sections and where the docs are" \
-  '^hint: text between the GSD markers is written only by generate-claude-md; .*docs/tooling\.md#lint'
+assert_out "claude-md: the hint says who writes the sections and which record decides it" \
+  '^hint: text between the GSD markers is written only by generate-claude-md; .*\(ADR-0028\)'
 assert_out "claude-md: the hint names the regeneration command" \
   'node \.claude/gsd-core/bin/gsd-tools\.cjs generate-claude-md'
 assert_no_out "claude-md: a section that is equal is not named" 'section skills'

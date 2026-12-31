@@ -99,3 +99,10 @@ legal action against it. The conditions:
 - Keep the details private until the disclosure described above.
 
 This statement speaks only for the maintainer of this repository, not for GitHub or upstream projects.
+
+<!--
+Keep this the only policy file: GitHub reads `.github/` before the root and `docs/`, and the Security-Policy check of
+Scorecard reads only the first match. The check scores the links, the free text and the words about vulnerabilities and
+disclosure, so keep the link to the private reporting form.
+The links to other files are absolute, because GitHub also renders this policy outside the file view.
+-->
