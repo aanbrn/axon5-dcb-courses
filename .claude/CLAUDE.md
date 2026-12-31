@@ -56,7 +56,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Testcontainers (catalog key `testcontainers`) + `axoniq-testcontainer` - container singletons in
 - Awaitility (Boot-managed) - eventual-consistency polling, added to every suite by `courses.test-suites`.
 - Spring Boot test starter - `componentTest` and `integrationTest` suites of `:command-service`.
-- Konsist (catalog key `konsist`) - architecture rules in the `architectureTest` suites of `:architecture-rules`
+- Konsist (catalog key `konsist`) - architecture rules in the `architectureTest` suites of `:backend-rules`
 - Gradle TestKit - functional tests of `build-logic` (`build-logic/src/functionalTest/**`), run in four balanced
 - Test levels are Gradle JVM Test Suites: `test`, `componentTest`, `integrationTest` (`courses.test-suites`) and
 - Gradle convention plugins in included build `build-logic/`: `courses.settings`, `courses.formatting`,
@@ -82,7 +82,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - `kotlin-reflect` - used by `KotlinTagResolver`
 - `org.postgresql:postgresql` - JDBC driver, used only by the component test of `PostgresEnvironment`
 - `ch.qos.logback:logback-classic` - test runtime logging (`backend/command-service/src/*Test/resources/logback-test.xml`).
-- `com.lemonappdev:konsist` - architecture rule engine and catalogue generator (`:architecture-rules`, `:code-rules`).
+- `com.lemonappdev:konsist` - architecture rule engine and catalogue generator (`:backend-rules`, `:catalogues`, `:code-rules`).
 - `org.jetbrains.kotlin:kotlin-compiler-embeddable` - front end of the suppression checks (`:code-rules`, build-logic).
 - `dev.detekt:detekt-core` - non-transitive `architectureTestRuntimeOnly` jar for the detekt-suppression rule
 - `org.testcontainers:testcontainers` - also used by `:doctor` (`tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/TestcontainersProbe.kt`)
@@ -276,9 +276,9 @@ A reference implementation of the classic "students subscribe to courses" domain
 | Contracts | TypeID IDs, tag registry, value objects, commands with sealed results, events, event catalogue | `backend/contracts/{kernel,commands,events}/src/main/kotlin/io/github/aanbrn/courses/contracts/` |
 | `CoursesJsonModule` / `coursesJsonMapper()` | Jackson 3 serialization of TypeIDs, value objects and sealed results (ADR-0007) | `backend/serialization-jackson/src/main/kotlin/io/github/aanbrn/courses/serialization/CoursesJsonModule.kt` |
 | `AxonServerEnvironment`, `PostgresEnvironment`, `ContainerImages` | JVM-wide Testcontainers singletons with catalog-pinned images; external Axon Server via `-Pcourses.axonserver.external` | `backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/` |
-| `BackendScopes`, catalogue generator | Konsist scopes of the backend; generator of `docs/catalogues/*.md` from contracts and test tags | `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/` |
-| `ArchitectureScopes`, `KotlinCodeView`, `SuppressAnnotation` | Repository-wide Konsist scopes and source views shared by the rule suites | `tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/` |
-
+| `BackendScopes` | Konsist scopes and tables that only the backend rules read | `backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/BackendScopes.kt` |
+| Catalogue generator (`GenerateCatalogues.kt`) | Writes `docs/catalogues/*.md` from contracts and test tags | `backend/catalogues/src/main/kotlin/io/github/aanbrn/courses/catalogues/` |
+| `ArchitectureScopes`, `KotlinCodeView`, `SuppressAnnotation`, `isTest` | Repository-wide Konsist scopes, the scopes of the contracts, the test suites of the backend and the source views, shared by the rule suites and the catalogue generator | `tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/` |
 ## Pattern Overview
 - **One narrow decision model per slice (ADR-0026).** `SubscriptionDecision.criteria` in `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/slice/subscribestudent/SubscribeStudentSlice.kt:141` is `EventCriteria.either(course axis, student axis)`.
 - **Composite decision keys** are plain `data class`es (`NewCourseKey`, `SubscriptionKey`, `EnrolmentKey`), never value classes. They are resolved by an `EntityIdResolver` named in `@InjectEntity(idResolver = ...)`. A single-ID command uses `@TargetEntityId` on the command and `@EventSourced(idType = UUID::class)` (UP-0005, `slice/registerstudent/RegisterStudentSlice.kt:37`).
@@ -314,8 +314,8 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Depends on: `testcontainers`, `axoniq-testcontainer`, `testcontainers-postgresql` (all `api`).
 - Used by: `integrationTestImplementation` of `:command-service`.
 - Purpose: Enforce structure, generate catalogues, check the developer environment, and supply convention plugins plus repository checks.
-- Location: `backend/architecture-rules/`, `tooling/code-rules/`, `tooling/doctor/`, `build-logic/`
-- Depends on: Konsist (`:architecture-rules`, `:code-rules`), Testcontainers (`:doctor`). Product code never imports them (`SliceArchitectureTest` "the command service imports no tooling package").
+- Location: `backend/backend-rules/`, `backend/catalogues/`, `tooling/code-rules/`, `tooling/doctor/`, `build-logic/`
+- Depends on: Konsist (`:backend-rules`, `:catalogues`, `:code-rules`), Testcontainers (`:doctor`). `:backend-rules` depends on `:catalogues` and both on `:code-rules`. Product code never imports them (`SliceArchitectureTest` "the command service imports no tooling package").
 - Purpose: `java-platform` that imports the Spring Boot, Axon, Axoniq, Testcontainers, Jackson, Kotlin, JUnit and Kotest BOMs, plus constraints for the Kotlin stdlib, `java-uuid-generator` and Konsist.
 - Location: `platform/build.gradle.kts`
 - Used by: every module through `courses.kotlin-jvm`.
@@ -365,7 +365,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Triggers: `docker compose up -d --wait`
 - Responsibilities: Axon Server (`AXONIQ_AXONSERVER_STANDALONE_DCB=true`, ports 8024/8124 on 127.0.0.1), PostgreSQL (catalog entry `image-postgres`) with per-service databases from `compose/postgres/init/01-service-databases.sh`, and the optional `probe` profile.
 - `./gradlew build`: every module's `check`, including all test suites, coverage rules and governance checks.
-- `./gradlew :architecture-rules:generateCatalogues`: regenerates `docs/catalogues/*.md` (`backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt`).
+- `./gradlew :catalogues:generateCatalogues`: regenerates `docs/catalogues/*.md` (`backend/catalogues/src/main/kotlin/io/github/aanbrn/courses/catalogues/GenerateCatalogues.kt`).
 - `./gradlew generateComposeVersions`: writes `compose/versions.env` from `gradle/libs.versions.toml` (`checkComposeVersions` guards drift).
 - `./gradlew renderDiagrams` / `checkDiagrams`: renders `.mmd` sources to light/dark SVG and checks drift (ADR-0017).
 - `./gradlew doctor` / `scripts/doctor.sh`: environment checks, including `testcontainersProbe` (`tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/TestcontainersProbe.kt`).
@@ -385,7 +385,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - **A `DecisionRecorder` is mandatory:** `RecorderGuard` resolves it at `Phase.EXTERNAL_CONNECTIONS`, so a missing recorder stops startup.
 - **New state-changing commands must be added to `STATE_CHANGING_COMMANDS`** (`idempotency/StateChangingCommands.kt`). `StateChangingCommandsTest` fails when one is missing.
 - **Test fixtures:** the test fixtures rule of Build Rules in `.claude/CLAUDE.md` (ADR-0058), checked by `checkTestFixtures` (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/testfixtures/TestFixturesCheck.kt`).
-- **Architecture rules fail the build:** Konsist suites in `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/` (`SliceArchitectureTest`, `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`, `EventsPackageArchitectureTest`, `EventTagValueArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `IdentifierArchitectureTest`, `RuntimeClasspathArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest`, `CatalogueArchitectureTest`, `EventModelPageArchitectureTest`, `BackendScopeSanityArchitectureTest`) and repository rules in `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/` (no compiler or detekt suppressions, `@Suppress` reasons, no container image literals, test naming, no backticked production function names, scope sanity, `PackageCycleArchitectureTest` for package rings).
+- **Architecture rules fail the build:** Konsist suites in `backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/` (`SliceArchitectureTest`, `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`, `EventsPackageArchitectureTest`, `EventTagValueArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `IdentifierArchitectureTest`, `RuntimeClasspathArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest`, `EventModelPageArchitectureTest`, `BackendScopeSanityArchitectureTest`), the catalogue checks in `backend/catalogues/src/architectureTest/kotlin/io/github/aanbrn/courses/catalogues/CatalogueArchitectureTest.kt` and repository rules in `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/` (no compiler or detekt suppressions, `@Suppress` reasons, no container image literals, test naming, no backticked production function names, scope sanity, `PackageCycleArchitectureTest` for package rings).
 ## Anti-Patterns
 
 ### Cross-cutting code inside a slice

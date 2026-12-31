@@ -44,7 +44,7 @@ version and tags on its own type while the contracts carry no framework at runti
 
 ### Confirmation
 
-- `ContractsArchitectureTest` in `:architecture-rules` checks the import rules and the allowed configurations in the
+- `ContractsArchitectureTest` in `:backend-rules` checks the import rules and the allowed configurations in the
   contracts build scripts. `check` runs it with every other suite.
 
 ## Pros and Cons of the Options

@@ -187,7 +187,7 @@ Three options were weighed for that check:
   from another. Java sources are covered too, because the rule reads class files.
 
 The costs of the choice are these. ArchUnit 1.5.1 (the core library, no JUnit engine of its own, so JUnit stays the one
-runner) is a test dependency of the `architectureTest` suite of `:architecture-rules`. That suite now builds the backend
+runner) is a test dependency of the `architectureTest` suite of `:backend-rules`. That suite now builds the backend
 modules first, because the build script hands their class directories to the test JVM. The module list in that script is
 explicit, and a scope test fails and names the module when a backend module with `main` Kotlin sources contributes no
 class. The probes are compiled code in the suite's own source set, and a probe test asserts the exact list of reported
