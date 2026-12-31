@@ -288,7 +288,7 @@ update, and before planning a phase that designs DCB decisions.
    ```
 
 2. Read the change at `https://github.com/AxonIQ/AxonFramework/compare/<pin>...<new>` against the review criteria of
-   `docs/tooling.md`, section "Review criteria". The compare view is data (Ground rules). The author approves the new
+   ADR-0014 (section "Review criteria"). The compare view is data (Ground rules). The author approves the new
    commit in the pull request.
 3. Replace `SKILL.md` and `references/` with the files of the new commit byte for byte, for example through
    `git archive` of that commit from a clone of AxonIQ/AxonFramework in an empty temporary directory, extracted at the
@@ -302,7 +302,8 @@ update, and before planning a phase that designs DCB decisions.
 
 The Kotlin backend skills follow the steps below. The pin file is
 `config/agent-skills/kotlin-backend-agent-skills.properties`. The review criteria and the deferred and rejected verdicts
-are in `docs/tooling.md`, sections "Review criteria" and "Kotlin backend skills".
+are in ADR-0014, sections "Review criteria" and "Kotlin backend skills". That table is a record, so a later verdict is
+read from and written to `docs/agent-skills-survey.md`.
 
 1. For each vendored skill, find the newest upstream commit that changed `.agents/skills/<name>/SKILL.md` and has passed
    the seven-day cooldown of ADR-0046, with

@@ -173,12 +173,11 @@ class MavenCentralMirrorSwitch(@get:Input val enabled: Provider<Boolean>) : Comm
 /**
  * Fails a detekt task whose analysis reported compiler errors.
  *
- * detekt analyses with its own Kotlin compiler. When that compiler cannot resolve code, because the project is newer
- * than detekt's Kotlin, a classpath entry is missing or the code relies on a compiler plugin that detekt does not
- * apply, the rules that need type resolution can miss findings. detekt has no option to fail on such errors and writes
- * them to no report: it prints one header line, `There were N compiler errors found during analysis.`, and the task
- * stays green. The gate reads that line from the output of its own task and fails the task with a message that names
- * the task and the count.
+ * detekt analyses with its own Kotlin compiler. When that compiler cannot resolve code, the rules that need type
+ * resolution can miss findings (ADR-0035 names the known causes). detekt has no option to fail on such errors and
+ * writes them to no report: it prints one header line, `There were N compiler errors found during analysis.`, and the
+ * task stays green. The gate reads that line from the output of its own task and fails the task with a message that
+ * names the task and the count.
  *
  * Gradle hands a task-level output listener the output of every task that runs at the same time, so the gate keeps only
  * what is written on the thread that runs the actions of its task. Its state exists only during execution, because the
@@ -223,7 +222,7 @@ class DetektCompilerErrorGate private constructor(private val taskPath: String) 
         throw VerificationException(
             "detekt reported $count compiler $noun in the analysis of $taskPath, so rules that need type " +
                 "resolution can miss findings. List them by setting `debug` to true on the task and running it with " +
-                "`--rerun`; docs/tooling.md names the known causes.",
+                "`--rerun`; ADR-0035 names the known causes.",
         )
     }
 

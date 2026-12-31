@@ -98,7 +98,6 @@ lenient. The jk1 report plugin stays the documented fallback and was not needed.
   self-validation run in the same `check`. The TestKit suite in `build-logic` covers both checks.
 - `checkClaudeGovernanceSettings` and the governed-paths list keep `courses.licences.gradle.kts` behind the approval
   label.
-- `checkToolingInventory` keeps the CycloneDX row and the scope note of `docs/tooling.md` current.
 
 ## Pros and Cons of the Options
 
@@ -141,5 +140,7 @@ lenient. The jk1 report plugin stays the documented fallback and was not needed.
 - Decisions: D-30 and D-31, and CICD-09. The npm tools scope follows plan 02-20.
 - Updated on 2026-12-25 (quick task 261225-qlf): no decision changed. The record no longer copies the list of artifacts
   with an exception, which `governance/dependency-licences.json` holds, and no longer counts the test cases.
+- Updated on 2026-12-31 (quick task 261231-dwo): no decision changed. The Confirmation no longer names
+  `checkToolingInventory`, which reads only the rows of the tools that mise installs.
 - Revisit the policy when a component with a new licence family enters, when the Axoniq terms change, or when Phase 5 adds the
   npm source (the allowlist is then shared, and the scope section here is updated).

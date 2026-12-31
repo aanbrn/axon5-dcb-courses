@@ -96,8 +96,7 @@ data source and the update types `digest` and `pinDigest`. Renovate then posts n
 those updates. Nothing else changes: the lookup-stage hold does not read the option, `stabilityStatus` itself is not
 touched, and this repository keeps `prCreation` at its default and automerges no Docker update, so the other readers of
 `stabilityStatus` do not matter here. The reason for the missing status is written in
-[ADR-0046](../adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) and in the Notes of `docs/tooling.md`, and the
-pull request carries no note about it.
+[ADR-0046](../adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md), and the pull request carries no note about it.
 
 - Not `minimumReleaseAgeBehaviour` set to `timestamp-optional`, the workaround that the upstream issue suggests. The
   lookup stage reads the same setting, so it would also let a digest without a push time pass: the GHCR images, and any
@@ -130,8 +129,8 @@ Marker location:
 A Renovate release that contains a fix of renovatebot/renovate#45236 (the pull request 46645 or a successor), and the
 hosted app running that release or a later one. Read the version the app runs from `updatedInVer` in the base64 JSON of
 the `renovate-debug` comment at the end of the body of a Renovate pull request that was opened or updated afterwards. Then
-the rule, its comment block, the sentences that point to it in the top-level and ordering comments of `renovate.json5`
-and the Notes bullet of docs/tooling.md go, the digest part of ADR-0046 gets an update note, and this record moves to
+the rule, its comment block and the sentences that point to it in the top-level and ordering comments of
+`renovate.json5` go, the digest part of ADR-0046 gets an update note, and this record moves to
 `workaround-removed`.
 
 ## How to verify removal

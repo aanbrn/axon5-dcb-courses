@@ -60,8 +60,9 @@ stands behind it, because the hook sees only the file tools and not a write made
 Part A, quick task 261213-sp9, delivered the strict gate:
 
 - `.claude/CLAUDE.md` was regenerated in place with a plain run of the pinned GSD (never `--auto`), so every managed
-  section equals what the generator writes. The hand-written Decision Precedence section shrank to the general rule and
-  to the key decisions that the generated sections do not state.
+  section equals what the generator writes. Every later run also starts from the committed file and never from a new
+  one, which would lose the hand-written sections. The hand-written Decision Precedence section shrank to the general
+  rule and to the key decisions that the generated sections do not state.
 - The `claude-md` step of `scripts/lint.sh` copies the file without its Developer Profile section, runs
   `generate-claude-md` of the pinned GSD on the copy, and compares every section with the committed one by name, the
   start marker included. It never writes the committed file. It runs node under `env -i` with an empty `GSD_HOME`, so no
@@ -159,7 +160,8 @@ Three sub-decisions shaped this:
   project rule that stays when GSD fixes the defects.
 - [ADR-0015](0015-governance-hooks-for-worktrees-and-merges.md) governs how the author confirms governed changes. This
   decision is separate: it decides who writes the managed text, and its hook denies where that one asks.
-- The lint step and the hook are described in [docs/tooling.md](../tooling.md#lint).
+- The headers of `scripts/lint/claude-md.sh` and `scripts/governance/deny-claude-md-managed-edit.sh` describe the lint
+  step and the hook.
 - Updated on 2026-12-22 (quick task 261222-jvr): no decision changed. The list of sections, the place where the text of
   each belongs, derived from its source, and the grammar of the markers live in one sourced file,
   `scripts/lib/claude-md-sections.sh`, which the `claude-md`, `claude-md-citations` and `link-cycles` steps of
@@ -173,5 +175,8 @@ Three sub-decisions shaped this:
   `claude-md-citations` and `link-cycles` checks under `scripts/lint/` and by the hook.
 - Updated on 2026-12-23 (quick task 261222-x36): no decision changed. The step of `scripts/lint.sh` that runs the shell
   tests is named `shell-tests-and-isolation`, for both of its jobs.
+- Updated on 2026-12-31 (quick task 261231-dwo): no decision changed. The record cites the headers of the two scripts,
+  because the tooling page no longer describes the lint step and the hook. The rule to regenerate the committed file in
+  place moved here from that page.
 - Revisit when GSD ships a way to keep hand text inside a managed section or the fingerprint of UP-0034, or when the
   sections move to link mode once UP-0022 is fixed. The rule still covers the generated import lines then.

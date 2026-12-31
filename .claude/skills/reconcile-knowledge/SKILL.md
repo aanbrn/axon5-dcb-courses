@@ -64,7 +64,7 @@ baseline is the time in the heading of the last section of `.planning/knowledge-
 
 Give every candidate exactly one route.
 
-- **a. Repository script or tooling.** A script, or its description in `docs/tooling.md`.
+- **a. Repository script or tooling.** A script and its header, or a how-to on `docs/tooling.md`.
 - **b. `.claude/CLAUDE.md`.** A short rule in the `## Working Rules` section, only when nearly every session needs it
   (the frequency rule). Keep each rule to two lines at most.
 - **c. Project skill.** A long or rare procedure goes to the project skill that owns its topic, or to a new skill,

@@ -141,9 +141,9 @@ the entry-point list.
 `checkQodanaConfiguration` (part of `check`) parses the profile and the entry-point list with an XXE-hardened DOM parser
 and fails on any other tool, attribute, option, entry point or wildcard, with a DOCTYPE, or with a missing file. It also
 checks the `exclude` list of `qodana.yaml` (amendment of 2026-11-28). The policy is written in the governed
-`courses.governance.gradle.kts`. To use the profile in IntelliJ IDEA without committing `.idea/`, import it
-(Settings | Editor | Inspections | Import Profile...) and select `courses`; the IDE needs no entry-point configuration
-because its bundled Spring plugin and the Axon Framework plugin already apply.
+`courses.governance.gradle.kts`. A developer imports the profile into IntelliJ IDEA as `docs/tooling.md` says, section
+"Qodana". The IDE needs no entry-point configuration, because its bundled Spring plugin and the Axon Framework plugin
+already apply.
 
 **IDE parity.** The year.minor of the image tag in `qodana.yaml` is the IntelliJ IDEA release used for development, and
 the IDE runs the Axon Framework plugin at the version of `.qodana/axon-plugin.properties` with the committed profile
@@ -256,6 +256,9 @@ this ADR the way the entry for `DynamicPropertySource` did.
 
   The section Gradle version freshness stays, because its decision is a deviation of the profile, and both of its revisit
   triggers lead back to the profile.
+
+- Updated on 2026-12-31 (quick task 261231-dwo): no decision changed. The steps of the import into the IDE are only in
+  `docs/tooling.md` now (ADR-0048).
 
 Amendment of 2026-11-28 (author decision): the `exclude` list of `qodana.yaml` is now pinned like the profile and the
 entry-point list: `checkQodanaConfiguration` compares it with the policy in `courses.governance.gradle.kts` and fails on

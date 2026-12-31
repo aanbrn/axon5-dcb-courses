@@ -5,7 +5,7 @@ area: tooling
 severity: minor
 files:
   - renovate.json5
-  - docs/tooling.md
+  - docs/adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md
 ---
 
 ## Problem
@@ -26,5 +26,5 @@ maintenance would drop the seven-day policy for its locked versions.
 When Phase 6 introduces Gradle dependency locking (`gradle.lockfile`), decide how Gradle lock file maintenance keeps the
 seven-day policy before turning it back on. Options to weigh: a separate branch or schedule for Gradle lock file
 maintenance with a manual age review, or Renovate's `minimumReleaseAgePackageManagerSync` if it gains Gradle support.
-Then remove the `enabled: false` rule, update the `renovate.json5` comments and the Renovate section of
-`docs/tooling.md`, and confirm that the first Gradle lock file maintenance PR reaches green `renovate/stability-days`.
+Then remove the `enabled: false` rule, update the `renovate.json5` comments and ADR-0046, and confirm that
+the first Gradle lock file maintenance PR reaches green `renovate/stability-days`.

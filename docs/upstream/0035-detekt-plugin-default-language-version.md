@@ -221,7 +221,7 @@ by an init script (no repository file changed) printed a command line with `--an
 although the compile task sets no version. The same command line carries the bridge flag
 `-Xname-based-destructuring=only-syntax`.
 
-`DetektCompilerErrorGate` (docs/tooling.md) fails the type-resolved tasks of this repository when the header comes back,
+`DetektCompilerErrorGate` (ADR-0035) fails the type-resolved tasks of this repository when the header comes back,
 so the symptom cannot return unnoticed.
 
 The bridge flag that the same block passed on the observed command line was a separate matter: it covered the
@@ -679,7 +679,7 @@ When the pull request is merged, the case stays open, because detekt still uses 
 ## Possible follow-up
 
 A "fail on compiler errors" option for the type resolution tasks is the other half of what this repository's
-`DetektCompilerErrorGate` does (docs/tooling.md): it fails a task when the header `compiler errors found during analysis`
+`DetektCompilerErrorGate` does (ADR-0035): it fails a task when the header `compiler errors found during analysis`
 appears, because in detekt the header is the only sign and the build stays green, as #9293 describes. Search of
 2026-12-14 in the issues and pull requests of detekt/detekt (read-only `gh search`): `fail on compiler errors`,
 `compiler errors fail build`, `compiler errors type resolution fail`, `treat compiler errors as failure` and `compiler
