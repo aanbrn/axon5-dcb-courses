@@ -161,9 +161,9 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
 }
 
 /**
- * Exists only to carry the start handler that requires a [DecisionRecorder]. Without it an application with no command
- * handler and no event-sourced entity would start without a recorder, because the decision capture asks for the
- * recorder only when the storage engine is first built.
+ * Exists only to carry the start handler that requires a [DecisionRecorder]. Without it an application that builds no
+ * storage engine at start would start without a recorder, because the decision capture asks for the recorder only when
+ * the engine is first built.
  */
 internal class RecorderGuard
 
