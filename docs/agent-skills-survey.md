@@ -186,7 +186,7 @@ considered", and `gh search repos` for trade-off analysis skills. The two candid
 
 No skill is built for fitness functions. The search found none whose subject they are, and the one skill that names them
 is the `moeedhy` assessment above, which lists them as one step of a broad review and is rejected for its licence and
-scripts. The Konsist suites of `:architecture-rules` and `:code-rules` are the fitness functions of this project, and no
+scripts. The Konsist suites of `:backend-rules` and `:code-rules` are the fitness functions of this project, and no
 skill is more specific than that.
 
 ### Contracts

@@ -11,7 +11,7 @@ last_mapped_at: 2026-12-06
 
 The repository holds the **command side** of a CQRS system built on Axon Framework 5 with Dynamic Consistency Boundaries (DCB). There are no aggregates. One Spring Boot service, `:command-service`, handles the four commands of the courses domain (`CreateCourse`, `RegisterStudent`, `SubscribeStudent`, `UnsubscribeStudent`). Commands reach it through Axon Server in DCB mode. The query service, automation service, BFF, frontend and docs site are planned (`.planning/ROADMAP.md`, Phase 4 onward; Phase 4 "Read Side & Live Queries" is the current phase) and do not exist yet.
 
-`settings.gradle.kts` includes `:platform`, `:contracts-kernel`, `:contracts-events`, `:contracts-commands`, `:contracts-queries`, `:serialization-jackson`, `:test-support`, `:architecture-rules`, `:code-rules`, `:doctor` and `:command-service`. `:contracts-queries` has a `build.gradle.kts` and no sources.
+`settings.gradle.kts` includes `:platform`, `:contracts-kernel`, `:contracts-events`, `:contracts-commands`, `:contracts-queries`, `:serialization-jackson`, `:test-support`, `:backend-rules`, `:catalogues`, `:code-rules`, `:doctor` and `:command-service`. `:contracts-queries` has a `build.gradle.kts` and no sources.
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────┐
@@ -45,7 +45,7 @@ The repository holds the **command side** of a CQRS system built on Axon Framewo
 
 Shared libraries:  `backend/contracts/{kernel,commands,events,queries}`, `backend/serialization-jackson`
 Test libraries:    `backend/test-support`, testFixtures of `:command-service` and `:contracts-kernel`
-Governance:        `backend/architecture-rules` (Konsist DCB rules + catalogue generator),
+Governance:        `backend/backend-rules` (Konsist DCB rules), `backend/catalogues` (catalogue generator),
                    `tooling/code-rules` (repo-wide Konsist rules), `build-logic` (convention plugins, checks)
 PostgreSQL:        runs in `compose/infra.yaml` for the planned query/automation services; no service uses it yet
 ```
@@ -70,8 +70,9 @@ PostgreSQL:        runs in `compose/infra.yaml` for the planned query/automation
 | Contracts | TypeID IDs, tag registry, value objects, commands with sealed results, events, event catalogue | `backend/contracts/{kernel,commands,events}/src/main/kotlin/io/github/aanbrn/courses/contracts/` |
 | `CoursesJsonModule` / `coursesJsonMapper()` | Jackson 3 serialization of TypeIDs, value objects and sealed results (ADR-0007) | `backend/serialization-jackson/src/main/kotlin/io/github/aanbrn/courses/serialization/CoursesJsonModule.kt` |
 | `AxonServerEnvironment`, `PostgresEnvironment`, `ContainerImages` | JVM-wide Testcontainers singletons with catalog-pinned images; external Axon Server via `-Pcourses.axonserver.external` | `backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/` |
-| `BackendScopes`, catalogue generator | Konsist scopes of the backend; generator of `docs/catalogues/*.md` from contracts and test tags | `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/` |
-| `ArchitectureScopes`, `KotlinCodeView`, `SuppressAnnotation` | Repository-wide Konsist scopes and source views shared by the rule suites | `tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/` |
+| `BackendScopes` | Konsist scopes and tables that only the backend rules read | `backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/BackendScopes.kt` |
+| Catalogue generator (`GenerateCatalogues.kt`) | Writes `docs/catalogues/*.md` from contracts and test tags | `backend/catalogues/src/main/kotlin/io/github/aanbrn/courses/catalogues/` |
+| `ArchitectureScopes`, `KotlinCodeView`, `SuppressAnnotation`, `isTest` | Repository-wide Konsist scopes, the scopes of the contracts, the test suites of the backend and the source views, shared by the rule suites and the catalogue generator | `tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/` |
 
 ## Pattern Overview
 
@@ -121,10 +122,10 @@ PostgreSQL:        runs in `compose/infra.yaml` for the planned query/automation
 - Depends on: `testcontainers`, `axoniq-testcontainer`, `testcontainers-postgresql` (all `api`).
 - Used by: `integrationTestImplementation` of `:command-service`.
 
-**Governance modules (`:architecture-rules`, `:code-rules`, `:doctor`, `build-logic`):**
+**Governance modules (`:backend-rules`, `:catalogues`, `:code-rules`, `:doctor`, `build-logic`):**
 - Purpose: Enforce structure, generate catalogues, check the developer environment, and supply convention plugins plus repository checks.
-- Location: `backend/architecture-rules/`, `tooling/code-rules/`, `tooling/doctor/`, `build-logic/`
-- Depends on: Konsist (`:architecture-rules`, `:code-rules`), Testcontainers (`:doctor`). Product code never imports them (`SliceArchitectureTest` "the command service imports no tooling package").
+- Location: `backend/backend-rules/`, `backend/catalogues/`, `tooling/code-rules/`, `tooling/doctor/`, `build-logic/`
+- Depends on: Konsist (`:backend-rules`, `:catalogues`, `:code-rules`), Testcontainers (`:doctor`). `:backend-rules` depends on `:catalogues` and both on `:code-rules`. Product code never imports them (`SliceArchitectureTest` "the command service imports no tooling package").
 
 **Platform (`:platform`):**
 - Purpose: `java-platform` that imports the Spring Boot, Axon, Axoniq, Testcontainers, Jackson, Kotlin, JUnit and Kotest BOMs, plus constraints for the Kotlin stdlib, `java-uuid-generator` and Konsist.
@@ -236,7 +237,7 @@ class CourseCreationDecision @ForcedEntityCreator constructor(@InjectEntityId pr
 
 **Build tools:**
 - `./gradlew build`: every module's `check`, including all test suites, coverage rules and governance checks.
-- `./gradlew :architecture-rules:generateCatalogues`: regenerates `docs/catalogues/*.md` (`backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt`).
+- `./gradlew :catalogues:generateCatalogues`: regenerates `docs/catalogues/*.md` (`backend/catalogues/src/main/kotlin/io/github/aanbrn/courses/catalogues/GenerateCatalogues.kt`).
 - `./gradlew generateComposeVersions`: writes `compose/versions.env` from `gradle/libs.versions.toml` (`checkComposeVersions` guards drift).
 - `./gradlew renderDiagrams` / `checkDiagrams`: renders `.mmd` sources to light/dark SVG and checks drift (ADR-0017).
 - `./gradlew doctor` / `scripts/doctor.sh`: environment checks, including `testcontainersProbe` (`tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/TestcontainersProbe.kt`).
@@ -259,7 +260,7 @@ class CourseCreationDecision @ForcedEntityCreator constructor(@InjectEntityId pr
 - **A `DecisionRecorder` is mandatory:** `RecorderGuard` resolves it at `Phase.EXTERNAL_CONNECTIONS`, so a missing recorder stops startup.
 - **New state-changing commands must be added to `STATE_CHANGING_COMMANDS`** (`idempotency/StateChangingCommands.kt`). `StateChangingCommandsTest` fails when one is missing.
 - **Test fixtures:** the test fixtures rule of Build Rules in `.claude/CLAUDE.md` (ADR-0058), checked by `checkTestFixtures` (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/testfixtures/TestFixturesCheck.kt`).
-- **Architecture rules fail the build:** Konsist suites in `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/` (`SliceArchitectureTest`, `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`, `EventsPackageArchitectureTest`, `EventTagValueArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `IdentifierArchitectureTest`, `RuntimeClasspathArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest`, `CatalogueArchitectureTest`, `EventModelPageArchitectureTest`, `BackendScopeSanityArchitectureTest`) and repository rules in `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/` (no compiler or detekt suppressions, `@Suppress` reasons, no container image literals, test naming, no backticked production function names, scope sanity, `PackageCycleArchitectureTest` for package rings).
+- **Architecture rules fail the build:** Konsist suites in `backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/` (`SliceArchitectureTest`, `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`, `EventsPackageArchitectureTest`, `EventTagValueArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `IdentifierArchitectureTest`, `RuntimeClasspathArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest`, `EventModelPageArchitectureTest`, `BackendScopeSanityArchitectureTest`), the catalogue checks in `backend/catalogues/src/architectureTest/kotlin/io/github/aanbrn/courses/catalogues/CatalogueArchitectureTest.kt` and repository rules in `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/` (no compiler or detekt suppressions, `@Suppress` reasons, no container image literals, test naming, no backticked production function names, scope sanity, `PackageCycleArchitectureTest` for package rings).
 
 ## Anti-Patterns
 

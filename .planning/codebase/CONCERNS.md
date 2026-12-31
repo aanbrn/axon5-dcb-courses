@@ -79,7 +79,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Fix approach: Where a Gradle task can do the job, add a Kotlin task in `build-logic` instead of new Bash. Pair each new governance check with a functional test. Split `ask-governed-merge.sh` by concern before it grows any further.
 
 **Stale pointers in planning artefacts:**
-- Issue: `.planning/todos/pending/2026-11-30-replace-identifier-rule-regexes-with-type-resolved-checks.md:7-8` points at `tooling/architecture/...`, which does not exist. The files are now `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt` and `tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/KotlinCodeView.kt`. Eight `.planning/debug/*.md` sessions still have `status: diagnosed`. Some of their fixes have landed, for example `identifiers-not-uuidv7.md` (fixed by `UuidGeneratorIdentifierFactory` and its `META-INF/services` entry) and `node-binary-resolved-from-daemon-path.md`.
+- Issue: `.planning/todos/pending/2026-11-30-replace-identifier-rule-regexes-with-type-resolved-checks.md:7-8` points at `tooling/architecture/...`, which does not exist. The files are now `backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/IdentifierArchitectureTest.kt` and `tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/KotlinCodeView.kt`. Eight `.planning/debug/*.md` sessions still have `status: diagnosed`. Some of their fixes have landed, for example `identifiers-not-uuidv7.md` (fixed by `UuidGeneratorIdentifierFactory` and its `META-INF/services` entry) and `node-binary-resolved-from-daemon-path.md`.
 - Impact: Planners who follow these pointers waste effort.
 - Fix approach: Update the todo's `files:` list. Move debug sessions whose fixes have landed to `.planning/debug/resolved/`.
 
@@ -213,7 +213,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 **The container image rule scans text and misses an image held in a variable:**
 - Files: `tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/ContainerImageArchitectureTest.kt`
 - Why fragile: INFRA-09 forbids a container image named in a source. The rule masks comments and string contents, then matches the text of `DockerImageName.parse(` or a `*Container(` constructor with a string literal as its first argument. An image name assigned to a variable first and passed on later is not caught. Konsist (catalog key `konsist`) has no call-expression model that would see the argument.
-- Safe modification: Replace the text scan with a check over compiled classes that follows the calls and their arguments, as `IdentifierArchitectureTest` does for the identifier rules (`backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/IdentifierArchitectureTest.kt`).
+- Safe modification: Replace the text scan with a check over compiled classes that follows the calls and their arguments, as `IdentifierArchitectureTest` does for the identifier rules (`backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/IdentifierArchitectureTest.kt`).
 - Test coverage: The four tests of the rule cover the literal forms and the masking of comments, strings and globs. None covers an image held in a variable.
 
 ## Scaling Limits
@@ -226,7 +226,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 **Decision records double the event store:**
 - Current capacity: Every command attempt, conflicts and rejections included, appends a `DecisionRecorded` event to the same DCB context as the domain events (`DecisionRecordPublisher.kt:144`). Nothing removes or archives them.
 - Limit: The store grows by at least one diagnostic event per attempt. The publisher queue holds 10,000 records (`DEFAULT_CAPACITY`). Beyond that it drops records and logs a warning every 1,000 drops.
-- Scaling path: Phase 4 projections must filter out the diagnostics namespace. `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/DiagnosticsIsolationArchitectureTest.kt` guards the criteria. For longer runs, consider a separate Axon Server context for diagnostics.
+- Scaling path: Phase 4 projections must filter out the diagnostics namespace. `backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/DiagnosticsIsolationArchitectureTest.kt` guards the criteria. For longer runs, consider a separate Axon Server context for diagnostics.
 
 **Attempt numbering is in memory, per instance:**
 - Current capacity: `AttemptCounter` keeps up to `DEFAULT_CAPACITY` conflicted commands (`AttemptCounter.kt`).

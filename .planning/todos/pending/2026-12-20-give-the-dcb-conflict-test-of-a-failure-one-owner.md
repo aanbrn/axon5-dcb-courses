@@ -27,6 +27,6 @@ that both `capture` and `retry` may import without a ring, and use it everywhere
 the pending todo "Remove the workarounds of UP-0018, UP-0021 and UP-0026": if it brings back Axon's retry chain, the
 retry types named here may change or go, so do that todo first and re-read the sites.
 
-Verification: `./gradlew :command-service:check` (all suites, detekt, Dokka, coverage tiers), both architecture suites
-(`:architecture-rules:architectureTest`, `:code-rules:architectureTest`), `scripts/qodana.sh`;
+Verification: `./gradlew :command-service:check` (all suites, detekt, Dokka, coverage tiers), the architecture suites
+(`./gradlew architectureTest`), `scripts/qodana.sh`;
 `PackageCycleArchitectureTest`. Size S.

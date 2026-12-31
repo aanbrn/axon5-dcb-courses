@@ -90,7 +90,7 @@ with test scope, or not at all. The POM at its release tag shows it.
 ## How to verify removal
 
 On that release, remove the exclusion and its marker and run
-`./gradlew :architecture-rules:architectureTest --tests '*RuntimeClasspathArchitectureTest'`. It passes when the starter
+`./gradlew :backend-rules:architectureTest --tests '*RuntimeClasspathArchitectureTest'`. It passes when the starter
 brings none of the test libraries any more. On 5.4.3 without the exclusion it fails and names the jars.
 
 ## Prior reports

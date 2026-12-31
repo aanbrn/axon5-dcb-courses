@@ -22,5 +22,5 @@ UP-0018, UP-0021 and UP-0026": if it brings back Axon's retry chain, the retry t
 that todo first and re-read the sites.
 
 Depends on "Move ConflictRetryExecutor into the command.retry package". Verification: `./gradlew :command-service:check`
-(all suites, detekt, Dokka, coverage tiers), both architecture suites (`:architecture-rules:architectureTest`,
-`:code-rules:architectureTest`), `scripts/qodana.sh`. Size S.
+(all suites, detekt, Dokka, coverage tiers), the architecture suites (`./gradlew architectureTest`),
+`scripts/qodana.sh`. Size S.

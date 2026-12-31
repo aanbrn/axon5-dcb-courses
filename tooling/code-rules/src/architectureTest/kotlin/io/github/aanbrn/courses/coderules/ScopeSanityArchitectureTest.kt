@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 /**
  * Proves that the scopes of `ArchitectureScopes` see the modules they are meant to see. A Konsist rule on an empty or
  * misplaced scope passes silently, so this test names the module that is missing from a scope (RESEARCH Pitfall 4). The
- * scopes of `BackendScopes` are checked by `BackendScopeSanityArchitectureTest` of `:architecture-rules`.
+ * scopes of `BackendScopes` are checked by `BackendScopeSanityArchitectureTest` of `:backend-rules`.
  */
 class ScopeSanityArchitectureTest {
     @Test

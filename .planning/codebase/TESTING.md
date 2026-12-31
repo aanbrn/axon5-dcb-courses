@@ -15,7 +15,7 @@ last_mapped_at: 2026-12-06
 - Axon `AxonTestFixture` (`org.axonframework:axon-test`, at the catalog's `axon` version)
   with the Kotlin `whenever()` helper (`org.axonframework.extension.kotlin.test.whenever`, from `axon-kotlin-test`) for
   given-when-then decision tests.
-- Konsist (catalog key `konsist`) for architecture tests (`backend/architecture-rules`, `tooling/code-rules`).
+- Konsist (catalog key `konsist`) for architecture tests (`backend/backend-rules`, `backend/catalogues`, `tooling/code-rules`).
 - Gradle TestKit for build-logic functional tests
   (`build-logic/src/functionalTest/kotlin/io/github/aanbrn/courses/buildlogic/GradleFixture.kt`).
 - Spring Boot test (`@SpringBootTest`, `ApplicationContextRunner`) for the service context.
@@ -45,8 +45,8 @@ mise x -- ./gradlew :command-service:check --console=plain     # Every suite, de
 mise x -- ./gradlew :contracts-kernel:check :command-service:check --console=plain  # Name every touched module in one run
 mise x -- ./gradlew test --console=plain                       # Fast loop: unit suites only
 mise x -- ./gradlew :command-service:integrationTest --console=plain  # Real Axon Server (needs Docker)
-mise x -- ./gradlew :architecture-rules:architectureTest :code-rules:architectureTest --console=plain
-mise x -- ./gradlew :architecture-rules:generateCatalogues --console=plain  # Regenerate docs/catalogues after a tag or code change
+mise x -- ./gradlew architectureTest --console=plain           # The architecture suites of every module
+mise x -- ./gradlew :catalogues:generateCatalogues --console=plain  # Regenerate docs/catalogues after a tag or code change
 mise x -- ./gradlew :build-logic:check --console=plain         # TestKit functional suite in four lanes
 mise x -- ./gradlew :build-logic:functionalTest --tests '*NoticeCheckFunctionalTest' --console=plain  # Focused TestKit run
 mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain  # Root coverage rules
@@ -56,7 +56,7 @@ bash scripts/governance/test-check-pr.sh                       # One shell self-
 scripts/qodana.sh                                              # Zero-problem gate on the committed HEAD (needs Docker)
 ```
 `check` runs every suite of a module. There is no `quickCheck` or `fullCheck` (ADR-0010). Run
-`:architecture-rules:generateCatalogues` on its own before the architecture suite: in one invocation with
+`:catalogues:generateCatalogues` on its own before the architecture suites: in one invocation with
 `architectureTest` the catalogue drift test can fail.
 
 ## Test File Organization
@@ -204,10 +204,11 @@ the same shape in `SubscribeStudentTest.kt`, `CreateCourseTest.kt`, `RegisterStu
   A test may carry several tags. Decision tests are the tests in the slice packages, plus the race, narrow-boundary,
   overload and idempotency tests. IDs have the form of `Requirements.ID_FORMAT` and must exist in
   `.planning/REQUIREMENTS.md`
-  (`backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/RuleTagArchitectureTest.kt`,
-  `CatalogueArchitectureTest.kt`). Infrastructure tests carry no requirement tag.
+  (`backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/RuleTagArchitectureTest.kt`,
+  `backend/catalogues/src/architectureTest/kotlin/io/github/aanbrn/courses/catalogues/CatalogueArchitectureTest.kt`).
+  Infrastructure tests carry no requirement tag.
 - Reference every rejection code from at least one test. The business-rules and rejection-code pages in
-  `docs/catalogues/` are generated from the tags and the codes with `./gradlew :architecture-rules:generateCatalogues`.
+  `docs/catalogues/` are generated from the tags and the codes with `./gradlew :catalogues:generateCatalogues`.
   Never edit them by hand.
 - Cite each Event Modeling example's test by its prose name on a `Test:` line of the page in `docs/event-model/`
   (`EventModelPageArchitectureTest.kt`).
@@ -289,14 +290,14 @@ class SubscribeRaceIntegrationTest {
 **Architecture test (Konsist):**
 - Build a scope from `ArchitectureScopes` / `BackendScopes`
   (`tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/ArchitectureScopes.kt`,
-  `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/BackendScopes.kt`) and assert with
+  `backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/BackendScopes.kt`) and assert with
   `assertTrue(strict = true) { ... addFailureReason(...) }` or with Kotest matchers on a list of violation strings
   inside `withClue("<rule> (D-NN)")`:
   ```kotlin
   modelsBySlice.keys.shouldNotBeEmpty()
   withClue("a slice must hold exactly one decision model (D-26)") { violations.shouldBeEmpty() }
   ```
-  (`backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/SliceArchitectureTest.kt`)
+  (`backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/SliceArchitectureTest.kt`)
 - Give each rule a scope-sanity test that names the classes that must be in scope, so an empty scope cannot pass
   vacuously (`BackendScopeSanityArchitectureTest.kt`, `ScopeSanityArchitectureTest.kt`, `the scope finds ...` tests),
   and assert the grouped set is non-empty before asserting no violations (as above).
@@ -513,7 +514,7 @@ mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain
   decision on `AxonTestFixture`, and the cross-cutting mechanisms over fakes or the in-memory engine
   (`ConflictRetryTest.kt`, `ConflictRetryExecutorTest.kt`, `DecisionCaptureEngineTest.kt`, `IdempotencyTest.kt`).
 - Pure helpers of the tooling modules (`KotlinCodeViewTest.kt`, `SuppressAnnotationTest.kt` in `tooling/code-rules`,
-  `MarkdownTableTest.kt`, `RequirementsTest.kt` in `backend/architecture-rules`).
+  `MarkdownTableTest.kt`, `RequirementsTest.kt` in `backend/catalogues`).
 - Test each JSON edge that a message crosses explicitly. A top-level JSON `null` never reaches a Jackson deserializer,
   so test a null value inside a message. A constant property beside the constructor properties
   (`CommandOverloaded.code`) needs `@JsonIgnoreProperties` and a round-trip test.
@@ -536,8 +537,8 @@ mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain
 
 **Architecture Tests:**
 - Konsist rules over the whole repository's Kotlin sources, scripts, golden files, Event Modeling pages, catalogues and
-  `.planning/REQUIREMENTS.md` (`backend/architecture-rules/src/architectureTest/`,
-  `tooling/code-rules/src/architectureTest/`).
+  `.planning/REQUIREMENTS.md` (`backend/backend-rules/src/architectureTest/`,
+  `backend/catalogues/src/architectureTest/`, `tooling/code-rules/src/architectureTest/`).
 
 **Functional Tests:**
 - TestKit builds in a `@TempDir` through `GradleFixture`, one class per convention or governance check
@@ -587,7 +588,7 @@ withClue("an event class or version has no golden file under $GOLDEN_DIRECTORY (
 }
 ```
 (`ConflictRetryTest.kt`, `SubscribeStudentTest.kt`,
-`backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/GoldenFileArchitectureTest.kt`)
+`backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/GoldenFileArchitectureTest.kt`)
 
 **Non-Vacuous Tests:**
 - Prove every new test or rule can fail with a mutation run, and record it in the plan summary. Break only the code

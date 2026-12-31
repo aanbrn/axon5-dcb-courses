@@ -20,6 +20,6 @@ Let the properties construct the policy, or call one validator of the policy, in
 the message. Coordinate with the pending todo "Remove the workarounds of UP-0018, UP-0021 and UP-0026": if it brings
 back Axon's retry chain, the retry types named here may change or go, so do that todo first and re-read the sites.
 
-Verification: `./gradlew :command-service:check` (all suites, detekt, Dokka, coverage tiers), both architecture suites
-(`:architecture-rules:architectureTest`, `:code-rules:architectureTest`), `scripts/qodana.sh`; a component test that a
+Verification: `./gradlew :command-service:check` (all suites, detekt, Dokka, coverage tiers), the architecture suites
+(`./gradlew architectureTest`), `scripts/qodana.sh`; a component test that a
 bad `courses.command.retry.*` value still stops startup with a message naming the property. Size S.

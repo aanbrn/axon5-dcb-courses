@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-30"
+date: "2026-12-31"
 decision-makers: ["repository author"]
 ---
 
@@ -55,11 +55,11 @@ place and makes the dependency graph readable.
   `backend/command-service`, `backend/query-service`, `backend/automation-service` and `backend/bff` carry the names of
   the compose services and images. `platform/`, `build-logic/`, `frontend/`, `docs-site/` and `tooling/` stay at the top
   level. The shared Jackson module is `backend/serialization-jackson`, the JVM-backend test library
-  `backend/test-support` and the module of the backend's structure rules `backend/architecture-rules` (amendment of
-  2026-12-05).
+  `backend/test-support` (amendment of 2026-12-05), the module of the backend's structure rules
+  `backend/backend-rules` and the module of the catalogue generator `backend/catalogues` (update of 2026-12-31).
 - **Flat names.** Gradle projects are `:contracts-kernel`, `:contracts-commands`, `:contracts-events`,
-  `:contracts-queries`, `:serialization-jackson`, `:test-support`, `:architecture-rules` and `:command-service` under
-  `backend/`, and `:code-rules` and `:doctor` under `tooling/` (amendment of 2026-12-05), each mapped to its directory
+  `:contracts-queries`, `:serialization-jackson`, `:test-support`, `:backend-rules`, `:catalogues` and
+  `:command-service` under `backend/`, and `:code-rules` and `:doctor` under `tooling/`, each mapped to its directory
   with `project(":x").projectDir = file("...")` in `settings.gradle.kts`. A prototype configured and ran with that
   mapping and no intermediate project. A nested path that does not mirror the tree, such as `:contracts:kernel`, needs
   an intermediate `:contracts` project with no `contracts/` directory at the root; the Gradle 8 upgrade guide says that
@@ -110,45 +110,46 @@ query service and the BFF add more.
 - **`backend/test-support` (`:test-support`).** The JVM-backend test library (Testcontainers, `AxonServerEnvironment`,
   PostgreSQL) moves from `tooling/test-support` and is mapped with `projectDir`, like `:serialization-jackson`. The name
   `tooling` hid that it serves the JVM backend only, while the frontend gets test support of its own.
-- **`backend/architecture-rules` (`:architecture-rules`).** Mapped with `projectDir`. It gets ten DCB rules,
-  `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`,
-  `EventsPackageArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `SliceArchitectureTest`,
-  `IdentifierArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest` and
-  `EventModelPageArchitectureTest`, plus `CatalogueArchitectureTest` and the catalogue generator: `catalogue/*` in
-  `main` and the `generateCatalogues` task, which reads the backend sources and `.planning/REQUIREMENTS.md` and writes
-  `docs/catalogues/`. `MarkdownTableTest` and `RequirementsTest` move with the generator. The author named it so because
-  bare `architecture` reads as a module that holds the architecture itself, while `architecture-tests` names the
-  mechanism, which the `architectureTest` suite and the `courses.architecture-tests` plugin already show, and would not
-  cover the generator; `-rules` pairs with `:code-rules` and fits the generator, which builds the business-rule and
-  rejection catalogues from the same rules and `RuleTag` tags. It owns the tables that only its rules read, in
-  `BackendScopes` in `main`: the command-service directory, the slice, diagnostics and cross-cutting packages, the
-  contracts modules, the allowed Axon and Jackson packages, the scope of the events, and the scope of the support
-  modules `tooling/`, `backend/test-support` and `backend/architecture-rules`. `BackendScopeSanityArchitectureTest`
-  checks that those scopes see their modules.
+- **`backend/backend-rules` (`:backend-rules`).** Mapped with `projectDir`. It holds the DCB rules of the backend, such
+  as `ContractsArchitectureTest` and `SliceArchitectureTest`. The name pairs with `:code-rules` and says whose structure
+  the rules check. Bare `architecture` reads as a module that holds the architecture itself, while `architecture-tests`
+  names the mechanism, which the `architectureTest` suite and the `courses.architecture-tests` plugin already show. It
+  owns the tables that only its rules read, in `BackendScopes`: the command-service directory, the slice, diagnostics
+  and cross-cutting packages, the contracts modules, the allowed Axon and Jackson packages, the scope of the events, and
+  the scope of the support modules. `BackendScopeSanityArchitectureTest` checks that those scopes see their modules.
+  Nothing but the rules reads these tables, so the module has no source set besides `architectureTest`.
+- **`backend/catalogues` (`:catalogues`).** Mapped with `projectDir`. It holds the catalogue generator in `main`, the
+  `generateCatalogues` task, which reads the backend sources and `.planning/REQUIREMENTS.md` and writes
+  `docs/catalogues/`, and the tests of the generator: `CatalogueArchitectureTest`, `MarkdownTableTest` and
+  `RequirementsTest`. `CatalogueArchitectureTest` also enforces the rules on what the pages list. These rules stand
+  here, because they read the same literals and tags as the generator. The module lives under `backend/`, because it
+  reads the sources of the backend only. `:backend-rules` depends on it, because its rules check the tests, the tags and
+  the requirement IDs that the generator reads; the generator reads nothing of the rules.
 - **`tooling/code-rules` (`:code-rules`).** Mapped with `projectDir`. It gets the repository-wide Kotlin hygiene rules,
   `CompilerSuppressionArchitectureTest`, `BuildLogicDetektSuppressionArchitectureTest`,
   `SuppressReasonArchitectureTest`, `ContainerImageArchitectureTest`, `TestNamingArchitectureTest` and
   `ScopeSanityArchitectureTest`. These rules scan `build-logic`, `scripts/` and `tooling` as well as the backend. The
   scope sanity test is split with the scopes: `ScopeSanityArchitectureTest` checks the scopes of `ArchitectureScopes`,
-  and `BackendScopeSanityArchitectureTest` in `:architecture-rules` checks those of `BackendScopes`.
+  and `BackendScopeSanityArchitectureTest` in `:backend-rules` checks those of `BackendScopes`.
   `KotlinCodeViewTest` and `SuppressAnnotationTest` move with the helpers.
 - **Shared helpers.** `ArchitectureScopes`, `KotlinCodeView` and `SuppressAnnotation` move to the `main` source set of
-  `:code-rules` and are never duplicated. They are a small library for reading Kotlin sources that the rules of both
-  modules and the catalogue generator use, not test helpers. Java Test Fixtures serve test helpers that
+  `:code-rules` and are never duplicated. They are a small library for reading Kotlin sources that the rules of
+  all three modules and the catalogue generator use, not test helpers. Java Test Fixtures serve test helpers that
   several test suites share, and production code must not depend on them, while the generator in `main` calls
-  `ArchitectureScopes`. `:architecture-rules` therefore declares `compileOnly(project(":code-rules"))` and
+  `ArchitectureScopes`. `:catalogues` therefore declares `compileOnly(project(":code-rules"))` and
   `runtimeOnly(project(":code-rules"))` for the generator, which keeps the module off the compile classpath of its unit
-  tests that do not name it (D-21), and `architectureTestImplementation(project(":code-rules"))` for its rules, because
-  a registered test suite sees only the `api` dependencies of `main`. `ArchitectureScopes` holds the repository-wide
+  tests that do not name it (D-21). It and `:backend-rules` declare
+  `architectureTestImplementation(project(":code-rules"))` for their `architectureTest` suites, because a registered
+  test suite sees only the `api` dependencies of `main`. `ArchitectureScopes` holds the repository-wide
   scopes and tables, and those that the generator shares with the rules: the directory and the scopes of the contracts,
   and the test suites of the backend. `TestFunctions.kt` says which functions are tests. What only the backend rules
-  read lives in `BackendScopes` of `:architecture-rules`. The helpers use the package
+  read lives in `BackendScopes` of `:backend-rules`. The helpers use the package
   `io.github.aanbrn.courses.coderules`.
 - **What Konsist checks does not change.** Konsist resolves its scopes from the repository root, so the split changes
-  ownership and naming, not what is checked. Both modules keep every current rule green, and `TOOLING_ROOT` and the
+  ownership and naming, not what is checked. All three modules keep every current rule green, and `TOOLING_ROOT` and the
   other scope constants follow the new paths. The rule that keeps tooling packages out of the command service reads
-  `tooling/`, `backend/test-support` and `backend/architecture-rules`, so it keeps every package it covered. The detekt
-  rule catalogue jar is a dependency of `:code-rules` only.
+  `tooling/`, `backend/test-support`, `backend/catalogues` and `backend/backend-rules`, so it keeps every package it
+  covered. The detekt rule catalogue jar is a dependency of `:code-rules` only.
 - **The frontend stays out.** `Steiger` checks its FSD architecture, and Konsist does not read TypeScript.
 - **`tooling/doctor` (`:doctor`).** It stays in `tooling/doctor`: it checks the developer environment and is a tool
   around the product. It is mapped with `projectDir`. After the move `tooling/` holds `doctor` and `code-rules`.
@@ -177,8 +178,8 @@ paths.
 
 ### Confirmation
 
-- `ContractsArchitectureTest` in `:architecture-rules` checks that exactly the four contracts modules have a build
-  script. `check` runs it with every other suite.
+- `ContractsArchitectureTest` in `:backend-rules` checks that exactly the four contracts modules have a build script.
+  `check` runs it with every other suite.
 - `MessageArchitectureTest` checks that a production message lives in the contracts module of its kind.
 - The layout comment in `settings.gradle.kts` states the mapping, and a new module that breaks it fails review.
 
@@ -267,5 +268,10 @@ paths.
   modules, their names and their rules did not change; only the sanity test of the contracts scope moved with the scope.
 - Update of 2026-12-30 (quick task 261230-ctg): the sentence on Java Test Fixtures follows the wording of ADR-0058, which
   now holds their rule. No decision changed.
+- Update of 2026-12-31 (quick task 261230-tgn, author decision of 2026-12-20): `:architecture-rules`, which the
+  amendment of 2026-12-05 made one module, is split into `:backend-rules` and `:catalogues`, because it had two reasons
+  to change: the rules about the structure of the backend, and the pages of `docs/catalogues/` (ADR-0029, question 1).
+  Its name also fitted `:code-rules`, whose rules are architecture tests too. The rules check what they checked before,
+  and texts that record an earlier date keep the old name.
 
 [empty-projects]: https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html#avoid_empty_projects
