@@ -137,6 +137,11 @@ None - followed plan as specified.
 None - the texts of the plan were applied as they stand, with `git apply` on its two diff blocks. Gradle ran with
 `--no-watch-fs`, and Task 1 got the checks of `verify-before-commit` before its commit too.
 
+After the verification the orchestrator corrected the KDoc of `RecorderGuard`. The plan had taken its reason from an old
+comment, which said that an application without a recorder fails only at its first command. The verifier showed that the
+command service does not start in either case, because its event-sourced entities build the storage engine at start. The
+guard matters for an application with no such entity. So the reverse check of the plan's first patch no longer applies.
+
 ## Verification
 
 Checks before the commit of Task 1 ran on the working tree with the content of `35b6c02d`. All Gradle calls also had
