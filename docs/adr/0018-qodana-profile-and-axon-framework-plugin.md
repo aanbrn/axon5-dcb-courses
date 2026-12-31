@@ -233,8 +233,7 @@ this ADR the way the entry for `DynamicPropertySource` did.
   [ADR-0035](0035-detekt-rule-set-and-stale-suppression-gate.md): the stale-suppression gate, the overlap with Qodana
   with its probe corpus, the compiler warnings in build-logic, and the rule set of detekt 2.0.0-alpha.7. They change
   when detekt changes, not when Qodana changes, which rule 1 of
-  [ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md) keeps apart. A change of the year.minor of the
-  image also re-runs the probe corpus of ADR-0035.
+  [ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md) keeps apart.
 - Updated on 2026-12-17 (quick task 261217-kf1): no decision changed. The IDE parity rule, which only the tooling page,
   `qodana.yaml` and `renovate.json5` stated, is now written in the section The guard and the IDE, and they cite it
   (ADR-0029, rule 2).

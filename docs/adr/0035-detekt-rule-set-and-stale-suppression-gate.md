@@ -1,7 +1,11 @@
 ---
 status: "accepted"
 date: "2026-12-31"
-decision-makers: ["repository author (amendments of ADR-0018 of 2026-11-28 and 2026-12-07)"]
+decision-makers:
+  [
+    "repository author (amendments of ADR-0018 of 2026-11-28 and 2026-12-07)",
+    "repository author (agreement of 2026-12-31 to end the regular runs of the probe corpus, quick task 261231-iig)",
+  ]
 ---
 
 # ADR-0035: The rule set, the Kotlin version, the compiler-error gate and the stale-suppression gate of detekt
@@ -335,8 +339,8 @@ the stale-suppression copies. The comment at each one gives the reason.
   Qodana keeps the wider forms and the build scripts that detekt does not analyse.
 - Bad, because an overlapping defect is reported twice, and a suppression of a class that both tools report needs both
   ids.
-- Bad, because the probe corpus runs again on every detekt version change and every change of the year.minor of the
-  Qodana image.
+- Bad, because a new release of detekt or Qodana can make a verdict of the overlap tables outdated, and nothing shows it
+  until somebody probes the rule again.
 - Good, because a stale detekt suppression fails `check`, with no baseline and no exclusion.
 - Bad, because a detekt id in a module build script or in `scripts/**/*.kts` never takes effect, and no gate reports it.
 - Good, because detekt analyses at the version the compiler uses, so valid code no longer comes back as compiler errors,
@@ -398,7 +402,9 @@ the stale-suppression copies. The comment at each one gives the reason.
   261128-ol9) and on 2026-12-07 (quick task 261207-d05). They moved here on 2026-12-16 (quick task 261216-ans), because
   they change when detekt changes, not when Qodana changes, which rule 1 of
   [ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md) keeps apart.
-- Run the probe corpus again when the detekt version or the year.minor of the Qodana image changes.
+- Revisit the overlap with Qodana when somebody wants to switch off a detekt rule or a Qodana inspection because the
+  other tool reports the same defect. Probe that rule with both tools first, because the tables below show the verdicts
+  of 2026-11-28 and 2026-12-07.
 - Revisit the compiler-duplicate rules when a Gradle upgrade raises the language version of the `kotlin-dsl` plugin to
   2.3 or later (read the compatibility page in the Renovate pull request) or when the detekt version changes, and run
   the probe again then. A detekt version change also asks whether detekt has gained a rule for an unused suppression.
@@ -424,17 +430,24 @@ the stale-suppression copies. The comment at each one gives the reason.
 - Updated on 2026-12-31 (quick task 261231-dwo): no decision changed. The section The compiler-error gate and the cost of
   the stale-suppression gate moved here from `docs/tooling.md`, where no record owned them (ADR-0029, rule 2). The
   title of the record names the compiler-error gate since then.
-- Updated on 2026-12-31 (quick task 261231-iig): no decision changed. The numbers of the overlap and the costs name the
-  day they were measured, and the upstream records alone say in which releases the two limits of detekt in build-logic
-  were observed. The probe corpus and the probe logs are gone, and so is a paragraph of the corpus notes that repeated
-  the tables. The title names the Kotlin version of the analysis too.
+- Updated on 2026-12-31 (quick task 261231-iig): the amendment below is the one decision that changed. The numbers of
+  the overlap and the costs name the day they were measured, and the upstream records alone say in which releases the
+  two limits of detekt in build-logic were observed. The probe corpus and the probe logs are gone, and so is a paragraph
+  of the corpus notes that repeated the tables. The title names the Kotlin version of the analysis too.
 - The revisit of the compiler-duplicate rules ran for detekt 2.0.0-alpha.8 on 2026-12-31 with Gradle 9.9.4 (quick task
   261231-iig), and all four stay. It was due since alpha.8 arrived on 2026-12-18; the revisit of 2026-12-20 covered only
   the bridge flag and the version conventions. Only the main sources of build-logic were probed again. There the
   compiler still reports nothing for the first three constructs of the matrix and for the continuation form, and detekt
   reports all five. One such compilation is enough to keep a rule. alpha.8 has no rule for an unused suppression.
+- Amendment of 2026-12-31 (quick task 261231-iig, recommended by the agent, agreed by the author): the probe corpus no
+  longer runs again for every new release of detekt or Qodana. Both gates keep every rule, so a changed verdict changes
+  no configuration, and a contradiction between the two tools that bites in the code fails one of the gates. The corpus
+  last ran on 2026-12-07, and its tables stay as the evidence of the decision.
 
 ### Duplicates: the same defect in both tools (51 rules)
+
+The tables of this and the next two sections are the evidence of 2026-11-28 and 2026-12-07, from detekt 2.0.0-alpha.6
+and 2.0.0-alpha.7 and the Qodana image 2026.3. They are not kept up to date.
 
 Verdicts: EXACT means the same defect on every probed form, D>Q means detekt reports forms that Qodana does not, and Q>D
 means Qodana reports forms that detekt does not or covers more source sets. Both gates keep every row. A row can name
