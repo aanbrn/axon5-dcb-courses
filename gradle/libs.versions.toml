@@ -20,7 +20,7 @@ testcontainers = "2.0.5"
 # (fixes and security releases need not wait for a Spring Boot release); CI checks compatibility.
 jackson = "3.3.1"
 # Not in any imported BOM, so :platform constrains it explicitly. Generates the UUIDv7 values behind entity IDs.
-java-uuid-generator = "5.2.0"
+java-uuid-generator = "5.2.1"
 # Not in any imported BOM, so :platform constrains it explicitly. Reads the Kotlin sources for :backend-rules, :catalogues and :code-rules.
 konsist = "1.0.0-beta.1"
 # In no imported BOM, and no module depends on it directly. :platform constrains it, and the comment there gives the
