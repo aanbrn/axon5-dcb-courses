@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7037"]
 reported: "2026-12-06"
-updated: "2026-12-25"
+updated: "2026-12-31"
 ---
 
 # UP-0022: `generate-claude-md` link mode writes `@` imports relative to the project root, which load nothing from `.claude/CLAUDE.md`
@@ -196,28 +196,28 @@ competing pull request and no other report of the defect; #7037 is open and has 
 
 ## Contract
 
-The contract of the fix in open-gsd/gsd-core#7127, as prepared on 2026-12-23 (published head `ecadeeb6a`, synced with
-`next` on 2026-12-25) in answer to the review of 2026-12-23. Core is the behaviour of `generate-claude-md` on `next` at
-the merge base `2c12a2aa8`, including `classifyAutoSection` of #7103, which the fix reuses and does not change.
+The contract of the fix in open-gsd/gsd-core#7127 at the published head `db8a0f4eed`, as prepared on 2026-12-23 and
+widened on 2026-12-31 in answer to the reviews of those days. Core is the behaviour of `generate-claude-md` on `next` at
+the merge base `9a68b8cefa`, including `classifyAutoSection` of #7103, which the fix reuses and does not change.
 
 - Difference from core, link mode only: an import is written as the path from the real directory of the instruction
   file (the native real path of its directory) to the document. Claude Code resolves an import from that real
   directory, so it loads the import also when `.claude` is a symbolic link. The output counts as inside the project when
-  one of its directory's ancestors, as written with `..` resolved, has the project's real path, so a project reached
-  through a link is still recognized; an output with no such ancestor keeps `@.planning/`, also when the kernel follows
-  a link in the path back into the project.
+  its directory, as written with `..` resolved or by its real path, has an ancestor with the project's real path. So a
+  project reached through a link is still recognized, and so is an output that a link leads into the project. Any other
+  output keeps `@.planning/`.
 - A space in an import path is escaped, because Claude Code ends an import at a space. A target on another Windows drive
   gets an absolute path.
 - The rule holds for the instruction file of every runtime: the `copilot` and `trae` files get `../`, files at the
   project root keep `@.planning/`.
 - `--auto` counts the project-root-relative import that earlier versions wrote as unedited, in LF and CRLF files, and
   regenerates it.
-- Boundary, documented in `docs/CONFIGURATION.md` and REQ-CMDPATH-06 at `c32bbd7d2`: everything else behaves as `next`,
+- Boundary, documented in `docs/CONFIGURATION.md` and REQ-CMDPATH-07 at `db8a0f4eed`: everything else behaves as `next`,
   byte for byte. That covers embed mode, every file at the project root (a root `CLAUDE.md` that is a symbolic link
-  included), every output path outside the project such as `/dev/stdout`, the fallback sections and the hand-edit
-  classification.
+  included), every output whose path and real directory are both outside the project, such as `/dev/stdout`, the
+  fallback sections and the hand-edit classification.
 - The fix adds no rejection.
-- Changes of the contract, none of which widens it:
+- Changes of the contract, of which only the last widens it:
   - the triage's Agent Brief of 2026-12-06 (outside paths keep today's import, other runtimes follow the same rule,
     `--auto` accepts the earlier import);
   - the special-target branch dropped on 2026-12-08;
@@ -226,13 +226,16 @@ the merge base `2c12a2aa8`, including `classifyAutoSection` of #7103, which the 
   - 2026-12-23, decided by the author after a Claude Code probe showed that a `.claude` linked to a directory inside
     the project loads the import from the link target's directory: the import is now written from the real directory
     of the instruction file, which supersedes the symbolic-link handling of 2026-12-09. It does not widen the contract,
-    because it makes the promised import load in a layout that the tests already claimed.
+    because it makes the promised import load in a layout that the tests already claimed;
+  - 2026-12-31, approved by the author in answer to finding F1: an output also counts as inside the project when only
+    its real directory lies there, so its imports load.
 - Open question to the maintainers: none.
 
 Rule decided by the author at Checkpoint A, 2026-12-23. At Checkpoint B, 2026-12-25, the author approved the publication
 after the two layouts that stay as on `next` were explained: an output reached through a link from outside the project,
-and a root `CLAUDE.md` that is a link. The author confirmed this section on 2026-12-25, after the publication and from a
-plain explanation of its content, without reading the full text.
+which the change of 2026-12-31 fixes, and a root `CLAUDE.md` that is a link. The author confirmed this section on
+2026-12-25, after the publication and from a plain explanation of its content, without reading the full text, and its
+widening on 2026-12-31 in the same way.
 
 ## Local CodeRabbit review
 
@@ -288,6 +291,9 @@ The author's decision on the refuted finding, 2026-12-25: it stays without a cha
 request. It was named in the approval request as a finding that the generator's behaviour refutes, and the author
 approved the publication. The author confirmed this section on the same day, after the publication and from a plain
 explanation of its content.
+
+There was no run on `e59723a7f0`, `02cf1b03a7` and `db8a0f4eed`, the merge of `next` and the answers to the reviews of
+2026-12-30 and 2026-12-31. The agent recommended to leave it out for these commits, and the author agreed on 2026-12-31.
 
 ## Upstream issue draft
 
@@ -710,3 +716,71 @@ edited at 11:30:43Z, now limits the `..` after a link to a path that as written 
 path behaves as on `next`. The review request stayed in place. The two sentences went to the author without a
 fresh-agent review, a Codex review or a new search for prior reports. The verifier checked them after the publication,
 and they hold.
+
+### Reviews of open-gsd/gsd-core#7127 (2026-12-30 and 2026-12-31)
+
+[trek-e's review](https://github.com/open-gsd/gsd-core/pull/7127#pullrequestreview-6563574073) of 16:57:26Z on
+2026-12-30, on `c32bbd7d2`, finds the six findings of 2026-12-23 fixed and no code defect. Two findings are left, both
+on text:
+
+- Minor 1: a line of `docs/features/configurable-claudemd-path.md` and one of the changeset fail the language lint that
+  `next` gained after the last push, with #7850 and #7911.
+- Nit 1: the rows of `claude_md_assembly.mode` in `docs/pt-BR/CONFIGURATION.md` and `docs/zh-CN/CONFIGURATION.md` leave
+  out the case of the Windows drive.
+
+On 2026-12-31 `e59723a7f0` merged `next` at `9a68b8cefa`, and `02cf1b03a7` fixed both findings. The code of the fix is
+the same as before. The merge changed two things around it:
+
+- The requirement is now REQ-CMDPATH-07, because `next` had taken the number 06.
+- Since [#7875](https://github.com/open-gsd/gsd-core/issues/7875) `gsd_run` refuses a path with `..` and most places
+  outside the project. So the two tests whose output path has `..` go through `gsd_exec`, and the tests have a home
+  folder of their own. The body now says what this means for a `.claude` that links outside the project: `gsd_exec`
+  writes the file, and `gsd_run` refuses it, except in a temporary folder.
+
+The full suite on `02cf1b03a7`, in the same container as two shards with the base `9a68b8cefa`: 88,664 tests, 88,301
+passed, none failed, 362 were skipped and 1 is marked todo.
+
+A fresh Opus agent and Codex reviewed the merge, the commit, the body and the reply. Codex found that the body and the
+reply were wrong on when `gsd_exec` is needed, and that the self-test report still quoted the old run. Both were
+corrected after the reviews, when the results of the full suite were filled in too, and no reviewer read the texts
+again. Declined was the finding of Codex that a test repeats the launcher call of `tests/helpers.cjs`, because that
+helper serves nearly all tests.
+
+The author approved the push, the new body and the
+[reply](https://github.com/open-gsd/gsd-core/pull/7127#issuecomment-8241278331) of 02:00:28Z. trek-e's review was
+requested again at 02:11:16Z.
+
+[The next review](https://github.com/open-gsd/gsd-core/pull/7127#pullrequestreview-6569885007) came at 03:44:56Z, on
+`02cf1b03a7`. Both findings are fixed, and the CI passes except for the check `Reviewed or maintainer`. One Minor is
+new, F1: the code looked only at the path as written, so a file that a link leads into the project kept `@.planning/`,
+which loads nothing there. The example of the review has a `..` after a link, and a probe showed that a link from
+outside the project is enough. The review asked for a fix or a documented limit. The agent recommended the fix, and
+the author agreed.
+
+`db8a0f4eed` counts an output as inside the project when its path as written or its real directory lies there. That
+covers the example, the link from outside, and a missing directory that `..` cancels before a link.
+
+Checks of `db8a0f4eed`:
+
+- Of the 21 tests of #7037, 15 fail on the merge base `9a68b8cefa` and 6 pin unchanged behaviour. The two new ones fail
+  on `02cf1b03a7`.
+- The five test files of the instruction file with 221 tests, `npm run lint:ci`, the language lint and the lints of the
+  changeset and the documentation pass.
+- The full suite, in the same container and shards: 88,666 tests, 88,303 passed, none failed, 362 were skipped and 1 is
+  marked todo.
+
+A fresh Opus agent reviewed the change, its five LOW findings are applied, and it had none left on the last version.
+Codex read an earlier version, and the author approved the publication without a second pass of it. Its findings:
+
+- **Fixed:** the case of the missing directory, a sentence of the changeset that was wrong for a `.claude` that links
+  outside, a code comment that holds on POSIX only, and the missing reference to `CONTRIBUTING.md` in the body.
+- **Declined:** to publish no reply, because the rule it cites is about inline threads and the review has none; to split
+  the row of `docs/CONFIGURATION.md`, because it is built like its neighbours and the language lint exempts the file;
+  and to state the rule in one place instead of in each row, because that repetition was there before.
+- **Declined too:** to compare the real directory by `path.relative` instead of a second walk up its ancestors, because
+  one function decides for both paths this way.
+
+The push, a fast-forward on `02cf1b03a7`, the new body and the
+[reply](https://github.com/open-gsd/gsd-core/pull/7127#issuecomment-8245062076) of 05:15:31Z followed.
+
+The author requested trek-e's review again at 05:20:56Z, and the review is awaited. The record stays `reported`.

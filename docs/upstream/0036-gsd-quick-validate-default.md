@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7297", "https://github.com/open-gsd/gsd-core/pull/7675"]
 reported: "2026-12-20"
-updated: "2026-12-29"
+updated: "2026-12-31"
 ---
 
 # UP-0036: GSD has no project setting that runs `/gsd-quick` and `/gsd-quick-batch` with `--validate` by default
@@ -164,6 +164,9 @@ an organization of the account and used the free allowance. It reviewed 43 files
 | Unverified: is `gsd-tools` on the path of a user?                                                  | yes              | The same `bin` entry installs it, and other guides show commands in this form                                                                                               |
 | Unverified, twice: do the sections and the steps follow the key, or only the flags of the command? | yes              | They follow the key. Without a flag both init commands return `modes` with `validate` and a manifest with the verification sections, and the real runs below ran the checks |
 
+There was no run on `7e1d798c30` and `3694d053e2`, the merge of `next` and the commit after it. The agent recommended to
+leave it out for these commits, and the author agreed on 2026-12-31.
+
 ## Upstream issue draft
 
 Published on 2026-12-20 as [open-gsd/gsd-core#7297](https://github.com/open-gsd/gsd-core/issues/7297), with
@@ -295,8 +298,8 @@ State at 2026-12-23T02:23Z: #7297 is open, labeled `enhancement` and `approved-e
 
 The author approved the diff, the contract, the title and the body on 2026-12-26, and later that day one more commit
 with the test of the instruction that hands the modes on, together with its place in the body. The branch
-`enhance/7297-quick-validate-default` of the fork aanbrn/gsd-core stands on `next` at
-`c8727bc0c710ec4b194f6dbf1151afdfded70921`.
+`enhance/7297-quick-validate-default` of the fork aanbrn/gsd-core starts from `next` at
+`c8727bc0c710ec4b194f6dbf1151afdfded70921` and has had `next` at `9a68b8cefa` merged in since 2026-12-31.
 
 It was published on `37980e4569` and first rebased on 2026-12-26 with the author's approval, because #7676 had changed the
 generated table `docs/reference/coverage-matrix.md` too and GitHub reported a conflict. The table was generated again.
@@ -315,12 +318,14 @@ the generated `docs/CLI-SURFACE-MANIFEST.json` was generated again. The commits 
 | `1dfd266dee` | The documentation, the help, `CONTEXT.md`, the changeset and the generated files                  |
 | `e43f6c99b4` | The number of the pull request in the changeset, after the publication                            |
 | `eef17fa968` | The test that both workflows take their modes from init, after the publication                    |
+| `7e1d798c30` | The merge of `next`, after the review of 2026-12-30                                               |
+| `3694d053e2` | What the new rules of `next` ask for, after the same review                                       |
 
 The design in short:
 
 - **One function owns the rule.** `quickRunModes` in `src/init.cts` turns the flags, the key, `--skip-validate` and
-  `--resume` into the modes of a run. Both init commands build their sections from its result, so the rule is not
-  written a second time in a workflow.
+  `--resume` into the modes of a run. Both init commands build their sections from its result, so no workflow
+  decides the rule a second time.
 - **The workflows read the result.** Their first step still knows only the flags. After init they take their modes from
   `modes`, so the banner and the later steps agree with the sections.
 - **The guard of ordinary `/gsd-quick` has an exception for the change.** Row 48 of
@@ -331,9 +336,9 @@ The design in short:
 The overlap with the open pull requests, read on 2026-12-26:
 
 - [#6653](https://github.com/open-gsd/gsd-core/pull/6653) at `8b339fed72` makes a batch store its modes when it is
-  created and use them on every resume. A trial merge of the two branches conflicts in 13 files. When #6653 merges
-  first, the rebase passes the result of `quickRunModes` to its stored modes and changes the sentences that say that a
-  resumed batch uses its own flags only.
+  created and use them on every resume. A trial merge of the two branches conflicts in 13 files. trek-e
+  [closed it unmerged](https://github.com/open-gsd/gsd-core/pull/6653#issuecomment-8203969041) on 2026-12-29, because
+  the epic [#7855](https://github.com/open-gsd/gsd-core/issues/7855) fixes the cause once.
 - [#7070](https://github.com/open-gsd/gsd-core/pull/7070) at `ab1ec5f59c` changes other functions of `src/init.cts`. Its
   conflicts come from its own older base and the generated files.
 
@@ -387,7 +392,7 @@ The reviews after publication, on the last commit and the sentence of the body a
   warned that pinning more prose makes a test brittle, and the test guards the reading of the modes from `init`, not
   every sentence of the workflow.
 
-The published title and body, last edited on 2026-12-27 at 13:55Z and read back on 2026-12-29:
+The published title and body, last edited at 03:42:08Z on 2026-12-31 and read back on that day:
 
 Title: enhance(#7297): let a project validate quick tasks by default
 
@@ -440,7 +445,6 @@ Both commands now learn the modes of a run (discuss, research, validate) from on
 
 - **`--skip-validate` also counts inside the task text.** `/gsd-quick Document the --skip-validate flag` runs without the validation that the key adds. The other flags of the two commands are read the same way, so I kept one rule for all of them. Since this one turns a check off, I can make it stricter if you prefer.
 - **An existing guard has a new exception.** `tests/gsd-quick-batch-quick-regression.test.cjs` keeps work on `/gsd-quick-batch` from changing `/gsd-quick` by accident. This change edits both on purpose, so the test now has an exception for the lines it changes in `/gsd-quick`.
-- **Pull request #6653 is open and changes some of the same lines.** It makes a resumed batch use the modes it was created with, while this change leaves a resume as it is today. Whichever of the two merges second needs a rebase.
 
 ## Testing
 
@@ -452,7 +456,7 @@ Both commands now learn the modes of a run (discuss, research, validate) from on
 - **The key:** `tests/config.test.cjs` covers its default and the values that `config-set` takes and refuses.
 - **Real runs in Claude Code**, in a small project with the key on: `/gsd-quick` and `/gsd-quick-batch` ran the plan checker and the verifier, and `/gsd-quick --skip-validate` ran neither.
 
-The full test suite passes on Linux (Node 24) on commit `eef17fa968`.
+The full test suite passes on Linux (Node 24) on commit `3694d053e2`.
 
 ### Platforms tested
 
@@ -500,8 +504,47 @@ None. The JSON of `init.quick` and `init.quick-batch` gains the field `modes`, a
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
 
+### Review of open-gsd/gsd-core#7675 (2026-12-30)
+
+[trek-e's review](https://github.com/open-gsd/gsd-core/pull/7675#pullrequestreview-6564648486) of 18:29:15Z, on
+`eef17fa968`, covers the conflict with `next` alone. #7850 and #7911 caused it in seven files. The full review follows
+on the first head that merges cleanly.
+
+`7e1d798c30` merges `next` at `9a68b8cefa`. `tests/no-bare-gsd-tools-command-position.test.cjs` took the version of
+`next`, which has no list of allowed texts any more. `3694d053e2` then does what the new rules of `next` ask for, and
+the contract stays the same:
+
+- It shortens the lines that the language lint reported, and gives the tests in two files clearer names.
+- It lists the `--resume` of `init.quick-batch` as no path in `tests/fixtures/launcher-not-path-inputs.json`, because
+  the registry test of [#7875](https://github.com/open-gsd/gsd-core/issues/7875) asks for it.
+- It takes the row of `--skip-validate` out of the flag table of the how-to page, because that table lists what a flag
+  adds.
+
+The body lost its paragraph on #6653 and names the new commit.
+
+The checks on `3694d053e2`: `npm run lint:ci`, the language lint and both scans pass. The full suite, in the same
+container and halves with the base `9a68b8cefa`: 88,686 tests, 88,324 passed, 0 failed, 361 skipped.
+
+A fresh Opus agent and Codex reviewed the merge, the body, the reply and the commit at `af853a3ffc`, a local version of
+`3694d053e2`. The findings of Codex:
+
+- **Fixed:** the shorter REQ-QUICK-10 made the validation unconditional, the comment of the exception in the guard did
+  not say that a project has to turn the key on, and `tests/quick-validate-modes.test.cjs` did not notice when the
+  sentence goes that replaces the flags with `modes`. The body claimed the full suite before it had run on the new
+  commit, and it ran before the publication.
+- **Declined:** the introduction of the table in `docs/CONFIGURATION.md` says that every absent key defaults to `true`.
+  The sentence is already wrong on `next`.
+- **Not changed:** both workflows still say when `modes` holds `validate`, although `quickRunModes` decides it.
+
+No reviewer read what came after `af853a3ffc`: the fixes of these findings, the line on `--resume` with its sentence in
+the reply, and a second wording of the pattern in `tests/quick-validate-modes.test.cjs`, simpler than the first fix and
+stricter than the pattern that the reviews had read. The author was told of the line on `--resume` and of the simplified
+pattern, and approved the publication without a repeat review. The push, the body and the
+[reply](https://github.com/open-gsd/gsd-core/pull/7675#issuecomment-8243295986) followed on 2026-12-31, the reply at
+03:42:10Z.
+
 What is left:
 
+- The full review of trek-e.
 - The check `Reviewed or maintainer` fails until a maintainer approves the pull request.
 - When the maintainer requests changes, answer in time: gate 5 of `contribute-to-gsd-core`.
-- When #6653 merges first, this branch needs the rebase described above.

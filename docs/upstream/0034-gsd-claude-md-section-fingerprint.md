@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7206", "https://github.com/open-gsd/gsd-core/issues/7219"]
 reported: "2026-12-13"
-updated: "2026-12-27"
+updated: "2026-12-31"
 ---
 
 # UP-0034: `generate-claude-md` keeps no record of what it wrote, so `--auto` has to guess which managed sections a person edited
@@ -834,9 +834,10 @@ The design in short:
 
 The overlap with our own [#7127](https://github.com/open-gsd/gsd-core/pull/7127), read at `c32bbd7d21`: a trial merge
 conflicts in `src/profile-output.cts`, `docs/CONFIGURATION.md`, `docs/features/configurable-claudemd-path.md` and the
-generated `docs/FEATURES.md`. Whichever pull request merges second keeps both changes in the code, gives its requirement
-the number REQ-CMDPATH-07, and edits one helper of the #7037 tests: `writeRootRelativeLinkFile` puts the import of an
-earlier version into a new file, so it has to take the fingerprints out.
+generated `docs/FEATURES.md`. Whichever pull request merges second keeps both changes in the code and edits one helper
+of the #7037 tests: `writeRootRelativeLinkFile` puts the import of an earlier version into a new file, so it has to take
+the fingerprints out. The requirement of this change gets a new number, because `next` has taken REQ-CMDPATH-06 and
+#7127 has 07 (read on 2026-12-31).
 
 The checks on `b38f76dc7e`:
 
@@ -1030,9 +1031,9 @@ When the maintainer declines the exception, these places change. The session ran
   "is kept and listed", and expects `['stack']` in `sections_skipped` and the file unchanged. No other test changes.
 - Documentation, in the row `claude_md_path`: the clause "unless it holds exactly the text the generator would write
   now" goes, and the way out of the merge conflict becomes "keep either marker line, then run without `--auto`, which
-  regenerates every section". The changeset gets the same way out. REQ-CMDPATH-06 in
-  `docs/features/configurable-claudemd-path.md` loses its clause "unless it holds the text the generator would write
-  now", and `npm run regen:derived` carries that into `docs/FEATURES.md`.
+  regenerates every section". The changeset gets the same way out. The requirement of this change, REQ-CMDPATH-06 on the
+  branch, loses its clause "unless it holds the text the generator would write now" in
+  `docs/features/configurable-claudemd-path.md`, and `npm run regen:derived` carries that into `docs/FEATURES.md`.
 - Comment and commit: the comment of `classifyByFingerprint` no longer says "whatever its marker says", and the message
   of commit `8027f8f883` loses "unless it is the text GSD would write now".
 - Texts: the contract loses the exception, and its point on merges and the point under "Breaking changes" of the body

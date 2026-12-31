@@ -75,6 +75,9 @@ The lints compare the branch with `origin/next`. In the clone of a fork that is 
 the fetch points the ref at the upstream branch. With the lagging ref the changeset lint passed on a branch without a
 changeset, because it found those of other changes.
 
+So name `origin/next` as the base, never a plain `next`, which is the local branch and lags too. The exception is
+`GITHUB_BASE_REF=next` below: those scripts put `origin/` in front of the name themselves.
+
 ### One test file, while you write
 
 ```bash
@@ -101,6 +104,31 @@ leaves out two generated files
   `node scripts/benchmark-compact-content.cjs --check`, and `--write` when it reports a drift. The check "exits 0 even
   when the file is out of date, so read the output"
   ([open-gsd/gsd-core#5635](https://github.com/open-gsd/gsd-core/pull/5635#pullrequestreview-6513307949)).
+
+### The language lint, for a change of English Markdown
+
+```bash
+npm run lint:ste -- --base origin/next
+```
+
+It checks each line that the branch adds, the changeset included, against `CONTRIBUTING.md`, section "Language policy".
+`EXCLUDED_EXACT` and `EXCLUDED_PREFIXES` in `scripts/lint-ste.cjs` name the files that are exempt. `npm run lint:ci`
+runs the same script without a base, so it checks only `commands/gsd/`. With the plain `next` it reported 1804
+violations on 2026-12-31, all in lines of other changes.
+
+### The launchers, for a change of a verb or of a test with an output path
+
+```bash
+npm run build:lib && node --test tests/launcher-registry.test.cjs
+```
+
+Since [open-gsd/gsd-core#7875](https://github.com/open-gsd/gsd-core/issues/7875) `gsd_run` writes only to the places
+that `docs/explanation/security-model.md`, section "Where `gsd_run` writes", lists, and refuses a path with `..`, while
+`gsd_exec` accepts every path. So a test whose output path has `..` or lies elsewhere calls the verb through `gsd_exec`,
+and a test in a temporary project gets a home folder outside that project, because the temporary folders do not cover
+the files of a home folder. A new word or value flag of a `gsd_run` verb is declared as a path in `src/cli-surface.cts`
+or listed as no path in `tests/fixtures/launcher-not-path-inputs.json`, and the test above fails when it is neither. A
+flag without a value needs neither.
 
 ### Changeset and documentation, for every change that a user sees
 
