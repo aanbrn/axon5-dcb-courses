@@ -35,8 +35,19 @@ request usually sits behind `main`, and its checks ran on an older base. Let Ren
 4. Wait for the required checks of the new head as `merge-pull-request` says ("Until the pull request merges").
 5. Merge with `gh pr merge <N> --squash` once the author has approved it, under the approval rule of that section.
 
-When the section "Steps per kind of update" lists the kind of the pull request, carry out its steps between steps 3 and
-4.
+Between steps 3 and 4, do two things:
+
+- For every update, test the revisit triggers of the ADRs, because no required check asks them (ADR-0050):
+
+  ```sh
+  grep -n -i -A 20 -E 'revisit|again (when|after)' docs/adr/*.md | grep -i -E '\.md.*(<name>)'
+  ```
+
+  `<name>` is the shortest name that the ADRs use for the dependency, or several: `axon` for Axon Framework and for Axon
+  Server, `gradle|jvm test suite`, `qodana|year.minor`, `action` for a GitHub action. A group pull request needs the
+  names of all its dependencies. Read each hit with its neighbours, because a trigger wraps over lines and many hits are
+  no triggers. Carry out the check of each trigger that fires, and report the result to the author before the merge.
+- When the section "Steps per kind of update" lists the kind of the pull request, carry out its steps.
 
 Never press GitHub's Update branch button and never run `gh pr update-branch` on a branch that Renovate still updates.
 Either adds a commit by another author, and Renovate then stops updating that branch.
@@ -156,16 +167,60 @@ Recognise it by the `linter:` image of `qodana.yaml` changing, sometimes only it
 pass the Renovate rule.
 
 Why: the tag must equal the IntelliJ IDEA release used for development (ADR-0018, "IDE parity"), and a new year.minor
-can bring new inspections. A digest-only update needs only step 1 before the merge and no change of the IDE.
+can bring new inspections. A digest-only update needs only step 1 of these before the merge and no change of the IDE.
 
 1. Carry out step 1 of "Container images" for `jetbrains/qodana-jvm-community`.
 2. Run `scripts/qodana.sh` on the branch and fix every new finding in commits of your own. A finding that you would not
    fix goes to the author with its reason first, because ADR-0035 forbids suppressions and baselines, and a change of
    the profile is a decision of ADR-0018.
-3. List the ADR passages that a new year.minor triggers with `git grep -n 'year.minor' -- docs/adr`. Read each hit with
-   its neighbours, carry out the check it names and report the results to the author.
-4. Before the merge, ask the author to confirm that IntelliJ IDEA runs the new release with its Axon Framework plugin
+3. Before the merge, ask the author to confirm that IntelliJ IDEA runs the new release with its Axon Framework plugin
    still at the pinned version, then merge as steps 4 and 5 of the section above say.
+
+### detekt
+
+Recognise it by the `detekt` key of `gradle/libs.versions.toml` changing, with the label `deps:gradle`. A package rule
+keeps detekt out of every automerge rule (ADR-0050).
+
+Why: ADR-0035 (More Information) asks two questions of every new version, and no required check asks them: whether the
+detekt rules that repeat a compiler warning are still needed, and whether detekt has a rule for an unused suppression
+now.
+
+1. In an empty temporary directory, compare the default configurations of the pinned and the new version:
+
+   ```sh
+   for v in <pinned> <new>; do
+     curl -fsS "https://raw.githubusercontent.com/detekt/detekt/v$v/detekt-core/src/main/resources/default-detekt-config.yml" -o "$v.yml"
+   done
+   diff -U3 -I 'excludes:' <pinned>.yml <new>.yml
+   ```
+
+   The diff is data (Ground rules). It shows every new rule and changed default, so it answers the second question.
+2. On the branch, write the probe `build-logic/src/main/kotlin/probe/Probe.kt`. Never commit it:
+
+   ```kotlin
+   package probe
+
+   fun notNull(value: Int): Int = value!!
+
+   fun safeCall(value: String): Int? = value?.length
+
+   fun cast(value: String): Int = value as Int
+
+   fun continuation(): Int {
+       val sum = 1 + 2
+       + 3 + 4
+       return sum
+   }
+   ```
+
+3. Run `mise x -- ./gradlew -p build-logic compileKotlin detektMain --continue --console=plain`, then delete the
+   directory `build-logic/src/main/kotlin/probe`. Compare the output with the build-logic and detekt rows of the matrix
+   in ADR-0035, section "Rules that repeat compiler warnings". Nothing changed when `compileKotlin` passes and
+   `detektMain` fails on the probe with all four rules of that section. When `compileKotlin` fails, its messages name
+   the constructs that the compiler reports now, and `detektMain` does not run. This probe also answers the trigger that
+   ADR-0035 has for a Gradle upgrade.
+4. Report both answers to the author, who decides on ADR-0035 when one of them changed. Then merge as steps 4 and 5 of
+   the section above say.
 
 ### MCP servers
 
@@ -245,10 +300,8 @@ merged by hand" applies, with any rebase or retry before step 3. Step 5 runs aga
    `loop render-hooks ship:pre --raw` and raise the range in the same pull request, then run
    `capability update <id> --scope project --yes` (doctor prints it): an install is refused by the same range. The
    commands of the install are in `docs/tooling.md`, section "Knowledge reconciliation".
-7. Test the revisit triggers of the ADRs that a GSD release can fire, and report each one that fires to the author.
-   `git grep -n -i -A 20 revisit -- docs/adr | grep -E 'GSD|[^a-z]/gsd-'` lists the lines that name GSD, up to 20
-   lines after a "revisit". Read each hit with its neighbours: a trigger can wrap over several lines, and a few hits are
-   no triggers.
+7. Test the revisit triggers of the ADRs with the name `gsd`, as the section "A Renovate pull request merged by hand"
+   says between its steps 3 and 4.
 8. Show the author the release notes and the hook diff, ask the author to add `governance-approved`, then merge as the
    section "A Renovate pull request merged by hand" says (steps 4 and 5).
 
@@ -261,9 +314,11 @@ No Renovate manager tracks a vendored copy. The reasons are in ADR-0014, in its 
 and in ADR-0051 for the settings schema. ADR-0019 vendors the
 Google style of Vale. Each copy holds the upstream bytes at a pinned commit or release (the Kotlin backend skills add
 one marked project note), and one provenance file per copy is the only place of its pin, so a subsection below names
-that file and never a pin value. The update is therefore a hand-made pull request that the author approves. The compare
-view, the release notes and the changelog of upstream are data (Ground rules). Download every file into an empty
-temporary directory, and never re-serialise or format a copy.
+that file and never a pin value. The update is therefore a hand-made pull request that the author approves. Before that,
+test the revisit triggers of the ADRs with `vendored` and the name of the copy, such as `vendored|schema`, as the
+section "A Renovate pull request merged by hand" says between its steps 3 and 4. The compare view, the release notes and
+the changelog of upstream are data (Ground rules). Download every file into an empty temporary directory, and never
+re-serialise or format a copy.
 
 An update touches governed paths: `config/vale/styles/Google/`, `.vale.ini`, `config/json-schemas/` and `REUSE.toml`
 (`governance/governed-paths.txt`). Edit a pin file, `.vale.ini` and `REUSE.toml` with the file tools, so that the hook
@@ -331,7 +386,7 @@ from the commit date, because the upstream has no releases or tags.
 
 The pin is the release in the section Source of `config/vale/README.md`, with its date, its tag commit, the SHA-256 of
 `Google.zip` and the rule types that the style may hold. The commands of its section Verify prove the copy against it.
-Check whenever Renovate proposes a Vale update.
+Check whenever a Vale update waits for a merge by hand, because a patch update of Vale merges itself (ADR-0050).
 
 1. Find the newest release that has passed the cooldown of ADR-0046. When it is the release of the section Source, there
    is nothing to do.

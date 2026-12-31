@@ -229,6 +229,9 @@ this ADR the way the entry for `DynamicPropertySource` did.
   applied), when the plugin's build range excludes the image, when Qodana offers a configuration key for entry points or
   fixes the warm-cache import, when a Spring plugin becomes mountable, or when a framework annotation appears that
   neither mechanism covers.
+- Revisit the Sentry finding on every update of the Axon Framework plugin, because it was shown for version 0.10.1 only:
+  check whether anything but the two user actions refers to `ReportingService` now. This trigger stands here since
+  2026-12-31 (quick task 261231-j7n). Before, only the summary of quick task 261126-pf1 asked for it.
 - On 2026-12-16 the detekt decisions that the amendments of 2026-11-28 and 2026-12-07 had added to this ADR moved to
   [ADR-0035](0035-detekt-rule-set-and-stale-suppression-gate.md): the stale-suppression gate, the overlap with Qodana
   with its probe corpus, the compiler warnings in build-logic, and the rule set of detekt 2.0.0-alpha.7. They change

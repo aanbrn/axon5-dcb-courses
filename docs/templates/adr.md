@@ -51,6 +51,10 @@ criteria for revisiting the decision there or under More Information. When the e
 and no test checks the decision yet, Confirmation says so and names the check that is to follow. A bound that the
 decision derives (a limit, a count, a timeout) has the values measured against it beside its derivation, in the
 Decision Outcome or under More Information, so a reader sees the margin.
+
+A criterion can ask for a check by hand when a dependency gets a new version. An update of that dependency must then not
+merge itself (ADR-0050): when the list there covers it, change the list and `renovate.json5` too. Write the criterion
+with the word "revisit" and the name of the dependency, so that a search finds it.
 -->
 
 # ADR-NNNN: <short title of the problem and its solution>
