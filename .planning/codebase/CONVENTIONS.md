@@ -352,6 +352,10 @@ the root level (`backend/command-service/src/componentTest/resources/logback-tes
 - Document every public class, function and property in production and `testFixtures` code with KDoc written in full
   sentences (detekt `UndocumentedPublic*`, `EndOfSentenceFormat`, `OutdatedDocumentation`). Test sources are exempt,
   but every test class still begins with KDoc that states the behaviour it specifies and the requirements it covers.
+- Say in the KDoc of a class why it exists when its name does not tell: what would go wrong or be missing without it.
+  This concerns above all a workaround, a precaution, an adapter, a wrapper and a test fixture, such as `RecorderGuard`
+  and `AppendBarrier`. A simple class, such as `Created` ("The course was created."), needs no such sentence: it would
+  add only empty words.
 - Document a decision model's consistency boundary in its class KDoc: which tags, restricted to which event types, and
   what stays outside (`SubscriptionDecision`, `CourseCreationDecision`, `StudentRegistrationDecision`).
 - Never write a slash-star sequence inside a comment, such as a glob of Markdown files in a path, because Kotlin

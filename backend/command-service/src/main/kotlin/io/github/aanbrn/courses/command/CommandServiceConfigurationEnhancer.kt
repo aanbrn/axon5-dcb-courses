@@ -79,8 +79,8 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
 
     /**
      * Registers the converter, the tag resolver, the idempotency tag decorator, metadata provider and interceptor, the
-     * attempt counter, the decision reference provider and rejection code interceptor, the capture decorator, the retry
-     * executor and the retry decorator.
+     * attempt counter, the decision reference provider and rejection code interceptor, the capture decorator, the guard
+     * that requires a decision recorder at start, the retry executor and the retry decorator.
      *
      * @param registry the registry of the Axon configuration being built
      */
@@ -125,9 +125,6 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
                 config.getComponent(AttemptCounter::class.java),
             )
         }
-        // The decorator above resolves the recorder only when the storage engine is first built, which can be long
-        // after the application started. This guard resolves it at start, so that a missing recorder stops the
-        // application at once instead of at the first command.
         registry.registerComponent(
             ComponentDefinition.ofType(RecorderGuard::class.java)
                 .withBuilder { RecorderGuard() }
@@ -164,7 +161,9 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
 }
 
 /**
- * Exists only to carry the start handler that requires a [DecisionRecorder], see [CommandServiceConfigurationEnhancer].
+ * Exists only to carry the start handler that requires a [DecisionRecorder]. Without it an application that builds no
+ * storage engine at start would start without a recorder, because the decision capture asks for the recorder only when
+ * the engine is first built.
  */
 internal class RecorderGuard
 
