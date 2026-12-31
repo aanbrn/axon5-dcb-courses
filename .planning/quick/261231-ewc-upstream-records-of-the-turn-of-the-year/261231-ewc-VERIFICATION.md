@@ -1,0 +1,139 @@
+---
+phase: quick-261231-ewc
+verified: 2026-12-31T05:47:58Z
+status: passed
+score: 10/10 must-haves verified
+covered_files:
+  - ".claude/skills/contribute-to-gsd-core/SKILL.md"
+  - ".planning/notes/2026-12-20-full-work-plan-to-phase-4.md"
+  - ".planning/quick/261231-ewc-upstream-records-of-the-turn-of-the-year/261231-ewc-PLAN.md"
+  - ".planning/quick/261231-ewc-upstream-records-of-the-turn-of-the-year/261231-ewc-SUMMARY.md"
+  - "docs/upstream/0001-decision-capture-extension-point.md"
+  - "docs/upstream/0004-tag-resolver-value-classes.md"
+  - "docs/upstream/0022-gsd-claude-md-link-mode-relative-imports.md"
+  - "docs/upstream/0034-gsd-claude-md-section-fingerprint.md"
+  - "docs/upstream/0036-gsd-quick-validate-default.md"
+  - "docs/upstream/0039-conflict-diagnosis-lost-rejection.md"
+covered_digest: "v4:sha256:2c13d89f281e91ac0f540c39f647130cb8ec71cd65880bcb323a5d002f3518bc"
+behavior_unverified: 0
+overrides_applied: 0
+re_verification:
+  previous_status: gaps_found
+  previous_score: 9/10
+  gaps_closed:
+    - "The skill says where a new input of a verb is declared (truth 10)"
+  gaps_remaining: []
+  regressions: []
+---
+
+# Quick task 261231-ewc: Verification Report
+
+**Goal:** the records UP-0001, UP-0004, UP-0022, UP-0034, UP-0036, UP-0039 and the rows of the work plan state what was
+published, reviewed and merged up to 2026-12-31, and `contribute-to-gsd-core` holds the language lint, its base and the
+two launchers.
+
+**Verified:** 2026-12-31T05:47:58Z at `db796214`, the merge of `origin/main` (#399) after the correction `92feff37`.
+**Status:** passed. **Re-verification:** yes, after `d3cd0696`.
+
+## Closed gap
+
+**The declaration rule of the skill now matches its test.** The skill says that a new word or value flag of a `gsd_run`
+verb is declared or listed, and that a flag without a value needs neither. `pathInputsNotDeclared` in
+`tests/launcher-registry.test.cjs`, read on `origin/next` at `d85092499`, takes `valueFlags`, `listFlags`,
+`multiwordFlags`, `optionalValueFlags` and the words, of `gsd_run` verbs alone. The test was read and not run.
+
+## Observable truths
+
+1. **VERIFIED.** UP-0022 has both reviews of #7127, what `02cf1b03a7` and `db8a0f4eed` changed, and the review request
+   of 05:20:56Z. That sentence differs from the plan on purpose.
+2. **VERIFIED.** The section Contract of UP-0022 counts an output that a link leads into the project, and names the
+   widening with 2026-12-31.
+3. **VERIFIED.** UP-0036 says why the review covered the conflict alone, what `3694d053e2` changed, what Codex found and
+   that the full review is awaited. Its design summary now says that no workflow decides the rule a second time, which
+   agrees with the entry that both workflows still state it.
+4. **VERIFIED.** The body of #7675 and the reply on #5338 in the records equal the live texts of the first snapshot. The
+   body was compared again after `92feff37`.
+5. **VERIFIED.** UP-0001 puts #5326 and #5338 in Release 5.6.0 and quotes the reason of `smcvb`.
+6. **VERIFIED.** UP-0004 names the approval and the requested reviewers.
+7. **VERIFIED.** UP-0039 names #5450 and the release it waits for and stays `reported`. Its sentence on the unhandled
+   failure is now bound to `04b3deade8`.
+8. **VERIFIED.** UP-0001, UP-0022 and UP-0036 say that no run was made. The decision itself is in no snapshot.
+9. **VERIFIED.** No row of the work plan gives #5338 the milestone 5.5.0 or waits for an answer on #5446. The merge kept
+   the rows of this task and the F10 entry of #399.
+10. **VERIFIED.** The skill holds the lint with its base, the launchers and the corrected declaration rule.
+
+**Score:** 10/10.
+
+## Citations of `docs/tooling.md` after #399
+
+No file of this task points a reader to a section that the page no longer has.
+
+- The six records, the skill, the PLAN and the SUMMARY do not cite the page.
+- The work plan cites it in the hot-files line, without a section, and in entries marked done (B1, C3, C6, D3, D4, F7,
+  F10). Some of these name a part that has moved, such as "review criteria" in B1. They record what a task touched, so
+  they stay.
+
+## Checks of this round
+
+- `verify.artifacts`: 6 of 6 pass. `verify.key-links`: 1 of 1 passes.
+- Lint steps `vale`, `typos`, `editorconfig`, `latin-script`, `link-cycles`, `link-anchors` and `claude-md-citations`:
+  7 passed, 0 failed, run before this report was rewritten.
+- No whole lint, Gradle build or Qodana. No GitHub call: the statements on GitHub stand on the calls of the first round.
+
+**Not verified.** These come from the orchestrator or the plan and stand in no snapshot:
+
+- the author's approvals and decisions, the skipped CodeRabbit runs included, and that the author confirmed the text of
+  the Contract of UP-0036;
+- what the review agents concluded beyond the files of Codex;
+- which tests fail on which commit, the probe with a link from outside, and the 1804 violations with a plain `next`.
+
+## Requirements
+
+- **UPS-01:** satisfied. Each record keeps its status and links, and its new facts match their sources.
+- **UPS-03:** satisfied for this task. The task published nothing.
+
+## ADR-0029, Confirmation
+
+Asked about each whole artifact. The questions are purpose, one owner, direction of links, name and place.
+
+| Artifact       | 1   | 2   | 3   | 4   | 5   |
+| -------------- | --- | --- | --- | --- | --- |
+| UP-0001        | yes | yes | yes | yes | yes |
+| UP-0004        | yes | yes | yes | yes | yes |
+| UP-0022        | yes | yes | yes | yes | yes |
+| UP-0034        | yes | yes | yes | yes | yes |
+| UP-0036        | yes | yes | yes | yes | yes |
+| UP-0039        | yes | yes | yes | yes | yes |
+| Work plan      | yes | no  | yes | yes | yes |
+| gsd-core skill | yes | no  | yes | yes | yes |
+
+- **Work plan, question 2:** its rows restate milestones and merge states that the records own. The pattern is older
+  than this task.
+- **Skill, question 2:** the launcher section restates rules of gsd-core. The orchestrator keeps it on purpose: the
+  skill says what an agent does and links the owner in gsd-core for the reason.
+- **Place, question 5:** the dated entries stand after the earlier ones of their record, UP-0039 keeps the merged fix
+  under Removal criteria, and the two skill sections stand among the checks.
+
+## Advisory (new scope, unevidenced)
+
+None.
+
+## Minor remarks
+
+None of these changes the score.
+
+1. **SUMMARY, lines 120 to 122:** "both left as they are" and "The record says that the author is to request" no longer
+   hold for point 1, which the same paragraph says was corrected. Fix: "The record said". The rationale of D1 (line 43)
+   still calls the sentence of UP-0022 overtaken.
+2. **UP-0036**, the section Contract still names `next` at `37980e4569` as core, while the published head holds `next`
+   at `9a68b8cefa`. The orchestrator leaves the confirmed text as it is.
+
+## Still open before the merge
+
+The plan asks the author to confirm the changed sections Contract of UP-0001 and UP-0022, the second with its widening,
+and Local CodeRabbit review of UP-0001, UP-0022 and UP-0036 (ADR-0030). UP-0022 dates the author's confirmation of its
+Contract to 2026-12-25, before the change of 2026-12-31. This is a step of the merge and no must-have of the plan.
+
+---
+
+_Verifier: Claude (gsd-verifier)_
