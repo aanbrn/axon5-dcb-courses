@@ -577,9 +577,13 @@ owner; the rules find the same violations, and the generated catalogues did not 
   `RuleTagArchitectureTest.kt`, `EventModelPageArchitectureTest.kt`. Depends on G10, E3 (mask API). Size S+M. Qodana.
   ~0.7M.
 
-**G12. Quick: Split :architecture-rules into :backend-rules and :catalogues** — `settings.gradle.kts`, module build
-scripts, `qodana.yaml`, coverage rules, CI commands, ADRs, map documents **[map]**, skills. Depends on G4, G11, E5
-(repository root), E6 (Qodana list). Size L. Label (settings.gradle.kts, qodana.yaml, ci.yml). Qodana. ~0.9M.
+**G12. Quick: Split :architecture-rules into :backend-rules and :catalogues** — done on 2026-12-31: quick task
+261230-tgn moved the rules to `:backend-rules`, which has only an `architectureTest` suite, and the generator with its
+tests to `:catalogues`; every test runs as before, and the generated catalogues did not change.
+
+- `settings.gradle.kts`, module build scripts, `qodana.yaml`, coverage rules, CI commands, ADRs, map documents
+  **[map]**, skills. Depends on G4, G11, E5 (repository root), E6 (Qodana list). Size L. Label (settings.gradle.kts,
+  qodana.yaml, ci.yml). Qodana. ~0.9M.
 
 ### Stage H. CI cache and investigations
 

@@ -8,6 +8,8 @@ files:
   - backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt:9
   - settings.gradle.kts
   - backend/architecture-rules/build.gradle.kts
+completed: 2026-12-31
+status: completed
 ---
 
 ## Problem
@@ -43,3 +45,16 @@ Noted in quick task 261229-x4y on 2026-12-30, which gave the shared pieces their
 - Only the rules read `BackendScopes` now, so nothing in a `main` source set needs it.
 - `.planning/codebase/ARCHITECTURE.md` has a row for `BackendScopes` with the generator and one for
   `ArchitectureScopes`. The second one does not name the contracts scopes, the backend suites and `isTest` yet.
+
+## Outcome
+
+Closed in quick task 261230-tgn on 2026-12-31.
+
+- `:backend-rules` (`backend/backend-rules`) holds the rules with `BackendScopes`. It has only an `architectureTest`
+  source set, because nothing but the rules reads `BackendScopes`. `:catalogues` (`backend/catalogues`) holds the
+  generator, `CatalogueArchitectureTest`, `RequirementsTest` and `MarkdownTableTest`.
+- Every test runs as before, and `./gradlew :catalogues:generateCatalogues` leaves no diff.
+- The coverage rules needed no change besides a comment: neither module is product code, so neither is aggregated. The
+  CI commands name no module; only the exclude list of the dependency submission did.
+- Two lists that this todo does not name had the old module too: `governance/latin-script-allowlist.txt` and the pending
+  todos that run the architecture suites.
