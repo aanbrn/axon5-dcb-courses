@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-31T12:52:50.000Z"
+last_updated: "2026-12-31T13:34:14.000Z"
 last_activity: 2026-12-31
-last_activity_desc: "Completed quick task 261231-iik: Colima settings of Testcontainers have one owner"
-state_head: a5f88ab7347834a41134bdca58f2aaa5f1eda44e
+last_activity_desc: "Completed quick task 261231-rat: The repository no longer checks or advises DNS servers of colima"
+state_head: 13c766db3d4d9cf20ba87ea414d01cc5a305f671
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-31 - Completed quick task 261231-iik: Colima settings of Testcontainers have one owner
+Last activity: 2026-12-31 - Completed quick task 261231-rat: The repository no longer checks or advises DNS servers of colima
 
 Progress: [██░░░░░░░░] 23%
 
@@ -648,6 +648,7 @@ Recent decisions affecting current work:
 | 261231-j7n | An update of detekt or an MCP server never merges itself, and every update merged by hand gets the checks that the ADRs ask for | 2026-12-31 | ff0a59bc | [261231-j7n-a-dependency-update-never-skips-a-check-](./quick/261231-j7n-a-dependency-update-never-skips-a-check-/) |
 | 261231-qfl | Ask in question 5 of ADR-0029 for a written answer on the place of new code | 2026-12-31 | 01bec0cc | [261231-qfl-question-5-of-adr-0029-asks-for-a-writte](./quick/261231-qfl-question-5-of-adr-0029-asks-for-a-writte/) |
 | 261231-iik | The Testcontainers probe owns the colima settings, prints ones that work, and a variable exported after a failed run counts (UP-0040) | 2026-12-31 | a5f88ab7 | [261231-iik-colima-settings-of-testcontainers-have-o](./quick/261231-iik-colima-settings-of-testcontainers-have-o/) |
+| 261231-rat | The repository no longer checks or advises DNS servers of colima, and UP-0011 is closed as no defect of colima | 2026-12-31 | 13c766db | [261231-rat-the-repository-no-longer-checks-or-advis](./quick/261231-rat-the-repository-no-longer-checks-or-advis/) |
 
 ## Deferred Items
 
