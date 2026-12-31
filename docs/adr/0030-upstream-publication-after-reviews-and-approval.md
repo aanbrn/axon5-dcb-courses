@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-29"
+date: "2026-12-31"
 decision-makers:
   [
     "repository author (decisions of 2026-11-25 to 2026-12-12 in the section Publication (UPS-03) of ADR-0013 and its amendments, moved by quick task 261216-ano, 2026-12-16)",
@@ -213,7 +213,8 @@ Why: the reviews of `schananas` and `hatzlj` are requested on AxonIQ/AxonFramewo
 and until 2026-12-28 the skill of the project held nothing about either.
 
 **In the repository of an upstream project, the rules of that project apply.** The working rules of this repository,
-those of `.claude/CLAUDE.md` on branches and formatting included, stop at its border. Only the approval gate stands
+those of `.claude/CLAUDE.md` on branches and formatting included, stop at its border. A habit of this repository may
+still be used there when it contradicts neither the rules nor the style of the target. Only the approval gate stands
 above the rules of the target, because it is about who approves what is published under the author's name (author
 decision of 2026-12-26).
 
@@ -372,3 +373,8 @@ reports once a record leaves `open` ([ADR-0013](0013-upstream-records-and-workar
   turned off, and the version check stays. The command is in the upstream-contribution skill.
 - Update of 2026-12-29 (quick task 261229-wde): the author decided on 2026-12-29 that a thought that comes after the
   answer to a maintainer may follow in a further reply. How such a reply reads is in the upstream-contribution skill.
+- Update of 2026-12-31 (quick task 261231-sgs): the author said on 2026-12-31 that some rules of this repository may be
+  used in other projects when they do not contradict the rules there. That the style of the target counts too comes from
+  the agent. The occasion was the comment of the Java test fixture `WithoutBoxMethod` in the patch for
+  AxonIQ/AxonFramework#5387 (UP-0004). It first said only what the class is, and the author asked whether a maintainer
+  would see why it exists at all. The comment was then rewritten to say that the class is a precaution.
