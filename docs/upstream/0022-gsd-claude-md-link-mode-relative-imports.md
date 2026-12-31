@@ -293,7 +293,7 @@ approved the publication. The author confirmed this section on the same day, aft
 explanation of its content.
 
 There was no run on `e59723a7f0`, `02cf1b03a7` and `db8a0f4eed`, the merge of `next` and the answers to the reviews of
-2026-12-30 and 2026-12-31: the author decided on 2026-12-31 to skip it.
+2026-12-30 and 2026-12-31. The agent recommended to leave it out for these commits, and the author agreed on 2026-12-31.
 
 ## Upstream issue draft
 
@@ -754,7 +754,8 @@ requested again at 02:11:16Z.
 `02cf1b03a7`. Both findings are fixed, and the CI passes except for the check `Reviewed or maintainer`. One Minor is
 new, F1: the code looked only at the path as written, so a file that a link leads into the project kept `@.planning/`,
 which loads nothing there. The example of the review has a `..` after a link, and a probe showed that a link from
-outside the project is enough. The review asked for a fix or a documented limit, and the author chose the fix.
+outside the project is enough. The review asked for a fix or a documented limit. The agent recommended the fix, and
+the author agreed.
 
 `db8a0f4eed` counts an output as inside the project when its path as written or its real directory lies there. That
 covers the example, the link from outside, and a missing directory that `..` cancels before a link.

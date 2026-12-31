@@ -164,8 +164,8 @@ an organization of the account and used the free allowance. It reviewed 43 files
 | Unverified: is `gsd-tools` on the path of a user?                                                  | yes              | The same `bin` entry installs it, and other guides show commands in this form                                                                                               |
 | Unverified, twice: do the sections and the steps follow the key, or only the flags of the command? | yes              | They follow the key. Without a flag both init commands return `modes` with `validate` and a manifest with the verification sections, and the real runs below ran the checks |
 
-There was no run on `7e1d798c30` and `3694d053e2`, the merge of `next` and the commit after it: the author decided on
-2026-12-31 to skip it.
+There was no run on `7e1d798c30` and `3694d053e2`, the merge of `next` and the commit after it. The agent recommended to
+leave it out for these commits, and the author agreed on 2026-12-31.
 
 ## Upstream issue draft
 

@@ -225,7 +225,8 @@ each of them; after a run the binary had replaced itself with 0.9.9 without `cod
 - Run 21, 2026-12-29: the same CLI, base and mode, head `54954cdf25`. No new findings. The CLI still lists the one of
   run 20.
 
-There was no run on `fdb42e7e22`, which changes six `@since` tags: the author decided on 2026-12-31 to skip it.
+There was no run on `fdb42e7e22`, which changes only six `@since` tags. The agent recommended to leave it out for this
+commit, and the author agreed on 2026-12-31.
 
 ## Upstream issue draft
 
