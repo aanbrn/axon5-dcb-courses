@@ -1,12 +1,13 @@
 ---
 status: "accepted"
-date: "2026-12-30"
+date: "2026-12-31"
 decision-makers:
   [
     "repository author (D-12 of phase 01)",
     "repository author (decision of 2026-12-01 on the rebases, recorded by quick task 261230-8si)",
     "repository author (decision of 2026-12-26 on the updates of Renovate itself, recorded by quick task 261226-14i)",
     "repository author (decision of 2026-12-27 on the patch updates of mise itself, recorded by quick task 261227-87b)",
+    "repository author (agreement of 2026-12-31 that an update with a check by hand waits for a person, quick task 261231-j7n)",
   ]
 ---
 
@@ -36,6 +37,8 @@ The question is how much review time and CI time a routine update may cost, its 
 - No review for a minor update of `npm:renovate`, and a schedule for the tool inside the group "dev tools".
 - No review for a minor update of `npm:renovate`, and a branch of its own with one window a night (chosen).
 - For mise itself: a review of every update, as before, versus no review for a patch update (chosen).
+- For an update that another ADR asks somebody to check by hand: it merges itself like the rest of its kind, as before,
+  versus it waits for a person (chosen).
 - For the open pull requests of Renovate when `main` moves: a rebase of all of them, its default, versus a rebase only
   on a conflict for those that wait for a person (chosen).
 
@@ -48,6 +51,10 @@ the whole day.
 For mise itself, the chosen option is "no review for a patch update", because every required job that uses mise installs
 exactly the version in `min_version`, so its checks run on the new release.
 
+For an update with a check by hand, the chosen option is "it waits for a person", because nobody reads a pull request
+that merges itself. detekt 2.0.0-alpha.8 merged itself on 2026-12-18, nine minutes after its pull request was opened,
+and the check that ADR-0035 asks for ran only on 2026-12-31.
+
 For the open pull requests, the chosen option is "a rebase only on a conflict for those that wait for a person", because
 only an automatic merge needs a branch that is always up to date.
 
@@ -56,12 +63,17 @@ only an automatic merge needs a branch that is always up to date.
 - digest updates of GitHub Actions (D-12);
 - patch updates of the tools in `mise.toml` (D-12);
 - patch updates of mise itself, the `min_version` of the same file;
-- patch updates of the formatting and analysis tools (D-12);
+- patch updates of the formatting and analysis tools (D-12), detekt excepted;
 - minor updates of `npm:renovate`.
 
-Every other update waits for a person, a major update of `npm:renovate` included. The MCP servers are mise tools and
-still wait ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)), and so does every security pull request
-([ADR-0045](0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md)).
+Every other update waits for a person, a major update of `npm:renovate` included, and so does every security pull
+request ([ADR-0045](0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md)).
+
+An update merges itself only when no ADR asks for a check by hand on it. Three dependencies wait for this reason,
+although their kind is in the list: detekt ([ADR-0035](0035-detekt-rule-set-and-stale-suppression-gate.md)) and the two
+MCP servers, which are mise tools ([ADR-0014](0014-claude-code-skills-and-mcp-servers.md)). detekt has a group of its
+own, and so have the two servers together. In a group with other tools, such an update would hold them back, or it would
+merge unread when it joins a pull request that is already set to merge.
 
 mise [numbers its releases by date](https://mise.jdx.dev/contributing.html), `YYYY.M.PATCH`, so a patch update stays
 within one month. The first release of a month is a minor update and the first of a year a major one, so both wait for a
@@ -83,8 +95,9 @@ included, only when it conflicts with `main` (`rebaseWhen: "conflicted"`):
 
 - A pull request that merges itself keeps the default, `auto`, and is rebased whenever it falls behind, because platform
   automerge merges only an up-to-date branch. The window above still holds for `npm:renovate`.
-- A group pull request that mixes an update that merges itself with one that waits for a person does not merge itself,
-  and it is rebased like its first update.
+- A group pull request that is opened with both an update that merges itself and one that waits for a person does not
+  merge itself, and it is rebased like its first update. One that is already set to merge stays set when an update that
+  waits joins it, because Renovate 45.44.5 has no step that switches the automatic merge off.
 - `prHourlyLimit` and `prConcurrentLimit` stay at the defaults of Renovate, because neither limits rebases: the first
   limits how fast pull requests are created, the second how many are open. `commitHourlyLimit` also limits
   the automatic rebases, though not a requested one or a security pull request, and is the next step if CI still queues.
@@ -104,6 +117,8 @@ included, only when it conflicts with `main` (`rebaseWhen: "conflicted"`):
   cooldown while a patch update is open, Renovate puts it on the same pull request, which is already set to merge. The
   required checks run on it too, which makes this acceptable. The minor updates of the other mise tools have the same
   exposure.
+- Good, because a new version of detekt now waits for a person, who can run its check first.
+- Bad, because every new version of detekt now needs a person, and the two groups add pull requests.
 - Good, because at most four pull requests of `npm:renovate` a night, by the release times of December 2026, replace up
   to six a day.
 - Good, because a merge to `main` no longer runs CI again for most open Renovate pull requests that wait for a person.
@@ -124,6 +139,13 @@ included, only when it conflicts with `main` (`rebaseWhen: "conflicted"`):
   The plan of quick task 261226-14i holds the script.
 - On 2026-12-27 the pinned Renovate 45.44.0 repeated the comparison for the change on mise itself: only its patch
   updates changed. The plan of quick task 261227-87b holds the script.
+- On 2026-12-31 the pinned Renovate 45.44.5 repeated it for detekt and the MCP servers: only their updates changed. The
+  plan of quick task 261231-j7n holds the script.
+- No script can check that every update with a check by hand waits, because the triggers of the ADRs are prose. The ADR
+  template reminds the writer of a trigger, and the `update-dependencies` skill searches the triggers for each update
+  that a person merges. On 2026-12-31 the plan of quick task 261231-j7n compared every kind in the list with the
+  triggers of that day: only detekt and the MCP servers broke the rule. A digest update of a GitHub action stays in the
+  list, although triggers name the workflows, because each action is pinned to an exact release.
 
 ## More Information
 
@@ -136,5 +158,8 @@ included, only when it conflicts with `main` (`rebaseWhen: "conflicted"`):
   owned it. It stands here and not in [ADR-0046](0046-seven-day-renovate-cooldown-and-its-exceptions.md), which decides
   how old an update has to be and holds the settings of Renovate that follow from that: the rule limits the CI time of
   an update, and it depends on the list of updates that merge themselves.
+- Updated on 2026-12-31 (quick task 261231-j7n): the agent recommended the rule for updates with a check by hand, and
+  the author agreed. The advisory of [ADR-0031](0031-dependency-update-advisory-for-upstream-workarounds.md) could not
+  catch the update of detekt: it names upstream records and not the triggers of ADRs, and it stops no merge.
 - Revisit when a minor update of Renovate or a patch update of mise breaks something that the required checks do not
   catch, or when the releases of Renovate become rare enough for the group "dev tools".
