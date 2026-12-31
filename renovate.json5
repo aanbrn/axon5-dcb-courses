@@ -324,8 +324,6 @@
         "com.diffplug.spotless.*",
         "com.facebook:ktfmt",
         "prettier",
-        "dev.detekt:*",
-        "dev.detekt.*",
         "org.jetbrains.dokka:*",
         "org.jetbrains.dokka.*",
       ],
@@ -384,12 +382,14 @@
 
     // Later rules win: this one must stay after every automerge rule above. Every Playwright MCP
     // release is a 0.0.N patch bump, so the patch automerge rule for mise tools would otherwise
-    // merge an agent-facing server (and its alpha Playwright dependency) unreviewed. The update-dependencies skill
-    // holds the review steps.
+    // merge an agent-facing server (and its alpha Playwright dependency) unreviewed. The group of their own keeps them
+    // out of a pull request of the other mise tools that is already set to merge (ADR-0050). The update-dependencies
+    // skill holds the review steps.
     {
       description: "Agent tooling (MCP servers): never automerge, with the review steps in the update-dependencies skill",
       matchManagers: ["mise"],
       matchPackageNames: ["@upstash/context7-mcp", "@playwright/mcp"],
+      groupName: "mcp servers",
       automerge: false,
       prBodyNotes: [
         "ADR-0014 keeps an MCP server update out of automerge, because the server runs in the Claude Code session of everyone who approves it. Ask Claude Code to merge it: its update-dependencies skill reviews the changelog and checks that both project servers still connect.",
@@ -405,6 +405,18 @@
       automerge: false,
       prBodyNotes: [
         "This pull request changes only `governance/gsd-version`, because the GSD installation is not committed. Ask Claude Code to adopt this GSD update: its update-dependencies skill holds the review and install steps. The pin never takes the governance exemption, so add the `governance-approved` label and merge by hand.",
+      ],
+    },
+
+    // detekt: ADR-0035 asks for a check of every new version, so no update of it merges itself, and it has a group of
+    // its own (ADR-0050). Like the two rules above, it stays after every automerge rule because later rules win.
+    {
+      description: "detekt: a group of its own, never automerge, with the check in the update-dependencies skill",
+      matchPackageNames: ["dev.detekt:*", "dev.detekt.*"],
+      groupName: "detekt",
+      automerge: false,
+      prBodyNotes: [
+        "ADR-0035 asks for a check of every new detekt version, so this pull request waits for a person. Ask Claude Code to merge it: its update-dependencies skill runs the check first.",
       ],
     },
 
