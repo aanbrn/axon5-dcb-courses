@@ -16,7 +16,7 @@ dependencies {
     implementation("io.axoniq.framework:axon-server-connector")
     implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
-    implementation("com.fasterxml.uuid:java-uuid-generator:5.2.0")
+    implementation("com.fasterxml.uuid:java-uuid-generator:5.2.1")
     runtimeOnly("ch.qos.logback:logback-classic")
     testImplementation("tools.jackson.dataformat:jackson-dataformat-yaml")
     testImplementation("io.axoniq.framework:axoniq-spring-boot-starter")
