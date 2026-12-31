@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-31T10:53:57.000Z"
+last_updated: "2026-12-31T12:33:04.000Z"
 last_activity: 2026-12-31
-last_activity_desc: "Completed quick task 261231-j7n: Make sure that a dependency update never skips a check that an ADR asks for"
-state_head: ff0a59bc6c37c43a4f926da5cfe7896fdbd8e681
+last_activity_desc: "Completed quick task 261231-qfl: Ask in question 5 of ADR-0029 for a written answer on the place of new code"
+state_head: 01bec0cc5b16bdcd90c6d79e6c0f1fc5f4f3606a
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-31 - Completed quick task 261231-j7n: Make sure that a dependency update never skips a check that an ADR asks for
+Last activity: 2026-12-31 - Completed quick task 261231-qfl: Ask in question 5 of ADR-0029 for a written answer on the place of new code
 
 Progress: [██░░░░░░░░] 23%
 
@@ -647,6 +647,7 @@ Recent decisions affecting current work:
 | 261231-ewc | Bring the upstream records and the work plan up to 2026-12-31 and give contribute-to-gsd-core the rules on the language lint and the launchers | 2026-12-31 | db796214 | [261231-ewc-upstream-records-of-the-turn-of-the-year](./quick/261231-ewc-upstream-records-of-the-turn-of-the-year/) |
 | 261231-iig | ADR-0018, ADR-0033 and ADR-0035 cite the owner of their reference data instead of copying it, and the probe corpus of detekt and Qodana no longer runs on every update | 2026-12-31 | 93ad6966 | [261231-iig-reference-data-of-three-records](./quick/261231-iig-reference-data-of-three-records/) |
 | 261231-j7n | An update of detekt or an MCP server never merges itself, and every update merged by hand gets the checks that the ADRs ask for | 2026-12-31 | ff0a59bc | [261231-j7n-a-dependency-update-never-skips-a-check-](./quick/261231-j7n-a-dependency-update-never-skips-a-check-/) |
+| 261231-qfl | Ask in question 5 of ADR-0029 for a written answer on the place of new code | 2026-12-31 | 01bec0cc | [261231-qfl-question-5-of-adr-0029-asks-for-a-writte](./quick/261231-qfl-question-5-of-adr-0029-asks-for-a-writte/) |
 
 ## Deferred Items
 
