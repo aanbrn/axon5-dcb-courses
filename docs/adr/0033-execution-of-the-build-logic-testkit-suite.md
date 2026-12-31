@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-30"
+date: "2026-12-31"
 decision-makers:
   ["repository author (decisions of 2026-12-01, 2026-12-02, 2026-12-17 and 2026-12-24, restated by 261216-anq)"]
 ---
@@ -123,21 +123,15 @@ The script prints why it decided and every changed file, and raises a notice ann
 it puts the file listing between `::stop-commands::` and a random token that resumes commands, because a changed file
 name could look like a workflow command.
 
-The inputs come from what the suite reads, in the three groups of the script:
+The inputs come from what the suite reads, in three groups. The script lists what is in each group, and its header
+gives the reason:
 
-- **The suite and the build that compiles and runs it.** `build-logic`, the settings, the properties, the version
-  catalog, the wrapper, the daemon JVM criteria and `.java-version`.
+- **The suite and the build that compiles and runs it.**
 - **The repository files the fixtures copy or read.** They are the files that the `functionalTest` tasks declare as
   inputs, plus `scripts/ci`.
-- **The environment of the job.** The workflow, the local actions and the mise locations that
-  `governance/governed-paths.txt` names. The job reads from `mise.toml` and `mise.lock` only `min_version`,
-  `[settings]`, `[env]` and the entries of the two tools it installs, `aqua:mvdan/sh` and `aqua:tamasfe/taplo` (the
-  `install_args` of its setup-mise step). So a change of either file counts only through that. The script compares the
-  base and head versions of each file with the standard library's `tomllib` under `python3 -I`, after dropping from the
-  top-level `tools` table every entry of a tool the job does not install, and counts the file only when the rest
-  differs. A change of `min_version`, of any other table, or of the shfmt and taplo entries and their lock entries
-  counts. The sidecar lock files under `.mise/locks` belong to npm and pipx tools that the job never installs and are no
-  input.
+- **The environment of the job.** The workflow, the local actions and the mise files. The job installs only two of the
+  tools that `mise.toml` and `mise.lock` name, so a change of either file counts only when it changes more than the
+  entries of the other tools. The script finds that out with the standard library's `tomllib` under `python3 -I`.
 
 The root build script, the module build scripts, the documentation and the other workflows are deliberately not inputs,
 because the fixtures never read them. The rule for a fixture that reads a new repository file is to declare the file as
@@ -170,7 +164,7 @@ A fixture loads `build-logic` in one of two modes, and no test may pass because 
 - **Why the fixtures were serial.** Every fixture included the real directory through `includeBuild`, and those nested
   builds compile it into its own build directory.
 - **The default mode.** The fixture injects a frozen copy of the jar.
-- **The included mode.** Four tests still include the real directory, because their subject is the included build.
+- **The included mode.** A test still includes the real directory when its subject is the included build.
 - **The cross-fork lock.** Every included-mode run holds an exclusive file lock.
 - **The one mismatch test.** The JDK mismatch test runs in the default mode.
 - **The guard and the canary.** A fixture that loaded nothing cannot pass a test.
@@ -183,12 +177,11 @@ writes the copy, so fixtures in this mode run in parallel test forks. The Phase 
 classpath cannot resolve the typed `libs` accessor no longer holds on Gradle 9.9.3: the runtime classpath of
 `build-logic` carries the accessor classes, and with them the accessor resolves.
 
-Four tests keep the included mode, because their subject is the included build itself: the four tests of
-`CiMavenMirrorFunctionalTest` that assert the repositories of the included `build-logic` build (its two tests of the
-mirror switch, added on 2026-12-17, run in the default mode). Every included-mode run holds an exclusive `FileChannel`
-lock on a file under `build-logic/build/tmp/functionalTest`, across forks. The lock must stay: two included builds in
-different forks would write the same build directory at the same time, and the configuration cache test holds it across
-both of its runs.
+A test keeps the included mode when its subject is the included build itself, for example the repositories that the
+included `build-logic` build resolves from. It says so with the parameter `includeBuildLogic` of `GradleFixture`. Every
+included-mode run holds an exclusive `FileChannel` lock on a file under `build-logic/build/tmp/functionalTest`, across
+forks. The lock must stay: two included builds in different forks would write the same build directory at the same time,
+and a test of the configuration cache holds it across both of its runs.
 
 The test `different majors fail and name the regeneration command` of `DaemonJvmCheckFunctionalTest` needs a mismatch
 between the build JDK and the JDK that `.java-version` names. It creates the mismatch through `.java-version`, with the
@@ -498,7 +491,7 @@ logs only then.
 ### The plugin classpath from a frozen jar, with an included mode
 
 - Good, because fixtures in the default mode never write what another one reads, so they run in parallel.
-- Bad, because the four tests of the included mode need a lock across forks, and a fixture could pass on a plugin that
+- Bad, because the tests of the included mode need a lock across forks, and a fixture could pass on a plugin that
   loaded differently, which the plugin-load guard and the canary close.
 
 ### A private copy of `build-logic` for the daemon-JVM test
@@ -631,3 +624,7 @@ logs only then.
   read-only cache, the time limit of a test and the arguments of the fixture daemons hold for every run. They now say
   how the suite runs. The file was named `0033-ci-execution-of-the-build-logic-testkit-suite.md` before, and the records
   of finished work still call it that. The commands of the job stand in `ci.yml` only.
+- Updated on 2026-12-31 (quick task 261231-iig): no decision changed. The contents of the input groups and the number of
+  tests in the included mode were copied here from the code. On 2026-12-27, 2026-12-29 and 2026-12-30 a change of the
+  code had to edit the copy, although nothing was decided about either. Only `scripts/ci/functional-test-inputs.sh` and
+  the tests hold them now.

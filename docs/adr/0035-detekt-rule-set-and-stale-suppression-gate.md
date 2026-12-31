@@ -1,10 +1,14 @@
 ---
 status: "accepted"
-date: "2026-12-29"
-decision-makers: ["repository author (amendments of ADR-0018 of 2026-11-28 and 2026-12-07)"]
+date: "2026-12-31"
+decision-makers:
+  [
+    "repository author (amendments of ADR-0018 of 2026-11-28 and 2026-12-07)",
+    "repository author (agreement of 2026-12-31 to end the regular runs of the probe corpus, quick task 261231-iig)",
+  ]
 ---
 
-# ADR-0035: The detekt rule set, the compiler-error gate and the stale-suppression gate
+# ADR-0035: The rule set, the Kotlin version, the compiler-error gate and the stale-suppression gate of detekt
 
 ## Context and Problem Statement
 
@@ -113,7 +117,7 @@ decisions of the author, taken on 2026-12-07 when the project moved to alpha.7, 
 - **CD-4: no rule is deactivated or loosened, and no suppression, baseline or exclude is added**, when a release
   activates a rule. In the move to alpha.7, `config/detekt/detekt.yml` changed only by the seven entries of CD-3.
 
-Three rules that alpha.7 adds stay inactive:
+Three rules that alpha.7 adds stay inactive. Their findings were counted on 2026-12-07:
 
 - `ForbiddenSuperclass` has an empty default list, so it does nothing, and no decision names a forbidden superclass.
   With a probe list of `Thread`, `TimerTask` and `Error` it also reported 0.
@@ -184,7 +188,8 @@ the compiler failed on both. The test and `functionalTest` rows of build-logic u
 The two scratch rows were built without the flag, with a task-level override, in a copy of the unchanged base commit.
 The detekt row names the rules `UnnecessaryNotNullOperator`, `UnnecessarySafeCall`, `UnsafeCast` and
 `UnusedUnaryOperator`, one per construct, and `UnusedUnaryOperator` for the continuation form. The evidence is dated
-2026-11-28, and its logs are kept outside the repository (`~/.cache/axon5-dcb-courses/ol9-evidence/`).
+2026-11-28. Its logs were kept outside the repository and were gone by 2026-12-31, so this matrix and the planning
+record of quick task 261128-ol9 hold what was measured.
 
 The outcome for each rule follows from the rule that a detekt rule goes only if every compilation that detekt analyses
 fails on what it reports.
@@ -196,23 +201,23 @@ fails on what it reports.
 - `UnusedUnaryOperator` stays. Every compilation fails on a standalone `+2`, but the continuation form compiles without
   a diagnostic in build-logic and in a module, and detekt reports it.
 
-The reach of detekt in build-logic has two limits, both found on 2026-11-28 in detekt 2.0.0-alpha.6 and re-verified with
-alpha.7 on 2026-12-07 by the removal procedures of their records. detekt type-checks without the SAM-with-receiver
-compiler plugin of `kotlin-dsl`, so the hand-written `.kt` sources pass an anonymous function with an explicit receiver
-where a Gradle `Action` takes a lambda, and the rules see its body
-([UP-0016](../upstream/0016-detekt-compiler-plugins.md); `isDirectory` stays unresolved in a `visit` lambda). detekt
-also has no Gradle script definition, so in the precompiled script plugins it misses code that goes through the implicit
-`Project` receiver, a Gradle default import or a generated accessor
-([UP-0017](../upstream/0017-detekt-precompiled-script-plugins.md); 597 compiler errors in the eight precompiled script
-plugins). UP-0017 says how to list the remaining compiler errors.
+The reach of detekt in build-logic has two limits, both found on 2026-11-28. Their upstream records say in which
+releases of detekt they were observed since. detekt type-checks without the SAM-with-receiver compiler plugin of
+`kotlin-dsl`, so the hand-written `.kt` sources pass an anonymous function with an explicit receiver where a Gradle
+`Action` takes a lambda, and the rules see its body ([UP-0016](../upstream/0016-detekt-compiler-plugins.md);
+`isDirectory` stays unresolved in a `visit` lambda). detekt also has no Gradle script definition, so in the precompiled
+script plugins it misses code that goes through the implicit `Project` receiver, a Gradle default import or a generated
+accessor ([UP-0017](../upstream/0017-detekt-precompiled-script-plugins.md), which also says how to list the remaining
+compiler errors).
 
 ### Overlap with Qodana
 
-Both gates keep every overlapping defect class. Of the 142 active detekt rules, 51 have a Qodana inspection that reports
-the same defect, 11 overlap only in part and 80 are detekt-only; the tables under More Information give the verdict of
-each rule. Both gates stay because they answer different needs: detekt gives Gradle-level feedback in every local build
-without Docker, and Qodana is the safety net, with wider forms of the same defect and the build scripts that detekt does
-not analyse. No Qodana inspection is excluded and no detekt rule is switched off for overlap.
+Both gates keep every overlapping defect class. Of the 142 detekt rules that were active on 2026-12-07, 51 had a Qodana
+inspection that reported the same defect, 11 overlapped only in part and 80 were detekt-only; the tables under More
+Information give the verdict of each rule. Both gates stay because they answer different needs: detekt gives
+Gradle-level feedback in every local build without Docker, and Qodana is the safety net, with wider forms of the same
+defect and the build scripts that detekt does not analyse. No Qodana inspection is excluded and no detekt rule is
+switched off for overlap.
 
 A wholesale de-duplication was considered and rejected: switching off 20 detekt rules (the control-flow empty bodies,
 the `unused` family and the naming rules that Qodana reports more widely) and excluding 22 Qodana inspections for the
@@ -249,8 +254,8 @@ The verdicts come from a probe corpus, run through both tools:
   the adjusted probe of CD-2a. Every probe reproduced its detekt rule (positive control), except the adjusted one and
   the support file, which carries no rule. The `StringShouldBeRawString` probe has two literals with exactly two escapes
   that the rule must not report, and it reports only the literal with four.
-- The corpus, its scripts, the parsed results and the alpha.7 default config are kept outside the repository, in
-  `~/.cache/axon5-dcb-courses/m4x-evidence/` (2026-11-28) and `~/.cache/axon5-dcb-courses/d05-evidence/` (2026-12-07).
+- The corpus, its scripts and the raw results were kept outside the repository and were gone by 2026-12-31. The tables
+  under More Information and the planning records of quick tasks 261128-m4x and 261207-d05 hold what was measured.
 
 ### Stale suppressions
 
@@ -280,8 +285,8 @@ must silence a detekt finding where it stands. The build scripts of the modules 
 by detekt, so a detekt id there never takes effect and no gate reports it. That gap is not gated: do not write one
 there.
 
-The gate costs little. A forced rerun of the two copies in the command service took about 8 seconds, and a warm run over
-the whole build about 2 seconds.
+The gate costs little. On 2026-11-28 a forced rerun of the two copies in the command service took about 8 seconds, and
+an unchanged rerun over the whole build about 2 seconds.
 
 ### The Kotlin version of the analysis
 
@@ -334,8 +339,8 @@ the stale-suppression copies. The comment at each one gives the reason.
   Qodana keeps the wider forms and the build scripts that detekt does not analyse.
 - Bad, because an overlapping defect is reported twice, and a suppression of a class that both tools report needs both
   ids.
-- Bad, because the probe corpus runs again on every detekt version change and every change of the year.minor of the
-  Qodana image.
+- Bad, because a new release of detekt or Qodana can make a verdict of the overlap tables outdated, and nothing shows it
+  until somebody probes the rule again.
 - Good, because a stale detekt suppression fails `check`, with no baseline and no exclusion.
 - Bad, because a detekt id in a module build script or in `scripts/**/*.kts` never takes effect, and no gate reports it.
 - Good, because detekt analyses at the version the compiler uses, so valid code no longer comes back as compiler errors,
@@ -352,8 +357,8 @@ the stale-suppression copies. The comment at each one gives the reason.
 - Two probe suppressions of 2026-11-28, one in a module and one in build-logic, that each failed their gate and passed
   once removed, and the CI build step that names the task. The first run found a stale `SwallowedException` suppression
   in `TypedId.kt`, which was removed.
-- The compiler probe logs in `~/.cache/axon5-dcb-courses/ol9-evidence/` and the scratch copy in which each of the four
-  compilations of build-logic failed on an unused expression.
+- The compiler probe of 2026-11-28 (the matrix in Rules that repeat compiler warnings) and the scratch copy in which
+  each of the four compilations of build-logic failed on an unused expression.
 - The TestKit test `a compiler error in detekt's analysis fails detekt` (`QualityGatesFunctionalTest`) pins the gate
   that fails a detekt task whose analysis reports compiler errors, so a gap between detekt's Kotlin and the project's
   comes back as a red build and never as a printed line.
@@ -397,7 +402,9 @@ the stale-suppression copies. The comment at each one gives the reason.
   261128-ol9) and on 2026-12-07 (quick task 261207-d05). They moved here on 2026-12-16 (quick task 261216-ans), because
   they change when detekt changes, not when Qodana changes, which rule 1 of
   [ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md) keeps apart.
-- Run the probe corpus again when the detekt version or the year.minor of the Qodana image changes.
+- Revisit the overlap with Qodana when somebody wants to switch off a detekt rule or a Qodana inspection because the
+  other tool reports the same defect. Probe that rule with both tools first, because the tables below show the verdicts
+  of 2026-11-28 and 2026-12-07.
 - Revisit the compiler-duplicate rules when a Gradle upgrade raises the language version of the `kotlin-dsl` plugin to
   2.3 or later (read the compatibility page in the Renovate pull request) or when the detekt version changes, and run
   the probe again then. A detekt version change also asks whether detekt has gained a rule for an unused suppression.
@@ -423,8 +430,24 @@ the stale-suppression copies. The comment at each one gives the reason.
 - Updated on 2026-12-31 (quick task 261231-dwo): no decision changed. The section The compiler-error gate and the cost of
   the stale-suppression gate moved here from `docs/tooling.md`, where no record owned them (ADR-0029, rule 2). The
   title of the record names the compiler-error gate since then.
+- Updated on 2026-12-31 (quick task 261231-iig): the amendment below is the one decision that changed. The numbers of
+  the overlap and the costs name the day they were measured, and the upstream records alone say in which releases the
+  two limits of detekt in build-logic were observed. The probe corpus and the probe logs are gone, and so is a paragraph
+  of the corpus notes that repeated the tables. The title names the Kotlin version of the analysis too.
+- The revisit of the compiler-duplicate rules ran for detekt 2.0.0-alpha.8 on 2026-12-31 with Gradle 9.9.4 (quick task
+  261231-iig), and all four stay. It was due since alpha.8 arrived on 2026-12-18; the revisit of 2026-12-20 covered only
+  the bridge flag and the version conventions. Only the main sources of build-logic were probed again. There the
+  compiler still reports nothing for the first three constructs of the matrix and for the continuation form, and detekt
+  reports all five. One such compilation is enough to keep a rule. alpha.8 has no rule for an unused suppression.
+- Amendment of 2026-12-31 (quick task 261231-iig, recommended by the agent, agreed by the author): the probe corpus no
+  longer runs again for every new release of detekt or Qodana. Both gates keep every rule, so a changed verdict changes
+  no configuration, and a contradiction between the two tools that bites in the code fails one of the gates. The corpus
+  last ran on 2026-12-07, and its tables stay as the evidence of the decision.
 
 ### Duplicates: the same defect in both tools (51 rules)
+
+The tables of this and the next two sections are the evidence of 2026-11-28 and 2026-12-07, from detekt 2.0.0-alpha.6
+and 2.0.0-alpha.7 and the Qodana image 2026.3. They are not kept up to date.
 
 Verdicts: EXACT means the same defect on every probed form, D>Q means detekt reports forms that Qodana does not, and Q>D
 means Qodana reports forms that detekt does not or covers more source sets. Both gates keep every row. A row can name
@@ -535,13 +558,6 @@ verdict stands:
 - The twin of `UnnecessaryCompanionObjectAccess` is `RedundantCompanionReference`. Qodana's
   `RemoveRedundantQualifierName` and `SameReturnValue` also reported the probe, but they report other aspects of the
   same lines and are not twins.
-
-Three of four expected twin pairs of 2026-12-07 show in the corpus: `UnnecessaryCompanionObjectAccess` with
-`RedundantCompanionReference`, `UnnecessarySubjectlessWhen` with `IntroduceWhenSubject`, and
-`AvoidDollarLiteralInterpolation` with `CanUnescapeDollarLiteral` and `CanConvertToMultiDollarString`. The fourth,
-`IgnoredJavaDefaultMethod` with `JavaDefaultMethodsNotOverriddenByDelegation`, did not fire, and the partial overlap of
-`EqualsWithHashCodeUseSameFields` with `EqualsOrHashCode` is not shown either. Both rules stay in both gates, because
-their Qodana twins are active and may report other forms.
 
 On the re-run, no verdict of a retained rule changed, and none of the Qodana inspections that the tables cite changed
 its findings on the 96 probes that both corpora share. Four observations belong to the record:
