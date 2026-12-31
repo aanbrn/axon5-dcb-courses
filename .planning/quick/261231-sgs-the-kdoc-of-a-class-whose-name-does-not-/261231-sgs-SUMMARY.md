@@ -140,8 +140,8 @@ None - the texts of the plan were applied as they stand, with `git apply` on its
 After the verification the orchestrator corrected the KDoc of `RecorderGuard`. The plan had taken its reason from an old
 comment, which said that an application without a recorder fails only at its first command. The verifier showed that the
 command service does not start in either case, because its command handlers and its event-sourced entities build the
-storage engine at start. The guard matters only for an application that builds no storage engine at start. So the reverse check of the plan's
-first patch no longer applies.
+storage engine at start. The guard matters only for an application that builds no storage engine at start. So the
+reverse check of the plan's first patch no longer applies.
 
 ## Verification
 
