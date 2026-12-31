@@ -56,7 +56,7 @@ private fun describeFailure(failure: RuntimeException): String {
     val reason = failure.message?.lineSequence()?.firstOrNull { it.isNotBlank() }?.trim() ?: failure::class.simpleName
     return listOf(
             "fail  $CHECK: $reason",
-            "      fix: colima: colima start && export DOCKER_HOST=unix://\$HOME/.colima/default/docker.sock " +
+            $$"      fix: colima: colima start && export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock " +
                 "TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock",
             "      fix: Docker Desktop: start Docker Desktop; Testcontainers detects it automatically",
         )
