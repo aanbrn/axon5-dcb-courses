@@ -345,6 +345,8 @@
     // Automerge: ADR-0050 lists the updates that merge themselves. Platform automerge waits for the ruleset's required
     // checks.
     {
+      // It fires only for an action that is pinned to a branch or not pinned yet. An action pinned by SHA with a version
+      // comment gets a minor or patch update (helpers:pinGitHubActionDigestsToSemver), which a person merges.
       description: "Automerge GitHub Actions digest updates",
       matchManagers: ["github-actions"],
       matchUpdateTypes: ["digest", "pinDigest"],

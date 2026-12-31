@@ -27,7 +27,7 @@ The verifiers of quick batch 261230-puy named these places on the same day:
 
 - ADR-0011: comments of `compose/infra.yaml` and `compose/postgres/init/01-service-databases.sh`, and
   `.planning/codebase/INTEGRATIONS.md:18-21`
-- ADR-0014: `docs/tooling.md`, `REUSE.toml` and `NOTICE` on the vendored Kotlin backend skills
+- ADR-0014: `REUSE.toml` and `NOTICE` on the vendored Kotlin backend skills
 - ADR-0019 and UP-0009: comments of `mise.toml`
 - ADR-0046: comments of `renovate.json5`, `.qodana/profiles/courses.xml:4-5` and the `update-dependencies` skill, which
   copies the number of days four times

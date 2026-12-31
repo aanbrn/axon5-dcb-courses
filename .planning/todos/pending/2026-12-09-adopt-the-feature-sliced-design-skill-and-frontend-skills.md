@@ -5,7 +5,7 @@ area: tooling
 severity: minor
 files:
   - .claude/skills/
-  - docs/tooling.md
+  - docs/agent-skills-survey.md
   - .planning/config.json
 ---
 
@@ -34,5 +34,5 @@ must not decide it by default.
 - Before adoption, read each skill in full and check it against the project decisions: the Steiger configuration, the
   FSD layout, the frontend stack choices and the still-open state-management decision; record a caveat or reject the
   skill where it conflicts.
-- Pin the source commit, add REUSE headers with the upstream license and path, add a docs/tooling.md note, and wire
-  the skills into GSD `agent_skills` for the frontend agents only.
+- Pin the source commit, add REUSE headers with the upstream license and path, write the verdict to
+  `docs/agent-skills-survey.md`, and wire the skills into GSD `agent_skills` for the frontend agents only.

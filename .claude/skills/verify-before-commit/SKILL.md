@@ -71,10 +71,12 @@ task or `spotlessCheck` is no evidence that a module passes its gates.
   the tooling page). For a changed shell script, also run its test script `scripts/test-<name>.sh` or
   `scripts/<dir>/test-<name>.sh`.
 - A change to `renovate.json5`: run the `renovate` step of `scripts/lint.sh` and read its exit status as the verdict,
-  because the validator can print a warning that RE2 is not usable and still exit 0. Then prove the managers, the
+  because the validator can print a warning that RE2 is not usable and still exit 0. Without RE2 the JavaScript engine
+  checks the regular expressions, and it can accept a pattern that the hosted app rejects. Then prove the managers, the
   proposed updates and the grouping with extract and lookup dry runs of Renovate with `--platform=local`. Such a run
   reads only the files that `git ls-files` lists and ignores an untracked configuration without a message, so stage the
-  change first. Pass a token only as a process environment variable.
+  change first. Pass a token only as a process environment variable. Labels, the cooldown status check and automerge show
+  only on the first run of the hosted app.
 
 A check counts for a commit only if it ran on exactly the content being committed.
 

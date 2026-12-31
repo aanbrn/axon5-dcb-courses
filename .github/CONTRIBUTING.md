@@ -172,6 +172,8 @@ What a change must meet:
 - The licences of dependencies: [ADR-0012]
 - English and British spelling: [ADR-0019]
 
+<!-- The links to other files are absolute, because GitHub also renders this guide outside the file view. -->
+
 [Propose a change]: #propose-a-change
 [Requirements for a contribution]: #requirements-for-a-contribution
 [Getting started]: https://github.com/aanbrn/axon5-dcb-courses/blob/main/docs/tooling.md#getting-started

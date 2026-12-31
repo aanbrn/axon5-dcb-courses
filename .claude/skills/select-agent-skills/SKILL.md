@@ -11,10 +11,10 @@ files land in one reviewed change. No GSD agent loads this skill through `agent_
 
 Each rule has one owner, and this skill cites the owner and never restates the rule:
 
-- `docs/tooling.md`, section "Review criteria": the vetting points and the selection criteria that every verdict
-  applies, and the re-selection at the start of every phase (criterion 12).
-- ADR-0014: the admission, pinning and vendoring of a third-party skill, and the revisit of a deferred verdict when its
-  phase starts.
+- ADR-0014, section "Review criteria": the vetting points and the selection criteria that every verdict applies, and the
+  re-selection at the start of every phase (criterion 12).
+- ADR-0014, the other sections: the admission, pinning and vendoring of a third-party skill, and the revisit of a
+  deferred verdict when its phase starts.
 - ADR-0043: the admission of a project skill, which the `add-project-skill` skill carries out.
 - ADR-0004: which GSD agent loads which skill.
 - ADR-0044: a model gives findings only, and the author alone confirms a verdict.
@@ -32,8 +32,9 @@ whenever the author asks.
    technology areas and the kinds of agent work that the phase brings.
 2. The installed set: the tracked directories under `.claude/skills/`, `enabledPlugins` in `.claude/settings.json` and
    `agent_skills` in `.planning/config.json`.
-3. The open verdicts: the rows of the Survey table of `docs/tooling.md` whose phase column names the starting phase, and
-   the rows of `docs/agent-skills-survey.md` that name that phase or the next re-selection.
+3. The open verdicts: the rows of the Survey table of ADR-0014 whose phase column names the starting phase, and the
+   rows of `docs/agent-skills-survey.md` that name that phase or the next re-selection. A later verdict on that page
+   replaces one of the table.
 4. For each installed third-party skill, whether its source moved past its pin. This only tells whether the verdict
    still rests on the text that was read. Moving a pin is a dependency update and not part of the re-selection.
 
@@ -118,7 +119,6 @@ Propose a verdict for every installed skill and every candidate, with its eviden
 
 ## 7. The record
 
-A changed verdict is written in the row that holds it: a technology area in the Survey table of `docs/tooling.md`, any
-other skill or candidate in `docs/agent-skills-survey.md`. Each re-selection adds one dated section to that page with
-the author's decisions and the trial results, also when nothing changed, so the next run sees what was checked. The
-trial files stay under `trials/` of the quick task.
+Each re-selection adds one dated section to `docs/agent-skills-survey.md` with the author's decisions, every changed
+verdict and the trial results, also when nothing changed, so the next run sees what was checked. The tables of ADR-0014
+are records of the first two surveys and do not change. The trial files stay under `trials/` of the quick task.

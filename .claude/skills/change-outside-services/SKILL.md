@@ -13,3 +13,6 @@ Follow this skill whenever the session changes something outside this repository
 - Then verify read-only and record each item as done, or as `orchestrate-gsd` ("External waits") says when it waits on
   an outside event.
 - Reason: plan 01-14; author decision of 2026-12-14.
+- A script that manages the settings of a platform takes the shape of `scripts/github-settings.sh`: the desired state is
+  committed JSON, the default mode only reads, and only the apply mode writes, then reads again and fails while a
+  difference remains. Its test puts a fake client first on `PATH` and proves that the reading modes only read.

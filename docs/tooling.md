@@ -1,11 +1,11 @@
 # Tooling
 
-This page lists the tools the repository uses, where each one is pinned, how to install, run and update it, and what its
-check does. The decisions behind the tools are in the records that the page cites.
+This page lists the tools the repository uses, where each one is pinned and what its check does, and says how you
+install, run and update it. The decisions behind the tools are in the records that the page cites.
 
 ## Getting started
 
-Steps 1 to 4 set up a clone and build the project, and step 6 helps when one of them fails. The other steps are for
+Steps 1 to 4 set up a clone and build the project, and step 7 helps when one of them fails. The other steps are for
 preparing a change.
 
 1. Install [mise](https://mise.jdx.dev/) and activate it in your shell, so that Node.js, shfmt and
@@ -14,23 +14,23 @@ preparing a change.
 2. Run `mise install` in the repository root. It installs every tool pinned in `mise.toml` and
    verifies the downloads against the checksums committed in `mise.lock`. The JDK and Node.js come
    from `.java-version` and `.nvmrc`.
-3. Run `lefthook install` once per clone to enable the git hooks. `lefthook run` also installs a missing hook, into the
-   git directory that every worktree of the clone shares, so run a hook by hand in a worktree with
-   `lefthook run pre-commit --no-auto-install`, and add `--colors off` for plain output.
+3. Run `lefthook install` once per clone to enable the git hooks.
 4. Run `./gradlew build` to build and check the whole multi-project build. It runs the integration tests too, so it
    needs a running Docker engine (see [Docker engine and Testcontainers](#docker-engine-and-testcontainers)).
-5. Before every push, commit your work and run `mise x -- scripts/lint.sh`. It runs every check of the CI Lint job over
+5. Sign in to GitHub once with `gh auth login`, because the online audits of zizmor in the next step and pull requests
+   need it.
+6. Before every push, commit your work and run `mise x -- scripts/lint.sh`. It runs every check of the CI Lint job over
    the whole repository (see [Lint](#lint)).
-6. Run `scripts/doctor.sh` whenever something fails for no obvious reason. It checks the environment and
+7. Run `scripts/doctor.sh` whenever something fails for no obvious reason. It checks the environment and
    prints the command that fixes each problem (see [Environment check](#environment-check-doctor)).
-7. Install Claude Code (the reason is in
+8. Install Claude Code with `brew install --cask claude-code@latest` (the reason is in
    [ADR-0048](adr/0048-documentation-for-people-and-skills-for-agents.md)), then install the project's plugins once per
    clone. The repository enables them but does not install them (see
    [How skills are installed](#how-skills-are-installed)).
-8. If you run GSD plan reviews, install the Codex CLI and sign in to it once (see [Reviews](#reviews)).
-9. Install the GSD release that `governance/gsd-version` pins, with the command that the `gsd` step of
-   `scripts/doctor.sh` prints. Then install the project capability once per clone and once per worktree with the
-   install command of [Knowledge reconciliation](#knowledge-reconciliation).
+9. If you run GSD plan reviews, install the Codex CLI and sign in to it once (see [Reviews](#reviews)).
+10. Install the GSD release that `governance/gsd-version` pins, with the command that the `gsd` step of
+    `scripts/doctor.sh` prints. Then install the project capability once per clone and once per worktree with the
+    install command of [Knowledge reconciliation](#knowledge-reconciliation).
 
 Versions are never written in this document. Each row of the tables below points to the single
 place where its version is declared, so there is exactly one thing to update when a tool moves.
@@ -102,123 +102,33 @@ environment carry `mise.upstream.toml` as their `Version source` and are install
 | DCB skill (`dynamic-consistency-boundaries`)                  | DCB concepts and their mapping onto Axon Framework 5 and the Axon Server DCB API, for Claude Code                                     | `dynamic-consistency-boundaries/README.md` | Vendored byte for byte in `.claude/skills/dynamic-consistency-boundaries/` and tracked in git; nothing to install                                                      | local (Claude Code) |
 | Kotlin backend skills (`kotlin-backend-agent-skills`)         | Spring context and dependency diagnostics, for Claude Code                                                                            | `kotlin-backend-agent-skills.properties`   | Vendored in `.claude/skills/<name>/` with a marked project note and tracked in git; nothing to install                                                                 | local (Claude Code) |
 
-For a fast loop while developing, run `./gradlew test` or `./gradlew componentTest`; `./gradlew check` and
-`./gradlew build` run every suite, including the integration tests and the TestKit functional tests of `build-logic` (CI
-runs each of these in a parallel job of its own, and skips the TestKit suite on a pull request that changes none of its
-inputs, as `scripts/ci/functional-test-inputs.sh` decides; see
-[ADR-0033](adr/0033-execution-of-the-build-logic-testkit-suite.md#which-runs-execute-the-suite)). `check` and CI run
-the TestKit suite of `build-logic` through `functionalTestLanes`, in four balanced single-fork lanes;
-`./gradlew :build-logic:functionalTest --tests ...` runs a focused part of it in four round-robin forks (ADR-0033). In CI
-the `functional-test` job gives the fixtures a TestKit home of their own through `COURSES_TESTKIT_DIR` and restores its
-dependency cache, which only main writes; elsewhere the lanes share one TestKit home under `build-logic/build`. Every CI
-run that executes the suite uploads its XML results as the `functional-test-results` artifact, and a failed, cancelled
-or hung run also uploads thread dumps of every JVM, the TestKit daemon logs and the binary test results as
-`functional-test-diagnostics`.
+When you add a tool to `mise.toml` or change its version there, run `mise lock` before `mise install`, which refuses a
+tool that `mise.lock` does not hold and says "is not in the lockfile".
 
-The `architectureTest` suites of `:backend-rules`, `:catalogues` and `:code-rules` run from `check` and scan the Kotlin
-sources of the repository with Konsist; `./gradlew architectureTest` runs all three. `:backend-rules`
-(`backend/backend-rules`) holds the DCB rules of the backend, among them `ContractsArchitectureTest` (no framework logic
-in the contracts) and `MessageArchitectureTest` (explicit message names and versions, registry tag keys). `:catalogues`
-(`backend/catalogues`) holds the generator of the pages below `docs/catalogues/` and the rules on what they list, which
-read the same literals and tags as the generator. The KDoc of its `CatalogueArchitectureTest` lists them. `:code-rules`
-(`tooling/code-rules`) holds the repository-wide hygiene rules, among them `TestNamingArchitectureTest` (test suffix per
-suite, block-bodied tests), `ContainerImageArchitectureTest` (no image literals) and `ScopeSanityArchitectureTest`
-(every rule sees the modules it must); `BackendScopeSanityArchitectureTest` does the same for the backend scopes. The
-scanned files are declared task inputs. Two rules read compiled code instead, so the suite of `:backend-rules` builds
-the backend modules first. `IdentifierArchitectureTest` reads their `main` classes with ArchUnit
-([ADR-0025](adr/0025-uuidv7-identifiers-from-one-generator.md)), and `RuntimeClasspathArchitectureTest` looks for test
-libraries in the jars that ship ([ADR-0045](adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md)).
+### Tests and static analysis
 
-detekt runs from `check` with type resolution. Every Kotlin compilation of a module has its own task, `detekt` followed
-by the compilation name (for example `detektMain`, `detektTest`, `detektComponentTest`, and `detektFunctionalTest` in
-`build-logic`), and `check` depends on each of them, so rules that need type information, such as ForbiddenVoid,
-VarCouldBeVal and ImplicitDefaultLocale, fail the build. The plain `detekt` task has no sources of its own and reports
-NO-SOURCE. To run detekt alone, name the compilation tasks, for example `./gradlew detektMain detektTest`. The rule set
-is `config/detekt/detekt.yml`, with no baseline.
-
-detekt analyses each module compilation at the Kotlin language and API version that its compiler uses:
-`courses.detekt` hands those versions to the type-resolved task, because the detekt Gradle plugin hands detekt
-none when the compile task sets none ([UP-0035](upstream/0035-detekt-plugin-default-language-version.md)).
-[ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#the-kotlin-version-of-the-analysis) decides it and
-says why a Kotlin minor upgrade waits for a detekt release.
-
-A detekt task whose analysis reports compiler errors fails the build. When detekt's compiler cannot resolve the code it
-analyses, the rules that need type information can miss findings, and detekt only prints the line `There were N compiler
-errors found during analysis.` and finishes green, so a gap used to pass unnoticed. detekt has no option to fail on it
-and writes the errors to no report, so `DetektCompilerErrorGate` reads that line from the output of its own task and
-fails the task with a message that names the task and the count. Gradle hands a task-level output listener the output
-of every task that runs at the same time, so the gate keeps only what is written on the thread that runs the actions of
-its task, and a clean task stays green while another one prints the line. This holds while detekt runs inside the Gradle
-process, which is the default; with the Gradle property `detekt.use.worker.api` set to `true` the output arrives on
-another thread and the gate stays silent. The TestKit test `a compiler error in detekt's analysis fails detekt` pins the
-header text and the thread behaviour, and the suite runs again on every change of the version catalog or the Gradle
-version, so a Renovate pull request for a release that rewords the line fails. The type-resolved task of every module
-compilation has the gate. The stale-suppression analysis does not: it analyses one copy of a file per suppression id,
-so detekt reports the repeated declarations as errors by design, and every other compiler error would show in the type-resolved task
-of the same compilation, which has the same classpath and options. To list the errors of a failing task, set `debug` to
-`true` on it in a scratch copy and run it with `--rerun`. The known causes are detekt's Kotlin being older than the
-project's (the alignment above), a classpath entry that is missing, and code that detekt cannot type-check without a
-compiler plugin or a script definition ([UP-0016](upstream/0016-detekt-compiler-plugins.md),
-[UP-0017](upstream/0017-detekt-precompiled-script-plugins.md)).
-
-detekt and Qodana overlap on purpose, so one defect can fail both gates. Fix it once, at its cause, and both gates pass.
-[ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#overlap-with-qodana) decides the overlap, and its
-tables give the verdict of each rule under
-[Duplicates: the same defect in both tools](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#duplicates-the-same-defect-in-both-tools-51-rules).
-It also says why four detekt rules that repeat Kotlin compiler warnings are active
-([Rules that repeat compiler warnings](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#rules-that-repeat-compiler-warnings))
-and lists the rule set of the detekt release that the build pins
-([Active rules](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#active-rules)).
-
-Type resolution in build-logic is complete in the hand-written `.kt` sources and partial in the precompiled script
-plugins, and the two are analysed by different tasks. detekt has no Gradle script definition, so the implicit `Project`
-receiver, the Gradle default imports and the generated accessors of a `courses.*.gradle.kts` plugin stay unresolved and
-every analysis of the scripts reports compiler errors
-([UP-0017](upstream/0017-detekt-precompiled-script-plugins.md)). Rules that need type
-information still report the script code whose types resolve without the receiver, which analysis without type
-information would lose, so the scripts keep type-resolved analysis, in the task `detektPrecompiledScripts`, which takes
-the classpath and the language version of `detektMain` and is part of `check`. It is the one detekt task of the
-repository outside the compiler-error gate. `detektMain` analyses only the `.kt` files of `src/main/kotlin`, and with
-`detektTest` and `detektFunctionalTest` it has the gate, so a compiler error there fails the build. A build script cannot
-load classes of the build it configures or apply its plugins, so `build-logic/build.gradle.kts` holds verbatim copies of
-two regions: `DetektCompilerErrorGate`, the gate class, and `DetektWiring`, the part of `courses.detekt` that sets the
-shared rule set and puts the type-resolved tasks into `check`. `QualityGatesFunctionalTest` fails `:build-logic:check`
-when a copy differs from its original; the script is an input of the functional-test tasks, so a change of a copy alone
-reruns that test. How the `.kt` sources pass an anonymous function where a Gradle `Action` takes a lambda, and why, is
-in [ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#rules-that-repeat-compiler-warnings) and
-[UP-0016](upstream/0016-detekt-compiler-plugins.md). To list the compiler errors of the scripts, set `debug.set(true)`
-on `detektPrecompiledScripts` in `build-logic/build.gradle.kts` in a scratch copy and run
-`./gradlew :build-logic:detektPrecompiledScripts --rerun`: every listed error must sit in a `*.gradle.kts` file. The
-modules and the other compilations of build-logic report none.
-
-A suppression of a detekt rule that no longer silences a finding fails the build.
-[ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#stale-suppressions) decides the gate and why it works
-by mutation. Which ids count comes from the catalogue in the `detekt-core` jar of the build's detekt version
-(`default-detekt-config.yml`): a rule id, an alias of a rule, the forms `<ruleSet>.<rule>` and `<ruleSet>:<rule>`, any of
-these behind a `detekt.` or `detekt:` prefix, and `ALL`. For every Kotlin compilation, `staleSuppressionVariants<Name>`
-writes one copy of a file per such id with only that id switched off, `detektStaleSuppression<Name>` runs the stock
-detekt task over the copies with the compilation's own classpath, type resolution and the shared config, and
-`checkStaleSuppressions<Name>` requires a finding of the named rule in each copy. A suppression without one is reported
-as `path:line: @Suppress("id") suppresses nothing`. Because detekt applies its own configuration, a rule that is
-inactive or excluded for the path never reports, so its suppression is stale too. The module task
-`checkStaleSuppressions` bundles the compilations, `check` depends on it in every module, and the CI build step names
-it, so a build in which no module registers it fails instead of skipping the gate. A module without such a suppression
-has no copies: the analysis task reports NO-SOURCE and an unchanged rerun comes from the build cache. A forced rerun of
-the two copies in the command service takes about 8 seconds, and a warm run over the whole build about 2 seconds. The
-analysis task sets `ignoreFailures`, because a copy is meant to produce findings, and layers
-`config/detekt/stale-suppression-variants.yml` over the shared config to switch off its console report, so a green
-build does not print them; the real detekt tasks never load that file and keep reporting. To run the gate alone, use
-`./gradlew checkStaleSuppressions`; it runs `detektMain` and its siblings first. build-logic cannot apply its own task
-classes, so `BuildLogicDetektSuppressionArchitectureTest` forbids a suppression of a detekt rule anywhere under
-`build-logic/` instead.
+- `./gradlew test` and `./gradlew componentTest` are the fast loop while you develop.
+- `./gradlew build` runs every test suite and every check of the build. So does `./gradlew check`. CI runs the slow
+  suites in jobs of their own, and
+  [ADR-0033](adr/0033-execution-of-the-build-logic-testkit-suite.md#which-runs-execute-the-suite) says when it skips
+  the functional tests of `build-logic`. To run a part of those tests, use
+  `./gradlew :build-logic:functionalTest --tests ...`.
+- `./gradlew architectureTest` runs the architecture rules of three modules: `:backend-rules` for the backend and its
+  DCB rules, `:catalogues` for the generated pages below `docs/catalogues/`, and `:code-rules` for the whole repository.
+  The KDoc of each rule class says what it enforces.
+- `./gradlew detektMain detektTest` runs detekt alone. Name the task of each compilation that you want analysed, because
+  the plain `detekt` task has no sources of its own. The rules are in `config/detekt/detekt.yml`, and
+  [ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md) gives their reasons. When a task fails because
+  detekt reported compiler errors, look at
+  [the known causes](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#the-compiler-error-gate).
+- `./gradlew checkStaleSuppressions` finds each suppression of a detekt rule that no longer silences a finding.
 
 ## Planned tools
 
 These tools are named by the tooling requirement but are introduced by later phases. Their
 `Version source` is `not yet pinned (Phase N)`, and the `Installation` column names the intended
 route. When a phase pins a tool, it moves the row into the main table and corrects the route if
-it chose a different one. Before the phase installs the tool, the author vets it, and every package it brings, at the
-package-legitimacy checkpoint of the plan, and nothing is installed before the answer.
+it chose a different one.
 
 | Tool        | Purpose                                     | Version source                          | Installation                                                   | Used in         |
 | ----------- | ------------------------------------------- | --------------------------------------- | -------------------------------------------------------------- | --------------- |
@@ -233,249 +143,73 @@ package-legitimacy checkpoint of the plan, and nothing is installed before the a
 
 ## Qodana
 
-- The `qodana` CI gate runs the IntelliJ IDEA inspections of the committed profile
-  `.qodana/profiles/courses.xml` over the whole tree and fails on any problem (`failThreshold: 0`, no
-  baseline). It is required through `ci-success`. The execute-phase post-merge and regression gates run
-  `scripts/qodana.sh` after the Gradle build (ADR-0054).
-- The profile is IntelliJ's `Default` plus three deviations (`SameParameterValue`, `Annotator` and
-  `LatestMinorVersion`), and [ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-profile) gives each one
-  with its reason. `checkQodanaConfiguration` pins the profile, the entry-point list and the exclude list of
-  `qodana.yaml`, and fails on any other tool, option, switched-off inspection, entry point or exclusion.
-- Framework annotations each have exactly one mechanism
-  ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#one-mechanism-per-annotation)). Spring `@Bean` and
-  `@DynamicPropertySource` are entry points: IntelliJ keeps entry points per project, so `scripts/qodana.sh` installs
-  the committed `.qodana/entry-points.xml` as `.idea/misc.xml` of the analysed copy before Qodana starts (the Community
-  image has no Spring plugin). The Axon Framework IntelliJ plugin, pinned in `.qodana/axon-plugin.properties` with its
-  SHA-256, covers Axon.
-- Updating the plugin: Renovate proposes a new version (7-day cooldown, no automerge). To adopt it, ask Claude Code to
-  adopt the plugin update of that pull request. The update-dependencies skill holds the download, checksum and Qodana
-  steps: Claude Code shows you the release notes and merges after you add the `governance-approved` label
-  ([ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome)). You update the
-  Axon Framework plugin of your IntelliJ IDEA to the same version
-  ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide) gives the IDE parity rule).
-- The settings schema: `JsonSchemaCompliance` validates `.claude/settings.json` against the schema that its `$schema`
-  names, and that is the relative path `../config/json-schemas/claude-code-settings.json`, a byte for byte copy of the
-  SchemaStore file ([ADR-0051](adr/0051-vendored-claude-code-settings-schema.md)).
-  `config/json-schemas/claude-code-settings.properties` pins the commit and the SHA-256. The `settings-schema` step of
-  [Lint](#lint) checks the copy, its pin and the `$schema`, and `scripts/qodana.sh` runs the same check before Docker
-  starts. IntelliJ IDEA resolves a relative `$schema` against the file, so the IDE needs no configuration.
-- Updating the settings schema: no Renovate manager tracks the copy (ADR-0051 gives the reasons). When Qodana reports a
-  `JsonSchemaCompliance` problem on a field of `.claude/settings.json` that Claude Code accepts, the copy is behind, and
-  the update, never an exclusion, is the fix (ADR-0051). To update it, ask Claude Code to update the settings schema.
-  The update-dependencies skill holds the steps and when to check. Claude Code shows you the upstream change, and you
-  approve the change in the pull request and add the `governance-approved` label.
-- Updating the image: when Renovate proposes a new year.minor, update IntelliJ IDEA in the same pull request and keep
-  its Axon Framework plugin at the pinned version; a digest-only update needs no change of the IDE
-  ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide) gives the IDE parity rule and
-  its reason). Then ask Claude Code to merge the pull request. For a new year.minor, the update-dependencies skill
-  runs Qodana on the branch, fixes the new findings and brings you any it would not fix.
-- To use the profile in IntelliJ IDEA without committing `.idea/`: Settings | Editor | Inspections, the
-  gear next to Profile, Import Profile..., choose `.qodana/profiles/courses.xml`. The import always stores
-  `courses` in the IDE, so select it, then the gear, Copy to Project, select the copy under Stored in
-  Project, and delete the IDE copy. IDEA keeps the project copy under the git-ignored
-  `.idea/inspectionProfiles/`, so repeat these steps after the committed file changes. The IDE needs no entry-point
-  configuration ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide)).
-- Two exclusions keep the gate quiet without hiding real findings. Build output and generated Kotlin
-  DSL accessors are excluded, and `EditorConfigOptionRedundancy` is excluded for `.editorconfig`; the comment beside
-  that entry in `qodana.yaml` gives the reason (INFRA-14). `checkQodanaConfiguration` fails when a module of the build
-  has no entry for its build directory, and the comment beside the `All` entry says what a new module adds. The
-  [More Information](adr/0018-qodana-profile-and-axon-framework-plugin.md#more-information) of ADR-0018 says why only
-  directory prefixes work. The reader accepts one fixed shape and reports any other
-  line by number. The overlap with detekt is not excluded on the Qodana side
-  ([ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#overlap-with-qodana)).
-- Suppressions: the decision on which id a site needs, where detekt and Qodana both report it, and why fixing the
-  finding stays the default is in ADR-0035
-  ([Overlap with Qodana](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#overlap-with-qodana)). Each kind of
-  suppression has its own gate. Qodana's `RedundantSuppression` reports a suppression of an IntelliJ inspection id
-  (`UnstableApiUsage`, `ConvertCallChainIntoSequence`) once nothing under it is reported any more, in production
-  code, tests and build scripts alike, so the gate fails. A suppression of a Kotlin compiler diagnostic
-  (`UNCHECKED_CAST`, `UNUSED_PARAMETER`) is not allowed
-  ([Stale suppressions](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#stale-suppressions) gives the reason and
-  says how a real exception is recorded). The architecture rule `CompilerSuppressionArchitectureTest` fails `check` on
-  any `@Suppress` or `@file:Suppress` whose id names a compiler diagnostic, in every Kotlin source and script of the
-  repository, in any spelling the compiler matches: any letter case, and the catch-all keys `warnings`, `infos` and
-  `errors`. A suppression of a detekt rule id (`TooGenericExceptionCaught`) is verified by `checkStaleSuppressions` in
-  every module and forbidden under `build-logic/` by `BuildLogicDetektSuppressionArchitectureTest` (same section of
-  ADR-0035). detekt does not
-  analyse module build scripts or `scripts/**/*.kts`, so a detekt id there never takes effect and no gate reports it: do
-  not write one.
-- Local run: `scripts/qodana.sh` analyses the committed HEAD with the same image and flags as CI, in
-  `QODANA_WORK_DIR`. The first run takes about half an hour (a multi-GB image, Gradle and JDK
-  downloads), later runs a few minutes. The work directory holds `cache/gradle` (the Gradle home, shared
-  and kept), `cache/analysis/<key>` (Qodana's own cache, named by the git blob of the entry-point list and
-  emptied before every run, because a warm one made Qodana skip the Gradle sync), `plugins/` (the
-  checksum-verified plugin zip) and `results/`. On colima the work directory must be under `$HOME`.
-  The launcher pulls the image itself before the analysis, with a time limit for each attempt and one retry
-  ([ADR-0053](adr/0053-bounded-pull-of-the-qodana-image.md)). When a first pull on
-  a slow connection needs longer, set `QODANA_PULL_TIMEOUT_SECONDS` to the seconds one attempt may take.
+`scripts/qodana.sh` runs the IntelliJ IDEA inspections of the profile `.qodana/profiles/courses.xml` over the whole
+repository, and any problem fails the run. CI runs the same script as the required `qodana` gate.
+[ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md) decides the profile, the entry points and what is
+excluded.
+
+- **Local run.** Commit first, because `scripts/qodana.sh` analyses the committed HEAD. The first run takes about half
+  an hour, because it downloads a multi-GB image, Gradle and a JDK. Later runs take a few minutes. When the first
+  download needs longer than its limit on a slow connection, set `QODANA_PULL_TIMEOUT_SECONDS` to the seconds one
+  attempt may take. On colima the work directory `QODANA_WORK_DIR` must be under `$HOME`.
+- **A problem.** Fix the code instead of suppressing the finding.
+  [ADR-0035](adr/0035-detekt-rule-set-and-stale-suppression-gate.md#overlap-with-qodana) decides that, and says which
+  id a suppression needs where there is no other way.
+- **The profile in IntelliJ IDEA.** To see the same findings in the IDE without committing `.idea/`: Settings | Editor |
+  Inspections, the gear next to Profile, Import Profile..., choose `.qodana/profiles/courses.xml`. The import always
+  stores `courses` in the IDE, so select it, then the gear, Copy to Project, select the copy under Stored in Project,
+  and delete the IDE copy. IDEA keeps the project copy under the git-ignored `.idea/inspectionProfiles/`, so repeat
+  these steps after the committed file changes.
 
 ## Lint
 
 `scripts/lint.sh` runs every check of the CI Lint job, and the job and your local run share it
-([ADR-0036](adr/0036-one-lint-script-for-local-and-ci-runs.md#decision-outcome)). The job runs it with `--ci`, and you
-run it before a push. It lints every tracked file, whatever your change touched. The pre-commit hook screens only the
-staged files, so it does not replace the script. Commit first and then run:
+([ADR-0036](adr/0036-one-lint-script-for-local-and-ci-runs.md#decision-outcome)). It lints every tracked file, whatever
+your change touched. The pre-commit hook screens only the staged files, so it does not replace the script. Commit first
+and then run:
 
 ```shell
 mise x -- scripts/lint.sh
 ```
 
-- **Steps.** Twenty, in this order: `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale`,
-  `latin-script` (letters outside the Latin script in every tracked file, see **Latin script** below),
-  `claude-tracking` (every file under `.claude/skills/` is tracked and every tracked skill directory has its
-  `SKILL.md`, and no file under `.claude/` is tracked against `.gitignore`, see **Tracked Claude Code files** below),
-  `skill-mapping` (every tracked skill is mapped to an agent in `agent_skills` or listed in
-  `governance/unmapped-skills.txt`, see
-  [the `agent_skills` decision of ADR-0004](adr/0004-gsd-configuration.md#decision-gsd-agents-load-skills-through-agent_skills)),
-  `claude-md` (the generated sections of `.claude/CLAUDE.md` against their sources, see **Generated CLAUDE.md
-  sections** below), `claude-md-citations` (a project skill that quotes the name of a section or rule of the
-  hand-written part of `.claude/CLAUDE.md`, see
-  [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md#what-the-citation-check-reads)),
-  `settings-schema` (the schema that `.claude/settings.json` names is the vendored copy, and the copy matches its pin,
-  see [ADR-0051](adr/0051-vendored-claude-code-settings-schema.md#decision-outcome)),
-  `link-cycles` (cycles in the links between the Markdown artifacts, see **Link cycles** below), `link-anchors` (links
-  to a heading that does not exist, see **Link anchors** below), `eol` (line endings and attributes, checked on a copy
-  of the index), `renovate` (validates the configuration, then checks each of its pull request notes against the note
-  rule of the update-dependencies skill), `cooldown` (`mise.toml` and `renovate.json5` hold the same cooldown, see
-  [ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md#confirmation)), `compose` (validates the compose
-  files) and `shell-tests-and-isolation` (runs every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh` in the
-  environment of a runner, and checks that no test hands its environment to a script it starts, see **Shell tests**
-  below). The steps `latin-script`, `claude-tracking`, `skill-mapping`, `claude-md`, `claude-md-citations`,
-  `settings-schema`, `link-cycles`, `link-anchors`, `cooldown` and `shell-tests-and-isolation` are checks of the
-  repository's own: each is a script under `scripts/lint/` named after its step, with its test
-  `scripts/lint/test-{name}.sh`. Each step that calls a tool holds the command that the job ran as a
-  separate workflow step before 2026-12-10. Two of these steps run a check of the repository's own after that command,
-  and it has its test beside it too: `renovate` runs the note check, `scripts/lint/renovate-notes.sh`, and `shellcheck`
-  runs the locale check, `scripts/lint/locale-assignments.sh`, which keeps the crash of
-  [UP-0038](upstream/0038-libintl-setlocale-crash-after-fork.md) out of the shell scripts. Name steps
-  to run only those, for example `mise x -- scripts/lint.sh typos vale`; they still run in the order above.
-  `--skip <step>` runs every step except the named one (repeatable, and not combined with step names); the output and
-  the summary name each excluded step. `--staged` checks only the staged files and takes the steps `typos` and `vale`.
-  `--list` prints the step ids and `--print-tools` prints the mise tools the job installs.
-- **Local fallbacks.** Three checks cannot always run on a developer machine, and each one prints a notice and appears in
-  the summary. Without a GitHub token (`GH_TOKEN`, `GITHUB_TOKEN` or `gh auth token`), `zizmor` runs with `--offline`
-  and skips its online audits. Without docker or its compose plugin, `compose` is skipped. While tracked files differ
-  from `HEAD`, `eol` is skipped, because it re-adds the working tree: commit first. A run with a fallback ends with
-  `PARTIAL`, and it is not equivalent to the job.
-- **`--ci` never skips.** The Lint job passes `--ci`: a missing token or docker fails the step instead of skipping it,
-  and `eol` always runs. The job has two workflow steps, `scripts/lint.sh --ci zizmor` and
-  `scripts/lint.sh --ci --skip zizmor`; ADR-0036 decides the split and where the job token goes.
-  `scripts/test-lint.sh` proves that the two together cover every step once.
-- **The token.** Only `zizmor` receives a GitHub token, in a local run as in the job, and
-  [ADR-0036](adr/0036-one-lint-script-for-local-and-ci-runs.md#decision-outcome) decides how no other tool gets one.
-- **Latin script.** Step `latin-script`; the header of `scripts/lint/latin-script.sh` owns its rule (ADR-0019).
-- **Shell tests.** Step `shell-tests-and-isolation`; the Build Rules of `.claude/CLAUDE.md` own its isolation rule.
-- **Generated CLAUDE.md sections.** GSD writes seven blocks of `.claude/CLAUDE.md` between
-  `<!-- GSD:<name>-start ... -->` and `<!-- GSD:<name>-end -->` markers: Project, Technology Stack, Conventions,
-  Architecture, Project Skills, GSD Workflow Enforcement and Developer Profile. Each block copies a source (the list
-  below names them), and [ADR-0028](adr/0028-generated-claude-md-sections.md#decision-outcome) decides how a stale or
-  hand-edited block is caught. The `claude-md` step does it: it copies the file without its Developer Profile block,
-  runs `generate-claude-md` of the pinned GSD on the copy, and compares every block of the copy with the committed one by
-  name, the start marker (its `source:` value) included. It never writes `.claude/CLAUDE.md`, it compares no text outside
-  the markers, and no list of expected differences exists: any difference fails the step. A failure names the block,
-  prints a `diff -u` of the committed text and the generated text, and says where the text belongs:
-  - _Project_: `.planning/PROJECT.md` (its title and the sections What This Is, Core Value and Constraints).
-  - _Technology Stack_, _Conventions_ and _Architecture_: `STACK.md`, `CONVENTIONS.md` and `ARCHITECTURE.md` of the
-    codebase map in `.planning/codebase/`, which [ADR-0028](adr/0028-generated-claude-md-sections.md) names as their
-    source.
-  - _Project Skills_: the `description` in the front matter of each skill's `SKILL.md`.
-  - _GSD Workflow Enforcement_: GSD's built-in text, which this repository cannot edit.
-  - _Developer Profile_: GSD's placeholder. A generated profile describes a person, and the repository holds no personal
-    facts, so the block is compared with the placeholder that GSD writes when a file has none.
+Name steps to run only those, for example `mise x -- scripts/lint.sh typos vale`. `scripts/lint.sh --help` explains the
+other options. A run that ends with `PARTIAL` left out something that your machine lacks, such as a GitHub token or
+Docker, so the job can still find a problem.
 
-  ADR-0028 also owns the rule on text of your own. The hook `scripts/governance/deny-claude-md-managed-edit.sh` denies
-  an Edit, Write or MultiEdit that would change text between the markers of a file named `CLAUDE.md` and says where the
-  text belongs; a write made from a shell is caught by this step only. To fix a failure, run the regeneration command
-  that the step prints on the committed file and commit the result. GSD changes only the lines whose source changed, so
-  regenerate the file in place and never from a fresh one. The step fails and never skips, locally and under `--ci`,
-  when:
-  - `.claude/CLAUDE.md` is missing, or `governance/gsd-version` does not hold one plain version;
-  - no GSD installation exists, or `runtime-identity` does not report the GSD package at the version of the pin. The text
-    depends on the GSD release, so the message then names the install command of the pinned release;
-  - the generator fails (its standard error is printed) or reports an action other than `updated`;
-  - a block fell back to GSD's placeholder text because its source is missing (the message names the source);
-  - a marker is malformed: a start inside a block, a block twice, an end without a start or of another block, or a block
-    without an end (the message names the line). A marker is a whole line, so a marker mentioned inside a sentence is
-    none;
-  - a block exists on one side only, or has a name that `generate-claude-md` does not write;
-  - an untracked skill, not named `gsd-*`, sits in a skill directory of the generator (`.claude/skills`,
-    `.agents/skills`, `.cursor/skills`, `.github/skills`, `.codex/skills`): it would enter the Project Skills table
-    here and not in CI.
+The steps `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale` and `renovate` run the tool of
+that name from the table above. The other steps check what is particular to this repository:
 
-  node runs under `env -i` with `PATH`, `HOME` and a `GSD_HOME` that is an empty directory of the step, so no
-  `~/.gsd/defaults.json`, `GSD_RUNTIME` or `GSD_WORKSTREAM` changes the text. The installation is not committed (see
-  [GSD updates](#gsd-updates)), so a linked worktree, including an agent worktree, uses the one of its main checkout and
-  prints a notice. The Lint job has a workflow step of its own that fetches the pin before the checks: it accepts only a
-  plain version in `governance/gsd-version`, runs `npm pack --ignore-scripts` (npm checks the tarball against the
-  integrity value of the registry, runs no lifecycle script and installs no dependency), unpacks only `package/gsd-core`
-  into the ignored `.claude/gsd-core/` and writes `VERSION` from the `package.json` of the tarball, as the installer
-  does. That step has no token. A GSD pin bump and a new or changed project skill therefore regenerate the whole file in
-  the same change (see [GSD updates](#gsd-updates) and [Tracked Claude Code files](#tracked-claude-code-files)).
+| Step                        | What it checks                                                                              | Where the rule is                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `latin-script`              | No file holds a letter outside the Latin script                                             | The header of `scripts/lint/latin-script.sh`                                                               |
+| `claude-tracking`           | The tracked files under `.claude/` are the ones that `.gitignore` admits                    | [ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#tracked-files-d-39-amending-aidev-03)            |
+| `skill-mapping`             | Every skill is mapped to a GSD agent or listed in `governance/unmapped-skills.txt`          | [ADR-0004](adr/0004-gsd-configuration.md#decision-gsd-agents-load-skills-through-agent_skills)             |
+| `claude-md`                 | The generated sections of `.claude/CLAUDE.md` equal their sources                           | [ADR-0028](adr/0028-generated-claude-md-sections.md)                                                       |
+| `claude-md-citations`       | No project skill quotes the name of a rule in the hand-written part of `.claude/CLAUDE.md`  | [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md#what-the-citation-check-reads)    |
+| `settings-schema`           | The schema of `.claude/settings.json` is the vendored copy and matches its pin              | [ADR-0051](adr/0051-vendored-claude-code-settings-schema.md)                                               |
+| `link-cycles`               | The links between the Markdown files form no cycle                                          | [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md#choosing-the-direction-of-a-link) |
+| `link-anchors`              | Every link to a heading finds that heading                                                  | The header of `scripts/lint/link-anchors.sh`                                                               |
+| `eol`                       | Line endings follow `.gitattributes`                                                        | `.gitattributes`                                                                                           |
+| `cooldown`                  | `mise.toml` and `renovate.json5` hold the same cooldown                                     | [ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md)                                     |
+| `compose`                   | The Compose files are valid                                                                 | Docker Compose                                                                                             |
+| `shell-tests-and-isolation` | The tests of the shell scripts pass, and none hands its environment to the script it starts | The Build Rules of `.claude/CLAUDE.md`                                                                     |
 
-- **Link cycles.** The `link-cycles` step, `scripts/lint/link-cycles.sh`, lists the tracked files with `git` and reads
-  every Markdown file with POSIX `awk`, `sort` and `sed`, so it needs no tool from mise, and fails when the links
-  between the artifacts form a cycle. What counts as a link, which files are artifacts and which are records at the
-  bottom of the graph are defined in
-  [ADR-0029](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md), and the step restates none of it. A
-  failure prints each cycle with one line per link in it, `<from> -> <to>:` and the file and line of every link, and
-  never prints file contents. To resolve one, follow the section
-  [Choosing the direction of a link](adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md#choosing-the-direction-of-a-link)
-  of ADR-0029.
-- **Link anchors.** The `link-anchors` step fails when a relative Markdown link names a heading that its target does not
-  have, so that GitHub would open the page at its top. The header of `scripts/lint/link-anchors.sh` says which links and
-  headings count and how GitHub makes an anchor, and the last line of a failure says how to fix it.
-- **Output.** One result line per step, then a summary with the counts, each skip and each partial step with its
-  reason, and the failed steps. Every step runs even when an earlier one failed. The exit code is 0 when no step failed,
-  1 when a step failed or a tool is missing, and 2 for a usage error. Under GitHub Actions each step is a log group, a
-  failed step is an error annotation, and the step summary of the job holds a table of the steps with their seconds.
-- **It installs nothing.** The script calls the tools by their bare names and never calls mise. A missing tool fails
-  the run before any step starts, with `mise install` as the fix: run the script as `mise x -- scripts/lint.sh`. The
-  `claude-md` step needs `node` and the GSD installation of the checkout, or of its main checkout in a linked worktree;
-  it installs neither.
-- **Governance.** `scripts/lint.sh` and everything under `scripts/lint/` are governed paths
-  ([ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome)), so a change to
-  one needs the `governance-approved` label. `scripts/test-lint.sh` guards the script: it fails when the Lint job does
-  not install exactly what `scripts/lint.sh --print-tools` prints, when the job's two `scripts/lint.sh --ci` invocations
-  stop covering every step once, when the token reaches a step other than `zizmor`, or when the workflow step that
-  fetches the pinned GSD changes (it checks that step against the real workflow). It and the test of each check under
-  `scripts/lint/` prove the steps with fake tools, except that the `latin-script` cases run the real `rg` and `jq` on
-  fixture repositories, the `skill-mapping` cases the real `git` and `jq`, the `link-cycles` and `claude-md-citations`
-  cases run the real `awk` and `sort` on them, the `link-anchors` cases the real `awk` and `jq`, the `settings-schema`
-  cases the real `sed` and SHA-256 command, the `cooldown` cases the real `awk`, `sed` and `sort`, and the `claude-md`
-  cases use a fake `node` as the generator.
-- **Not part of it.** Qodana runs separately, through `scripts/qodana.sh` (see [Qodana](#qodana)).
+When `claude-md` fails, never edit the section. Run the command that the step prints, which generates the sections
+again, and commit the result.
 
 ## Prose and spelling
 
-Two gates check the words of the repository, and
-[ADR-0019](adr/0019-prose-linting-and-spell-checking.md#decision-outcome) decides what they cover. Vale lints the
-human-facing documentation, and typos checks the spelling of every tracked file, code and comments included. Both tools
-are pinned in `mise.toml`, and the Google style that Vale applies is vendored under `config/vale/styles/Google`, so a
-lint run downloads nothing.
+Vale checks the prose of the documentation for people, and typos checks the spelling of every tracked file, code and
+comments included. [ADR-0019](adr/0019-prose-linting-and-spell-checking.md#decision-outcome) decides what they cover and
+which English the repository uses. The pre-commit hook runs both on the staged files. An error fails the commit, and a
+warning is only shown.
 
-- **Where they run.** The pre-commit hook runs both on the staged files (`typos` on every staged file, `vale` on every
-  staged Markdown file). The CI Lint job runs both over every tracked file. A finding that is an error fails the hook
-  and the job; a warning is shown and does not fail.
-- **Run them locally.** `mise x -- scripts/lint.sh typos vale` runs both over every tracked file, as the Lint job does
-  (see [Lint](#lint)).
-- **Scope of Vale.** The section header of `.vale.ini` selects the files; both entry points pass every Markdown file and
-  Vale lints only the matched ones. A new root-level document, such as a community file, joins the scope by an edit of
-  that header.
-- **Scope of typos.** Every tracked file except the exclusions of `_typos.toml`, each with its reason in the file.
-- **Severity.** `.vale.ini` sets the level of every Google rule, and a comment gives the reason for each rule that is a
-  warning or off.
-- **A finding.** When the hook or the lint script reports a Vale or typos finding, ask Claude Code to resolve it. The
-  verify-before-commit skill holds the order of the fixes, and never a switched-off file or block.
-- **Line width.** Prettier keeps the line breaks of Markdown prose (`proseWrap: preserve`), so no gate holds prose to the
-  line width. Wrap new prose by hand like the text around it, or reflow a whole file once with the Prettier option
-  `--prose-wrap always`, whose result Spotless keeps.
-- **Governance.** `.vale.ini`, the vendored Google style, the project rules in `config/vale/styles/Courses` and
-  `_typos.toml` are governed paths (ADR-0019), so a change needs the `governance-approved` label. Adding a term to the
-  vocabulary under `config/vale/styles/config/vocabularies` needs none.
-- **Language.** Write British English, for example licence, behaviour and analyse;
-  [ADR-0019](adr/0019-prose-linting-and-spell-checking.md#decision-outcome) decides it and names the exception for
-  upstream issue drafts. Letters outside the Latin script fail the `latin-script` step ([Lint](#lint)).
-- **The vendored style.** `config/vale/README.md` holds the pinned release, the verification and how to start an update.
+- **Run them.** `mise x -- scripts/lint.sh typos vale` checks every tracked file.
+- **A finding.** Ask Claude Code to resolve it. The verify-before-commit skill holds the order of the fixes, and never a
+  switched-off file or block.
+- **Line width.** No check holds prose to the line width, because Prettier keeps the line breaks of Markdown. Wrap new
+  prose by hand like the text around it, or reflow a whole file once with the Prettier option `--prose-wrap always`,
+  whose result Spotless keeps.
 
 ## Docker engine and Testcontainers
 
@@ -507,495 +241,140 @@ Desktop is available on the author's machine.
 ## Environment check (doctor)
 
 `scripts/doctor.sh` diagnoses the environment and prints every check as `ok`, `warn`, `fail` or `skip`, with the exact
-command that fixes it. It exits with a non-zero status when a check fails. How a run reports its checks, what it may
-touch and what it must never print are decided in
-[ADR-0034](adr/0034-doctor-diagnoses-the-environment.md#decision-outcome); the Platform token is only classified as set
-or not set.
+command that fixes it. It changes nothing, and it exits with a non-zero status when a check fails
+([ADR-0034](adr/0034-doctor-diagnoses-the-environment.md#decision-outcome)).
 
-- The script itself runs the checks that must work before Gradle can start, and the ones Gradle does not own: mise and
-  its pinned tools, a Java runtime for the Gradle wrapper, the Docker engine and its image store, the Testcontainers
-  settings, the pinned GSD installation against the hashes of its manifest (modified hooks and unexpected files fail),
-  the global GSD defaults, the project GSD capabilities (the `gsd-capabilities` step: every source under
-  `governance/gsd-capabilities` is installed and active for this checkout, the installed copy equals the source, and
-  `loop render-hooks` lists its hook), the
-  MCP servers, the Platform token, colima, the Claude Code release, the project's Claude Code
-  plugins (every plugin enabled in `.claude/settings.json` has an install for this clone), the Codex CLI while
-  `review.default_reviewers` in `.planning/config.json` names it, and the git release the governance hooks need.
-- `./gradlew doctor` runs the rest (D-48 in ADR-0034): the Node.js major
-  (`verifyNodeVersion`), the formatter binaries (`verifyShfmt`, `verifyTaplo`), the daemon JVM criteria
-  (`checkDaemonJvm`) and Testcontainers connectivity through the Testcontainers library itself
-  (`testcontainersProbe`). The script calls it last, with `--continue`, so every failure shows its task's own fix hint.
-  Without a Java runtime the script reports that as the failure and skips this step.
-- `scripts/doctor.sh --ci` is what the `Doctor` CI job runs (ADR-0034). It skips the checks that only make sense on a
-  developer machine: GSD, the global GSD defaults, the project GSD capabilities, the MCP servers, the Platform token,
-  colima, the Claude Code release, the Claude Code plugins, the Codex CLI and the git release the governance hooks need.
-- The `gsd-defaults` step warns while `~/.gsd/defaults.json` sets any key. Since GSD 1.23.0, GSD fills several keys that
-  `.planning/config.json` leaves unset from that machine-wide file, and installing GSD for another runtime writes keys
-  such as `runtime` and `resolve_model_ids` into it. The project sets those two keys explicitly
-  ([ADR-0004](adr/0004-gsd-configuration.md)), so they never come from the machine. Review the other keys the step lists
-  and delete those this project must not inherit, as the fix hint says.
-- The `gsd` check belongs to the main checkout. `.claude/gsd-*` is git-ignored, so a linked worktree has no GSD
-  installation of its own: there `gsd` fails with ".claude/gsd-file-manifest.json is missing, so GSD is not installed"
-  and `gsd-capabilities` skips. The install command that the failure prints would put GSD into the worktree and is not
-  the fix, because GSD commands in a worktree already run the copy of the main checkout. A worktree has its own project
-  capabilities, though, and `gsd-capabilities` in the main checkout says nothing about them. In a worktree that ships,
-  check the capability with `loop render-hooks ship:pre --raw` (see
-  [Knowledge reconciliation](#knowledge-reconciliation)). The worktrees of GSD executors never ship and need neither.
+- It checks mise and its tools, Java, the Docker engine and its image store, the Testcontainers settings, the GSD
+  installation with its global defaults and the project capabilities, the MCP servers, the Platform token, colima,
+  Claude Code and the project's plugins, the Codex CLI and git.
+- At the end it runs `./gradlew doctor`, which checks Node.js, the formatter binaries, the JVM of the Gradle daemon and
+  the connection of Testcontainers to Docker. You can also run that task alone.
+- CI runs `scripts/doctor.sh --ci`, which skips the checks that only make sense on a developer machine.
 
 ## MCP servers
 
-- Project-scope MCP servers live in `.mcp.json` and start from the mise-installed binaries
-  (`mise x -- context7-mcp`, `mise x -- playwright-mcp`), so each one is pinned once, in `mise.toml`.
-  Each user approves them in Claude Code the first time it asks, and `claude mcp list` shows them as pending until then
+- Project-scope MCP servers live in `.mcp.json`. Approve them in Claude Code the first time it asks; `claude mcp list`
+  shows them as pending until then
   ([ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#mcp-servers-d-42-aidev-04)).
-- Context7 works without a key. To lift its rate limit, export `CONTEXT7_API_KEY` in your own
-  environment; `.mcp.json` carries no `env` block and no secret.
-- Playwright MCP runs `--isolated` (in-memory browser profile) and writes its output to
-  `.playwright-mcp/`, which is git-ignored. Install the browser once, through the server's
-  `browser_install` tool or the Playwright install command for the bundled version.
-- Personal servers stay out of the repository (ADR-0014). Add the IntelliJ MCP server and, if you want it, the GitHub
-  MCP server in local scope: `claude mcp add --scope local <name> ...`.
-- Updates arrive as Renovate pull requests, and ADR-0014 keeps them out of automerge. To take one in, name the pull
-  request and ask Claude Code to merge it. The update-dependencies skill holds the steps: Claude Code shows you the
-  changelog and whether both servers still connect, and merges after your approval.
-
-## GSD updates
-
-- Only the pin `governance/gsd-version` is committed. The installation under `.claude/` (commands, agents, hooks,
-  `gsd-core`) is ignored. Doctor's `gsd` step (local only, skipped by `--ci`) checks that the installed version equals
-  the pin and that every file matches the hashes of the release manifest.
-- Renovate is the signal. A regex custom manager reads the pin as the npm package `@opengsd/gsd-core`.
-  Like every npm update, the pin waits the repository's seven-day minimum release age, which a package rule restores
-  because `config:best-practices` lowers npm packages to three days. The pull request comes from a
-  `renovate/opengsd-gsd-core-*` branch, carries `deps` and `deps:npm`, is never automerged, changes only the pin, and
-  its body says how to start the review.
-- The pull request needs the `governance-approved` label from a human: the pin is one that `never_exempt_reason` names, which
-  [ADR-0041](adr/0041-scope-of-the-governed-list-and-of-the-renovate-exemption.md#decision-outcome) decides in its
-  third rule.
-- To adopt a GSD update, ask Claude Code to adopt the update of that pull request. The update-dependencies skill holds
-  the steps: Claude Code shows you the release notes and the hook diff, installs the release on the branch,
-  regenerates `.claude/CLAUDE.md` there and merges after you add `governance-approved`.
-- After merging, every other checkout's doctor fails with "installed GSD <old> differs from `governance/gsd-version`
-  <new>" and prints the reinstall command for `<pin>` as its fix. Run it and re-run doctor. An installation ahead of the
-  pin fails the same way, so a new release reaches a checkout only through the pin.
-- No vulnerability alert reaches the pin, because the dependency graph does not read `governance/gsd-version`. A fixed
-  release arrives as the normal update described above. [ADR-0045](adr/0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md#decision-outcome)
-  decides what the alerts cover.
+- Context7 works without a key. To lift its rate limit, export `CONTEXT7_API_KEY` in your own environment.
+- Playwright MCP needs a browser. Install it once, through the server's `browser_install` tool or the Playwright install
+  command for the bundled version.
+- Personal servers stay out of the repository. Add the IntelliJ MCP server and, if you want it, the GitHub MCP server in
+  local scope: `claude mcp add --scope local <name> ...`.
 
 ## Reviews
 
 The reviews of this repository cover different kinds of work, and none replaces another.
 
-**Which review covers what.**
+- **Phase plans.** Run `/gsd-review --phase N` after `/gsd-plan-phase N`. Codex reviews as the default reviewer, GSD
+  writes `NN-REVIEWS.md`, and `/gsd-plan-phase N --reviews` applies it. When the review raises many findings,
+  `/gsd-plan-review-convergence N` alternates review and planning rounds until no HIGH concern is left.
+  [ADR-0055](adr/0055-codex-as-the-default-cross-ai-reviewer.md) gives the reasons for Codex and the limits of a review.
+- **Quick tasks.** `/gsd-quick --validate` adds the plan checker and a verification after the execution. `--full` adds
+  discussion and research on top.
+- **Texts and patches that GSD does not review**, such as the draft of an upstream issue or a decision document. Ask
+  Claude Code to review the draft. It follows its skill for independent reviews, and you get the findings of every
+  reviewer side by side, each one fixed or answered with a reason. The author alone confirms that the text is
+  clear ([ADR-0044](adr/0044-findings-by-meaning-and-clarity-by-the-author.md)).
+  [ADR-0030](adr/0030-upstream-publication-after-reviews-and-approval.md#reviews) decides which reviews a text needs.
 
-- Phase plans: run `/gsd-review --phase N` after `/gsd-plan-phase N`. Codex reviews as the default reviewer
-  ([ADR-0055](adr/0055-codex-as-the-default-cross-ai-reviewer.md)), GSD writes `NN-REVIEWS.md`, and
-  `/gsd-plan-phase N --reviews` applies it.
-  When the review raises many findings, `/gsd-plan-review-convergence N` alternates review and planning rounds until no
-  HIGH concern is left.
-- Quick tasks: `/gsd-quick --validate` adds the plan checker (up to two revision rounds) and a verification after the
-  execution. `--full` adds discussion and research on top. GSD's cross-AI review covers phase plans only.
-- Texts and patches that GSD does not review: upstream issue, comment and pull request drafts, upstream patches, and
-  decision documents that put options to the author. A fresh Claude agent checks the facts, Codex gives a second
-  opinion, and both read the text cold as its target reader.
-  [ADR-0030](adr/0030-upstream-publication-after-reviews-and-approval.md#reviews) owns the rules of these reviews and
-  [ADR-0044](adr/0044-findings-by-meaning-and-clarity-by-the-author.md) decides how their findings count. The skill for
-  independent reviews holds the brief for an upstream issue draft.
+**Set up Codex.** Install the CLI with `brew install --cask codex`, sign in with `codex login` (a ChatGPT sign-in in the
+browser), and check the state with `codex login status`. Keep `sandbox_mode` in `~/.codex/config.toml` unset or
+`read-only`. The project pins the model and the reasoning effort, so that file does not decide them.
 
-**How these reviews start and what to expect.** Ask Claude Code to review a draft, for example in a `/gsd-quick` task,
-or let the task that writes such a text or patch run the reviews. The agent follows its skill for independent reviews by
-itself. Expect the findings of every pass side by side in the summary of the task, each one fixed or answered with a
-reason (ADR-0030), and the draft only after both reviews (ADR-0030). The author alone confirms that a text is clear
-(ADR-0044). Codex needs the setup below.
-
-**Why Codex.** [ADR-0055](adr/0055-codex-as-the-default-cross-ai-reviewer.md) decides it and gives the reason.
-
-**Setup.** Install the CLI with `brew install --cask codex`, sign in with `codex login` (a ChatGPT sign-in in the
-browser), and check the state with `codex login status`. `scripts/doctor.sh` checks the installation while
-`review.default_reviewers` in `.planning/config.json` names codex. The CLI is a host tool, like Claude Code, and mise
-does not pin it. The project pins the model and the reasoning effort in `review.models.codex` and `review.effort.codex`,
-so `~/.codex/config.toml` does not decide them (both in ADR-0055). Keep `sandbox_mode` there unset or `read-only`.
-
-**What to expect from `/gsd-review`.** A Codex review has a time limit and a size limit, which
-[ADR-0055](adr/0055-codex-as-the-default-cross-ai-reviewer.md) gives with their reasons.
-
-**`AGENTS.md`.** Codex reads it in every run in this repository, and ADR-0055 owns what the file holds.
-
-**What leaves the machine.** The prompt and every file that Codex reads go to OpenAI, under the signed-in ChatGPT
-account. [ADR-0055](adr/0055-codex-as-the-default-cross-ai-reviewer.md) records the author's
-approval, what GSD's destination consent check covers and the residual risk of the read-only sandbox. In the reader pass
-Codex reads no repository file, so only the request goes to OpenAI. CI never runs Codex.
+**What leaves your machine.** The prompt and every file that Codex reads go to OpenAI, under the ChatGPT account you
+signed in with. [ADR-0055](adr/0055-codex-as-the-default-cross-ai-reviewer.md#what-codex-reads-and-sends) records the
+approval and the remaining risk. CI never runs Codex.
 
 ## Knowledge reconciliation
 
 Before each phase ships, a reconciliation step moves project knowledge out of Claude Code memory into the repository.
-[ADR-0032](adr/0032-knowledge-reconciliation-before-a-phase-ships.md#what-runs-and-when) decides what runs and when,
-and the reconcile-knowledge skill holds the procedure and the routing of each memory.
+[ADR-0032](adr/0032-knowledge-reconciliation-before-a-phase-ships.md) decides what runs and when. The step comes from a
+GSD capability of this project, which you install:
 
-**How it is delivered.**
-
-- The source is `governance/gsd-capabilities/reconcile-knowledge/capability.json`, a project GSD capability. ADR-0032
-  says what it adds and where it runs.
 - Install it once per clone and once per worktree, from the repository root:
   `node .claude/gsd-core/bin/gsd-tools.cjs capability install ./governance/gsd-capabilities/reconcile-knowledge --scope project --yes`.
-  After the source changes, update the installed copy with
-  `node .claude/gsd-core/bin/gsd-tools.cjs capability update reconcile-knowledge --scope project --yes`. A linked
-  worktree has no `.claude/gsd-core`, so in a worktree give both commands the absolute path of the main checkout's
-  `.claude/gsd-core/bin/gsd-tools.cjs`, still from the worktree root: the install then lands in the worktree.
-- The install writes the ignored bundle under `.gsd/capabilities/` and the ignored ledger `.gsd-capabilities.json`.
-  GSD records your consent in `~/.gsd/consent.json`, outside the repository, and a changed bundle is inactive until you
-  install or update it again
-  ([How a checkout installs it](adr/0032-knowledge-reconciliation-before-a-phase-ships.md#how-a-checkout-installs-it)).
-- Claude Code asks before it runs either command (ask rules in `.claude/settings.json`). A new worktree starts without
-  the install, and its ship then skips the step silently.
-- To check an install, run `scripts/doctor.sh` and read the `gsd-capabilities` step, or run
-  `loop render-hooks ship:pre --raw` through `gsd-tools` and look for the contribution of this capability.
+- After its source changes, update the installed copy:
+  `node .claude/gsd-core/bin/gsd-tools.cjs capability update reconcile-knowledge --scope project --yes`.
+- A linked worktree has no `.claude/gsd-core`. There, give both commands the absolute path of the main checkout's
+  `.claude/gsd-core/bin/gsd-tools.cjs`, still from the worktree root, so that the install lands in the worktree.
+- Claude Code asks before it runs either command. To check an install, run `scripts/doctor.sh` and read the
+  `gsd-capabilities` step. In a linked worktree doctor skips that step and its `gsd` step fails, both by design, so run
+  `loop render-hooks ship:pre --raw` there with the main checkout's `gsd-tools.cjs` and look for the capability in the
+  output.
 
-**How it starts.** It runs by itself at `ship:pre` of `/gsd-ship`. To run it at another time, ask Claude Code to
-reconcile knowledge. The reconcile-knowledge skill holds the steps, and you approve one table of memories and their
-targets before anything changes.
-[ADR-0032](adr/0032-knowledge-reconciliation-before-a-phase-ships.md) says what the capability leaves alone.
+The step runs by itself in `/gsd-ship`. To run it at another time, ask Claude Code to reconcile knowledge. You approve
+one table of memories and their targets before anything changes.
 
 ## Claude Code skills
 
-Each third-party skill is vetted and approved before it is enabled, and the Survey below records the verdict for every
-candidate of each technology area.
-[ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#skills-d-40-aidev-01) owns the vetting, the survey scope and
-the plugin rules.
+[ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md) decides how a third-party skill is judged, approved and
+pinned, and its section [Survey](adr/0014-claude-code-skills-and-mcp-servers.md#survey) leads to every verdict. To add a
+skill of the project's own, ask Claude Code, which follows the add-project-skill skill, and approve the new skill in the
+pull request ([ADR-0043](adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md)).
 
 ### How skills are installed
 
-- A third-party skill is installed as a marketplace plugin. The marketplace is registered in
-  `.claude/settings.json` under `extraKnownMarketplaces`, pinned by commit in `ref`, and the plugin is enabled under
-  `enabledPlugins` (ADR-0014 owns the pinning rules). A vetted skill that no marketplace publishes is vendored instead
-  (see [Vendored skills](#vendored-skills)).
-- Registering and enabling is not installing. Claude Code never installs a plugin that only repository settings enable
-  when its marketplace is a remote source, so each contributor installs each of them once per clone, in the main
-  checkout:
+The skills under `.claude/skills/` come with the clone. The skills of a plugin do not: `.claude/settings.json` only
+enables the plugin, and Claude Code never installs a plugin on that alone when it comes from a remote marketplace. So
+install each plugin once per clone, in the main checkout:
 
-  ```shell
-  claude plugin install axoniq-app-development@axoniq --scope project
-  claude plugin install axoniq-framework-contribution@axoniq --scope project
-  claude plugin install gradle-skills@gradle-skills --scope project
-  ```
+```shell
+claude plugin install axoniq-app-development@axoniq --scope project
+claude plugin install axoniq-framework-contribution@axoniq --scope project
+claude plugin install gradle-skills@gradle-skills --scope project
+```
 
-  Then run `/reload-plugins` in Claude Code, or restart it. The install records the plugin in Claude Code's own plugin
-  state under its configuration directory (`~/.claude` unless `CLAUDE_CONFIG_DIR` is set), keyed by the path of the
-  clone, and changes no tracked file.
+Then run `/reload-plugins` in Claude Code, or restart it. The install changes no tracked file, and the git worktrees of
+the clone use it too (observed on 2026-11-25).
 
-- Sessions started in a git worktree of the clone (for example `claude -w`, or the agent worktrees of GSD) use the
-  install of the main checkout (observed on 2026-11-25), so one install per clone covers them all.
 - Without the install, `/plugin` shows the plugin as on in the project settings but not installed, an update fails with
-  `Plugin "<id>" is not installed`, and the skills do not load. `scripts/doctor.sh` warns about every enabled plugin
-  that has no install for the clone and prints the command above as its fix.
-- A plugin is never copied into `.claude/`; it lives in Claude Code's own plugin cache.
-- An update is a pull request that changes the SHA after the new content has been reviewed against the criteria below
-  (ADR-0014).
-- Pinning a marketplace by commit needs a minimum Claude Code version. `scripts/doctor.sh` checks
-  it, so this page names no version. The stable release channel of Claude Code (for example the
-  Homebrew cask `claude-code`) can lag behind that minimum; if so, use the `latest` channel (the cask
+  `Plugin "<id>" is not installed`, and the skills do not load. `scripts/doctor.sh` warns about each missing install and
+  prints its command.
+- The plugins need a minimum version of Claude Code, which `scripts/doctor.sh` checks. The stable release channel, for
+  example the Homebrew cask `claude-code`, can lag behind it. If so, use the `latest` channel (the cask
   `claude-code@latest`).
-- A plugin is enabled only after the approval that ADR-0014 requires.
-
-### Vendored skills
-
-- When: a skill that passed the review criteria and that the author approved, but that no marketplace publishes. Today
-  there are two sources: the `dynamic-consistency-boundaries` skill of `AxonIQ/AxonFramework`, and two skills of
-  `Kotlin/kotlin-backend-agent-skills` (see [Kotlin backend skills](#kotlin-backend-skills)). Their files are copied
-  byte for byte from a full 40-character commit SHA into `.claude/skills/<upstream name>/` and are never edited, except
-  for the marked project note of the Kotlin backend skills.
-- Provenance: for the DCB skill, a project-owned `README.md` beside the copied files records the source, the pinned
-  commit, the licence, the approval and the verify steps; it is the only place where that commit is written.
-  For the Kotlin backend skills it is the pin file `config/agent-skills/kotlin-backend-agent-skills.properties`, the
-  only place of that commit and of the blob id of every skill.
-- Project note: each Kotlin backend `SKILL.md` carries one block between the marker comments
-  `<!-- project-note:begin -->` and `<!-- project-note:end -->`, directly after the front matter. It says only where the
-  skill yields to an ADR and where it does not apply to this project. Deleting the block restores the upstream bytes,
-  which the strip-and-hash command in the pin file proves by comparing the git blob id. The DCB skill has no note.
-- Tracking and licence: a narrow `.gitignore` exception tracks the directory, and the `claude-tracking` step of
-  `scripts/lint.sh` fails on any file there that git does not track. `REUSE.toml` annotates the copied files with their
-  upstream licence and `NOTICE` names them. `.claude/` is outside Spotless and editorconfig-checker, so no formatter
-  rewrites the upstream text. For the Kotlin backend skills only `SKILL.md` is tracked. The `agents/openai.yaml` beside
-  each upstream skill is not vendored, and a re-pin must not bring it back. `scripts/lint/test-claude-tracking.sh`
-  proves that an untracked `agents/openai.yaml` beside a `SKILL.md`-only skill and a lookalike directory fail the step.
-  The reasons for the tracking and licence choices are in
-  [ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#vendored-skill-author-decision-of-2026-11-25-amending-aidev-01-and-aidev-03)
-  and
-  [its Kotlin backend section](adr/0014-claude-code-skills-and-mcp-servers.md#vendored-kotlin-backend-skills-author-decision-of-2026-12-10-amending-aidev-01-and-aidev-03).
-- Loading: Claude Code lists every project skill by its description in each session. GSD agents see the names and
-  descriptions in the project-skill manifest and read a body when its description fits the task; `agent_skills` forces
-  the full read only of the skills it maps to an agent. `governance/unmapped-skills.txt` lists each tracked skill that
-  it maps to no agent, with the reason ([ADR-0004](adr/0004-gsd-configuration.md)). There is nothing to install.
-- Updates: No Renovate manager tracks a vendored skill, and ADR-0014 gives the reasons in its two vendored sections. To
-  update the vendored skills, ask Claude Code to do it: the update-dependencies skill holds the steps and the cadence of
-  both sources, and you approve the new commit in the pull request.
-- Precedence and exit: ADR-0014 decides where a vendored skill yields to the project's own guidance and when a
-  marketplace plugin replaces a copy. Each Kotlin backend skill states the precedence inside the file.
-
-### Review criteria
-
-Every candidate is judged on the same points:
-
-1. Owner and licence.
-2. Markdown-only content: no hooks, scripts, MCP or LSP configuration, and no downloads at run time.
-3. Pinned by full commit SHA.
-4. No auto-update.
-5. What it can read or run, once enabled.
-6. Explicit author approval, recorded in the pull request.
-
-A candidate that passes those six points is then selected by these criteria:
-
-7. Search catalogues, official vendor repositories, GitHub and marketplaces thoroughly, and read a candidate at its
-   source, not from a listing.
-8. State for each candidate what it adds beyond the model's own knowledge.
-9. Default to reject.
-10. Prefer one strong skill over several that overlap.
-11. Propose replacing an installed skill when a better one exists.
-12. Re-select the skill set at the start of every phase.
-
-Four more criteria cover cases that the points above leave open:
-
-13. Reject a skill that needs a project note overriding most of it. The `transaction-consistency-designer` verdict
-    under [Kotlin backend skills](#kotlin-backend-skills) is the precedent.
-14. Count every skill that a plugin loads, because a plugin cannot be enabled for one skill alone.
-15. A candidate that forbids a term the project uses, such as "boundary" in the DCB consistency boundary, needs a
-    project note or is rejected.
-16. Judge a candidate by whether it changes what the agent proposes. An A/B trial measures that against a checklist,
-    and the author confirms the result
-    ([ADR-0044](adr/0044-findings-by-meaning-and-clarity-by-the-author.md)).
-
-For a conflict between third-party guidance and the project's own, see the Caveat of
-[ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#vendored-skill-author-decision-of-2026-11-25-amending-aidev-01-and-aidev-03).
-Third-party output can be wrong and still has to pass every quality gate.
-
-### Survey
-
-Areas follow the order of the tooling requirement. A verdict is one of approve, defer to its phase,
-reject, or none found. A plugin whose verdict reads "approved" is pinned in `.claude/settings.json`
-under `extraKnownMarketplaces` (`ref`) and enabled there; each contributor installs an approved plugin once per
-clone. A skill whose verdict reads "approved (vendored ...)" is copied at a pinned commit as
-[Vendored skills](#vendored-skills) describes and needs no install.
-
-| Area           | Candidate                                                                                 | Evidence                                                                                                                                                                                                                                                                                                                    | Verdict                                                                     | Phase  |
-| -------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------ |
-| Axon           | `AxonIQ/agent-skills`, plugin `axoniq-app-development`                                    | Official Axoniq organisation, Apache-2.0. The plugin directory holds Markdown and `plugin.json` only; the hooks and settings at the repository root are the maintainers' own development files, outside the plugin. Covers entities, DCB decision models, the event store and testing. Its README warns about wrong output. | Approved (pinned commit in `.claude/settings.json`; install once per clone) | 2 to 4 |
-| Axon           | `AxonIQ/agent-skills`, plugin `axoniq-framework-contribution`                             | Official Axoniq organisation, Apache-2.0. Four Markdown-only skills, aimed at contributors to the framework. Once enabled, they can read, search and edit files, three of them may also use a shell, and the one for review comments reads and checks out a pull request with `gh`.                                         | Approved (pinned commit in `.claude/settings.json`; install once per clone) | 4      |
-| Axon           | `AxonIQ/agent-skills`, plugin `axoniq-migration`                                          | Same repository. Aimed at Axon 4 to 5 migration; the plugin ships scripts.                                                                                                                                                                                                                                                  | Reject (not applicable)                                                     | none   |
-| Axon           | `AxonIQ/AxonFramework`, skill `dynamic-consistency-boundaries`                            | Official Axoniq repository, Apache-2.0, added by an Axoniq engineer. `SKILL.md` and four reference files, Markdown only: no hooks, scripts, MCP or LSP configuration. Explains DCB and maps it onto Axon Framework 5 and the Axon Server DCB API. Written for the framework's main branch; no marketplace publishes it.     | Approved (vendored at a pinned commit; tracked, nothing to install)         | 3 to 4 |
-| Kotlin         | `Kotlin/kotlin-agent-skills`                                                              | Official organisation, Apache-2.0. Skills cover JPA entity mapping and Android Gradle plugin migration, neither of which is used here. The plugin bundles an `.mcp.json` that points at an unpinned remote server.                                                                                                          | Reject (not applicable, unpinned remote MCP)                                | none   |
-| Kotlin         | `Kotlin/kotlin-backend-agent-skills`, nine backend skills                                 | Kotlin organisation, MIT, copyright held by one contributor (see `NOTICE`); two commits, none since 2026-03-06; one Markdown `SKILL.md` per skill plus Codex metadata, no hooks, scripts, MCP or LSP configuration and no downloads; no marketplace publishes it; generic Spring, JPA and MVC guidance.                     | Approved 2 of 9 (vendored with a project note; see Kotlin backend skills)   | 4      |
-| Kotlin         | Kotlin idioms                                                                             | No official skill found; the search returned only aggregator listings of community skills.                                                                                                                                                                                                                                  | None found (Context7 supplies Kotlin docs)                                  | none   |
-| Gradle         | `gradle/gradle-skills`, plugin `gradle-skills`                                            | Official Gradle organisation, Apache-2.0. Two Markdown skills (build best practices, wrapper upgrade) with reference files. The plugin source is the repository root, so CI-only scripts and evaluation notes come along but are never run. No hooks, MCP or LSP configuration.                                             | Approved (pinned commit in `.claude/settings.json`; install once per clone) | 2 to 4 |
-| Spring Boot    | `spring-projects/spring-tools` Claude plugin                                              | Official, EPL-1.0. Installs from a CDN marketplace URL, so it cannot be pinned by commit; it downloads and runs a language server and ships hooks and MCP tools.                                                                                                                                                            | Defer until it can be pinned by commit                                      | later  |
-| Spring Boot    | Community Spring skills                                                                   | Several listings, none vetted.                                                                                                                                                                                                                                                                                              | Reject (unvetted)                                                           | none   |
-| Playwright     | `microsoft/playwright-cli` skills                                                         | Official, Apache-2.0. The Playwright MCP server already covers browser checks.                                                                                                                                                                                                                                              | Defer to the UI phases                                                      | 6 to 7 |
-| React/shadcn   | `shadcn-ui/ui` skill                                                                      | MIT. Reviewed by metadata only.                                                                                                                                                                                                                                                                                             | Defer to the frontend phase                                                 | 5      |
-| FSD            | `feature-sliced/skills`                                                                   | Official Feature-Sliced Design organisation, MIT since 2026-12-27. Not read in full yet.                                                                                                                                                                                                                                    | Defer to the frontend phase                                                 | 5      |
-| GitHub Actions | `trailofbits/skills`, skill `agentic-actions-auditor`                                     | CC-BY-SA-4.0. Targets workflows that invoke AI agents, and this repository has none. zizmor and actionlint already gate CI.                                                                                                                                                                                                 | Reject (no benefit)                                                         | none   |
-| GitHub Actions | zizmor wrappers (`Seldaek/zizmorify`, the harden-github-actions skill of `alexop-skills`) | They duplicate zizmor, which CI already runs.                                                                                                                                                                                                                                                                               | Reject (duplicate)                                                          | none   |
-| Paketo         | none                                                                                      | No skill found for Cloud Native Buildpacks or Paketo.                                                                                                                                                                                                                                                                       | None found                                                                  | none   |
-
-### Kotlin backend skills
-
-The `Kotlin/kotlin-backend-agent-skills` repository is a catalogue of 25 skills under the MIT licence. Nine of them are
-the backend batch, and all nine were read in full. The author approved the source and every verdict below in the pull
-request that vendors the two adopted skills. The pin file `config/agent-skills/kotlin-backend-agent-skills.properties`
-holds the pinned commit and the blob ids, and [Vendored skills](#vendored-skills) describes the project note, the
-tracking and how an update starts.
-
-| Skill                                     | Verdict                     | Reason                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Mapping, trigger or phase                                                                                                                                                                                                    |
-| ----------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `spring-context-di-reasoning`             | Adopted with a project note | Startup diagnosis for the second Spring Boot service (data source, Flyway, token store, processors). The note keeps the services free of the Kotlin Spring plugin and keeps `proxyBeanMethods = false`.                                                                                                                                                                                                                                                                                                                                                                                   | Not mapped: agents find it by its description                                                                                                                                                                                |
-| `dependency-conflict-resolver`            | Adopted with a project note | Classpath conflicts when Phase 4 adds JDBC, the PostgreSQL driver and Flyway to the Spring Boot 4.1, Jackson 3 and Axoniq classpath. It matches the `:platform` alignment decision, which the note names as the only version authority.                                                                                                                                                                                                                                                                                                                                                   | Not mapped: agents find it by its description                                                                                                                                                                                |
-| `kotlin-spring-proxy-compatibility`       | Deferred                    | Its first fix is the Kotlin Spring compiler plugin, which the services avoid on purpose, and main code has no proxied annotation yet.                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Trigger: the first `@Transactional`, `@Async`, `@Retryable`, `@Cacheable` or method-security annotation in main code, or a diagnosed proxy failure. Adopt then with a note that the project's plugin choice decides the fix. |
-| `jackson-kotlin-serialization-specialist` | Deferred                    | Written for Jackson 2 (`JavaTimeModule`, `ObjectMapper` configuration beans) while the project uses Jackson 3 (`tools.jackson`). Event and tag serialization is settled by ADR-0007 and ADR-0023.                                                                                                                                                                                                                                                                                                                                                                                         | Phase 5 (BFF REST and SSE contracts). Adopt then with a Jackson 3 note.                                                                                                                                                      |
-| `upgrade-breaking-change-navigator`       | Deferred                    | Upgrades already flow through Renovate with a seven-day cooldown and ADRs (ADR-0027). Its `javax.*` to `jakarta.*`, Hibernate and deployment advice does not apply.                                                                                                                                                                                                                                                                                                                                                                                                                       | Trigger: the first deliberate major upgrade (Spring Boot 4.2 after 4.2.1, Kotlin 2.5).                                                                                                                                       |
-| `spring-kotlin-code-review`               | Rejected                    | Its body is generic review practice that `gsd-code-reviewer` already applies (findings by severity, evidence, no style nits), and its Spring checklist is knowledge the model already has. It needed a note to override its JPA items and its output contract, and force-loading it would add about 5 KB to every review for little new signal. The project-specific review rules belong in the project's own skills and ADRs.                                                                                                                                                            | None                                                                                                                                                                                                                         |
-| `transaction-consistency-designer`        | Rejected                    | On the command side consistency is a DCB append condition (ADR-0026, ADR-0021, ADR-0024). On the read side, as Phase 4 plans it, the transaction is the unit of work of the event processor, where the token and the projection writes commit together through Axon's Spring transaction manager, and the service classes are final without the Kotlin Spring plugin. So the `@Transactional`, propagation, isolation and locking advice that makes up the body of the skill applies to neither side, the note had to neutralize most of the skill, and the project is better without it. | None                                                                                                                                                                                                                         |
-| `test-suite-builder`                      | Rejected                    | Prefers JUnit 5, `@DataJpaTest`, `@WebMvcTest` and `@MockBean`, knows nothing of `AxonTestFixture`, Kotest assertions or the JVM test suites, and would trigger on every test task. It contradicts ADR-0010 and TEST-14.                                                                                                                                                                                                                                                                                                                                                                  | None                                                                                                                                                                                                                         |
-| `gradle-kotlin-dsl-doctor`                | Rejected                    | Duplicates the approved `gradle-best-practices` skill. It assumes `kapt` and JPA plugins, module-local fixes instead of the convention plugins in `build-logic`, and `./gradlew build` as a quick check.                                                                                                                                                                                                                                                                                                                                                                                  | None                                                                                                                                                                                                                         |
-
-Candidates for other phases, one line each:
-
-- `schema-migration-planner`: a candidate for Phase 4 planning itself (Flyway migrations for the projection tables and
-  the Axon token table with its `mask` column). Adopt it through its own task if wanted.
-- `postgres-best-practices` (not in this catalogue): Phase 4 projection indexes and upsert design, then Phase 6.
-- `spring-mvc-webflux-api-builder`: Phase 5, the BFF. Check that it does not default to Spring MVC, because the BFF is
-  WebFlux.
-- `jackson-kotlin-serialization-specialist`: Phase 5 (deferred above).
-- `observability-integrator`: Phase 12. It must not recommend the OpenTelemetry Java agent next to Micrometer spans.
-- `spring-security-configurator-auditor`: the project has no authentication in v1 (`.planning/PROJECT.md`), so v2 at the
-  earliest.
-- Frontend skills: tracked by the todo of 2026-12-09 (Feature-Sliced Design and the frontend agent skills).
-
-## Tracked Claude Code files
-
-Only these files under `.claude/` are tracked:
-
-- `.claude/settings.json`, the shared project settings: the governance ask rules and hooks
-  ([ADR-0015](adr/0015-governance-hooks-for-worktrees-and-merges.md)), the hook that denies an edit inside the generated
-  sections of `.claude/CLAUDE.md` ([ADR-0028](adr/0028-generated-claude-md-sections.md)), whose scripts live in
-  `scripts/governance/`, and the marketplace pins above. Its `$schema` names the vendored copy of the Claude Code
-  settings schema in `config/json-schemas/` (see [Qodana](#qodana)). Its `env` block raises the Bash timeout cap
-  (`BASH_MAX_TIMEOUT_MS`) for the Codex review lane
-  ([ADR-0055](adr/0055-codex-as-the-default-cross-ai-reviewer.md)).
-- `.claude/CLAUDE.md`, the project instructions. The sections between the GSD markers are generated by
-  `generate-claude-md` and checked by the `claude-md` step; the rest is written by hand
-  ([ADR-0028](adr/0028-generated-claude-md-sections.md)).
-- `.claude/skills/spike-findings-*/`, the spike wrap-up skill that GSD generates (a narrow exception
-  from the rule that ignores everything else there).
-- `.claude/skills/dynamic-consistency-boundaries/`, the vendored DCB skill of [Vendored skills](#vendored-skills), a
-  second narrow exception.
-- `.claude/skills/<name>/SKILL.md` of the two vendored Kotlin backend skills (`dependency-conflict-resolver` and
-  `spring-context-di-reasoning`), which admits nothing else in those directories
-  ([Vendored skills](#vendored-skills)).
-- The project skills, each admitted by name in `.gitignore`: the whole directory of one and only the `SKILL.md` of every
-  other. [ADR-0043](adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md#exit) owns this interim
-  exception and its exit.
-
-[ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#tracked-files-d-39-amending-aidev-03) owns the rule that only
-these files are tracked. The GSD installation and `settings.local.json` stay ignored. The exceptions of `.gitignore` are
-the one list of these files, and the `claude-tracking` step of [Lint](#lint) checks the tree against it.
-
-**Adding a project skill.** The author admits each project skill
-([ADR-0043](adr/0043-project-skills-in-claude-skills-until-the-plugin-exists.md)). To add one, ask Claude Code, which
-follows the add-project-skill skill, and approve the new skill in the pull request.
 
 ## Upstream pull request review
 
-Before a patch goes to an upstream repository that runs CodeRabbit, the maintainer reviews it locally with the
-CodeRabbit CLI, inside the upstream clone, as
-[ADR-0030](adr/0030-upstream-publication-after-reviews-and-approval.md#reviews) prescribes. Only maintainers who publish
-upstream pull requests need the CLI, so it lives in the opt-in mise environment `upstream` (`mise.upstream.toml`, with
-its checksums in `mise.upstream.lock`). CI and other contributors never select that environment, and `mise.lock` does
-not list the CLI.
+Before a patch goes to an upstream repository that runs CodeRabbit, Claude Code reviews it locally with the CodeRabbit
+CLI ([ADR-0030](adr/0030-upstream-publication-after-reviews-and-approval.md#reviews)), and you see every finding, fixed or
+with its trade-off, before anything is published. Only the diff goes to CodeRabbit, and the Free plan is enough. Only
+maintainers who publish upstream pull requests need the CLI, so it lives in the opt-in mise environment `upstream`.
 
-**Plan and limits.** The Free plan does not expire: a new organisation gets a 14-day Advanced trial and then reverts to
-Free. The Free CLI allows 3 reviews per hour and 150 files per review
-([plans](https://docs.coderabbit.ai/management/plans.md)). A Free review is a basic static analysis unless CodeRabbit is
-installed on the target public repository, and then the CLI uses the OSS behaviour
-([CLI documentation](https://docs.coderabbit.ai/cli/index.md)). AxonFramework/AxonFramework has the CodeRabbit bot on every
-pull request.
-
-**Install.** From the repository root, run `MISE_ENV=upstream mise install`. It installs the CLI only from the
-checksums in `mise.upstream.lock`, because `locked = true` comes from `mise.toml`. If mise asks, trust the file with
-`mise trust mise.upstream.toml`. The `coderabbit` command is not on `PATH` without mise activation in the shell, so each
-CLI command on this page runs through the `MISE_ENV=upstream mise x --` prefix.
-`MISE_ENV=upstream scripts/doctor.sh` checks the installation, and `MISE_ENV=upstream mise x -- coderabbit doctor`
-checks the CLI itself. Never run `coderabbit update`: it replaces the pinned binary with the latest release. The CLI
-prints a prompt to install CodeRabbit skills (`coderabbit skills`) and an update banner (`Run: coderabbit update`).
-Ignore both: the review uses the CLI alone (ADR-0030). Even without `coderabbit update`, a review replaces the pinned
-binary with a newer release, unless the automatic update is turned off. The author's agent turns it off for every review
-that it runs (ADR-0030).
+**Install.** From the repository root, run `MISE_ENV=upstream mise install`. If mise asks, trust the file with
+`mise trust mise.upstream.toml`. `MISE_ENV=upstream scripts/doctor.sh` checks the installation, and
+`MISE_ENV=upstream mise x -- coderabbit doctor` checks the CLI itself. The CLI prints a prompt to install its skills and
+an update banner (`Run: coderabbit update`). Ignore both, because an update replaces the pinned binary.
 
 **Login.** Run `MISE_ENV=upstream mise x -- coderabbit auth login` and sign in through the browser. The CLI keeps the
-login on your machine, not in the repository; the CLI help and documentation do not name the location, so
-`MISE_ENV=upstream mise x -- coderabbit auth status` shows whether you are signed in and
+login on your machine. `MISE_ENV=upstream mise x -- coderabbit auth status` shows whether you are signed in, and
 `MISE_ENV=upstream mise x -- coderabbit auth logout` removes the login. Never pass `--api-key` on a command line or
 write a key into any file of a repository.
 
-**How it runs and what to expect.** The author's agent runs the review inside the upstream clone while it prepares an
-upstream pull request, after the review rounds of ADR-0030 have closed, as its skill for upstream contributions says.
-Only the diff of the comparison with the upstream default branch goes to CodeRabbit, and the vendor states that code is
-not used for training ([privacy](https://docs.coderabbit.ai/ide/privacy), [terms](https://www.coderabbit.ai/legal/msa)).
-Expect every finding to be fixed or shown with its trade-off before publication (ADR-0030), and one entry per run in the
-record section `Local CodeRabbit review`. The author confirms that the section is present when approving the final diff
-and text (ADR-0030).
+## Dependency updates
 
-**Updates.** The pin moves only through a pull request: Renovate proposes a new CLI version from the npm package
-`coderabbit` (never automerged, after the seven-day cooldown of ADR-0046). To take it in, name the pull request and ask
-Claude Code to merge it. The update-dependencies skill refreshes `mise.upstream.lock` on the branch and checks it
-against the signed checksums of the vendor, and Claude Code merges after your approval.
+Renovate proposes the updates as pull requests, and
+[ADR-0050](adr/0050-routine-renovate-updates-cost-little-review-and-ci-time.md) decides which of them merge themselves.
+To take in another one, name the pull request and ask Claude Code to merge it. The update-dependencies skill holds the
+steps. Claude Code shows you what changed and merges after your approval, and it asks you for the
+`governance-approved` label where the update needs one.
 
-The review covers upstream pull requests only. Issue drafts stay with the fresh-agent review and the Codex second opinion
-of [Reviews](#reviews), and CodeRabbit on this repository's own pull requests is a separate decision.
+Some updates need more from you:
 
-## Upstream test suites
+- **The Qodana image.** When the pull request changes the year.minor, update IntelliJ IDEA to the same release and keep
+  its Axon Framework plugin at the pinned version
+  ([ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#the-guard-and-the-ide)).
+- **The Axon Framework IntelliJ plugin.** Update the plugin of your IntelliJ IDEA to the same version.
+- **The vendored copies.** Renovate does not see them, so ask Claude Code to update them. They are the skills copied from
+  Axoniq and Kotlin, the schema of `.claude/settings.json` and the Google style of Vale. When Qodana reports a
+  `JsonSchemaCompliance` problem on a field that Claude Code accepts, the schema is behind. You approve each update in
+  its pull request, and add the label `governance-approved` when Claude Code asks for it.
 
-When Claude Code verifies an upstream fix, it runs the full test suite of the upstream project in the clone. The
-upstream-contribution skill says how it first aligns the base that base-relative tests measure from, so that no test
-fails for a reason outside the change.
+### GSD updates
 
-## Notes
-
-- The dependency licence policy lives in `governance/dependency-licences.json`. `checkDependencyLicences`
-  checks it in every Kotlin module from `check`, CI's `build` job names the task, and every exception is
-  mirrored in `NOTICE` (checked by `checkNotice`). The mise-pinned npm developer tools (the Context7 and
-  Playwright MCP servers) are outside the licence check, because they are neither shipped with nor linked
-  into the system; the approval gate for agent tooling reviews them instead (AIDEV-04). npm project
-  dependencies join the same policy in Phase 5, with the `package.json` and `pnpm-lock.yaml` of the frontend,
-  as the requirement traceability records.
-- actionlint is pinned through the explicit `aqua:rhysd/actionlint` backend, because the short
-  registry alias is marked deprecated in favour of an unvetted fork.
-- CI installs only the CLI tools through mise. The JDK and Node.js come from `setup-java` and
-  `setup-node`, which read the same `.java-version` and `.nvmrc` files.
-- CI jobs that run without mise use the `gh` and `jq` preinstalled on the runner image.
-- `mise.lock` (with the sidecar lockfiles under `.mise/locks`) is enforced through `locked = true`,
-  so mise installs only what is pinned there, verified against the recorded checksums. A tool that is new or bumped in
-  `mise.toml` goes into the lockfiles with `mise lock` first, because `mise install` refuses a tool that is not locked
-  and says "is not in the lockfile".
-- `renovate` (`npm:renovate`) is installed under the npm trust policy of mise, with one narrow,
-  exact-version exception for a transitive dependency that was published without provenance. The
-  reason and the removal condition are documented next to the entry in `mise.toml`.
-- Renovate is set to hold every release back for seven days (CICD-04), and a release inside that cooldown is adopted by
-  hand only as an exception that the author approves. [ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) owns the rule and lists
-  every exception with its reason. How the Gradle wrapper stays current is in
-  [ADR-0018](adr/0018-qodana-profile-and-axon-framework-plugin.md#gradle-version-freshness): Renovate's `gradle-wrapper`
-  manager proposes it, and a person merges that pull request.
-- The cooldown of lock file maintenance lives in mise, not in Renovate ([ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md)).
-  `minimum_release_age = "7d"` under `[settings]` in `mise.toml` holds back the versions that `mise lock --bump` takes,
-  so Renovate shows no stability check on the weekly mise pull request. Claude Code checks `mise.lock` before it merges
-  that pull request, as the update-dependencies skill says. Gradle lock file maintenance is switched off until Gradle
-  lockfiles exist, and ADR-0046 names the todo that re-enables it.
-- Renovate posts no stability check on Docker digest and pin-digest pull requests, and the seven-day cooldown still
-  applies to them ([ADR-0046](adr/0046-seven-day-renovate-cooldown-and-its-exceptions.md) gives the reason,
-  [UP-0030](upstream/0030-renovate-digest-stability-check-pending.md) the upstream issue and the steps to remove the
-  rule). A pending status that Renovate set before the rule existed stays on its commit until Renovate pushes a new
-  one.
-- To merge a Renovate pull request that does not merge itself, name it and ask Claude Code to merge it. The
-  update-dependencies skill holds the steps, which let Renovate rebase the branch first.
-  [ADR-0050](adr/0050-routine-renovate-updates-cost-little-review-and-ci-time.md) decides which pull requests merge
-  themselves and when Renovate rebases one.
-- Trying a Renovate change locally. `renovate-config-validator --strict` (the `renovate` step of Lint) can print a
-  warning that RE2 is not usable, with a stack trace, and still exit 0, so the exit status is the verdict. Without RE2
-  the JavaScript engine checks the regular expressions, and it can accept a pattern that the hosted app rejects. Claude
-  Code proves a Renovate change with local dry runs, as the verify-before-commit skill says. Labels, the cooldown
-  status check and automerge after the required checks show only on the first hosted run.
-- GitHub Actions updates. With `helpers:pinGitHubActionDigestsToSemver`, an action that is pinned by commit SHA with a
-  version comment ([ADR-0040](adr/0040-workflow-hardening-rules.md)) is updated as a minor or patch
-  update, not as a digest update. The automerge rule for Actions digests (ADR-0050) therefore fires only for an action that
-  is pinned to a branch or not pinned yet, and a person merges the Action updates.
-- Gradle wrapper validation. `.github/workflows/gradle-wrapper-validation.yml` checks `gradle/wrapper/gradle-wrapper.jar`
-  against the wrapper checksums that Gradle publishes, with `gradle/actions/wrapper-validation`, on every push to `main`
-  and on manual dispatch. `setup-gradle` in `ci.yml` validates the wrapper in every Gradle job and stays the merge gate
-  through `ci-success`; the separate workflow serves OpenSSF Scorecard. The headers of that workflow and of
-  `.github/workflows/scorecard.yml` give the design and its reasons, and `scripts/ci/test-wait-for-wrapper-validation.sh`
-  guards it, among other things by failing when a second workflow uses the validation action. Claude Code handles a
-  failed validation run on `main` as the triage-ci-failures skill says.
-- Security policy. The policy is `.github/SECURITY.md`. GitHub reads `.github/` before the root and `docs/`, and
-  Scorecard's Security-Policy check accepts all three and reads only the first match, so it stays the only policy file.
-  Under `.github/` it is in Vale's scope and governed, so a pull request cannot change where reports go without the
-  `governance-approved` label. Reports go only through private vulnerability reporting, declared as
-  `private_vulnerability_reporting` in `.github/repository-settings.json`, applied by `scripts/github-settings.sh`
-  and compared by the Settings drift workflow. Scorecard scores the file on its links, its free text and its words about
-  vulnerabilities and disclosure, so the policy keeps its link to the private reporting form.
-- Branch protection. The `main` ruleset is `.github/rulesets/main.json`, and
-  [ADR-0037](adr/0037-main-ruleset-binds-administrators-and-requires-no-approval.md#decision-outcome) owns its settings,
-  their reasons and the Scorecard Branch-Protection score. A change to the declared ruleset takes effect only when the
-  author runs `scripts/github-settings.sh --apply --only ruleset` after the merge; until then the Settings drift
-  run that the merge push starts reports `ruleset main: update`.
-- Settings as code. Live platform configuration is managed the way `scripts/github-settings.sh` manages the GitHub
-  settings, and the header of the script lists its modes. The desired state is committed JSON, the default mode only
-  reads, and only the apply mode writes, then re-reads and fails while a difference remains. The test
-  `scripts/test-github-settings.sh` puts a fake `gh` first on `PATH` that serves fixture JSON per endpoint and
-  logs each call as method and endpoint, and asserts that the read-only modes make no call other than GET. A script for
-  another platform follows the same shape.
-- Contributing guide. The guide for outside contributors is `.github/CONTRIBUTING.md`, and the README links it from its
-  Feedback and contributing section, together with the issue tracker and the security policy. GitHub reads `.github/`
-  before the root and `docs/` and links the guide from the new issue and pull request pages, the Contributing tab and
-  the sidebar. Under `.github/` it is in Vale's scope with no change to `.vale.ini`, and it is governed, so a pull
-  request cannot change the merge requirements it states or where it sends vulnerability reports without the
-  `governance-approved` label. Its links are absolute `blob/main` URLs, as in the security policy, because GitHub also
-  renders it outside the file view. It restates for contributors what the `main` ruleset, the pull request template,
-  `ci-success` and the governance gate enforce, so a change to the required contexts, the template or the label rule
-  updates the guide in the same pull request.
+Only the pin `governance/gsd-version` is committed. The installation under `.claude/` is ignored by git, so every
+checkout installs GSD for itself. Before you approve a new release, Claude Code shows you its release notes and what
+changed in its hooks. After the pull request has merged, `scripts/doctor.sh` fails in every other checkout with
+"installed GSD <old> differs from `governance/gsd-version` <new>" and prints the reinstall command. Run it, then run
+`scripts/doctor.sh` again.

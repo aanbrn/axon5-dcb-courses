@@ -37,8 +37,8 @@ summaries and their star counts differ between pages. Nothing was run. Community
 verdicts hold until about 2027-01-03, and a later reader checks the pinned commit of a candidate before relying on its
 row.
 
-The [Review criteria](tooling.md#review-criteria) own the points that every row applies: the six vetting points and the
-selection criteria that start with a default of reject.
+The [Review criteria](adr/0014-claude-code-skills-and-mcp-servers.md#review-criteria) own the points that every row
+applies: the six vetting points and the selection criteria that start with a default of reject.
 
 ## Installed and planned skills
 
