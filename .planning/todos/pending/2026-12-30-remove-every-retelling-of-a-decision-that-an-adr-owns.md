@@ -40,6 +40,14 @@ Quick task 261231-iig found these on 2026-12-31:
   `FIXTURE_DAEMON_JVM_ARGUMENTS` in `GradleFixture.kt`
 - ADR-0035: the comment in `build-logic/build.gradle.kts` on why detekt is the only gate for three constructs there
 
+The verifiers of quick tasks 261231-iik and 261231-rat named these on the same day:
+
+- UP-0012 and ADR-0008: the Docker Engine version in `.planning/spikes/CONVENTIONS.md:27` and `MANIFEST.md:15`
+- the version catalog: the versions of Axon Server and `java-uuid-generator` in `.planning/spikes/CONVENTIONS.md`, which
+  are out of date by now
+- `docs/tooling.md`: the lists of the doctor checks in ADR-0034 and in the comment of the `doctor` job in
+  `.github/workflows/ci.yml`, which leave out some checks
+
 In the other direction, the scenario table of `docs/build-performance.md` repeats the task lines and the comments of
 `build-performance.scenarios`.
 

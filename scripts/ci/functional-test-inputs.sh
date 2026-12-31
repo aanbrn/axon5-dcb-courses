@@ -39,8 +39,8 @@
 # checkout (a `tomllib.py`, say) off the import path. Fail-safe rule: a file that either parent lacks, TOML that does
 # not parse, a missing python3 and any other failure of the comparison count the file as a changed input. The
 # comparison prints nothing; a file that does not count is listed with the other changed files, plus one fixed line.
-# Deliberately not inputs: the root build.gradle.kts and the module build scripts (the fixtures never read them and
-# every other Gradle job configures them), documentation, and the other workflows.
+# Deliberately not inputs: the root build.gradle.kts and the module build scripts that no fixture copies (the fixtures
+# never read them and every other Gradle job configures them), documentation, and the other workflows.
 # Maintenance rule: a fixture that reads a new repository file declares it as a `functionalTest` input (the task needs
 # that to stay cacheable), and scripts/ci/test-functional-test-inputs.sh then fails until the file is listed here.
 #
@@ -86,6 +86,7 @@ INPUTS=(
   .qodana
   qodana.yaml
   platform/build.gradle.kts
+  tooling/doctor/build.gradle.kts
   governance/dependency-licences.json
   NOTICE
   .prettierrc.yaml

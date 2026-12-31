@@ -37,9 +37,8 @@ unset library
 
 CI_MODE=false
 JAVA_OK=false
-# Set by check_docker: whether the engine answered, the name of the docker context in use and the engine's server version.
+# Set by check_docker: whether the engine answered and its server version.
 DOCKER_OK=false
-DOCKER_CONTEXT=''
 DOCKER_SERVER_VERSION=''
 COUNT_OK=0
 COUNT_WARN=0
@@ -210,15 +209,21 @@ check_docker() {
     fi
     return
   fi
-  local context version operating_system engine
+  local context via version operating_system engine
   context=$(docker context show 2>/dev/null || true)
-  DOCKER_CONTEXT=$context
+  via="context ${context:-unknown}"
+  # DOCKER_HOST overrides every context, and docker then shows `default`. The path of the socket still names colima:
+  # every profile has one in ~/.colima/<profile>, and the profile `default` has a second one directly in ~/.colima.
+  if [[ -n ${DOCKER_HOST:-} ]]; then
+    via=DOCKER_HOST
+    if [[ $DOCKER_HOST =~ ^unix://.*/\.colima/([^/]+/)?docker\.sock$ ]]; then context=colima; fi
+  fi
   if ! version=$(docker info --format '{{.ServerVersion}}' 2>/dev/null) || [[ -z $version ]]; then
     case $context in
-    colima*) report fail docker "the engine of context ${context} does not answer" "colima start" ;;
-    desktop*) report fail docker "the engine of context ${context} does not answer" "start Docker Desktop" ;;
+    colima*) report fail docker "the engine of ${via} does not answer" "colima start" ;;
+    desktop*) report fail docker "the engine of ${via} does not answer" "start Docker Desktop" ;;
     *)
-      report fail docker "no engine answers in context '${context:-unknown}'" \
+      report fail docker "no engine answers through ${via}" \
         "colima start (colima), or start Docker Desktop; list the contexts with: docker context ls"
       ;;
     esac
@@ -232,7 +237,7 @@ check_docker() {
   esac
   DOCKER_OK=true
   DOCKER_SERVER_VERSION=$version
-  report ok docker "$engine reachable through context ${context:-unknown}, server $version"
+  report ok docker "$engine reachable through $via, server $version"
 }
 
 # The lowest Docker engine that exports the Paketo noble run image on the containerd image store (docs/tooling.md,
@@ -278,62 +283,9 @@ check_image_store() {
   fi
 }
 
-# The awk program that reads the facts of a colima.yaml that this check needs: the number of entries in
-# `network.dns`. A comment line is ignored.
-read -r -d '' COLIMA_AWK <<'AWK' || true
-/^[[:space:]]*#/ { next }
-/^[^[:space:]]/ { top = $0; sub(/:.*/, "", top); in_dns = 0; next }
-top == "network" && /^  dns:/ {
-  rest = $0
-  sub(/^  dns:[[:space:]]*/, "", rest)
-  if (rest ~ /^\[/) {
-    gsub(/[][[:space:]]/, "", rest)
-    if (rest != "") dns++
-    in_dns = 0
-  } else {
-    in_dns = 1
-  }
-  next
-}
-top == "network" && in_dns && /^    -/ { dns++; next }
-top == "network" && /^  [^[:space:]-]/ { in_dns = 0 }
-END { printf "%d\n", dns }
-AWK
-readonly COLIMA_AWK
-
-# UPSTREAM: UP-0011 a colima profile without explicit resolvers once stalled Go DNS lookups for about 10 s each
-# (AAAA suspected); a clean profile did not reproduce it, so the cause is not established.
-# colima (local only): the setting of the colima VM that the image pulls and the Testcontainers runs depend on: an
-# explicit DNS list, the UP-0011 workaround kept until the cause is known. The image store is the image-store check's.
-check_colima() {
-  local_only colima && return
-  case $DOCKER_CONTEXT in
-  colima*) ;;
-  *)
-    report skip colima "the engine is not colima"
-    return
-    ;;
-  esac
-  local profile=${DOCKER_CONTEXT#colima} file dns
-  profile=${profile#-}
-  file=${HOME:-}/.colima/${profile:-default}/colima.yaml
-  # A file that exists but cannot be read is the same finding as a missing one: awk would end the run under pipefail.
-  if [[ ! -f $file ]] || ! dns=$(awk "$COLIMA_AWK" "$file" 2>/dev/null); then
-    report warn colima "cannot read the colima configuration ~/.colima/${profile:-default}/colima.yaml" \
-      "colima start --edit"
-    return
-  fi
-  if [[ $dns -eq 0 ]]; then
-    report warn colima "network.dns is empty, so the default DNS forwarder can stall image pulls" \
-      "colima stop && colima start --dns 8.8.8.8 --dns 1.1.1.1 (or list servers under network.dns with: colima start --edit)"
-  else
-    report ok colima "network.dns lists $dns servers"
-  fi
-}
-
-# testcontainers-config: how Testcontainers finds the engine and whether its Ryuk reaper runs. Only key names and the
-# scheme of DOCKER_HOST are printed, never the values of the properties file. Real connectivity is the testcontainers
-# check of ./gradlew doctor.
+# testcontainers-config: what is set for Testcontainers and whether its Ryuk reaper runs. Only key names and the scheme
+# of DOCKER_HOST are printed, never the values of the properties file. Whether Testcontainers reaches the engine with
+# these settings, and what to set when it does not, is the testcontainers check of ./gradlew doctor.
 check_testcontainers_config() {
   local properties=${HOME:-}/.testcontainers.properties host_state keys='' keys_state ryuk_disabled=false
   if [[ -n ${DOCKER_HOST:-} ]]; then
@@ -359,10 +311,6 @@ check_testcontainers_config() {
   if [[ $ryuk_disabled == true ]]; then
     report warn testcontainers-config "Ryuk is disabled, so containers of a crashed test run are never removed" \
       "unset TESTCONTAINERS_RYUK_DISABLED and remove ryuk.disabled from ~/.testcontainers.properties"
-  elif [[ $DOCKER_CONTEXT == colima* && -z ${DOCKER_HOST:-} && -z $keys ]]; then
-    report warn testcontainers-config "colima: no DOCKER_HOST, tc.host or docker.host, so Testcontainers cannot find the engine" \
-      "add the line tc.host=unix:///var/run/docker.sock to ~/.testcontainers.properties" \
-      "or export DOCKER_HOST=unix://\$HOME/.colima/default/docker.sock and TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock"
   else
     report ok testcontainers-config "$host_state, $keys_state, Ryuk enabled"
   fi
@@ -963,7 +911,6 @@ main() {
   check_java
   check_docker
   check_image_store
-  check_colima
   check_testcontainers_config
   check_gsd
   check_gsd_defaults

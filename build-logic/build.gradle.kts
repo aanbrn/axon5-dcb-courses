@@ -319,6 +319,7 @@ tasks
             .files(
                 "../gradle/libs.versions.toml",
                 "../platform/build.gradle.kts",
+                "../tooling/doctor/build.gradle.kts",
                 "../governance/dependency-licences.json",
                 "../NOTICE",
                 "../.prettierrc.yaml",

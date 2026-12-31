@@ -52,8 +52,8 @@
 
 ## Constraints
 
-- **colima DNS** and the **Docker 29 containerd image store**: ADR-0008 (section Local prerequisites, UP-0011 and
-  UP-0012) and the `doctor` checks.
+- **Docker 29 containerd image store**: ADR-0008 (section Local prerequisites, UP-0012) and the `image-store` check of
+  `doctor`.
 - Memory calculator fails fast when fixed regions exceed the limit (e.g. 200 threads at 512 MB), instead of OOMing.
 - SSE: events arrived every 0.5 s through nginx with `proxy_buffering off`; ADR-0008 (section Frontend image) says
   why `off` stays and what was not exercised.

@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-31T12:33:04.000Z"
+last_updated: "2026-12-31T13:34:14.000Z"
 last_activity: 2026-12-31
-last_activity_desc: "Completed quick task 261231-qfl: Ask in question 5 of ADR-0029 for a written answer on the place of new code"
-state_head: 01bec0cc5b16bdcd90c6d79e6c0f1fc5f4f3606a
+last_activity_desc: "Completed quick task 261231-rat: The repository no longer checks or advises DNS servers of colima"
+state_head: 13c766db3d4d9cf20ba87ea414d01cc5a305f671
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-31 - Completed quick task 261231-qfl: Ask in question 5 of ADR-0029 for a written answer on the place of new code
+Last activity: 2026-12-31 - Completed quick task 261231-rat: The repository no longer checks or advises DNS servers of colima
 
 Progress: [██░░░░░░░░] 23%
 
@@ -173,7 +173,6 @@ Recent decisions affecting current work:
 - [2026-12-28] [upstream] Report that a decorator bean can get lost silently to AxonFramework — [todo file](.planning/todos/pending/2026-12-28-report-that-a-decorator-bean-can-get-lost-silently-to-axonfr.md)
 - [2026-12-30] [docs] Check the pull request path of a contributor on the first one from a fork — [todo file](.planning/todos/pending/2026-12-30-check-the-pull-request-path-of-a-contributor-on-the-first-one-from-a-fork.md)
 - [2026-12-30] [ci] Decide on Vale's IgnoredPaths key and digest-pinned packages — [todo file](.planning/todos/pending/2026-12-30-decide-on-vale-s-ignoredpaths-key-and-digest-pinned-packages.md)
-- [2026-12-30] [tooling] Give the colima settings of Testcontainers one owner — [todo file](.planning/todos/pending/2026-12-30-give-the-colima-settings-of-testcontainers-one-owner.md)
 - [2026-12-30] [docs] Remove every retelling of a decision that an ADR owns — [todo file](.planning/todos/pending/2026-12-30-remove-every-retelling-of-a-decision-that-an-adr-owns.md)
 
 ### Blockers/Concerns
@@ -648,6 +647,8 @@ Recent decisions affecting current work:
 | 261231-iig | ADR-0018, ADR-0033 and ADR-0035 cite the owner of their reference data instead of copying it, and the probe corpus of detekt and Qodana no longer runs on every update | 2026-12-31 | 93ad6966 | [261231-iig-reference-data-of-three-records](./quick/261231-iig-reference-data-of-three-records/) |
 | 261231-j7n | An update of detekt or an MCP server never merges itself, and every update merged by hand gets the checks that the ADRs ask for | 2026-12-31 | ff0a59bc | [261231-j7n-a-dependency-update-never-skips-a-check-](./quick/261231-j7n-a-dependency-update-never-skips-a-check-/) |
 | 261231-qfl | Ask in question 5 of ADR-0029 for a written answer on the place of new code | 2026-12-31 | 01bec0cc | [261231-qfl-question-5-of-adr-0029-asks-for-a-writte](./quick/261231-qfl-question-5-of-adr-0029-asks-for-a-writte/) |
+| 261231-iik | The Testcontainers probe owns the colima settings, prints ones that work, and a variable exported after a failed run counts (UP-0040) | 2026-12-31 | a5f88ab7 | [261231-iik-colima-settings-of-testcontainers-have-o](./quick/261231-iik-colima-settings-of-testcontainers-have-o/) |
+| 261231-rat | The repository no longer checks or advises DNS servers of colima, and UP-0011 is closed as no defect of colima | 2026-12-31 | 13c766db | [261231-rat-the-repository-no-longer-checks-or-advis](./quick/261231-rat-the-repository-no-longer-checks-or-advis/) |
 
 ## Deferred Items
 

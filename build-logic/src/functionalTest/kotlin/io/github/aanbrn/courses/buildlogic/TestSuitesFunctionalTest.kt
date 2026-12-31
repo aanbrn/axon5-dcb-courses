@@ -8,6 +8,7 @@ import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
+import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import javax.xml.parsers.DocumentBuilderFactory
@@ -19,8 +20,9 @@ import org.w3c.dom.Element
 
 /**
  * Proves that `courses.test-suites` gives a module three suites that `check` runs, under the configuration cache, and
- * that the JVM of every suite has native access for the classpath, so JDK 25 prints no restricted-method warning, and
- * that `check` runs detekt with type resolution on every compilation of the module.
+ * that the JVM of every suite has native access for the classpath, so JDK 25 prints no restricted-method warning, that
+ * the suites that start containers read the environment of their own run, and that `check` runs detekt with type
+ * resolution on every compilation of the module.
  */
 class TestSuitesFunctionalTest {
     @TempDir lateinit var projectDir: Path
@@ -176,6 +178,41 @@ class TestSuitesFunctionalTest {
             SUITE_TASKS.forEach { task -> outcome(result, task) shouldBe TaskOutcome.SUCCESS }
             result.output shouldNotContain RESTRICTED_METHOD_WARNING
         }
+    }
+
+    @Test
+    fun `the container suites get the pinned Ryuk image and switch the Axon update checker off`() {
+        val fixture = GradleFixture.testSuites(projectDir)
+        val suites = listOf("componentTest", "integrationTest")
+        suites.forEach { suite ->
+            fixture.addTest(
+                suite,
+                "${suite.replaceFirstChar(Char::uppercase)}EnvironmentTest",
+                "the suite reads its variables",
+                """check("@sha256:" in System.getenv("$RYUK_IMAGE") && System.getenv("$NO_UPDATES") == "true")""",
+            )
+        }
+
+        val result = fixture.run(*suites.map { ":lib:$it" }.toTypedArray())
+
+        suites.forEach { suite -> outcome(result, ":lib:$suite") shouldBeIn PASSED }
+    }
+
+    @Test
+    fun `a container suite sees a variable exported after the configuration cache entry was stored`() {
+        val fixture = GradleFixture.testSuites(projectDir)
+        fixture.addTest(
+            "integrationTest",
+            "EnvironmentTest",
+            "the suite reads the environment of its own run",
+            """check("exported-later" in System.getenv("PATH"))""",
+        )
+        fixture.runAndFail(":lib:integrationTest")
+
+        val path = listOf(System.getenv("PATH"), projectDir.resolve("exported-later")).joinToString(File.pathSeparator)
+        val second = fixture.run(":lib:integrationTest", path = path)
+
+        withClue(second.output) { outcome(second, ":lib:integrationTest") shouldBeIn PASSED }
     }
 
     @Test
@@ -356,6 +393,8 @@ class TestSuitesFunctionalTest {
         val DETEKT_TASKS =
             listOf("Main", "Test", "TestFixtures", "ComponentTest", "IntegrationTest").map { ":lib:detekt$it" }
         val LIBRARIES = listOf("kotest-property", "kotest-assertions-core", "junit-jupiter")
+        const val RYUK_IMAGE = "TESTCONTAINERS_RYUK_CONTAINER_IMAGE"
+        const val NO_UPDATES = "AXONIQ_UPDATE_CHECKER_DISABLED"
         const val KOVER_REPORT = "lib/build/reports/kover/report.xml"
 
         /**
