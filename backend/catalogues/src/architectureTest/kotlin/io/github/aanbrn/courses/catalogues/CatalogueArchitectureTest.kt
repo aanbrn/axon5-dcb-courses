@@ -28,6 +28,7 @@ import org.junit.jupiter.api.io.TempDir
  * - Every `RejectionCode("…")` literal of the contracts is unique across all modules and is lower-case kebab-case.
  * - Every code of the catalogue is referenced by at least one test, so a rule is never documented without a proof
  *   (T-03-41).
+ * - Every code of the catalogue states its rule in the first sentence of its KDoc.
  * - The committed page `docs/catalogues/rejection-codes.md` equals the text that `./gradlew generateCatalogues`
  *   produces now, so the page is regenerated whenever a code, its rule or its tests change. The generator fails when
  *   the KDoc of `RejectionCode` does not say how stable a code is.
