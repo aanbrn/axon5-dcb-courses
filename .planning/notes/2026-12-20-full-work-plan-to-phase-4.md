@@ -485,9 +485,12 @@ on D4 (poll helper), F4. Size M. Label (ci.yml, scripts/ci). ~0.6M.
 - Files: `.planning/PROJECT.md`. The generated sections of `.claude/CLAUDE.md` did not change.
 - Depends on F7. Size M. ~0.6M.
 
-**F10. Quick: Trim docs/tooling.md to tool reference and person how-tos** — `docs/tooling.md`, ADR-0014 (review
-criteria back, survey records), skills that receive procedures, `.github/CONTRIBUTING.md:40`. Depends on the six todos
-it names (C3, D3, F7) plus B1 and C6 (their tooling edits) and F8. Size L. Label (.github). ~0.9M.
+**F10. Quick: Trim docs/tooling.md to tool reference and person how-tos** — done on 2026-12-31: quick task 261231-dwo
+
+- Files: `docs/tooling.md`, ADR-0014 (review criteria, survey tables), ADR-0035 (compiler-error gate), the skills and
+  records that took a text or cited the page, and six governed files.
+- Depends on the six todos it names (C3, D3, F7) plus B1 and C6 (their tooling edits) and F8. Size L. Label
+  (.github, `renovate.json5`, build-logic, `scripts/lint`). ~0.9M.
 
 **F11. Quick: Review the reference appendices of ADR-0035, ADR-0033 and ADR-0018** — the three ADRs and any reference
 page they cite. Depends on F1, F6 (the split records), F10. Size M. ~0.5M.

@@ -142,8 +142,9 @@ and `|2` descriptions without the indicator. `profile-output.cjs` does not use i
 
 None in code. By the author's decision of 2026-12-13 ([ADR-0028](../adr/0028-generated-claude-md-sections.md)) the
 managed sections of `.claude/CLAUDE.md` are kept exactly as generated, and the two existing descriptions keep their
-folded form, which YAML allows. A plain, unquoted `description` on one line avoids the defect, and `docs/tooling.md`
-asks new skills for one, but no existing file is changed for it. No file carries a marker for this record.
+folded form, which YAML allows. A plain, unquoted `description` on one line avoids the defect, and the skill
+`add-project-skill` asks new skills for one, but no existing file is changed for it. No file carries a marker for this
+record.
 
 ## Removal criteria
 

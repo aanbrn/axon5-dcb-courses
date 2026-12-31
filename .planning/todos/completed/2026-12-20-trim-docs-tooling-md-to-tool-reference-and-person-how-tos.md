@@ -19,6 +19,8 @@ files:
   - docs/adr/0014-claude-code-skills-and-mcp-servers.md:240
   - docs/adr/0014-claude-code-skills-and-mcp-servers.md:252
   - .github/CONTRIBUTING.md:40
+completed: 2026-12-31
+status: completed
 ---
 
 ## Problem
@@ -56,3 +58,19 @@ owner of the install-and-build steps", "Give the latin-script lint step one owne
 .planning/config.json the one owner of the Codex model settings", each of which removes one section first. Verification:
 `./gradlew checkToolingInventory`; `mise x -- scripts/lint.sh` (link-cycles, Vale, typos); every moved rule found once
 with `git grep`. Size L.
+
+## Outcome
+
+Closed in quick task 261231-dwo on 2026-12-31.
+
+- `docs/tooling.md` went from 1001 to 380 lines. It holds the tool tables, how to install, run and update the tools, and
+  how a person starts the processes of the agent. It stays one page, because only the two kinds that ADR-0048 allows
+  remain.
+- ADR-0014 now holds the review criteria and, as records, the tables of both surveys. A later verdict goes to
+  `docs/agent-skills-survey.md`. ADR-0035 holds the decision and the known causes of the compiler-error gate, and the
+  message of the gate names that record. The vetting rule for planned tools went to `orchestrate-gsd`, because ADR-0014
+  does not cover tools.
+- Notes about a file went into that file, and the duty to update the contributing guide into ADR-0048. Most of the other
+  texts already stood at their owners. The plan maps every section and names its owner.
+- The page no longer names `.github/SECURITY.md` or `.github/CONTRIBUTING.md`, so the two-way link is gone.
+- Getting started gained the install command of Claude Code and the step `gh auth login`.

@@ -55,8 +55,8 @@ other tool.
   zizmor alone, so no other tool, not even an npm package or a shell test, gets a token.
 - The job installs exactly the tools that the script needs.
 
-The section Lint of [docs/tooling.md](../tooling.md#lint) lists the checks that can fall back locally, with their
-conditions, and the commands of both runs.
+The header of `scripts/lint.sh`, which `scripts/lint.sh --help` prints, lists the checks that can fall back locally, with
+their conditions, and the options of both runs.
 
 ### Consequences
 
@@ -75,8 +75,8 @@ conditions, and the commands of both runs.
 `scripts/test-lint.sh`, which the job runs among the shell tests, fails when the job installs anything but the tools
 that the script prints, or when its two invocations drift from the script. It also fails when the job token appears
 anywhere in the Lint job but the environment of the zizmor step, when a token reaches a tool other than zizmor or a
-shell test, when a token is read while zizmor is not selected, and when a token is printed. What it checks in detail is
-in the section Lint of the tooling page. No other check enforces the decision.
+shell test, when a token is read while zizmor is not selected, and when a token is printed. No other check enforces the
+decision.
 
 ## Pros and Cons of the Options
 
@@ -119,3 +119,5 @@ in the section Lint of the tooling page. No other check enforces the decision.
   `scripts/lint.sh` into a script of its own under `scripts/lint/`, with its cases beside it, and the Lint job installs
   the tools that `scripts/lint.sh --print-tools` prints instead of holding its own copy of the list. The Decision
   Outcome, the Consequences and the Confirmation say so.
+- Updated on 2026-12-31 (quick task 261231-dwo): no decision changed. The record cites the header of `scripts/lint.sh`
+  for the options and the local fallbacks, because the section Lint of the tooling page no longer copies them.

@@ -14,8 +14,7 @@
 # empty GSD_HOME of its own, so that no user-level GSD state (a defaults file, GSD_RUNTIME, GSD_WORKSTREAM) changes the
 # text. The step fails, locally and under --ci and never skips, when a source is missing (the generator then falls back
 # to a placeholder text), the generator fails, is missing or is of another version, the markers are malformed, a section
-# is on one side only, or an untracked skill would change the Project Skills table here and not in CI
-# (docs/tooling.md#lint).
+# is on one side only, or an untracked skill would change the Project Skills table here and not in CI (ADR-0028).
 # The step needs node, jq and git. The Lint job fetches the pinned GSD release in a workflow step of its own.
 #
 # Usage: claude-md.sh <work-dir>, in the repository root; lint.sh runs it with a temporary work directory.
@@ -201,7 +200,7 @@ claude_md_compare() {
     failures=$((failures + 1))
   done <<<"$names"
   if [[ $failures -gt 0 ]]; then
-    echo "hint: text between the GSD markers is written only by generate-claude-md; put a project rule outside the markers or change the source of the section, then run $(gsd_tools_command generate-claude-md) (docs/tooling.md#lint)"
+    echo "hint: text between the GSD markers is written only by generate-claude-md; put a project rule outside the markers or change the source of the section, then run $(gsd_tools_command generate-claude-md) (ADR-0028)"
     return 1
   fi
   echo "claude-md: $count sections equal what generate-claude-md writes (GSD $pin)"
