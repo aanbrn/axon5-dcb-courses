@@ -268,4 +268,5 @@ The five changed files exist, and `1861db11` and `d660e2d1` are ancestors of HEA
 The verification found three sentences that promised more than is true, and two more that needed a word. The texts of
 the plan therefore no longer match the files in these places: the diff of the detekt configurations shows changed
 `excludes` too, step 3 of the kind says what a compile failure in another file means, and ADR-0050 says that a new
-detekt version waits for a person and why digest updates of GitHub actions stay in the list.
+detekt version waits for a person and why digest updates of GitHub actions stay in the list. The general step gives as
+its reason that no required check reads the triggers, and no longer cites ADR-0050 for it.
