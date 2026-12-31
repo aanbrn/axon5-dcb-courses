@@ -37,10 +37,8 @@ unset library
 
 CI_MODE=false
 JAVA_OK=false
-# Set by check_docker: whether the engine answered, the name of the docker context of the engine in use and the engine's
-# server version.
+# Set by check_docker: whether the engine answered and its server version.
 DOCKER_OK=false
-DOCKER_CONTEXT=''
 DOCKER_SERVER_VERSION=''
 COUNT_OK=0
 COUNT_WARN=0
@@ -214,17 +212,12 @@ check_docker() {
   local context via version operating_system engine
   context=$(docker context show 2>/dev/null || true)
   via="context ${context:-unknown}"
-  # DOCKER_HOST overrides every context, and docker then shows `default`. The socket of colima still names its profile,
-  # whose context is `colima` for the profile `default` and `colima-<profile>` for any other. The profile `default` also
-  # has a socket directly in ~/.colima.
+  # DOCKER_HOST overrides every context, and docker then shows `default`. The path of the socket still names colima:
+  # every profile has one in ~/.colima/<profile>, and the profile `default` has a second one directly in ~/.colima.
   if [[ -n ${DOCKER_HOST:-} ]]; then
     via=DOCKER_HOST
-    if [[ $DOCKER_HOST =~ ^unix://.*/\.colima/(([^/]+)/)?docker\.sock$ ]]; then
-      context=colima
-      if [[ ${BASH_REMATCH[2]:-default} != default ]]; then context=colima-${BASH_REMATCH[2]}; fi
-    fi
+    if [[ $DOCKER_HOST =~ ^unix://.*/\.colima/([^/]+/)?docker\.sock$ ]]; then context=colima; fi
   fi
-  DOCKER_CONTEXT=$context
   if ! version=$(docker info --format '{{.ServerVersion}}' 2>/dev/null) || [[ -z $version ]]; then
     case $context in
     colima*) report fail docker "the engine of ${via} does not answer" "colima start" ;;
@@ -287,59 +280,6 @@ check_image_store() {
     report warn image-store \
       "the containerd image store is active on Docker $version, which is older than $CONTAINERD_STORE_MIN_DOCKER and cannot export the Paketo noble run image (UP-0012)" \
       "${fixes[@]}"
-  fi
-}
-
-# The awk program that reads the facts of a colima.yaml that this check needs: the number of entries in
-# `network.dns`. A comment line is ignored.
-read -r -d '' COLIMA_AWK <<'AWK' || true
-/^[[:space:]]*#/ { next }
-/^[^[:space:]]/ { top = $0; sub(/:.*/, "", top); in_dns = 0; next }
-top == "network" && /^  dns:/ {
-  rest = $0
-  sub(/^  dns:[[:space:]]*/, "", rest)
-  if (rest ~ /^\[/) {
-    gsub(/[][[:space:]]/, "", rest)
-    if (rest != "") dns++
-    in_dns = 0
-  } else {
-    in_dns = 1
-  }
-  next
-}
-top == "network" && in_dns && /^    -/ { dns++; next }
-top == "network" && /^  [^[:space:]-]/ { in_dns = 0 }
-END { printf "%d\n", dns }
-AWK
-readonly COLIMA_AWK
-
-# UPSTREAM: UP-0011 a colima profile without explicit resolvers once stalled Go DNS lookups for about 10 s each
-# (AAAA suspected); a clean profile did not reproduce it, so the cause is not established.
-# colima (local only): the setting of the colima VM that the image pulls and the Testcontainers runs depend on: an
-# explicit DNS list, the UP-0011 workaround kept until the cause is known. The image store is the image-store check's.
-check_colima() {
-  local_only colima && return
-  case $DOCKER_CONTEXT in
-  colima*) ;;
-  *)
-    report skip colima "the engine is not colima"
-    return
-    ;;
-  esac
-  local profile=${DOCKER_CONTEXT#colima} file dns
-  profile=${profile#-}
-  file=${HOME:-}/.colima/${profile:-default}/colima.yaml
-  # A file that exists but cannot be read is the same finding as a missing one: awk would end the run under pipefail.
-  if [[ ! -f $file ]] || ! dns=$(awk "$COLIMA_AWK" "$file" 2>/dev/null); then
-    report warn colima "cannot read the colima configuration ~/.colima/${profile:-default}/colima.yaml" \
-      "colima start --edit"
-    return
-  fi
-  if [[ $dns -eq 0 ]]; then
-    report warn colima "network.dns is empty, so the default DNS forwarder can stall image pulls" \
-      "colima stop && colima start --dns 8.8.8.8 --dns 1.1.1.1 (or list servers under network.dns with: colima start --edit)"
-  else
-    report ok colima "network.dns lists $dns servers"
   fi
 }
 
@@ -971,7 +911,6 @@ main() {
   check_java
   check_docker
   check_image_store
-  check_colima
   check_testcontainers_config
   check_gsd
   check_gsd_defaults

@@ -145,13 +145,13 @@ FAKE
 }
 
 # make_local_state <dir>: everything the local-only checks read, in a healthy state: a GSD installation that matches
-# its manifest, the pinned version, `.mcp.json`, a `.env` with a token, a colima configuration, Testcontainers
-# settings, install records for the two plugins that `.claude/settings.json` enables, a `.planning/config.json` whose
-# `review.default_reviewers` names codex, and a git repository that tracks `.claude/settings.json`.
+# its manifest, the pinned version, `.mcp.json`, a `.env` with a token, Testcontainers settings, install records for the
+# two plugins that `.claude/settings.json` enables, a `.planning/config.json` whose `review.default_reviewers` names
+# codex, and a git repository that tracks `.claude/settings.json`.
 make_local_state() {
   local dir=$1 repo=$1/repo
   mkdir -p "$repo/governance" "$repo/.claude/hooks" "$repo/.claude/gsd-core" "$repo/.claude/agents" \
-    "$repo/.claude/scripts/changeset" "$dir/home/.colima/default"
+    "$repo/.claude/scripts/changeset"
   echo "guard" >"$repo/.claude/hooks/gsd-guard.js"
   echo "workflow" >"$repo/.claude/gsd-core/workflow.md"
   echo "executor" >"$repo/.claude/agents/gsd-executor.md"
@@ -165,8 +165,6 @@ make_local_state() {
     "playwright": {"command": "mise", "args": ["x", "--", "playwright-mcp", "--isolated"]}}}\n' >"$repo/.mcp.json"
   printf 'AXONIQ_PLATFORM_AUTHENTICATION=secret-sentinel-value\n' >"$repo/.env"
 
-  printf 'network:\n  dns:\n    - 100.64.0.1\n    - 8.8.4.4\n  dnsHosts:\n    host.docker.internal: host.lima.internal\ndocker:\n  features:\n    containerd-snapshotter: false\n' \
-    >"$dir/home/.colima/default/colima.yaml"
   printf 'tc.host=unix:///var/run/docker.sock\n' >"$dir/home/.testcontainers.properties"
 
   git -C "$repo" init -q
@@ -467,7 +465,6 @@ fresh
 run_doctor "$ENV"
 assert_code "healthy local state" 0
 assert_out "healthy local state" "^ok  image-store: "
-assert_out "healthy local state" "^ok  colima: "
 assert_out "healthy local state" "^ok  testcontainers-config: DOCKER_HOST unset, tc\\.host set, Ryuk enabled"
 assert_out "healthy local state" "^ok  gsd: version 1\\.22\\.0, 3 files match the manifest"
 assert_out "healthy local state" "^ok  gsd-defaults: "
@@ -478,7 +475,7 @@ assert_out "healthy local state" "^ok  claude-code: 2\\.1\\.330"
 assert_out "healthy local state" "^ok  git: 2\\.47\\.1 meets the minimum 2\\.36\\.0"
 assert_out "healthy local state" "^ok  claude-plugins: 2 enabled plugins are installed for this clone \\(axoniq-app-development@axoniq, gradle-skills@gradle-skills\\)"
 assert_out "healthy local state" "^ok  codex: 0\\.175\\.0 "
-assert_no_out "healthy local state" "^(warn|fail)  (image-store|colima|gsd|gsd-defaults|gsd-capabilities|mcp|platform-token|claude-code|claude-plugins|codex|git):"
+assert_no_out "healthy local state" "^(warn|fail)  (image-store|gsd|gsd-defaults|gsd-capabilities|mcp|platform-token|claude-code|claude-plugins|codex|git):"
 
 # --- project GSD capabilities ------------------------------------------------------------------------
 
@@ -946,35 +943,7 @@ else
   skip_unreadable "unreadable .env"
 fi
 
-# --- colima and the image store --------------------------------------------------------------------
-
-fresh
-printf 'network:\n  dns: []\ndocker:\n  features:\n    containerd-snapshotter: false\n' \
-  >"$ENV/home/.colima/default/colima.yaml"
-run_doctor "$ENV"
-assert_code "colima without dns" 0
-assert_out "colima without dns" "^warn  colima: network\\.dns is empty"
-assert_out "colima without dns" "^      fix: colima stop && colima start --dns "
-
-fresh
-printf 'network:\n  dns:\n    - 8.8.8.8\ndocker:\n  features:\n    containerd-snapshotter: true\n' \
-  >"$ENV/home/.colima/default/colima.yaml"
-run_doctor "$ENV"
-assert_code "colima with the containerd snapshotter" 0
-assert_out "colima with the containerd snapshotter" "^ok  colima: network\\.dns lists 1 servers"
-assert_no_out "colima with the containerd snapshotter" "^warn  colima:"
-assert_no_out "colima with the containerd snapshotter" "snapshotter"
-
-fresh
-if make_unreadable "$ENV/home/.colima/default/colima.yaml"; then
-  run_doctor "$ENV"
-  chmod 644 "$ENV/home/.colima/default/colima.yaml"
-  assert_code "unreadable colima configuration" 0
-  assert_out "unreadable colima configuration" "^warn  colima: cannot read the colima configuration"
-  assert_out "unreadable colima configuration" "^summary: "
-else
-  skip_unreadable "unreadable colima configuration"
-fi
+# --- the image store and Docker Desktop ------------------------------------------------------------
 
 # The containerd image store needs Docker 29.9.0 or newer (docs/tooling.md, UP-0012); below that, or on a version that
 # cannot be compared, the check warns (WR-01 of the Phase 2 review). A `-` or `+` suffix is dropped before comparing.
@@ -1047,14 +1016,12 @@ assert_code "classic image store" 0
 assert_out "classic image store" "^ok  image-store: the classic image store is active on Docker 29\\.5\\.2 \\(driver overlay2\\)"
 assert_no_out "classic image store" "^warn  image-store:"
 
-# Another engine than colima has no colima configuration to check.
+# Docker Desktop is recognised by its context.
 fresh
 echo desktop-linux >"$ENV/docker-context"
-rm -r "$ENV/home/.colima"
 run_doctor "$ENV"
 assert_code "Docker Desktop" 0
 assert_out "Docker Desktop" "^ok  docker: Docker Desktop reachable through context desktop-linux"
-assert_out "Docker Desktop" "^skip  colima: the engine is not colima"
 
 # --- Testcontainers settings -----------------------------------------------------------------------
 
@@ -1072,8 +1039,8 @@ assert_out "colima without a Testcontainers host" \
   "^ok  testcontainers-config: DOCKER_HOST unset, no tc\\.host or docker\\.host, Ryuk enabled"
 
 # With DOCKER_HOST set, docker shows the context `default`, and doctor recognises colima by its socket. The colima
-# profile `default` has two sockets.
-for socket in default/docker.sock docker.sock; do
+# profile `default` has two sockets, and every other profile, such as `work`, has one.
+for socket in default/docker.sock docker.sock work/docker.sock; do
   fresh
   echo default >"$ENV/docker-context"
   EXTRA_ENV="DOCKER_HOST=unix:///Users/someone/.colima/$socket"
@@ -1081,22 +1048,13 @@ for socket in default/docker.sock docker.sock; do
   assert_out "DOCKER_HOST on .colima/$socket" \
     "^ok  testcontainers-config: DOCKER_HOST set \\(unix\\), tc\\.host set, Ryuk enabled"
   assert_out "DOCKER_HOST on .colima/$socket" "^ok  docker: colima reachable through DOCKER_HOST, server 29\\.0\\.0"
-  assert_out "DOCKER_HOST on .colima/$socket" "^ok  colima: network\\.dns lists 2 servers"
 done
-
-fresh
-echo default >"$ENV/docker-context"
-mv "$ENV/home/.colima/default" "$ENV/home/.colima/work"
-EXTRA_ENV="DOCKER_HOST=unix:///Users/someone/.colima/work/docker.sock"
-run_doctor "$ENV"
-assert_out "DOCKER_HOST of another colima profile" "^ok  colima: network\\.dns lists 2 servers"
 
 fresh
 echo default >"$ENV/docker-context"
 EXTRA_ENV="DOCKER_HOST=unix:///run/user/1000/docker.sock"
 run_doctor "$ENV"
 assert_out "DOCKER_HOST of another engine" "^ok  docker: engine reachable through DOCKER_HOST, server 29\\.0\\.0"
-assert_out "DOCKER_HOST of another engine" "^skip  colima: the engine is not colima"
 
 fresh
 echo default >"$ENV/docker-context"
@@ -1366,15 +1324,15 @@ assert_out "git shim fails" "^summary: "
 
 # --- --ci -------------------------------------------------------------------------------------------
 
-# The local-only checks are skipped, so a tree without any GSD, token, MCP or colima state passes.
+# The local-only checks are skipped, so a tree without any GSD, token or MCP state passes.
 fresh
-rm -r "$ENV/repo/.claude/gsd-file-manifest.json" "$ENV/repo/.env" "$ENV/home/.colima" "$ENV/bin/claude"
+rm -r "$ENV/repo/.claude/gsd-file-manifest.json" "$ENV/repo/.env" "$ENV/bin/claude"
 mkdir -p "$ENV/home/.gsd"
 echo '{"runtime": "x"}' >"$ENV/home/.gsd/defaults.json"
 printf 'jq\n' >"$ENV/mise-binaries"
 run_doctor "$ENV" --ci
 assert_code "--ci" 0
-for check in gsd gsd-defaults gsd-capabilities mcp platform-token colima claude-code claude-plugins codex git; do
+for check in gsd gsd-defaults gsd-capabilities mcp platform-token claude-code claude-plugins codex git; do
   assert_out "--ci skips $check" "^skip  $check: "
 done
 assert_out "--ci still checks docker" "^ok  docker: "
