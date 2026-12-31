@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-28"
+date: "2026-12-31"
 decision-makers:
   [
     "repository author (quick task 261214-ssv, 2026-12-14)",
@@ -9,6 +9,7 @@ decision-makers:
     "repository author (decision of 2026-12-20 on the grouping of the second audit)",
     "repository author (decision of 2026-12-21 on skills citing .claude/CLAUDE.md, quick task 261221-nx7)",
     "repository author (decision of 2026-12-28 on the place of a change, quick task 261228-atk)",
+    "repository author (agreement of 2026-12-31 to written answers on the place of new code, quick task 261231-qfl)",
   ]
 ---
 
@@ -309,7 +310,10 @@ Four checks and one review question:
   5. Does the artifact stand in the place where it belongs, and does each of its parts, be it code, a test or a text?
      For what the change adds or moves, answer with facts: which places were compared, who passes through each of them
      (the callers of a function, the runs of a test suite, the readers of a page), where the neighbours stand, and where
-     the project put similar things before. Without these facts the answer is "no".
+     the project put similar things before. Without these facts the answer is "no". For code, the answer is written
+     down, one line for each new class, each new field that holds state (a cache above all) and each new helper: who
+     nearby already does the same, and why this is not their job. The one who writes the code gives the lines in the
+     summary of the work, the one who reviews it gives them in the report, and a review without them is incomplete.
 
 A "no" is a finding. It is never a verdict on whether a text is clear, which the author alone decides.
 
@@ -427,6 +431,12 @@ A "no" is a finding. It is never a verdict on whether a text is clear, which the
   they test is in `detekt-core` (UP-0035). The reviews asked for the place of a documentation text only, and the author
   asked about the tests the next day. The question wants facts, because an agent that chose a place finds it right. No
   decision of the link check or of the code checks changed.
+- Updated on 2026-12-31 (quick task 261231-qfl): the agent proposed that the answer to question 5 is written down for
+  program code, and the author approved it. The reason: in AxonIQ/AxonFramework#5387 (UP-0004) the Kotlin tag resolver
+  had a cache of its own beside the cache of its base class, although a comment in the sketch that it was built from
+  said to move that cache into the base class. The reviews had question 5 in their brief and checked that the cache is
+  thread-safe and lets classes unload, but none asked whether it belongs there, until the maintainer did on 2026-12-31.
+  An answer given only in the mind is easily "yes", while a written one shows a weak reason.
 - Revisit when an artifact kind appears that the three link forms cannot see, or when a record class entry stops being
   a citation-only file. Revisit the code check when Kotlin code names a declaration of another package by its full name
   instead of an import, when Konsist gains a cycle assertion of its own, or when a second JVM language joins the

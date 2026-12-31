@@ -213,6 +213,10 @@ milestone is to run at the same time as the current one.
   the enum in `.claude/gsd-core/templates/summary.md`, one value per entry: a `componentTest` run is `integration`, a
   grep or any other command is `other`. Reason: the phase 3 UAT, where the kinds `command`, `component` and
   `integration, command` sent tests 4 to 16 to a human pass despite passing evidence.
+- When a plan creates or changes program code, the prompt tells the executor to read the Confirmation section of
+  `docs/adr/0029-low-coupling-and-high-cohesion-for-every-artifact.md` before its first edit and to give the written
+  answers of question 5 in the SUMMARY. Reason: quick task 261231-qfl, where most executors of 2026-12-28 to 2026-12-31
+  never opened that ADR, while every verifier, whose brief names the section, did.
 
 ## Executor worktrees
 
