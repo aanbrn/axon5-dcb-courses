@@ -4,7 +4,7 @@ date: "2026-12-29"
 decision-makers: ["repository author (amendments of ADR-0018 of 2026-11-28 and 2026-12-07)"]
 ---
 
-# ADR-0035: The detekt rule set and the stale-suppression gate
+# ADR-0035: The detekt rule set, the compiler-error gate and the stale-suppression gate
 
 ## Context and Problem Statement
 
@@ -204,7 +204,7 @@ where a Gradle `Action` takes a lambda, and the rules see its body
 also has no Gradle script definition, so in the precompiled script plugins it misses code that goes through the implicit
 `Project` receiver, a Gradle default import or a generated accessor
 ([UP-0017](../upstream/0017-detekt-precompiled-script-plugins.md); 597 compiler errors in the eight precompiled script
-plugins). `docs/tooling.md` shows how to list the remaining compiler errors.
+plugins). UP-0017 says how to list the remaining compiler errors.
 
 ### Overlap with Qodana
 
@@ -277,8 +277,11 @@ Which ids count comes from the `default-detekt-config.yml` of `detekt-core`. The
 top-level key except `config` and `console-reports`, so it also reads `standard-library`, whose name contains a hyphen.
 An id that IntelliJ and detekt both honour (`unused`, `RedundantVisibilityModifier`, `ALL`) counts as a detekt id and
 must silence a detekt finding where it stands. The build scripts of the modules and `scripts/**/*.kts` are not analysed
-by detekt, so a detekt id there never takes effect and no gate reports it. That gap is documented in `docs/tooling.md`
-and not gated.
+by detekt, so a detekt id there never takes effect and no gate reports it. That gap is not gated: do not write one
+there.
+
+The gate costs little. A forced rerun of the two copies in the command service took about 8 seconds, and a warm run over
+the whole build about 2 seconds.
 
 ### The Kotlin version of the analysis
 
@@ -294,13 +297,28 @@ as compiler errors in 12 of the 27 type-resolved detekt tasks that have sources.
   compile task, or that language version, as the compiler defaults it. No version number is written in the build, so the
   analysis follows the Kotlin Gradle plugin.
 - **A Kotlin minor upgrade waits.** The upgrade has to wait until a detekt release analyses with that Kotlin, because the
-  compiler-error gate of `docs/tooling.md` fails the detekt tasks otherwise.
+  compiler-error gate fails the detekt tasks otherwise.
 - **The bridge flag.** `-Xname-based-destructuring=only-syntax` goes to detekt only, never to the compiler: Kotlin 2.4.10
   still marks name-based destructuring experimental, while Kotlin 2.5 made this mode stable and its default, and pull
   request #121 keeps the compiler free of experimental flags. The flag leaves in the pull request that moves detekt to a
   release whose analysis runs on Kotlin 2.5 or later (2.0.0-alpha.8 is the first), because Kotlin 2.5 accepts it
   silently and nothing else forces its removal. UP-0035 holds the removal criteria of the version conventions. The flag
   left on 2026-12-20 (see More Information).
+
+### The compiler-error gate
+
+detekt cannot always resolve the code that it analyses. The rules that need type information can then miss findings, but
+detekt only prints how many compiler errors it met, and its task stays green. A gap in the analysis would pass unnoticed.
+A type-resolved detekt task therefore fails when its analysis reports a compiler error (`DetektCompilerErrorGate`). The
+known causes are:
+
+- detekt's Kotlin is older than the one of the project, as the section above describes;
+- a classpath entry of the analysis is missing;
+- the code needs a compiler plugin ([UP-0016](../upstream/0016-detekt-compiler-plugins.md)) or a script definition
+  ([UP-0017](../upstream/0017-detekt-precompiled-script-plugins.md)) that detekt does not apply.
+
+Two analyses report compiler errors by design and stay outside the gate: `detektPrecompiledScripts` and the analysis of
+the stale-suppression copies. The comment at each one gives the reason.
 
 ### Consequences
 
@@ -402,6 +420,9 @@ as compiler errors in 12 of the 27 type-resolved detekt tasks that have sources.
 - Updated on 2026-12-29 (quick task 261229-knc): no decision changed. The detekt gates of a module moved out of
   `courses.kotlin-library`, now `courses.kotlin-jvm`, into a plugin of their own, `courses.detekt`, and a test guards
   the copy of its wiring in build-logic.
+- Updated on 2026-12-31 (quick task 261231-dwo): no decision changed. The section The compiler-error gate and the cost of
+  the stale-suppression gate moved here from `docs/tooling.md`, where no record owned them (ADR-0029, rule 2). The
+  title of the record names the compiler-error gate since then.
 
 ### Duplicates: the same defect in both tools (51 rules)
 
