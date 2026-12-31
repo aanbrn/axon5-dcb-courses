@@ -220,9 +220,6 @@ but not verified, because no Docker Desktop is available on the author's machine
 - **Testcontainers** finds Docker Desktop by itself. On colima it needs environment variables. Start colima and run
   `./gradlew doctor`: when Testcontainers does not reach the engine, the output holds the command that sets them. Put
   its `export` part into your shell profile, so that every new terminal has them.
-- **DNS of colima.** Its configuration needs at least one resolver under `network.dns`
-  ([UP-0011](upstream/0011-colima-aaaa-dns.md)). `scripts/doctor.sh` warns when there is none and prints the command that
-  adds one.
 - **Image store.** Either image store of the engine works. The containerd store needs Docker Engine 29.9.0 or newer
   ([UP-0012](upstream/0012-docker-containerd-platform-export.md)).
 - **Ryuk**, the reaper that removes the containers of a crashed test run, stays enabled.
@@ -234,8 +231,8 @@ command that fixes it. It changes nothing, and it exits with a non-zero status w
 ([ADR-0034](adr/0034-doctor-diagnoses-the-environment.md#decision-outcome)).
 
 - It checks mise and its tools, Java, the Docker engine and its image store, the Testcontainers settings, the GSD
-  installation with its global defaults and the project capabilities, the MCP servers, the Platform token, colima,
-  Claude Code and the project's plugins, the Codex CLI and git.
+  installation with its global defaults and the project capabilities, the MCP servers, the Platform token, Claude Code
+  and the project's plugins, the Codex CLI and git.
 - At the end it runs `./gradlew doctor`, which checks Node.js, the formatter binaries, the JVM of the Gradle daemon and
   the connection of Testcontainers to Docker. You can also run that task alone.
 - CI runs `scripts/doctor.sh --ci`, which skips the checks that only make sense on a developer machine.

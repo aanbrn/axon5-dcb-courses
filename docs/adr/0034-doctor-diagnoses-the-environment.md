@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-21"
+date: "2026-12-31"
 decision-makers: ["repository author"]
 ---
 
@@ -32,7 +32,7 @@ missing, which is exactly when a contributor needs a diagnosis.
 - **Entry point.** `scripts/doctor.sh` runs the checks that must work before Gradle can start or that Gradle does not
   own: mise and its tools, a Java runtime for the wrapper, the Docker engine and its image store, the Testcontainers
   settings, the pinned GSD installation against the hashes of its manifest, the global GSD defaults, the MCP servers, the
-  Platform token, colima and the Claude Code release. It then runs `./gradlew doctor`, which
+  Platform token and the Claude Code release. It then runs `./gradlew doctor`, which
   holds the JVM-side checks: the Node major, the formatter binaries, the daemon JVM criteria and Testcontainers
   connectivity through the Testcontainers library itself (`:doctor`).
 - **One implementation per check (D-48).** The shell delegates the checks Gradle already owns instead of repeating them. When
@@ -47,7 +47,7 @@ missing, which is exactly when a contributor needs a diagnosis.
   spellings of one directory differ. It prints only identifiers that it validated and fixed messages, never a field of
   the file, and a file that it cannot read ends as one warning with the manual fix.
 - **`--ci` mode.** A separate `Doctor` CI job runs `scripts/doctor.sh --ci` on Ubuntu with Docker. The checks that only make
-  sense on a developer machine (GSD, its defaults, MCP, the Platform token, colima and the Claude Code release) are
+  sense on a developer machine (GSD, its defaults, MCP, the Platform token and the Claude Code release) are
   reported as `skip`.
 
 ### Consequences
@@ -93,6 +93,8 @@ missing, which is exactly when a contributor needs a diagnosis.
 - Updated on 2026-12-21 (quick task 261221-ccr): no decision changed. The check of the tracked `.claude/` files left
   doctor for the `claude-tracking` step of `scripts/lint.sh`, because it judges repository content, not the environment
   this record gives doctor.
-- Upstream records: [UP-0011](../upstream/0011-colima-aaaa-dns.md) and
-  [UP-0012](../upstream/0012-docker-containerd-platform-export.md) (the colima and image-store checks of `doctor`,
+- Updated on 2026-12-31 (quick task 261231-rat): no decision of this record changed. `doctor` no longer checks the
+  DNS servers of colima, which the agent proposed and the author approved.
+  [UP-0011](../upstream/0011-colima-aaaa-dns.md) gives the reason.
+- Upstream record: [UP-0012](../upstream/0012-docker-containerd-platform-export.md) (the image-store check of `doctor`,
   ADR-0008).

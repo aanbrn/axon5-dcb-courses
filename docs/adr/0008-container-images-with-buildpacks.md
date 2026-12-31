@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-23"
+date: "2026-12-31"
 decision-makers: ["repository author"]
 ---
 
@@ -81,14 +81,10 @@ nginx and JVM setting visible in the repository. The settings that the spike pro
 
 ### Local prerequisites
 
-Two problems of the local engine broke the spike's first builds. Neither is part of the repository, so `doctor` checks the
-DNS setting and prints the fix, and reports the image store:
+Two problems on the local machine broke the spike's first builds. Neither is part of the repository:
 
-- **colima DNS.** In the spike, Go-based tools on a colima profile without explicit resolvers waited about 10 seconds
-  per lookup: the built-in forwarder appeared not to answer AAAA queries in time, and Go waits for both A and AAAA. So
-  the buildpacks timed out downloading the JRE. A clean profile did not reproduce it, and the cause is not established.
-  The workaround is explicit resolvers, `colima start --dns <resolver> --dns <resolver>`, which `doctor` checks.
-  Tracked as UP-0011.
+- **Slow name lookups.** The buildpacks timed out downloading the JRE. The cause was local to that machine, so the
+  repository asks for no DNS servers (UP-0011).
 - **Docker 29 containerd image store.** Exporting an image onto `ubuntu-noble-run` fails with `no suitable export target
 found` on both `pack` and `BootBuildImage`. The fix is the classic image store (`overlay2`): in colima
   `docker.features.containerd-snapshotter: false`. Tracked as UP-0012, which is fixed upstream in Docker 29.9.0. The
@@ -109,16 +105,14 @@ found` on both `pack` and `BootBuildImage`. The fix is the classic image store (
   image, and the health check needs the same variables again in compose.
 - Bad, because a first image build takes about four minutes cold (about 20 seconds warm) and needs a Docker daemon, which
   is why the images are built by a separate task and CI job, not by `check` (decision for Phase 6).
-- Bad, because the colima DNS workaround (UP-0011) is set by hand on each machine while the cause of the stall is
-  unknown.
 
 ### Confirmation
 
 - Phase 6 builds the images in CI and is to check the settings above against the spike's observations: the nginx cases
   (fallback, immutable assets, 404 for a missing asset, `/healthz`, the streaming proxy), the health check and the
   labels. Until then the spike is the evidence, and no test in this repository builds an image.
-- `scripts/doctor.sh` has the `colima` check (DNS, carrying the `UPSTREAM` marker of UP-0011) and the `image-store`
-  check, which reports the active image store and warns when the containerd store runs on an engine older than 29.9.0.
+- `scripts/doctor.sh` has the `image-store` check, which reports the active image store and warns when the containerd
+  store runs on an engine older than 29.9.0.
 - A Konsist rule keeps image names out of source literals, so every image comes from the version catalog.
 
 ## Pros and Cons of the Options
@@ -152,7 +146,9 @@ found` on both `pack` and `BootBuildImage`. The fix is the classic image store (
 - Spike: `.planning/spikes/005-paketo-web-and-boot-images/README.md`, verdict VALIDATED after the two environment fixes.
 - Decisions: D-35 (prebuilt `dist/`, Web Servers buildpack, no pnpm in the image); the deferred image builds belong to
   Phase 6 (CICD-02, CICD-10).
-- Upstream records: [UP-0011](../upstream/0011-colima-aaaa-dns.md) (colima DNS, not yet reported) and
+- Upstream records: [UP-0011](../upstream/0011-colima-aaaa-dns.md) (slow name lookups, closed) and
   [UP-0012](../upstream/0012-docker-containerd-platform-export.md) (containerd image store, workaround removed).
-- Revisit the settings when Paketo changes the Liberica or health-checker buildpacks, when a Spring Boot or Paketo release
-  makes `BPE_DEFAULT_JAVA_TOOL_OPTIONS` work, and when UP-0011 lets the `colima` check of `doctor` go.
+- Updated on 2026-12-31 (quick task 261231-rat): `doctor` no longer checks the DNS servers of colima or advises to set
+  them. The agent proposed this and the closing of UP-0011, and the author approved it.
+- Revisit the settings when Paketo changes the Liberica or health-checker buildpacks, and when a Spring Boot or Paketo
+  release makes `BPE_DEFAULT_JAVA_TOOL_OPTIONS` work.
