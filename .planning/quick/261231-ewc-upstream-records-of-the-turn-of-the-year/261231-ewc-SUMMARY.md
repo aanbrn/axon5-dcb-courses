@@ -121,8 +121,7 @@ No auto-fixes. Two points where the plan and the facts differ, both left as they
 
 **1. UP-0022, "Next step", is overtaken.** The record says that the author is to request trek-e's review again. The
 timeline of #7127 shows that the author did so at 05:20:56Z on 2026-12-31, as this run started. The text of the plan was
-applied unchanged. Suggested replacement for the sentence: "The author requested trek-e's review again at 05:20:56Z on
-2026-12-31, and the review is awaited. The record stays `reported`."
+applied unchanged, and the orchestrator corrected the sentence after the merge of this branch (`d3cd0696`).
 
 **2. The plan's `git diff --name-status 1f7fc56b HEAD` check lists two more files.**
 `.github/actions/setup-mise/action.yml` and `gradle/libs.versions.toml` come from #398 and #396, which lie between

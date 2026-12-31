@@ -324,8 +324,8 @@ the generated `docs/CLI-SURFACE-MANIFEST.json` was generated again. The commits 
 The design in short:
 
 - **One function owns the rule.** `quickRunModes` in `src/init.cts` turns the flags, the key, `--skip-validate` and
-  `--resume` into the modes of a run. Both init commands build their sections from its result, so the rule is not
-  written a second time in a workflow.
+  `--resume` into the modes of a run. Both init commands build their sections from its result, so no workflow
+  decides the rule a second time.
 - **The workflows read the result.** Their first step still knows only the flags. After init they take their modes from
   `modes`, so the banner and the later steps agree with the sections.
 - **The guard of ordinary `/gsd-quick` has an exception for the change.** Row 48 of

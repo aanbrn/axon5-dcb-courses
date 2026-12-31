@@ -1031,9 +1031,9 @@ When the maintainer declines the exception, these places change. The session ran
   "is kept and listed", and expects `['stack']` in `sections_skipped` and the file unchanged. No other test changes.
 - Documentation, in the row `claude_md_path`: the clause "unless it holds exactly the text the generator would write
   now" goes, and the way out of the merge conflict becomes "keep either marker line, then run without `--auto`, which
-  regenerates every section". The changeset gets the same way out. REQ-CMDPATH-06 in
-  `docs/features/configurable-claudemd-path.md` loses its clause "unless it holds the text the generator would write
-  now", and `npm run regen:derived` carries that into `docs/FEATURES.md`.
+  regenerates every section". The changeset gets the same way out. The requirement of this change, REQ-CMDPATH-06 on the
+  branch, loses its clause "unless it holds the text the generator would write now" in
+  `docs/features/configurable-claudemd-path.md`, and `npm run regen:derived` carries that into `docs/FEATURES.md`.
 - Comment and commit: the comment of `classifyByFingerprint` no longer says "whatever its marker says", and the message
   of commit `8027f8f883` loses "unless it is the text GSD would write now".
 - Texts: the contract loses the exception, and its point on merges and the point under "Breaking changes" of the body

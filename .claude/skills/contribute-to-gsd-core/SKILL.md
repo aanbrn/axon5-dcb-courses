@@ -126,8 +126,9 @@ Since [open-gsd/gsd-core#7875](https://github.com/open-gsd/gsd-core/issues/7875)
 that `docs/explanation/security-model.md`, section "Where `gsd_run` writes", lists, and refuses a path with `..`, while
 `gsd_exec` accepts every path. So a test whose output path has `..` or lies elsewhere calls the verb through `gsd_exec`,
 and a test in a temporary project gets a home folder outside that project, because the temporary folders do not cover
-the files of a home folder. A new flag or word of a verb is declared as a path in `src/cli-surface.cts` or listed as no
-path in `tests/fixtures/launcher-not-path-inputs.json`, and the test above fails when it is neither.
+the files of a home folder. A new word or value flag of a `gsd_run` verb is declared as a path in `src/cli-surface.cts`
+or listed as no path in `tests/fixtures/launcher-not-path-inputs.json`, and the test above fails when it is neither. A
+flag without a value needs neither.
 
 ### Changeset and documentation, for every change that a user sees
 

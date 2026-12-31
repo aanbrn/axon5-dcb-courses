@@ -63,8 +63,8 @@ Without the class, each of the five scenarios ends in the rejection. With it:
 - The marker of an aggregate-based engine when it holds the positions of more than one aggregate
   ([line 121][aggregate]).
 
-The Javadoc of `diagnose` promises the original rejection when the lookup fails. Only a failure of the read is handled,
-though, and `position()` throws before the read starts.
+The Javadoc of `diagnose` promises the original rejection when the lookup fails. At `04b3deade8` only a failure of the
+read is handled, though, and `position()` throws before the read starts.
 
 That the in-memory engine and the DCB engine of the Axon Server connector are not affected was read in the code and not
 run. Their markers have one position, `ORIGIN` included, and they reject nothing at `INFINITY`: the in-memory engine
