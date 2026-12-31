@@ -1,6 +1,6 @@
 ---
 phase: quick-261231-ewc
-verified: 2026-12-31T05:47:58Z
+verified: 2026-12-31T06:04:06Z
 status: passed
 score: 10/10 must-haves verified
 covered_files:
@@ -14,7 +14,7 @@ covered_files:
   - "docs/upstream/0034-gsd-claude-md-section-fingerprint.md"
   - "docs/upstream/0036-gsd-quick-validate-default.md"
   - "docs/upstream/0039-conflict-diagnosis-lost-rejection.md"
-covered_digest: "v4:sha256:2c13d89f281e91ac0f540c39f647130cb8ec71cd65880bcb323a5d002f3518bc"
+covered_digest: "v4:sha256:39560119e75b6f2c0a7972f359722cc117d2f4407b54eebe45e79a772fcb8228"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -32,8 +32,16 @@ re_verification:
 published, reviewed and merged up to 2026-12-31, and `contribute-to-gsd-core` holds the language lint, its base and the
 two launchers.
 
-**Verified:** 2026-12-31T05:47:58Z at `db796214`, the merge of `origin/main` (#399) after the correction `92feff37`.
-**Status:** passed. **Re-verification:** yes, after `d3cd0696`.
+**Verified:** 2026-12-31T06:04:06Z at `6cc705eb`. **Status:** passed. **Re-verification:** yes, after `d3cd0696`.
+
+The full round ran at `db796214`, the merge of `origin/main` (#399) after the correction `92feff37`. Two commits changed
+sentences of the records since then. Each sentence was read in its paragraph.
+
+- `f86aa23c`: the section Contract of UP-0022 dates the author's confirmation of the widening to 2026-12-31. It agrees
+  with the lead of the section and the list of its changes.
+- `6cc705eb`: UP-0001, UP-0022 and UP-0036 say that the agent recommended to leave out the CodeRabbit run and the author
+  agreed, and UP-0022 says the same of the fix for F1. The four sentences differ from the plan's text on purpose. No
+  sentence of these records on the events of 2026-12-31 still says that the author alone decided or chose.
 
 ## Closed gap
 
@@ -57,7 +65,9 @@ verb is declared or listed, and that a flag without a value needs neither. `path
 6. **VERIFIED.** UP-0004 names the approval and the requested reviewers.
 7. **VERIFIED.** UP-0039 names #5450 and the release it waits for and stays `reported`. Its sentence on the unhandled
    failure is now bound to `04b3deade8`.
-8. **VERIFIED.** UP-0001, UP-0022 and UP-0036 say that no run was made. The decision itself is in no snapshot.
+8. **VERIFIED.** UP-0001, UP-0022 and UP-0036 say that no run was made, on the agent's recommendation with the author's
+   agreement, which is the author's decision that the plan names. `fdb42e7e22` changes only six `@since` tags, as
+   UP-0001 says.
 9. **VERIFIED.** No row of the work plan gives #5338 the milestone 5.5.0 or waits for an answer on #5446. The merge kept
    the rows of this task and the F10 entry of #399.
 10. **VERIFIED.** The skill holds the lint with its base, the launchers and the corrected declaration rule.
@@ -73,17 +83,19 @@ No file of this task points a reader to a section that the page no longer has.
   F10). Some of these name a part that has moved, such as "review criteria" in B1. They record what a task touched, so
   they stay.
 
-## Checks of this round
+## Checks
 
-- `verify.artifacts`: 6 of 6 pass. `verify.key-links`: 1 of 1 passes.
-- Lint steps `vale`, `typos`, `editorconfig`, `latin-script`, `link-cycles`, `link-anchors` and `claude-md-citations`:
-  7 passed, 0 failed, run before this report was rewritten.
-- No whole lint, Gradle build or Qodana. No GitHub call: the statements on GitHub stand on the calls of the first round.
+- At `db796214`, `verify.artifacts`: 6 of 6 pass, and `verify.key-links`: 1 of 1 passes.
+- At `db796214`, lint steps `vale`, `typos`, `editorconfig`, `latin-script`, `link-cycles`, `link-anchors` and
+  `claude-md-citations`: 7 passed, 0 failed.
+- At `f86aa23c` and `6cc705eb`, the changed sentences were read, the commit of `fdb42e7e22` was compared in the local
+  Axon Framework clone and the digest was renewed. No lint step was run again.
+- No whole lint, Gradle build or Qodana. No GitHub call after the first round.
 
 **Not verified.** These come from the orchestrator or the plan and stand in no snapshot:
 
-- the author's approvals and decisions, the skipped CodeRabbit runs included, and that the author confirmed the text of
-  the Contract of UP-0036;
+- the author's approvals and decisions and the confirmations of changed sections;
+- who recommended to leave out the CodeRabbit runs or to fix F1, and that the author agreed;
 - what the review agents concluded beyond the files of Codex;
 - which tests fail on which commit, the probe with a link from outside, and the 1804 violations with a plain `next`.
 
@@ -127,13 +139,13 @@ None of these changes the score.
    still calls the sentence of UP-0022 overtaken.
 2. **UP-0036**, the section Contract still names `next` at `37980e4569` as core, while the published head holds `next`
    at `9a68b8cefa`. The orchestrator leaves the confirmed text as it is.
+3. **UP-0022**, the section Local CodeRabbit review says that the author confirmed it "on the same day", 2026-12-25, and
+   the paragraph on the runs left out on 2026-12-31 follows that sentence. The sentence is true of the older text.
 
-## Still open before the merge
+## Author's confirmation before the merge
 
 The plan asks the author to confirm the changed sections Contract of UP-0001 and UP-0022, the second with its widening,
-and Local CodeRabbit review of UP-0001, UP-0022 and UP-0036 (ADR-0030). UP-0022 dates the author's confirmation of its
-Contract to 2026-12-25, before the change of 2026-12-31. This is a step of the merge and no must-have of the plan.
+and Local CodeRabbit review of UP-0001, UP-0022 and UP-0036.
 
----
-
-_Verifier: Claude (gsd-verifier)_
+Note of the orchestrator, 2026-12-31: the author confirmed all five from an explanation of their content. `6cc705eb`
+then reworded the sentences on the runs that were left out, because the author asked to name the agent's recommendation.
