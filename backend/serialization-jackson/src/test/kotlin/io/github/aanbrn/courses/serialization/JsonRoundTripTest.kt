@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.serialization
 
+import io.github.aanbrn.courses.contracts.commands.CreateCourse
 import io.github.aanbrn.courses.contracts.commands.RegisterStudent
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentRejection
 import io.github.aanbrn.courses.contracts.commands.RegisterStudentResult
@@ -280,37 +281,39 @@ class JsonRoundTripTest {
     @Test
     fun `a number or a boolean in the place of a name inside a message is not read as the name`() {
         val studentId = TestIds.studentId(1)
+        val courseId = TestIds.courseId(1)
 
         listOf("5", "true", "{}").forEach { token ->
             shouldThrow<MismatchedInputException> {
                 mapper.readValue("""{"studentId":"$studentId","name":$token}""", RegisterStudent::class.java)
             }
             shouldThrow<MismatchedInputException> {
-                mapper.readValue("""{"name":$token,"capacity":$CAPACITY}""", CourseDraft::class.java)
+                mapper.readValue(
+                    """{"courseId":"$courseId","name":$token,"capacity":$CAPACITY}""",
+                    CreateCourse::class.java,
+                )
             }
         }
     }
 
     @Test
     fun `a null capacity in a message fails deserialisation`() {
-        shouldThrow<JacksonException> {
-            mapper.readValue("""{"name":"Event Modeling","capacity":null}""", CourseDraft::class.java)
-        }
+        val json = """{"courseId":"${TestIds.courseId(1)}","name":"Event Modeling","capacity":null}"""
+
+        shouldThrow<JacksonException> { mapper.readValue(json, CreateCourse::class.java) }
     }
 
     @Test
     fun `a course name and a capacity inside a message are validated through their constructors`() {
-        val draft = CourseDraft(CourseName.of("Event Modeling"), Capacity(CAPACITY))
+        val command = CreateCourse(TestIds.courseId(1), CourseName.of("Event Modeling"), Capacity(CAPACITY))
 
-        val json = mapper.writeValueAsString(draft)
+        val json = mapper.writeValueAsString(command)
 
-        json shouldBe """{"name":"Event Modeling","capacity":$CAPACITY}"""
-        mapper.readValue(json, CourseDraft::class.java) shouldBe draft
+        json shouldBe """{"courseId":"${command.courseId}","name":"Event Modeling","capacity":$CAPACITY}"""
+        mapper.readValue(json, CreateCourse::class.java) shouldBe command
 
-        val failure =
-            shouldThrow<JacksonException> {
-                mapper.readValue("""{"name":"Event Modeling","capacity":0}""", CourseDraft::class.java)
-            }
+        val noSeats = """{"courseId":"${command.courseId}","name":"Event Modeling","capacity":0}"""
+        val failure = shouldThrow<JacksonException> { mapper.readValue(noSeats, CreateCourse::class.java) }
         failure.invalidFormat().targetType shouldBe Capacity::class.java
     }
 
@@ -386,8 +389,6 @@ class JsonRoundTripTest {
 
     private fun Throwable.invalidFormat(): InvalidFormatException =
         generateSequence(this) { it.cause }.filterIsInstance<InvalidFormatException>().first()
-
-    private data class CourseDraft(val name: CourseName, val capacity: Capacity)
 
     private companion object {
         const val SUBSCRIBED_JSON = """{"@type":"Subscribed"}"""

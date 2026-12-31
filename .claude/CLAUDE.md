@@ -213,6 +213,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Put a leading `//` paragraph above every block of a convention plugin that explains what it wires and why
 - Comment every configuration value whose reason is not obvious, in YAML, TOML and properties files too
 - Document every public class, function and property in production and `testFixtures` code with KDoc written in full
+- Say in the KDoc of a class why it exists when its name does not tell: what would go wrong or be missing without it.
 - Document a decision model's consistency boundary in its class KDoc: which tags, restricted to which event types, and
 - Never write a slash-star sequence inside a comment, such as a glob of Markdown files in a path, because Kotlin
 - End the first sentence of a KDoc block with a period, and write `@param` for every parameter or for none (detekt
