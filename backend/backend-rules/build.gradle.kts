@@ -45,6 +45,12 @@ dependencies {
     backendProductionClasses(project(":command-service"))
 }
 
+// `courses.test-suites` makes every suite depend on the `main` source set of its module. This module has no `main`
+// sources, so its suite drops that dependency, which nothing would use.
+configurations.named("architectureTestImplementation") {
+    withDependencies { removeIf { it is ProjectDependency && it.path == project.path } }
+}
+
 // The runtime classpath that ships: the jars of the backend modules listed above and of every library that they bring.
 // `:test-support` and `:catalogues` ship nowhere. `RuntimeClasspathArchitectureTest` looks for test libraries in these
 // jars. The list is read when the classpath is resolved, so a module that a later block adds is in it too. The name
