@@ -451,7 +451,7 @@ jobs:
 
   # Proves that the environment description holds on a clean runner (TOOL-03, D-29): the pinned tools, a Java runtime,
   # Docker, the image store and Testcontainers connectivity through `./gradlew doctor`. The checks that only make
-  # sense on a developer machine (GSD, MCP servers, the Platform token, colima, Claude Code) report skip in `--ci`.
+  # sense on a developer machine (GSD, MCP servers, the Platform token, Claude Code) report skip in `--ci`.
   # Nothing here installs or changes anything beyond what the setup steps do, and no secret is involved.
   doctor:
     name: Doctor

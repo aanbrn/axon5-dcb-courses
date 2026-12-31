@@ -22,6 +22,7 @@ Patterns and stack choices established across spike sessions. New spikes follow 
 
 ## Tools & Libraries
 - Jackson 3 (`tools.jackson`) with jackson-module-kotlin; `com.fasterxml.uuid:java-uuid-generator` 5.2.0 for UUIDv7.
-- Testcontainers via `~/.testcontainers.properties` (`tc.host=unix:///var/run/docker.sock`) on colima.
-- Avoid: `pack` CLI and Docker's containerd image store for Paketo exports on the full noble run image
-  (moby#52193); colima's default DNS forwarder for Go-based tools (AAAA timeouts).
+- Testcontainers on colima needs environment variables. When it does not reach the engine, `./gradlew doctor` prints the
+  command that sets them.
+- Avoid: `pack` CLI and, on a Docker Engine older than 29.9.0, Docker's containerd image store for Paketo exports on the
+  full noble run image (moby#52193, UP-0012).

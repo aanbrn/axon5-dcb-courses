@@ -6,7 +6,7 @@ status: "workaround-removed"
 workaround: true
 upstream: ["https://github.com/moby/moby/issues/52193", "https://github.com/docker/cli/issues/6457"]
 reported: "2026-03-19"
-updated: "2026-12-06"
+updated: "2026-12-31"
 ---
 
 # UP-0012: Docker 29's containerd image store cannot `docker save --platform` the Paketo noble run image
@@ -65,7 +65,7 @@ removed the workaround on 2026-11-24:
   It now reports `ok` for the classic store and for the containerd store on Docker 29.9.0 or newer, and warns for the
   containerd store on an older engine or on a version it cannot compare (quick task 261125-a09, review WR-01).
 - `scripts/doctor.sh`: the `colima` check reported `docker.features.containerd-snapshotter` when it was not `false`,
-  and carried `UPSTREAM: UP-0012`. It now checks only `network.dns` (UP-0011).
+  and carried `UPSTREAM: UP-0012`. That check was removed on 2026-12-31 (UP-0011).
 - `docs/tooling.md` states that either image store works and that the containerd store needs Docker 29.9.0 or newer.
 
 ## Removal criteria
