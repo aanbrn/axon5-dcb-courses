@@ -341,6 +341,7 @@ At the same phase start, re-select the agent skills with the `select-agent-skill
 - At `ship:pre`, the `reconcile-knowledge` capability injects the reconciliation. When the doctor step
   `gsd-capabilities` warns for this checkout, install the capability first (`docs/tooling.md`, "Knowledge
   reconciliation"), or run the skill by hand before the push. In a linked worktree without GSD that step skips, so look
-  for the capability in the output of `loop render-hooks ship:pre --raw` there.
+  for the capability in the output of `loop render-hooks ship:pre --raw` there. The worktree of an executor never ships
+  and needs neither GSD nor the capability.
 - After the merge, follow step 9 of the `reconcile-knowledge` skill ("After the merge"), then the section "After the
   merge" of `merge-pull-request` and the section "Cleaning up after the merge" of `ship-pull-request`.

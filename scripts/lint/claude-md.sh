@@ -200,7 +200,7 @@ claude_md_compare() {
     failures=$((failures + 1))
   done <<<"$names"
   if [[ $failures -gt 0 ]]; then
-    echo "hint: text between the GSD markers is written only by generate-claude-md; put a project rule outside the markers or change the source of the section, then run $(gsd_tools_command generate-claude-md) (docs/tooling.md#lint)"
+    echo "hint: text between the GSD markers is written only by generate-claude-md; put a project rule outside the markers or change the source of the section, then run $(gsd_tools_command generate-claude-md) (ADR-0028)"
     return 1
   fi
   echo "claude-md: $count sections equal what generate-claude-md writes (GSD $pin)"

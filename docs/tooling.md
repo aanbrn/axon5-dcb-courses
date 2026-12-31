@@ -177,7 +177,8 @@ other options. A run that ends with `PARTIAL` left out something that your machi
 Docker, so the job can still find a problem.
 
 The steps `actionlint`, `zizmor`, `shellcheck`, `editorconfig`, `reuse`, `typos`, `vale` and `renovate` run the tool of
-that name from the table above. The other steps check what is particular to this repository:
+that name from the table above, and `shellcheck` and `renovate` then add a check of this repository. The other steps
+check only what is particular to this repository:
 
 | Step                        | What it checks                                                                              | Where the rule is                                                                                          |
 | --------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -205,8 +206,7 @@ which English the repository uses. The pre-commit hook runs both on the staged f
 warning is only shown.
 
 - **Run them.** `mise x -- scripts/lint.sh typos vale` checks every tracked file.
-- **A finding.** Ask Claude Code to resolve it. The verify-before-commit skill holds the order of the fixes, and never a
-  switched-off file or block.
+- **A finding.** Ask Claude Code to resolve it. The verify-before-commit skill holds the order of the fixes.
 - **Line width.** No check holds prose to the line width, because Prettier keeps the line breaks of Markdown. Wrap new
   prose by hand like the text around it, or reflow a whole file once with the Prettier option `--prose-wrap always`,
   whose result Spotless keeps.
@@ -259,8 +259,8 @@ command that fixes it. It changes nothing, and it exits with a non-zero status w
 - Context7 works without a key. To lift its rate limit, export `CONTEXT7_API_KEY` in your own environment.
 - Playwright MCP needs a browser. Install it once, through the server's `browser_install` tool or the Playwright install
   command for the bundled version.
-- Personal servers stay out of the repository. Add the IntelliJ MCP server and, if you want it, the GitHub MCP server in
-  local scope: `claude mcp add --scope local <name> ...`.
+- Add a server of your own, such as the IntelliJ or the GitHub MCP server, in local scope:
+  `claude mcp add --scope local <name> ...`.
 
 ## Reviews
 
@@ -299,9 +299,9 @@ GSD capability of this project, which you install:
 - A linked worktree has no `.claude/gsd-core`. There, give both commands the absolute path of the main checkout's
   `.claude/gsd-core/bin/gsd-tools.cjs`, still from the worktree root, so that the install lands in the worktree.
 - Claude Code asks before it runs either command. To check an install, run `scripts/doctor.sh` and read the
-  `gsd-capabilities` step. In a linked worktree doctor skips that step and its `gsd` step fails, both by design, so run
-  `loop render-hooks ship:pre --raw` there with the main checkout's `gsd-tools.cjs` and look for the capability in the
-  output.
+  `gsd-capabilities` step. In a linked worktree doctor skips that step and its `gsd` step fails, both by design, so do not
+  run the install command that `gsd` prints there. Run `loop render-hooks ship:pre --raw` with the main checkout's
+  `gsd-tools.cjs` instead and look for the capability in the output.
 
 The step runs by itself in `/gsd-ship`. To run it at another time, ask Claude Code to reconcile knowledge. You approve
 one table of memories and their targets before anything changes.
