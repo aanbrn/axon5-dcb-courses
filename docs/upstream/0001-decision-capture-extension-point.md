@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5326"]
 reported: "2026-11-23"
-updated: "2026-12-30"
+updated: "2026-12-31"
 ---
 
 # UP-0001: No public extension point to observe the conditional append of a decision
@@ -85,8 +85,8 @@ Framework 5 is not a stability promise for the decorator contract, so it does no
 `debug` log statement in the `EventStorageEngine`, the angle the maintainer suggests for a pull request, does not meet
 it either, because the capture needs the facts as data in the application, not as log text. An opt-in decorator
 definition shipped by Axon Framework, which the maintainer also accepts, meets the criterion when it hands the listed
-facts to application code. The issue is on the Axon Framework 5.5.0 milestone (on 2026-11-24), set on the expectation of
-a pull request from this repository and to be moved otherwise.
+facts to application code. The issue and its pull request #5338 are in the milestone Release 5.6.0 (due 2027-04-15)
+since 2026-12-30.
 
 ## How to verify removal
 
@@ -129,7 +129,7 @@ thread.
 
 ## Contract
 
-The contract of AxonIQ/AxonFramework#5338 at the published head `54954cdf25`. Core is the `EventStorageEngine` that the
+The contract of AxonIQ/AxonFramework#5338 at the published head `fdb42e7e22`. Core is the `EventStorageEngine` that the
 decorator wraps.
 
 - Difference from core: when an `AppendObserver` is registered, the outcome of each append is reported to it at most
@@ -224,6 +224,8 @@ each of them; after a run the binary had replaced itself with 0.9.9 without `cod
   GitHub, and the test passes.
 - Run 21, 2026-12-29: the same CLI, base and mode, head `54954cdf25`. No new findings. The CLI still lists the one of
   run 20.
+
+There was no run on `fdb42e7e22`, which changes six `@since` tags: the author decided on 2026-12-31 to skip it.
 
 ## Upstream issue draft
 
@@ -546,9 +548,26 @@ Checks of `54954cdf25`:
 - Opus and Codex reviewed the patch and the first reply and found no defect in the code. They also reviewed the second
   reply in three rounds, and its last wording had no repeat.
 
-The pull request waits for the reviews of `smcvb`, asked again on 2026-12-29, and `schananas`, for the answers to the
-three questions of its body, and for the answer of MateuszNaKodach to the second reply. It is in the milestone Release
-5.5.0 (due 2027-01-14).
+### Move of AxonIQ/AxonFramework#5338 to Axon Framework 5.6.0 (2026-12-30)
+
+`smcvb` [wrote](https://github.com/AxonIQ/AxonFramework/pull/5338#issuecomment-8224079496) at 14:30:26Z:
+
+> Moved issue and PR to 5.6.0, as we will stop development of 5.5.0 soon. Giving the time of the year and that this is a contribution, we are not expecting the requested changes to be in on time **and** more importantly reviewed on time.
+
+`fdb42e7e22` sets the `@since` tags of the six new types to 5.6.0. The title and the body stay as they are above, and
+the CI passes on JDK 21 and 25. A fresh Opus agent and Codex reviewed the commit and the reply, and Codex had no finding
+on them. The [reply](https://github.com/AxonIQ/AxonFramework/pull/5338#issuecomment-8241279874) followed at 02:00:32Z on
+2026-12-31:
+
+<!-- prettier-ignore -->
+```markdown
+@smcvb Makes sense, thanks for moving it! The `@since` tags now say 5.6.0 as well. Have a good start into the new year!
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+The pull request waits for the reviews of `smcvb` and `schananas`, for the answers to the three questions of its body,
+and for the answer of MateuszNaKodach to the second reply of 2026-12-29.
 
 ### Public extension point to observe the conditional append of a decision
 

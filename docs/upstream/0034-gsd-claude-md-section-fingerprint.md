@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7206", "https://github.com/open-gsd/gsd-core/issues/7219"]
 reported: "2026-12-13"
-updated: "2026-12-27"
+updated: "2026-12-31"
 ---
 
 # UP-0034: `generate-claude-md` keeps no record of what it wrote, so `--auto` has to guess which managed sections a person edited
@@ -834,9 +834,10 @@ The design in short:
 
 The overlap with our own [#7127](https://github.com/open-gsd/gsd-core/pull/7127), read at `c32bbd7d21`: a trial merge
 conflicts in `src/profile-output.cts`, `docs/CONFIGURATION.md`, `docs/features/configurable-claudemd-path.md` and the
-generated `docs/FEATURES.md`. Whichever pull request merges second keeps both changes in the code, gives its requirement
-the number REQ-CMDPATH-07, and edits one helper of the #7037 tests: `writeRootRelativeLinkFile` puts the import of an
-earlier version into a new file, so it has to take the fingerprints out.
+generated `docs/FEATURES.md`. Whichever pull request merges second keeps both changes in the code and edits one helper
+of the #7037 tests: `writeRootRelativeLinkFile` puts the import of an earlier version into a new file, so it has to take
+the fingerprints out. The requirement of this change gets a new number, because `next` has taken REQ-CMDPATH-06 and
+#7127 has 07 (read on 2026-12-31).
 
 The checks on `b38f76dc7e`:
 

@@ -715,7 +715,8 @@ author's approval before anything is published.
 
 **UG1. Quick: Answer the review of 2026-12-23 on open-gsd/gsd-core#7127** — done on 2026-12-25: quick task 261223-nja
 published the answer, and UP-0022 records it. The import is now written from the real directory of the instruction file.
-The pull request waits for trek-e's review.
+The reviews of 2026-12-30 and 2026-12-31 are answered since 2026-12-31, and the pull request waits for trek-e's next
+review.
 
 **UG2. Quick: Implement the section fingerprint of open-gsd/gsd-core#7206** — prepared on 2026-12-27: quick task 261226-ump
 made the change on a branch of the local clone, and UP-0034 holds its contract, the reviews and the draft of the
@@ -763,12 +764,12 @@ which waits for #7379 to merge and ship
 - Scope: the contract first, then the paused branch, as `docs/upstream/0023-gsd-claude-md-embed-mode-drops-content.md`
   records it. The maintainer chose option (ii), the full block-aware summary, on 2026-12-23, and the fix of #7119 that
   lets fenced blocks be kept whole is in `next` (#7367).
-- Files: the clone, UP-0023. Depends on: UG9 and #7127 merged (Waits), after UG1 answers its review of 2026-12-23. Size
-  L. No label. ~1.2M.
+- Files: the clone, UP-0023. Depends on: UG9 and #7127 merged (Waits). Size L. No label. ~1.2M.
 
 **UG7. Quick: Send the pull request for open-gsd/gsd-core#7297, a boolean default for --validate** — done on 2026-12-26:
 quick task 261226-ise published [open-gsd/gsd-core#7675](https://github.com/open-gsd/gsd-core/pull/7675), and UP-0036
-records it. The pull request waits for the maintainer's review.
+records it. The review of 2026-12-30 covered a merge conflict alone and is answered since 2026-12-31. The pull request
+waits for the full review.
 
 - Scope: the maintainer decision of 2026-12-22 as `docs/upstream/0036-gsd-quick-validate-default.md` records it: one
   boolean key (the example name is `workflow.quick_validate`), default off, for `/gsd-quick` and `/gsd-quick-batch`, a
@@ -813,16 +814,16 @@ skill of a project before every new pull request to it
 | --- | --- |
 | G1 Remove the workarounds of UP-0018, UP-0021 and UP-0026, then G2 and the conflict test item of G3 | Axon Framework 5.5.0 is released (the milestone "Release 5.5.0" is due on 2027-01-14) and Renovate proposes it |
 | The workaround of UP-0002, removed next to G1 | The same release: AxonIQ/AxonFramework#5423 is merged and in the milestone Release 5.5.0, by the Removal criteria of UP-0002 |
-| #5338, the append observer of UP-0001 | Reworked and pushed on 2026-12-29, in the milestone Release 5.5.0 (UP-0001): the maintainers' review of #5338 |
-| #5446, the lost append rejection of UP-0039 | Published on 2026-12-30: the maintainers' answer on #5446 |
+| #5338, the append observer of UP-0001 | Reworked and pushed on 2026-12-29, in the milestone Release 5.6.0 since 2026-12-30 (UP-0001): the maintainers' review of #5338 |
+| #5446, the lost append rejection of UP-0039 | Fixed by AxonIQ/AxonFramework#5450, merged on 2026-12-30 and in the milestone Release 5.5.0: an Axon Framework release that contains it, by the Removal criteria of UP-0039 |
 | UP-0032, the docs of U1 and the fixes of #5432 to #5436 | AxonIQ/AxonFramework#5437 and #5439 were merged on 2026-12-29: an Axon Framework release that contains them, by the Removal criteria of UP-0032 |
-| U2 Move #5387 to the protected hook in core | Pushed on 2026-12-29 and in the milestone Release 5.6.0 (UP-0004): the maintainers' review of #5387 |
+| U2 Move #5387 to the protected hook in core | Pushed on 2026-12-29 and in the milestone Release 5.6.0 (UP-0004): the reviews of #5387 that are left after the approval of MateuszNaKodach on 2026-12-30, above all the one of `smcvb` |
 | U3 Opt-in issue for tagging a value class with its underlying value | Published as AxonIQ/AxonFramework#5421 on 2026-12-22 and answered on 2026-12-26 ([comment 8087164645](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8087164645)): #5387 merged and #3761 settled, then decide between a pull request and a proposal to close it |
 | Check a pull request for AxonFramework 3761 against stored tags | AxonIQ/AxonFramework#3761 has a pull request, or a maintainer has started a design for it (UP-0004) |
 | Offer detekt a fix for the hidden CLI argument error | detekt/detekt#9993 is merged or closed |
-| UG6 Resume the GSD embed-mode fix PR after 7103 and 7127 merge | open-gsd/gsd-core PR 7127 merged into `next` (PR 7103 merged on 2026-12-16), after the answer to its review of 2026-12-23 (UG1) |
+| UG6 Resume the GSD embed-mode fix PR after 7103 and 7127 merge | open-gsd/gsd-core PR 7127 merged into `next` (PR 7103 merged on 2026-12-16): its reviews up to 2026-12-31 are answered (UG1), and trek-e's next review is awaited |
 | Adopt the Feature-Sliced Design skill and the frontend agent skills | The frontend phase starts; the licence is there since 2026-12-27 |
-| A2 GSD feature request for a `quick --validate` default | The pull request open-gsd/gsd-core#7675 of unit UG7 is published since 2026-12-26 (UP-0036): the maintainers' review of it, then a GSD release that contains it |
+| A2 GSD feature request for a `quick --validate` default | The pull request open-gsd/gsd-core#7675 of unit UG7 is published since 2026-12-26 and merged with `next` since 2026-12-31 (UP-0036): the full review of trek-e, then a GSD release that contains it |
 | The keep-on-mismatch proposal of UP-0034 (without `--auto`, keep a section whose fingerprint does not match) | The maintainers' review of the fingerprint pull request of UG2 |
 | G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22 and triaged on 2026-12-23 for Release 5.6.0 with no question to answer (UP-0037): an Axoniq Framework release that contains the fix, by the Removal criteria of UP-0037 |
 | H2 UP-0015 forum topic | Published as Axoniq forum topic 6872 on 2026-12-22: Axoniq's answer on topic 6872 |
