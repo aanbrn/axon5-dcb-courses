@@ -13,7 +13,7 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/issues/5421",
   ]
 reported: "2026-11-23"
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -3859,9 +3859,12 @@ Checks of the push:
 - Opus and Codex reviewed the merge, before `88e376f211`. The author waived a repeat of these reviews and of Qodana for
   that commit.
 
+MateuszNaKodach [approved `88e376f211`](https://github.com/AxonIQ/AxonFramework/pull/5387#pullrequestreview-6567656522)
+at 23:07:07Z on 2026-12-30. He tested it in his Kotlin sample application with the resolver registered as a
+`TagResolver` bean, and the stored tags of its value class events stay the same.
+
 The pull request waits for a new review of `smcvb`, who requested the changes on 2026-12-28 and was asked again on
-2026-12-29, and for the reviews of `schananas`, `hatzlj` and MateuszNaKodach. It is in the milestone Release 5.6.0 (due
-2027-04-15).
+2026-12-29, and for the reviews of `schananas` and `hatzlj`. It is in the milestone Release 5.6.0 (due 2027-04-15).
 
 The published title and body, read back on 2026-12-29, without the notes that CodeRabbit keeps at its end:
 

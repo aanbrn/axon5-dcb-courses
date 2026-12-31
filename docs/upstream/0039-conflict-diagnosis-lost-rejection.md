@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5446"]
 reported: "2026-12-30"
-updated: "2026-12-30"
+updated: "2026-12-31"
 ---
 
 # UP-0039: `ConflictDiagnosingEventStorageEngine` can lose the append rejection of an aggregate-based engine
@@ -76,7 +76,8 @@ AxonIQ/AxonFramework#5423, the fix of UP-0002, did not cause the defect. The tes
 more users, which was read in the code and not run. The aggregate-based engine of the Axon Server connector 5.4.3
 delivers the rejection wrapped in a `CompletionException` ([lines 157 to 159][connector]). The class of 5.4.3 does not
 recognise it and passes it on intact. Since #5423 the class finds it in the cause chain and loses it in the two cases.
-So the users of that engine meet the defect from Axon Framework 5.5.0 on, the milestone of #5423.
+So the users of that engine would have met the defect from Axon Framework 5.5.0 on, the milestone of #5423, if #5450 had
+not fixed it for the same release (section Removal criteria).
 
 [diagnose]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.3/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/ConflictDiagnosingEventStorageEngine.java#L108
 [diagnose-main]: https://github.com/AxonIQ/AxonFramework/blob/04b3deade845da077c82f90db3c02c6f1216dd80/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/ConflictDiagnosingEventStorageEngine.java#L114
@@ -91,9 +92,7 @@ So the users of that engine meet the defect from Axon Framework 5.5.0 on, the mi
 The fix creates the condition inside the future whose failure is already handled. The three existing tests of the class
 pass with it on `main` at `04b3deade8`.
 
-The diff proves the cause and is no fix that this repository prepares, because a maintainer may take the issue. When one
-asks for a pull request instead, it starts from this diff, with a test in the project and the section Contract of
-ADR-0030. The test above is kept outside this repository until the issue is settled.
+The diff proves the cause. The fix that Axon Framework took is another one (section Removal criteria).
 
 ```diff
 --- a/eventsourcing/src/main/java/org/axonframework/eventsourcing/eventstore/ConflictDiagnosingEventStorageEngine.java
@@ -129,7 +128,13 @@ None, and none is needed (section Symptom). No file carries a marker for this re
 ## Removal criteria
 
 Not applicable while there is no workaround. The record moves to `fixed-upstream` when an Axon Framework release gives
-the rejection in both cases, and to `wont-fix` when the maintainers decline the issue.
+the rejection in both cases.
+
+The fix is merged for Axon Framework 5.5.0 (milestone due 2027-01-14). The pull request
+[AxonIQ/AxonFramework#5450](https://github.com/AxonIQ/AxonFramework/pull/5450) of the contributor `ducnt3` keeps the
+original rejection when the marker has no single position, with a test for each of the two cases. `smcvb` merged it on
+2026-12-30 as `d38c9eaba617611e37e41b562668e34041cd27ae`. Axon Framework 5.4.4, released later on that day, does not
+contain it.
 
 ## How to verify removal
 
@@ -174,8 +179,8 @@ Published at 10:27:34Z on 2026-12-30 as
 below is the published one, read from GitHub on that day, with spaces in place of the tabs before `at`. The issue type
 Bug was sent with it through the API, and GitHub dropped it.
 
-State read on 2026-12-30: open, without a type, a label, a milestone, an assignee or a comment. It waits for the
-maintainers.
+State read on 2026-12-31: closed as completed by the merge of #5450 (section Removal criteria). `smcvb` called it
+["an edge case, but true nonetheless"](https://github.com/AxonIQ/AxonFramework/issues/5446#issuecomment-8223240025).
 
 Title: `ConflictDiagnosingEventStorageEngine` can lose the append rejection
 
