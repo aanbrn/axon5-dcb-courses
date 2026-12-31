@@ -37,7 +37,8 @@ unset library
 
 CI_MODE=false
 JAVA_OK=false
-# Set by check_docker: whether the engine answered, the name of the docker context in use and the engine's server version.
+# Set by check_docker: whether the engine answered, the name of the docker context of the engine in use and the engine's
+# server version.
 DOCKER_OK=false
 DOCKER_CONTEXT=''
 DOCKER_SERVER_VERSION=''
@@ -210,15 +211,26 @@ check_docker() {
     fi
     return
   fi
-  local context version operating_system engine
+  local context via version operating_system engine
   context=$(docker context show 2>/dev/null || true)
+  via="context ${context:-unknown}"
+  # DOCKER_HOST overrides every context, and docker then shows `default`. The socket of colima still names its profile,
+  # whose context is `colima` for the profile `default` and `colima-<profile>` for any other. The profile `default` also
+  # has a socket directly in ~/.colima.
+  if [[ -n ${DOCKER_HOST:-} ]]; then
+    via=DOCKER_HOST
+    if [[ $DOCKER_HOST =~ ^unix://.*/\.colima/(([^/]+)/)?docker\.sock$ ]]; then
+      context=colima
+      if [[ ${BASH_REMATCH[2]:-default} != default ]]; then context=colima-${BASH_REMATCH[2]}; fi
+    fi
+  fi
   DOCKER_CONTEXT=$context
   if ! version=$(docker info --format '{{.ServerVersion}}' 2>/dev/null) || [[ -z $version ]]; then
     case $context in
-    colima*) report fail docker "the engine of context ${context} does not answer" "colima start" ;;
-    desktop*) report fail docker "the engine of context ${context} does not answer" "start Docker Desktop" ;;
+    colima*) report fail docker "the engine of ${via} does not answer" "colima start" ;;
+    desktop*) report fail docker "the engine of ${via} does not answer" "start Docker Desktop" ;;
     *)
-      report fail docker "no engine answers in context '${context:-unknown}'" \
+      report fail docker "no engine answers through ${via}" \
         "colima start (colima), or start Docker Desktop; list the contexts with: docker context ls"
       ;;
     esac
@@ -232,7 +244,7 @@ check_docker() {
   esac
   DOCKER_OK=true
   DOCKER_SERVER_VERSION=$version
-  report ok docker "$engine reachable through context ${context:-unknown}, server $version"
+  report ok docker "$engine reachable through $via, server $version"
 }
 
 # The lowest Docker engine that exports the Paketo noble run image on the containerd image store (docs/tooling.md,
@@ -331,9 +343,9 @@ check_colima() {
   fi
 }
 
-# testcontainers-config: how Testcontainers finds the engine and whether its Ryuk reaper runs. Only key names and the
-# scheme of DOCKER_HOST are printed, never the values of the properties file. Real connectivity is the testcontainers
-# check of ./gradlew doctor.
+# testcontainers-config: what is set for Testcontainers and whether its Ryuk reaper runs. Only key names and the scheme
+# of DOCKER_HOST are printed, never the values of the properties file. Whether Testcontainers reaches the engine with
+# these settings, and what to set when it does not, is the testcontainers check of ./gradlew doctor.
 check_testcontainers_config() {
   local properties=${HOME:-}/.testcontainers.properties host_state keys='' keys_state ryuk_disabled=false
   if [[ -n ${DOCKER_HOST:-} ]]; then
@@ -359,10 +371,6 @@ check_testcontainers_config() {
   if [[ $ryuk_disabled == true ]]; then
     report warn testcontainers-config "Ryuk is disabled, so containers of a crashed test run are never removed" \
       "unset TESTCONTAINERS_RYUK_DISABLED and remove ryuk.disabled from ~/.testcontainers.properties"
-  elif [[ $DOCKER_CONTEXT == colima* && -z ${DOCKER_HOST:-} && -z $keys ]]; then
-    report warn testcontainers-config "colima: no DOCKER_HOST, tc.host or docker.host, so Testcontainers cannot find the engine" \
-      "add the line tc.host=unix:///var/run/docker.sock to ~/.testcontainers.properties" \
-      "or export DOCKER_HOST=unix://\$HOME/.colima/default/docker.sock and TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock"
   else
     report ok testcontainers-config "$host_state, $keys_state, Ryuk enabled"
   fi

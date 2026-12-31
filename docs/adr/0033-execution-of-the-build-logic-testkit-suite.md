@@ -134,10 +134,10 @@ gives the reason:
   tools that `mise.toml` and `mise.lock` name, so a change of either file counts only when it changes more than the
   entries of the other tools. The script finds that out with the standard library's `tomllib` under `python3 -I`.
 
-The root build script, the module build scripts, the documentation and the other workflows are deliberately not inputs,
-because the fixtures never read them. The rule for a fixture that reads a new repository file is to declare the file as
-a `functionalTest` input, which Gradle needs anyway for the task to stay cacheable. After that,
-`scripts/ci/test-functional-test-inputs.sh` fails until the script lists the file.
+The root build script, the module build scripts that no fixture copies, the documentation and the other workflows are
+deliberately not inputs, because the fixtures never read them. The rule for a fixture that reads a new repository file
+is to declare the file as a `functionalTest` input, which Gradle needs anyway for the task to stay cacheable. After
+that, `scripts/ci/test-functional-test-inputs.sh` fails until the script lists the file.
 
 The decision fails safe in these cases:
 
@@ -629,3 +629,6 @@ logs only then.
   tests in the included mode were copied here from the code. On 2026-12-27, 2026-12-29 and 2026-12-30 a change of the
   code had to edit the copy, although nothing was decided about either. The code holds them now, and this record cites
   it.
+- Updated on 2026-12-31 (quick task 261231-iik): no decision changed. This record said that the fixtures never read a
+  module build script. They have copied the one of `:platform` all along, and now the test of the Testcontainers probe
+  copies the one of `:doctor`. The sentence is now about the scripts that no fixture copies.

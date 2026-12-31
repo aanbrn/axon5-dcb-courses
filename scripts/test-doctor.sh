@@ -1068,12 +1068,43 @@ fresh
 rm "$ENV/home/.testcontainers.properties"
 run_doctor "$ENV"
 assert_code "colima without a Testcontainers host" 0
-assert_out "colima without a Testcontainers host" "^warn  testcontainers-config: .*no DOCKER_HOST"
+assert_out "colima without a Testcontainers host" \
+  "^ok  testcontainers-config: DOCKER_HOST unset, no tc\\.host or docker\\.host, Ryuk enabled"
+
+# With DOCKER_HOST set, docker shows the context `default`, and doctor recognises colima by its socket. The colima
+# profile `default` has two sockets.
+for socket in default/docker.sock docker.sock; do
+  fresh
+  echo default >"$ENV/docker-context"
+  EXTRA_ENV="DOCKER_HOST=unix:///Users/someone/.colima/$socket"
+  run_doctor "$ENV"
+  assert_out "DOCKER_HOST on .colima/$socket" \
+    "^ok  testcontainers-config: DOCKER_HOST set \\(unix\\), tc\\.host set, Ryuk enabled"
+  assert_out "DOCKER_HOST on .colima/$socket" "^ok  docker: colima reachable through DOCKER_HOST, server 29\\.0\\.0"
+  assert_out "DOCKER_HOST on .colima/$socket" "^ok  colima: network\\.dns lists 2 servers"
+done
 
 fresh
+echo default >"$ENV/docker-context"
+mv "$ENV/home/.colima/default" "$ENV/home/.colima/work"
+EXTRA_ENV="DOCKER_HOST=unix:///Users/someone/.colima/work/docker.sock"
+run_doctor "$ENV"
+assert_out "DOCKER_HOST of another colima profile" "^ok  colima: network\\.dns lists 2 servers"
+
+fresh
+echo default >"$ENV/docker-context"
+EXTRA_ENV="DOCKER_HOST=unix:///run/user/1000/docker.sock"
+run_doctor "$ENV"
+assert_out "DOCKER_HOST of another engine" "^ok  docker: engine reachable through DOCKER_HOST, server 29\\.0\\.0"
+assert_out "DOCKER_HOST of another engine" "^skip  colima: the engine is not colima"
+
+fresh
+echo default >"$ENV/docker-context"
+: >"$ENV/docker-down"
 EXTRA_ENV="DOCKER_HOST=unix:///Users/someone/.colima/default/docker.sock"
 run_doctor "$ENV"
-assert_out "DOCKER_HOST set" "^ok  testcontainers-config: DOCKER_HOST set \\(unix\\), tc\\.host set, Ryuk enabled"
+assert_out "DOCKER_HOST of a stopped colima" "^fail  docker: the engine of DOCKER_HOST does not answer"
+assert_out "DOCKER_HOST of a stopped colima" "^      fix: colima start"
 
 # --- the Claude Code version -----------------------------------------------------------------------
 

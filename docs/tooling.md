@@ -214,29 +214,18 @@ warning is only shown.
 ## Docker engine and Testcontainers
 
 Any Docker-compatible engine works, because the tests, the compose stack, the buildpack builds and the local Qodana run
-need only a reachable Docker API. colima is the engine this repository was verified on. Docker Desktop is supported
-through the automatic detection of Testcontainers; that half is documented here but not verified, because no Docker
-Desktop is available on the author's machine.
+need only a reachable Docker API. colima is the engine this repository was verified on. Docker Desktop is documented here
+but not verified, because no Docker Desktop is available on the author's machine.
 
-- colima, the verified setup:
-  - `~/.testcontainers.properties` holds `tc.host=unix:///var/run/docker.sock`. Testcontainers has no docker-context
-    discovery, so it gets the colima daemon explicitly. The `/var/run` path is the daemon socket inside the VM, so Ryuk
-    can mount it. `scripts/doctor.sh` reports the `tc.host` and `docker.host` keys by name and never their values.
-  - `network.dns` in the colima configuration lists at least one resolver (`colima start --dns <address>`), because a
-    profile without explicit resolvers once stalled Go DNS lookups in containers for about 10 s each and broke the
-    buildpack downloads; a clean profile did not reproduce it ([UP-0011](upstream/0011-colima-aaaa-dns.md)).
-  - Either image store works. The classic store (`docker.features.containerd-snapshotter: false`) is the one this
-    repository was verified on. The containerd store needs Docker Engine 29.9.0 or newer, because older engines cannot
-    export the Paketo noble run image
-    ([UP-0012](upstream/0012-docker-containerd-platform-export.md)). `doctor` reports which store is active and warns
-    when the containerd store runs on an engine older than 29.9.0 or on a version it cannot compare.
-- colima, the documented Testcontainers alternative: start colima with `--network-address`, export `DOCKER_HOST` with the
-  colima socket (`unix://$HOME/.colima/default/docker.sock`), `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`
-  and `TESTCONTAINERS_HOST_OVERRIDE` with the address from `colima ls -j`.
-- Docker Desktop needs no setting: Testcontainers finds its socket by itself.
-- Ryuk, the reaper that removes the containers of a crashed test run, stays enabled. Its image is pinned in the version
-  catalog (`image-ryuk`) and reaches Testcontainers through `TESTCONTAINERS_RYUK_CONTAINER_IMAGE`, in the test suites and
-  in the `doctor` probe alike. `doctor` warns when Ryuk is disabled.
+- **Testcontainers** finds Docker Desktop by itself. On colima it needs environment variables. Start colima and run
+  `./gradlew doctor`: when Testcontainers does not reach the engine, the output holds the command that sets them. Put
+  its `export` part into your shell profile, so that every new terminal has them.
+- **DNS of colima.** Its configuration needs at least one resolver under `network.dns`
+  ([UP-0011](upstream/0011-colima-aaaa-dns.md)). `scripts/doctor.sh` warns when there is none and prints the command that
+  adds one.
+- **Image store.** Either image store of the engine works. The containerd store needs Docker Engine 29.9.0 or newer
+  ([UP-0012](upstream/0012-docker-containerd-platform-export.md)).
+- **Ryuk**, the reaper that removes the containers of a crashed test run, stays enabled.
 
 ## Environment check (doctor)
 

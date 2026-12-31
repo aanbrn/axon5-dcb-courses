@@ -18,7 +18,10 @@ val testcontainersProbe =
         mainClass.set("io.github.aanbrn.courses.doctor.TestcontainersProbeKt")
         classpath = sourceSets.main.get().runtimeClasspath
         // The catalog pins the image (INFRA-09): the probe starts the same Ryuk reaper as the tests.
-        environment("TESTCONTAINERS_RYUK_CONTAINER_IMAGE", libs.versions.image.ryuk.get())
+        val ryukImage = libs.versions.image.ryuk
+        // UPSTREAM: UP-0040 a variable set at configuration time freezes the whole environment in the configuration
+        // cache, so this one is set when the task starts, and a `DOCKER_HOST` exported since the last run counts.
+        doFirst { environment("TESTCONTAINERS_RYUK_CONTAINER_IMAGE", ryukImage.get()) }
         // The result depends on the environment (Docker, user configuration), not on declared inputs, so it runs on
         // every build.
         outputs.upToDateWhen { false }
