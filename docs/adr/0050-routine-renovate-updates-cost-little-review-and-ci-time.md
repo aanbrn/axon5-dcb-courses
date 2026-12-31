@@ -117,7 +117,7 @@ included, only when it conflicts with `main` (`rebaseWhen: "conflicted"`):
   cooldown while a patch update is open, Renovate puts it on the same pull request, which is already set to merge. The
   required checks run on it too, which makes this acceptable. The minor updates of the other mise tools have the same
   exposure.
-- Good, because a new version of detekt no longer passes without its check.
+- Good, because a new version of detekt now waits for a person, who can run its check first.
 - Bad, because every new version of detekt now needs a person, and the two groups add pull requests.
 - Good, because at most four pull requests of `npm:renovate` a night, by the release times of December 2026, replace up
   to six a day.
@@ -144,7 +144,8 @@ included, only when it conflicts with `main` (`rebaseWhen: "conflicted"`):
 - No script can check that every update with a check by hand waits, because the triggers of the ADRs are prose. The ADR
   template reminds the writer of a trigger, and the `update-dependencies` skill searches the triggers for each update
   that a person merges. On 2026-12-31 the plan of quick task 261231-j7n compared every kind in the list with the
-  triggers of that day: only detekt and the MCP servers broke the rule.
+  triggers of that day: only detekt and the MCP servers broke the rule. A digest update of a GitHub action stays in the
+  list, although triggers name the workflows, because each action is pinned to an exact release.
 
 ## More Information
 

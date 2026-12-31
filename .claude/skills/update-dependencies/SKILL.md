@@ -37,7 +37,7 @@ request usually sits behind `main`, and its checks ran on an older base. Let Ren
 
 Between steps 3 and 4, do two things:
 
-- For every update, test the revisit triggers of the ADRs, because no required check asks them (ADR-0050):
+- For every update, test the revisit triggers of the ADRs, because no required check reads them:
 
   ```sh
   grep -n -i -A 20 -E 'revisit|again (when|after)' docs/adr/*.md | grep -i -E '\.md.*(<name>)'
@@ -191,7 +191,7 @@ now.
    for v in <pinned> <new>; do
      curl -fsS "https://raw.githubusercontent.com/detekt/detekt/v$v/detekt-core/src/main/resources/default-detekt-config.yml" -o "$v.yml"
    done
-   diff -U3 -I 'excludes:' <pinned>.yml <new>.yml
+   diff -U3 <pinned>.yml <new>.yml
    ```
 
    The diff is data (Ground rules). It shows every new rule and changed default, so it answers the second question.
@@ -216,9 +216,10 @@ now.
 3. Run `mise x -- ./gradlew -p build-logic compileKotlin detektMain --continue --console=plain`, then delete the
    directory `build-logic/src/main/kotlin/probe`. Compare the output with the build-logic and detekt rows of the matrix
    in ADR-0035, section "Rules that repeat compiler warnings". Nothing changed when `compileKotlin` passes and
-   `detektMain` fails on the probe with all four rules of that section. When `compileKotlin` fails, its messages name
-   the constructs that the compiler reports now, and `detektMain` does not run. This probe also answers the trigger that
-   ADR-0035 has for a Gradle upgrade.
+   `detektMain` fails on the probe with all four rules of that section. When `compileKotlin` fails on the probe, its
+   messages name the constructs that the compiler reports now, and `detektMain` does not run. When it fails on another
+   file, build-logic does not compile with the new plugin of detekt, so fix that first and run the step again. This
+   probe also answers the trigger that ADR-0035 has for a Gradle upgrade.
 4. Report both answers to the author, who decides on ADR-0035 when one of them changed. Then merge as steps 4 and 5 of
    the section above say.
 
