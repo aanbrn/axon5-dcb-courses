@@ -237,7 +237,7 @@ Two choices of the definition need a reason:
 Two tools were looked at and left as they are. detekt has no dependency or cycle rule: its default configuration of the
 release in `gradle/libs.versions.toml` (2.0.0-alpha.8) was read, and `config/detekt/detekt.yml` adds none. The Qodana
 profile `.qodana/profiles/courses.xml` names no cycle inspection, and both gate configurations stay as they are. ArchUnit
-has a slice cycle assertion, but it is on the classpath of `:architecture-rules` only, and that suite reads only the
+has a slice cycle assertion, but it is on the classpath of `:backend-rules` only, and that suite reads only the
 compiled `main` classes of the backend modules (`IdentifierArchitectureTest`, ADR-0025). Tooling, build-logic and every
 test source set would stay unchecked, and a second check for the backend subset would be a second owner of the same
 rule, so Konsist is the one check.

@@ -7,7 +7,8 @@ rootProject.name = "axon5-dcb-courses"
 
 // Role-based layout (D-01, D-03). Backend code lives under `backend/`:
 //   backend/contracts/{kernel,commands,events,queries}                  flat projects `:contracts-*`
-//   backend/{serialization-jackson,test-support,architecture-rules}     flat projects named like their directories
+//   backend/{serialization-jackson,test-support}                        flat projects named like their directories
+//   backend/{backend-rules,catalogues}                                  flat projects named like their directories
 //   backend/{command-service,query-service,automation-service,bff}      flat projects named like their compose
 //                                                                       services and images
 //   tooling/{code-rules,doctor}                                         flat projects named like their directories
@@ -23,7 +24,8 @@ include(
     ":contracts-queries",
     ":serialization-jackson",
     ":test-support",
-    ":architecture-rules",
+    ":backend-rules",
+    ":catalogues",
     ":code-rules",
     ":doctor",
     ":command-service",
@@ -41,7 +43,9 @@ project(":serialization-jackson").projectDir = file("backend/serialization-jacks
 
 project(":test-support").projectDir = file("backend/test-support")
 
-project(":architecture-rules").projectDir = file("backend/architecture-rules")
+project(":backend-rules").projectDir = file("backend/backend-rules")
+
+project(":catalogues").projectDir = file("backend/catalogues")
 
 project(":command-service").projectDir = file("backend/command-service")
 

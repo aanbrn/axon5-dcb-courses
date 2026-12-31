@@ -125,8 +125,8 @@ tests exercise, and shows the framework without a layer of the project's own bet
 
 ### Confirmation
 
-- [`SliceArchitectureTest`](../../backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/SliceArchitectureTest.kt)
-  (Konsist, in `backend/architecture-rules`) enforces the structure with the rules
+- [`SliceArchitectureTest`](../../backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/SliceArchitectureTest.kt)
+  (Konsist, in `backend/backend-rules`) enforces the structure with the rules
   `a slice imports nothing from another slice`, `a slice holds exactly one decision model` and
   `a command handler injects only the decision model of its own slice`.
   Its rule `a slice imports nothing from the cross-cutting packages` keeps capture, retry and idempotency code out of

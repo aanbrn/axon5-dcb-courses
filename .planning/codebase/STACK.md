@@ -91,9 +91,9 @@ last_mapped_at: 2026-12-06
   `testcontainers-postgresql`).
 - Awaitility (Boot-managed) - eventual-consistency polling, added to every suite by `courses.test-suites`.
 - Spring Boot test starter - `componentTest` and `integrationTest` suites of `:command-service`.
-- Konsist (catalog key `konsist`) - architecture rules in the `architectureTest` suites of `:architecture-rules`
-  (`backend/architecture-rules`) and `:code-rules` (`tooling/code-rules`); also drives the catalogue generator
-  (`generateCatalogues` task writing `docs/catalogues/`).
+- Konsist (catalog key `konsist`) - architecture rules in the `architectureTest` suites of `:backend-rules`
+  (`backend/backend-rules`) and `:code-rules` (`tooling/code-rules`); also drives the catalogue generator of
+  `:catalogues` (`backend/catalogues`, `generateCatalogues` task writing `docs/catalogues/`).
 - Gradle TestKit - functional tests of `build-logic` (`build-logic/src/functionalTest/**`), run in four balanced
   single-fork lanes (`functionalTestLanes`).
 - Test levels are Gradle JVM Test Suites: `test`, `componentTest`, `integrationTest` (`courses.test-suites`) and
@@ -159,7 +159,7 @@ last_mapped_at: 2026-12-06
 - `org.postgresql:postgresql` - JDBC driver, used only by the component test of `PostgresEnvironment`
   (`backend/test-support/build.gradle.kts`).
 - `ch.qos.logback:logback-classic` - test runtime logging (`backend/command-service/src/*Test/resources/logback-test.xml`).
-- `com.lemonappdev:konsist` - architecture rule engine and catalogue generator (`:architecture-rules`, `:code-rules`).
+- `com.lemonappdev:konsist` - architecture rule engine and catalogue generator (`:backend-rules`, `:catalogues`, `:code-rules`).
 - `org.jetbrains.kotlin:kotlin-compiler-embeddable` - front end of the suppression checks (`:code-rules`, build-logic).
   `:code-rules` reads suppressions from its PSI and builds its source views from `KotlinLexer`; build-logic loads it only
   in the classloader-isolated worker of `staleSuppressionVariants`.

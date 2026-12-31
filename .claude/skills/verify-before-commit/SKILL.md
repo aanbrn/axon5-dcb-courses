@@ -50,13 +50,12 @@ task or `spotlessCheck` is no evidence that a module passes its gates.
   first one just tested. The `:build-logic:check` includes the slow TestKit suite through `functionalTestLanes`, which
   CI runs in its own job, and the only suite that exercises a convention plugin end to end. A focused
   `:build-logic:functionalTest --tests ...` run is narrower evidence (section 6).
-- The architecture suites,
-  `mise x -- ./gradlew :architecture-rules:architectureTest :code-rules:architectureTest --console=plain`, when
-  anything under `docs/event-model/`, `docs/catalogues/`, `docs/adr/`, `backend/architecture-rules/` or `tooling/`
+- The architecture suites, `mise x -- ./gradlew architectureTest --console=plain`, when anything under
+  `docs/event-model/`, `docs/catalogues/`, `docs/adr/`, `backend/backend-rules/`, `backend/catalogues/` or `tooling/`
   changes. Run them also when any `.kt` file below a `src` directory, any `.kts` script, golden JSON under
   `backend/**/src/test/resources/golden/` or `.planning/REQUIREMENTS.md` changes, because their Konsist rules scan
   those files across the whole repository and no other module's check runs them. Fix a stale catalogue page with
-  `mise x -- ./gradlew :architecture-rules:generateCatalogues --console=plain` and commit the regenerated pages,
+  `mise x -- ./gradlew :catalogues:generateCatalogues --console=plain` and commit the regenerated pages,
   never edit them by hand.
 - Main or test Kotlin sources of a backend module:
   `mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain`. These are the root project's coverage rules

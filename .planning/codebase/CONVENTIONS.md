@@ -30,7 +30,7 @@ the checks that enforce a rule are named where they exist.
   suffix map in `tooling/code-rules/src/main/kotlin/io/github/aanbrn/courses/coderules/ArchitectureScopes.kt`).
 - Name golden event files `golden/events/<EventName>-v<version>.json`, one per event version
   (`backend/serialization-jackson/src/test/resources/golden/events/`, enforced by
-  `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/GoldenFileArchitectureTest.kt`).
+  `backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/GoldenFileArchitectureTest.kt`).
 - Name an Event Modeling page after the kebab-case of its command class: `docs/event-model/<kebab>.md` with
   `<kebab>.mmd`, `<kebab>-light.svg` and `<kebab>-dark.svg` (`EventModelPageArchitectureTest.kt`).
 - Name shell tests `test-<script>.sh` next to the script (`scripts/governance/test-check-pr.sh`). CI runs every
@@ -38,7 +38,8 @@ the checks that enforce a rule are named where they exist.
 
 **Packages:**
 - Use the root package `io.github.aanbrn.courses.<module>`: `contracts.kernel`, `contracts.commands`,
-  `contracts.events`, `command`, `serialization`, `testsupport`, `architecture`, `coderules`, `doctor`, `buildlogic`.
+  `contracts.events`, `command`, `serialization`, `testsupport`, `backendrules`, `catalogues`, `coderules`, `doctor`,
+  `buildlogic`.
 - Put test fixtures in a `fixtures` sub-package
   (`backend/command-service/src/testFixtures/kotlin/io/github/aanbrn/courses/command/fixtures/`). Coverage excludes
   `*.fixtures.*` by that name (`build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/coverage/CoverageTiers.kt`).
@@ -78,7 +79,7 @@ the checks that enforce a rule are named where they exist.
   `data class Rejected(override val code: RejectionCode) : <Name>Result, Rejection`. Annotate the interface
   `@JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME, property = "@type")`. Every `@Command` implements
   `StateChangingCommand<Result>`. The rejection-code table `object <Name>Rejection` lives in the file of its command
-  (`backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/CommandContractArchitectureTest.kt`).
+  (`backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/CommandContractArchitectureTest.kt`).
 - Write rejection codes as unique, lower-case kebab-case strings (`RejectionCode("course-full")`). A released code never
   changes meaning. Comment every code with the requirement it implements (`/** Every seat of the course is taken (SUBS-05). */`)
   (`CatalogueArchitectureTest.kt`).
@@ -161,17 +162,17 @@ the checks that enforce a rule are named where they exist.
 
 **Module boundaries (enforced by Konsist):**
 - Contracts carry framework annotations as metadata only (ADR-0038,
-  `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/ContractsArchitectureTest.kt`).
+  `backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/ContractsArchitectureTest.kt`).
 - A slice imports nothing from another slice and nothing from the cross-cutting packages `capture`, `retry` and
   `idempotency`. The root `slice` package (`EventNames.kt`) is open to every slice. A handler injects only its own
   slice's decision model. The command service imports no tooling package, and the contracts import nothing from the
   command service
-  (`backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/SliceArchitectureTest.kt`).
+  (`backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/SliceArchitectureTest.kt`).
 - Production messages live in the contracts module of their kind: commands in `:contracts-commands`, events in
   `:contracts-events` (`MessageArchitectureTest.kt`).
 - Keep a dependency that only the runtime needs off the compile classpath of the suites with
   `compileOnly(project(...))` plus `runtimeOnly(project(...))`, and comment the reason
-  (`backend/command-service/build.gradle.kts`, `backend/architecture-rules/build.gradle.kts`).
+  (`backend/command-service/build.gradle.kts`, `backend/catalogues/build.gradle.kts`).
 
 **Path Aliases:**
 - Not applicable (Kotlin/JVM). Take every dependency version from `gradle/libs.versions.toml`. The `:platform` module

@@ -19,7 +19,8 @@ axon5-dcb-courses/
 │   ├── serialization-jackson/       # :serialization-jackson  CoursesJsonModule + golden event JSON
 │   ├── command-service/             # :command-service    Spring Boot command service (slices + cross-cutting)
 │   ├── test-support/                # :test-support       Testcontainers singletons (Axon Server, PostgreSQL)
-│   └── architecture-rules/          # :architecture-rules Konsist DCB rules + catalogue generator
+│   ├── backend-rules/               # :backend-rules      Konsist DCB rules of the backend
+│   └── catalogues/                  # :catalogues         generator of docs/catalogues + its tests
 ├── tooling/
 │   ├── code-rules/                  # :code-rules  repo-wide Konsist rules + shared ArchitectureScopes
 │   └── doctor/                      # :doctor      environment checks (./gradlew doctor)
@@ -92,9 +93,13 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 - Purpose: JVM-backend infrastructure test library. Its helpers live in `main` because the whole module is a test library.
 - Key files: `backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/AxonServerEnvironment.kt`, `PostgresEnvironment.kt`, `ContainerImages.kt`
 
-**`backend/architecture-rules`:**
-- Purpose: Backend structure rules (Konsist) and the catalogue generator.
-- Key files: `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/BackendScopes.kt`, `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt` (`RuleCatalogue.kt`, `RejectionCatalogue.kt`, `Requirements.kt`, `MarkdownTable.kt`, `PageOrigin.kt`), `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/SliceArchitectureTest.kt`
+**`backend/backend-rules`:**
+- Purpose: Backend structure rules (Konsist, ArchUnit). The module has only the `architectureTest` source set.
+- Key files: `backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/BackendScopes.kt`, `SliceArchitectureTest.kt`
+
+**`backend/catalogues`:**
+- Purpose: The generator of `docs/catalogues/*.md` and its tests. `:backend-rules` reads its tests, tags and requirement ID format.
+- Key files: `backend/catalogues/src/main/kotlin/io/github/aanbrn/courses/catalogues/GenerateCatalogues.kt` (`RuleCatalogue.kt`, `RejectionCatalogue.kt`, `Requirements.kt`, `MarkdownTable.kt`, `PageOrigin.kt`), `backend/catalogues/src/architectureTest/kotlin/io/github/aanbrn/courses/catalogues/CatalogueArchitectureTest.kt`
 
 **`tooling/code-rules`:**
 - Purpose: Repository-wide Konsist rules and the shared `ArchitectureScopes`/`KotlinCodeView`/`SuppressAnnotation`.
@@ -137,7 +142,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 **Entry Points:**
 - `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceApplication.kt`: command service `main`
 - `compose.yaml`: `docker compose up -d --wait` starts Axon Server and PostgreSQL
-- `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/catalogue/GenerateCatalogues.kt`: `generateCatalogues` task main
+- `backend/catalogues/src/main/kotlin/io/github/aanbrn/courses/catalogues/GenerateCatalogues.kt`: `generateCatalogues` task main
 - `tooling/doctor/src/main/kotlin/io/github/aanbrn/courses/doctor/TestcontainersProbe.kt`: `testcontainersProbe` main
 
 **Configuration:**
@@ -194,7 +199,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 - Unit test: `backend/command-service/src/test/kotlin/io/github/aanbrn/courses/command/slice/<lowercase>/<Command>Test.kt` (`CommandServiceFixture`, requirement `@Tag`s)
 - Integration test: `backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/<Subject>IntegrationTest.kt`
 - Event-model page: `docs/event-model/<command-kebab>.md` from `docs/templates/event-model-slice.md`, plus `.mmd`, rendered SVGs (`./gradlew renderDiagrams`) and a link from `docs/event-model/overview.md`
-- Regenerate catalogues: `./gradlew :architecture-rules:generateCatalogues`
+- Regenerate catalogues: `./gradlew :catalogues:generateCatalogues`
 
 **Cross-cutting command behaviour:**
 - Implementation: the `capture/`, `idempotency/` or `retry/` package under `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/`
@@ -208,7 +213,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 - Contracts: the query service depends on `:contracts-events` and `:contracts-queries`; the BFF on `:contracts-commands` and `:contracts-queries`, never on events (ADR-0009 D-02).
 - Queries: `backend/contracts/queries/src/main/kotlin/io/github/aanbrn/courses/contracts/queries/`
 - Database: `compose/postgres/init/01-service-databases.sh` already creates `query_service` and `automation_service`; `PostgresEnvironment` in `backend/test-support` serves component tests.
-- Architecture rules: extend `backend/architecture-rules/src/main/kotlin/io/github/aanbrn/courses/architecture/BackendScopes.kt` and add rules under `backend/architecture-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/architecture/`.
+- Architecture rules: extend `backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/BackendScopes.kt` and add rules in the same package.
 
 **New shared value type or ID:**
 - Implementation: `backend/contracts/kernel/src/main/kotlin/io/github/aanbrn/courses/contracts/kernel/`
