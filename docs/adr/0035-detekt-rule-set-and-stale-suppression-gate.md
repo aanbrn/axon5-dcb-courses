@@ -436,9 +436,10 @@ the stale-suppression copies. The comment at each one gives the reason.
   of the corpus notes that repeated the tables. The title names the Kotlin version of the analysis too.
 - The revisit of the compiler-duplicate rules ran for detekt 2.0.0-alpha.8 on 2026-12-31 with Gradle 9.9.4 (quick task
   261231-iig), and all four stay. It was due since alpha.8 arrived on 2026-12-18; the revisit of 2026-12-20 covered only
-  the bridge flag and the version conventions. Only the main sources of build-logic were probed again. There the
-  compiler still reports nothing for the first three constructs of the matrix and for the continuation form, and detekt
-  reports all five. One such compilation is enough to keep a rule. alpha.8 has no rule for an unused suppression.
+  the bridge flag and the version conventions. Only one hand-written file in the main sources of build-logic was probed
+  again. There the compiler still reports nothing for the first three constructs of the matrix and for the continuation
+  form, and detekt reports all five. One such compilation is enough to keep a rule. alpha.8 has no rule for an unused
+  suppression.
 - Amendment of 2026-12-31 (quick task 261231-iig, recommended by the agent, agreed by the author): the probe corpus no
   longer runs again for every new release of detekt or Qodana. Both gates keep every rule, so a changed verdict changes
   no configuration, and a contradiction between the two tools that bites in the code fails one of the gates. The corpus

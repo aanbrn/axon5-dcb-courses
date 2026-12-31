@@ -223,6 +223,10 @@ No file differs from what the plan's patches and verb produce. The runs differ f
 None that blocked. One thing seen while reading the changed sections, applied as the plan has it: in ADR-0033 the
 first of the three input groups is now a bold title with no sentence under it, while the other two have one.
 
+After the merge the orchestrator gave that group its sentence (`cebc150d`) and corrected what the first verification
+found: a copied count and a copied tool list in ADR-0033, the place of the jar checksum and the version in the Sentry
+finding in ADR-0018, and the reach of the alpha.8 probe in ADR-0035.
+
 ## Left for the orchestrator
 
 - `.planning/STATE.md`, line 156, still lists the todo of 2026-12-19 as pending and links to its old path.

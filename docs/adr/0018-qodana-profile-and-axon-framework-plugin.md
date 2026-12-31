@@ -120,7 +120,7 @@ id exits 1 before Docker starts (both probed). The plugin loads this way: on 202
   repository's existing `deps` label, because the `deps:*` labels belong to `.github/labels.yml`; its body note tells a
   person to ask Claude Code, and the update-dependencies skill holds the checksum steps. The pin never takes the
   `renovate[bot]` governance exemption, so a bump needs the `governance-approved` label (`test-check-pr.sh` proves it).
-- **Sentry.** The plugin bundles a Sentry client. Static analysis of the jar of version 0.10.1 (2026-11-26):
+- **Sentry.** Version 0.10.1 of the plugin bundles a Sentry client. Static analysis of its jar (2026-11-26):
   `ReportingService` initialises Sentry with a hard-coded DSN, `sampleRate` 1.0 and `enableUncaughtExceptionHandler`
   false, and is referenced only by the `Report to AxonIQ` button of the IDE error dialog and a Tools-menu action, both
   user actions. The inspections and the usage provider never touch it, and the word "sentry" does not occur in the run
@@ -260,7 +260,8 @@ this ADR the way the entry for `DynamicPropertySource` did.
   `docs/tooling.md` now (ADR-0048).
 - Updated on 2026-12-31 (quick task 261231-iig): no decision changed. The version and the checksum of the plugin, which
   `.qodana/axon-plugin.properties` holds, and the length of the cooldown, which ADR-0046 decides, were copied here. The
-  copies are gone, and what was observed or measured names its day.
+  copies are gone, and what was observed or measured names its day. The checksum of the jar inside the zip, which
+  nothing checks, stands only in the summary of quick task 261126-pf1.
 
 Amendment of 2026-11-28 (author decision): the `exclude` list of `qodana.yaml` is now pinned like the profile and the
 entry-point list: `checkQodanaConfiguration` compares it with the policy in `courses.governance.gradle.kts` and fails on

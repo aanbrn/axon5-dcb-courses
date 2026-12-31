@@ -130,7 +130,7 @@ gives the reason:
   build and the wrapper.
 - **The repository files the fixtures copy or read.** They are the files that the `functionalTest` tasks declare as
   inputs, plus `scripts/ci`.
-- **The environment of the job.** The workflow, the local actions and the mise files. The job installs only two of the
+- **The environment of the job.** The workflow, the local actions and the mise files. The job installs only some of the
   tools that `mise.toml` and `mise.lock` name, so a change of either file counts only when it changes more than the
   entries of the other tools. The script finds that out with the standard library's `tomllib` under `python3 -I`.
 
@@ -432,8 +432,8 @@ logs only then.
 - `scripts/ci/test-functional-test-inputs.sh`, run by the `lint` job, proves the decision on real merge commits and
   shallow clones, and fails when the list misses a declared `functionalTest` input or a file a fixture copies.
 - The `mise` cases of the same script prove that the pull request #60 shape and a comment-only change skip the suite,
-  that a change of `min_version`, `[settings]`, `[env]` or the shfmt and taplo entries runs it, that malformed TOML on
-  either side, a failing `python3` and a deleted file run it, and that the script's job-tool list equals the
+  that a change of `min_version`, `[settings]`, `[env]` or the entries of the job's tools runs it, that malformed TOML
+  on either side, a failing `python3` and a deleted file run it, and that the script's job-tool list equals the
   `install_args` of the `functional-test` job.
 - The canary test of `ConventionsFunctionalTest` proves that a default-mode fixture includes no build and applies
   `courses.formatting` from a jar with the content of the frozen `plugin-under-test` jar, and `GradleFixture.runAndFail`
