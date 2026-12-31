@@ -234,7 +234,8 @@ the merge base `9a68b8cefa`, including `classifyAutoSection` of #7103, which the
 Rule decided by the author at Checkpoint A, 2026-12-23. At Checkpoint B, 2026-12-25, the author approved the publication
 after the two layouts that stay as on `next` were explained: an output reached through a link from outside the project,
 which the change of 2026-12-31 fixes, and a root `CLAUDE.md` that is a link. The author confirmed this section on
-2026-12-25, after the publication and from a plain explanation of its content, without reading the full text.
+2026-12-25, after the publication and from a plain explanation of its content, without reading the full text, and its
+widening on 2026-12-31 in the same way.
 
 ## Local CodeRabbit review
 
