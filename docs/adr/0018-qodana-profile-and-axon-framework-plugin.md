@@ -260,8 +260,8 @@ this ADR the way the entry for `DynamicPropertySource` did.
   `docs/tooling.md` now (ADR-0048).
 - Updated on 2026-12-31 (quick task 261231-iig): no decision changed. The version and the checksum of the plugin, which
   `.qodana/axon-plugin.properties` holds, and the length of the cooldown, which ADR-0046 decides, were copied here. The
-  copies are gone, and what was observed or measured names its day. The checksum of the jar inside the zip, which
-  nothing checks, stands in the summary of quick task 261126-pf1.
+  copies are gone. The checksum of the jar inside the zip, which nothing checks, stands in the summary of quick task
+  261126-pf1.
 
 Amendment of 2026-11-28 (author decision): the `exclude` list of `qodana.yaml` is now pinned like the profile and the
 entry-point list: `checkQodanaConfiguration` compares it with the policy in `courses.governance.gradle.kts` and fails on

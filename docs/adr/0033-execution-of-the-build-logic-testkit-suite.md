@@ -627,5 +627,5 @@ logs only then.
   of finished work still call it that. The commands of the job stand in `ci.yml` only.
 - Updated on 2026-12-31 (quick task 261231-iig): no decision changed. The contents of the input groups and the number of
   tests in the included mode were copied here from the code. On 2026-12-27, 2026-12-29 and 2026-12-30 a change of the
-  code had to edit the copy, although nothing was decided about either. Only `scripts/ci/functional-test-inputs.sh` and
-  the tests hold them now.
+  code had to edit the copy, although nothing was decided about either. The code holds them now, and this record cites
+  it.

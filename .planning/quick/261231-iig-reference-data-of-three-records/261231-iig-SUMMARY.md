@@ -42,7 +42,7 @@ requirements-completed: [DOC-03]
 
 coverage:
   - id: D1
-    description: "ADR-0018, ADR-0033 and ADR-0035 cite the owner of the data instead of copying it, and every measured value names its day"
+    description: "ADR-0018, ADR-0033 and ADR-0035 cite the owner of the data instead of copying it, and the measurements that the plan lists name their day"
     requirement: "DOC-03"
     verification:
       - kind: other
@@ -172,7 +172,7 @@ both runs.
 
 ## The alpha.8 probe
 
-Copied from the plan. It is the only record of that run, and the executor did not repeat it.
+Copied from the plan. The planner made that run, and the executor did not repeat it.
 
 The trigger of the compiler-duplicate rules was due for detekt 2.0.0-alpha.8, and ADR-0035 records its result. The
 planner ran it on 2026-12-31 in a scratch clone of 44f735e0 with Gradle 9.9.4.

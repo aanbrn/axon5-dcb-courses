@@ -431,9 +431,9 @@ the stale-suppression copies. The comment at each one gives the reason.
   the stale-suppression gate moved here from `docs/tooling.md`, where no record owned them (ADR-0029, rule 2). The
   title of the record names the compiler-error gate since then.
 - Updated on 2026-12-31 (quick task 261231-iig): the amendment below is the one decision that changed. The numbers of
-  the overlap and the costs name the day they were measured, and the upstream records alone say in which releases the
-  two limits of detekt in build-logic were observed. The probe corpus and the probe logs are gone, and so is a paragraph
-  of the corpus notes that repeated the tables. The title names the Kotlin version of the analysis too.
+  the overlap and the costs name the day they were measured, and the upstream records say in which releases the two
+  limits of detekt in build-logic were observed. The probe corpus and the probe logs are gone, and so is a paragraph of
+  the corpus notes that repeated the tables. The title names the Kotlin version of the analysis too.
 - The revisit of the compiler-duplicate rules ran for detekt 2.0.0-alpha.8 on 2026-12-31 with Gradle 9.9.4 (quick task
   261231-iig), and all four stay. It was due since alpha.8 arrived on 2026-12-18; the revisit of 2026-12-20 covered only
   the bridge flag and the version conventions. Only one hand-written file in the main sources of build-logic was probed
