@@ -32,9 +32,16 @@ The verifiers of quick batch 261230-puy named these places on the same day:
 - ADR-0046: comments of `renovate.json5`, `.qodana/profiles/courses.xml:4-5` and the `update-dependencies` skill, which
   copies the number of days four times
 
-In the other direction, `docs/adr/0018-qodana-profile-and-axon-framework-plugin.md:111-113` copies the version and the
-checksum that `.qodana/axon-plugin.properties` owns, and no step of a plugin update changes them there.
-The scenario table of `docs/build-performance.md` repeats the task lines and the comments of `build-performance.scenarios`.
+Quick task 261231-iig found these on 2026-12-31:
+
+- ADR-0018: the note on the Qodana image in `renovate.json5`, which repeats the IDE parity rule
+- ADR-0033: comments of `build-logic/build.gradle.kts` (the lanes and the caches) and of the `functional-test` job in
+  `.github/workflows/ci.yml`, the header of `scripts/ci/functional-test-inputs.sh` and the KDoc of
+  `FIXTURE_DAEMON_JVM_ARGUMENTS` in `GradleFixture.kt`
+- ADR-0035: the comment in `build-logic/build.gradle.kts` on why detekt is the only gate for three constructs there
+
+In the other direction, the scenario table of `docs/build-performance.md` repeats the task lines and the comments of
+`build-performance.scenarios`.
 
 This list is not complete: nobody has compared the rest of the repository with the ADRs yet.
 

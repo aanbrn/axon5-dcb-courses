@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-31T05:59:26.075Z"
+last_updated: "2026-12-31T09:58:05.000Z"
 last_activity: 2026-12-31
-last_activity_desc: "Completed quick task 261231-dwo: Trim docs/tooling.md to the tool reference and how-tos for people"
-state_head: 0e4815bf4cbc46bec8ffef223b06f4a2cccbfcc6
+last_activity_desc: "Completed quick task 261231-iig: Take the copied reference data out of ADR-0018, ADR-0033 and ADR-0035"
+state_head: 93ad6966127487d3f72a64d8c7522f5fee5d1065
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-31 - Completed quick task 261231-dwo: Trim docs/tooling.md to the tool reference and how-tos for people
+Last activity: 2026-12-31 - Completed quick task 261231-iig: Take the copied reference data out of ADR-0018, ADR-0033 and ADR-0035
 
 Progress: [██░░░░░░░░] 23%
 
@@ -153,7 +153,6 @@ Recent decisions affecting current work:
 - [2026-12-16] [upstream] Resume the GSD embed-mode fix PR after 7103 and 7127 merge — [todo file](.planning/todos/pending/2026-12-16-resume-the-gsd-embed-mode-fix-pr-after-7103-and-7127-merge.md)
 - [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
 - [2026-12-19] [planning] Close the milestone with archive-quick — [todo file](.planning/todos/pending/2026-12-19-close-the-milestone-with-archive-quick.md)
-- [2026-12-19] [docs] Review the reference appendices of ADR-0035, ADR-0033 and ADR-0018 — [todo file](.planning/todos/pending/2026-12-19-review-the-reference-appendices-of-adr-0035-0033-and-0018.md)
 - [2026-12-20] [docs] Document the CI secrets and how to rotate them — [todo file](.planning/todos/pending/2026-12-20-document-the-ci-secrets-and-how-to-rotate-them.md)
 - [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
 - [2026-12-20] [backend] Make FullJitterRetryPolicy the one owner of the back-off validity rule — [todo file](.planning/todos/pending/2026-12-20-make-fulljitterretrypolicy-the-one-owner-of-the-back-off-val.md)
@@ -646,6 +645,7 @@ Recent decisions affecting current work:
 | 261231-dwo | Trim docs/tooling.md to the tool reference and how-tos for people, with every other text at its owner, and name the install of Claude Code and gh auth login in Getting started | 2026-12-31 | 881026ce | [261231-dwo-trim-docs-tooling-md-to-tool-reference-a](./quick/261231-dwo-trim-docs-tooling-md-to-tool-reference-a/) |
 | 455 | Renovate ignores the finished spikes in every manager through one package rule | 2026-12-31 | 0e4815bf | — |
 | 261231-ewc | Bring the upstream records and the work plan up to 2026-12-31 and give contribute-to-gsd-core the rules on the language lint and the launchers | 2026-12-31 | db796214 | [261231-ewc-upstream-records-of-the-turn-of-the-year](./quick/261231-ewc-upstream-records-of-the-turn-of-the-year/) |
+| 261231-iig | ADR-0018, ADR-0033 and ADR-0035 cite the owner of their reference data instead of copying it, and the probe corpus of detekt and Qodana no longer runs on every update | 2026-12-31 | 93ad6966 | [261231-iig-reference-data-of-three-records](./quick/261231-iig-reference-data-of-three-records/) |
 
 ## Deferred Items
 

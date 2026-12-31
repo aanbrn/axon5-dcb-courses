@@ -492,8 +492,11 @@ on D4 (poll helper), F4. Size M. Label (ci.yml, scripts/ci). ~0.6M.
 - Depends on the six todos it names (C3, D3, F7) plus B1 and C6 (their tooling edits) and F8. Size L. Label
   (.github, `renovate.json5`, build-logic, `scripts/lint`). ~0.9M.
 
-**F11. Quick: Review the reference appendices of ADR-0035, ADR-0033 and ADR-0018** — the three ADRs and any reference
-page they cite. Depends on F1, F6 (the split records), F10. Size M. ~0.5M.
+**F11. Quick: Review the reference appendices of ADR-0035, ADR-0033 and ADR-0018** — done on 2026-12-31: quick task
+261231-iig
+
+- Files: the three ADRs and the `update-dependencies` skill. No reference page was needed.
+- Depends on F1, F6 (the split records), F10. Size M. ~0.5M.
 
 ### Stage G. Spring Boot update and command-service code
 

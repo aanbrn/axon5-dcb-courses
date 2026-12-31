@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-29"
+date: "2026-12-31"
 decision-makers: ["repository author (decision D-27 of phase 03, as amended on 2026-11-26)"]
 ---
 
@@ -103,28 +103,28 @@ policy of `checkQodanaConfiguration`, rather than by rewriting test code around 
   the Gradle sync, kept the cached project model and reported 93 false "Unresolved reference" findings in the precompiled
   script plugins of `build-logic` (53 modules either way). Qodana restores `.idea` settings from its analysis cache
   before it reads the project (QD-13987). The launcher therefore empties the analysis cache before every run and keeps
-  the shared Gradle home, which is what makes a run cheap: a run takes about two minutes. CI caches only
-  `cache/gradle`.
+  the shared Gradle home, which is what makes a run cheap: on 2026-11-26 a run took about two minutes. CI
+  caches only `cache/gradle`.
 
 ### The Axon Framework plugin
 
-`.qodana/axon-plugin.properties` pins `io.axoniq.ide.intellij` 0.10.1 (Marketplace id 18628) and the SHA-256 of its zip,
-`20836a04198db59ddb5e958076cb364d15ce85f6ca30055c839a47cd7ecb695f`; the plugin jar inside is
-`924cb8f1ba3c30e0d3970191d2adbbf2b2ab7e9d2012f355f100bdfa44181fef`, and both were verified. The launcher owns the
-endpoint and the one allowed id, validates the pin (one `id`, a dotted version, 64 lower-case hex digits), downloads
-exactly that version over HTTPS, verifies the zip before it unpacks anything, and mounts the unpacked directory read-only
-at `/opt/idea/plugins/IdeaPlugin`. A wrong checksum or a different id exits 1 before Docker starts (both probed). The
-plugin loads: `Axon Framework (io.axoniq.ide.intellij, 0.10.1)` appears in `idea.log`.
+`.qodana/axon-plugin.properties` is the one place that names the pinned version of the plugin `io.axoniq.ide.intellij`
+and the SHA-256 of its zip. The launcher owns the endpoint and the one allowed id, validates the pin (one `id`, a dotted
+version, 64 lower-case hex digits), downloads exactly that version over HTTPS, verifies the zip before it unpacks
+anything, and mounts the unpacked directory read-only at `/opt/idea/plugins/IdeaPlugin`. A wrong checksum or a different
+id exits 1 before Docker starts (both probed). The plugin loads this way: on 2026-11-26
+`Axon Framework (io.axoniq.ide.intellij, 0.10.1)` appeared in `idea.log`.
 
-- Renovate proposes new versions from the JetBrains Marketplace updates API with the 7-day cooldown and no automerge.
-  The pull request uses the repository's existing `deps` label, because the `deps:*` labels belong to
-  `.github/labels.yml`; its body note tells a person to ask Claude Code, and the update-dependencies skill holds the
-  checksum steps. The pin never takes the `renovate[bot]` governance exemption, so a bump needs the
-  `governance-approved` label (three cases in `test-check-pr.sh`).
-- **Sentry.** The plugin bundles a Sentry client. Static analysis of the jar: `ReportingService` initialises Sentry with a
-  hard-coded DSN, `sampleRate` 1.0 and `enableUncaughtExceptionHandler` false, and is referenced only by the `Report to AxonIQ`
-  button of the IDE error dialog and a Tools-menu action, both user actions. The inspections and the usage provider
-  never touch it, and the word "sentry" does not occur in the run log. The gate sends nothing without a user action.
+- Renovate proposes new versions from the JetBrains Marketplace updates API, after the cooldown of
+  [ADR-0046](0046-seven-day-renovate-cooldown-and-its-exceptions.md) and with no automerge. The pull request uses the
+  repository's existing `deps` label, because the `deps:*` labels belong to `.github/labels.yml`; its body note tells a
+  person to ask Claude Code, and the update-dependencies skill holds the checksum steps. The pin never takes the
+  `renovate[bot]` governance exemption, so a bump needs the `governance-approved` label (`test-check-pr.sh` proves it).
+- **Sentry.** Version 0.10.1 of the plugin bundles a Sentry client. Static analysis of its jar (2026-11-26):
+  `ReportingService` initialises Sentry with a hard-coded DSN, `sampleRate` 1.0 and `enableUncaughtExceptionHandler`
+  false, and is referenced only by the `Report to AxonIQ` button of the IDE error dialog and a Tools-menu action, both
+  user actions. The inspections and the usage provider never touch it, and the word "sentry" does not occur in the run
+  log. The gate sends nothing without a user action.
 - Nine members were reported as unused before the plugin; the plugin clears the eight handlers. The ninth, the stored
   `@InjectEntityId` property of `EnrolmentDecision`, was real dead state (the model never reads the key), so the forced
   creator now takes no parameter, like `StudentRegistrationDecision`, and `UnsubscribeStudentTest` stays green.
@@ -161,14 +161,14 @@ own it.
   read-only and reviewed on every bump.
 - Good, because a mechanism that stops working fails the gate.
 - Bad, because the gate downloads the plugin on a cold work directory and needs `curl` and `unzip`.
-- Bad, because the analysis cache is rebuilt on every run (about two minutes) to avoid the stale project model.
+- Bad, because the analysis cache is rebuilt on every run to avoid the stale project model.
 
 ### Confirmation
 
-`scripts/qodana.sh` exits 0 with zero results on the final commit (53 modules, plugin loaded).
-`checkQodanaConfiguration` and its functional tests, the probes (a lookalike `Bean`, an unannotated unused function, a
-private same-value parameter, a bad checksum and a different plugin id) and `bash scripts/governance/test-check-pr.sh`
-pin the behaviour.
+On 2026-11-26 `scripts/qodana.sh` exited 0 with zero results on the final commit of the change that brought the profile,
+the entry point and the plugin (quick task 261126-pf1, 53 modules, plugin loaded). `checkQodanaConfiguration` and its
+functional tests, the probes (a lookalike `Bean`, an unannotated unused function, a private same-value parameter, a bad
+checksum and a different plugin id) and `bash scripts/governance/test-check-pr.sh` pin the behaviour.
 
 The phase-end confirmation of Phase 3 (plan 03-25, run on 2026-11-29 at commit `5cef6e0`, the final commit of the phase's
 sources) found the decision unchanged:
@@ -233,8 +233,7 @@ this ADR the way the entry for `DynamicPropertySource` did.
   [ADR-0035](0035-detekt-rule-set-and-stale-suppression-gate.md): the stale-suppression gate, the overlap with Qodana
   with its probe corpus, the compiler warnings in build-logic, and the rule set of detekt 2.0.0-alpha.7. They change
   when detekt changes, not when Qodana changes, which rule 1 of
-  [ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md) keeps apart. A change of the year.minor of the
-  image also re-runs the probe corpus of ADR-0035.
+  [ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md) keeps apart.
 - Updated on 2026-12-17 (quick task 261217-kf1): no decision changed. The IDE parity rule, which only the tooling page,
   `qodana.yaml` and `renovate.json5` stated, is now written in the section The guard and the IDE, and they cite it
   (ADR-0029, rule 2).
@@ -259,6 +258,10 @@ this ADR the way the entry for `DynamicPropertySource` did.
 
 - Updated on 2026-12-31 (quick task 261231-dwo): no decision changed. The steps of the import into the IDE are only in
   `docs/tooling.md` now (ADR-0048).
+- Updated on 2026-12-31 (quick task 261231-iig): no decision changed. The version and the checksum of the plugin, which
+  `.qodana/axon-plugin.properties` holds, and the length of the cooldown, which ADR-0046 decides, were copied here. The
+  copies are gone. The checksum of the jar inside the zip, which nothing checks, stands in the summary of quick task
+  261126-pf1.
 
 Amendment of 2026-11-28 (author decision): the `exclude` list of `qodana.yaml` is now pinned like the profile and the
 entry-point list: `checkQodanaConfiguration` compares it with the policy in `courses.governance.gradle.kts` and fails on
@@ -281,10 +284,11 @@ The problem. `LatestMinorVersion` belongs to the plugin `com.intellij.gradle`, c
 level `WARNING` and Qodana severity High. It reports when a newer minor Gradle version is available in the
 `distributionUrl` property of `gradle-wrapper.properties`, or when a Gradle task is triggered. With `failThreshold: 0`,
 no baseline and no suppression, every pull request failed from the day of a Gradle release until the wrapper moved,
-while Renovate proposes the update only after its seven-day cooldown (CICD-04). Gradle 9.9.3, released on 2026-11-27,
-did exactly that: PR #41 failed, and the wrapper moved on 2026-12-01 as a one-off cooldown exception (quick task
-261201-s93, PR #42). The inspection duplicates Renovate's job with a zero-day threshold, and an external release breaks
-unrelated pull requests.
+while Renovate proposes the update only after its cooldown
+([ADR-0046](0046-seven-day-renovate-cooldown-and-its-exceptions.md)). Gradle 9.9.3, released on 2026-11-27, did exactly
+that: PR #41 failed, and the wrapper moved on 2026-12-01 as a one-off cooldown exception (quick task 261201-s93, PR
+#42). The inspection duplicates Renovate's job with a zero-day threshold, and an external release breaks unrelated pull
+requests.
 
 Options considered:
 
