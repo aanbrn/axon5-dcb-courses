@@ -126,7 +126,8 @@ name could look like a workflow command.
 The inputs come from what the suite reads, in three groups. The script lists what is in each group, and its header
 gives the reason:
 
-- **The suite and the build that compiles and runs it.**
+- **The suite and the build that compiles and runs it.** The sources of `build-logic` and the files that configure its
+  build and the wrapper.
 - **The repository files the fixtures copy or read.** They are the files that the `functionalTest` tasks declare as
   inputs, plus `scripts/ci`.
 - **The environment of the job.** The workflow, the local actions and the mise files. The job installs only two of the
