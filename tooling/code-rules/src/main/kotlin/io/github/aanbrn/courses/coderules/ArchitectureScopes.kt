@@ -10,7 +10,7 @@ import kotlin.io.path.invariantSeparatorsPathString
 
 /**
  * The scopes, directories and naming tables that the rules and the catalogue generator share. What only the backend
- * rules read lives in `BackendScopes` of `:architecture-rules`.
+ * rules read lives in `BackendScopes` of `:backend-rules`.
  *
  * Every path is relative to the repository root, which Konsist finds by walking up from the working directory of the
  * test task until it meets `gradlew` and `settings.gradle.kts`. A scope that points at a wrong directory is empty, so

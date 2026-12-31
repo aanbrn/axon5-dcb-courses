@@ -38,7 +38,8 @@ exclude:
       - backend/contracts/queries/build
       - backend/serialization-jackson/build
       - backend/test-support/build
-      - backend/architecture-rules/build
+      - backend/backend-rules/build
+      - backend/catalogues/build
       - backend/command-service/build
       - tooling/code-rules/build
       - tooling/doctor/build

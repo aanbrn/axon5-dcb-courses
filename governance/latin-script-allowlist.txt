@@ -12,7 +12,7 @@
 
 # Test data: a cell of Cyrillic letters and a cell of double-width Han characters, which prove that MarkdownTable pads by
 # display width.
-backend/architecture-rules/src/test/kotlin/io/github/aanbrn/courses/architecture/catalogue/MarkdownTableTest.kt U+041F U+0432 U+0435 U+0438 U+043C U+0440 U+0442 U+65E5 U+672C
+backend/catalogues/src/test/kotlin/io/github/aanbrn/courses/catalogues/MarkdownTableTest.kt U+041F U+0432 U+0435 U+0438 U+043C U+0440 U+0442 U+65E5 U+672C
 
 # The KDoc of CAPITAL_LUNATE_SIGMA_SYMBOL names the final and the small sigma that NFKC and lower casing produce.
 backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/CourseNameTest.kt U+03C2 U+03C3

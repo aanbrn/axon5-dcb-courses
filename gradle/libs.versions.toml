@@ -21,13 +21,13 @@ testcontainers = "2.0.5"
 jackson = "3.3.1"
 # Not in any imported BOM, so :platform constrains it explicitly. Generates the UUIDv7 values behind entity IDs.
 java-uuid-generator = "5.2.0"
-# Not in any imported BOM, so :platform constrains it explicitly. Runs the architecture rules of :architecture-rules and :code-rules.
+# Not in any imported BOM, so :platform constrains it explicitly. Reads the Kotlin sources for :backend-rules, :catalogues and :code-rules.
 konsist = "1.0.0-beta.1"
 # In no imported BOM, and no module depends on it directly. :platform constrains it, and the comment there gives the
 # reason and the removal condition. It is the -android flavour because gRPC requests that one. Guava's Gradle module
 # metadata gives a JVM project the -jre jar for either flavour, and Renovate keeps the flavour (workarounds:guavaVariants).
 guava = "33.8.0-android"
-# Not in any imported BOM, so the library entry names the version itself. Reads the compiled production classes of the backend for the identifier rules of :architecture-rules (ADR-0025).
+# Not in any imported BOM, so the library entry names the version itself. Reads the compiled production classes of the backend for the identifier rules of :backend-rules (ADR-0025).
 archunit = "1.5.1"
 # Container images (INFRA-09): one full reference with tag and digest per entry, in the form that checkImageReferences
 # enforces. The digest is the one of the multi-architecture index of the tag, so the same reference resolves on arm64

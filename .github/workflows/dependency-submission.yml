@@ -58,7 +58,7 @@ jobs:
           # ADR-0045 names the excluded projects. They are a list of what does not ship, so a new service or library
           # is covered with no edit here.
           dependency-graph-include-configurations: runtimeClasspath
-          dependency-graph-exclude-projects: ":(build-logic|test-support|architecture-rules|code-rules|doctor)"
+          dependency-graph-exclude-projects: ":(build-logic|test-support|backend-rules|catalogues|code-rules|doctor)"
 
   submit:
     name: Dependency graph submission
