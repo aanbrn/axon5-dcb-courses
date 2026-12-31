@@ -92,8 +92,8 @@ last_mapped_at: 2026-12-06
 - Awaitility (Boot-managed) - eventual-consistency polling, added to every suite by `courses.test-suites`.
 - Spring Boot test starter - `componentTest` and `integrationTest` suites of `:command-service`.
 - Konsist (catalog key `konsist`) - architecture rules in the `architectureTest` suites of `:backend-rules`
-  (`backend/backend-rules`) and `:code-rules` (`tooling/code-rules`); also drives the catalogue generator of
-  `:catalogues` (`backend/catalogues`, `generateCatalogues` task writing `docs/catalogues/`).
+  (`backend/backend-rules`), `:catalogues` and `:code-rules` (`tooling/code-rules`); also drives the catalogue generator
+  of `:catalogues` (`backend/catalogues`, `generateCatalogues` task writing `docs/catalogues/`).
 - Gradle TestKit - functional tests of `build-logic` (`build-logic/src/functionalTest/**`), run in four balanced
   single-fork lanes (`functionalTestLanes`).
 - Test levels are Gradle JVM Test Suites: `test`, `componentTest`, `integrationTest` (`courses.test-suites`) and

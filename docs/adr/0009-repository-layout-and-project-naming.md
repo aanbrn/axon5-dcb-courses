@@ -110,26 +110,21 @@ query service and the BFF add more.
 - **`backend/test-support` (`:test-support`).** The JVM-backend test library (Testcontainers, `AxonServerEnvironment`,
   PostgreSQL) moves from `tooling/test-support` and is mapped with `projectDir`, like `:serialization-jackson`. The name
   `tooling` hid that it serves the JVM backend only, while the frontend gets test support of its own.
-- **`backend/backend-rules` (`:backend-rules`).** Mapped with `projectDir`. It gets ten DCB rules,
-  `ContractsArchitectureTest`, `CommandContractArchitectureTest`, `MessageArchitectureTest`,
-  `EventsPackageArchitectureTest`, `DiagnosticsIsolationArchitectureTest`, `SliceArchitectureTest`,
-  `IdentifierArchitectureTest`, `GoldenFileArchitectureTest`, `RuleTagArchitectureTest` and
-  `EventModelPageArchitectureTest`. The name pairs with `:code-rules` and says whose structure the rules check. Bare
-  `architecture` reads as a module that holds the architecture itself, while `architecture-tests` names the mechanism,
-  which the `architectureTest` suite and the `courses.architecture-tests` plugin already show. It owns the tables that
-  only its rules read, in `BackendScopes`: the command-service directory, the slice, diagnostics and cross-cutting
-  packages, the contracts modules, the allowed Axon and Jackson packages, the scope of the events, and the scope of the
-  support modules. `BackendScopeSanityArchitectureTest` checks that those scopes see their modules. Nothing but the
-  rules reads these tables, so the module has no source set besides `architectureTest`.
+- **`backend/backend-rules` (`:backend-rules`).** Mapped with `projectDir`. It holds the DCB rules of the backend, such
+  as `ContractsArchitectureTest` and `SliceArchitectureTest`. The name pairs with `:code-rules` and says whose structure
+  the rules check. Bare `architecture` reads as a module that holds the architecture itself, while `architecture-tests`
+  names the mechanism, which the `architectureTest` suite and the `courses.architecture-tests` plugin already show. It
+  owns the tables that only its rules read, in `BackendScopes`: the command-service directory, the slice, diagnostics
+  and cross-cutting packages, the contracts modules, the allowed Axon and Jackson packages, the scope of the events, and
+  the scope of the support modules. `BackendScopeSanityArchitectureTest` checks that those scopes see their modules.
+  Nothing but the rules reads these tables, so the module has no source set besides `architectureTest`.
 - **`backend/catalogues` (`:catalogues`).** Mapped with `projectDir`. It holds the catalogue generator in `main`, the
   `generateCatalogues` task, which reads the backend sources and `.planning/REQUIREMENTS.md` and writes
   `docs/catalogues/`, and the tests of the generator: `CatalogueArchitectureTest`, `MarkdownTableTest` and
-  `RequirementsTest`. `CatalogueArchitectureTest` also enforces the rules on what the pages list: each rejection code is
-  declared once, is lower-case kebab-case, states its rule and is referenced by a test, each tag of a backend test names
-  a requirement, and each domain requirement that is marked complete has a tagged test. These rules stand here, because
-  they read the same literals and tags as the generator. The module lives under `backend/`, because it reads the sources
-  of the backend only. `:backend-rules` depends on it, because its rules check the tests, the tags and the requirement
-  IDs that the generator reads; the generator reads nothing of the rules.
+  `RequirementsTest`. `CatalogueArchitectureTest` also enforces the rules on what the pages list. These rules stand
+  here, because they read the same literals and tags as the generator. The module lives under `backend/`, because it
+  reads the sources of the backend only. `:backend-rules` depends on it, because its rules check the tests, the tags and
+  the requirement IDs that the generator reads; the generator reads nothing of the rules.
 - **`tooling/code-rules` (`:code-rules`).** Mapped with `projectDir`. It gets the repository-wide Kotlin hygiene rules,
   `CompilerSuppressionArchitectureTest`, `BuildLogicDetektSuppressionArchitectureTest`,
   `SuppressReasonArchitectureTest`, `ContainerImageArchitectureTest`, `TestNamingArchitectureTest` and
