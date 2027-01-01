@@ -166,22 +166,22 @@ Not in the comment: the example "Mutable entity" in the same Javadoc, which the 
 ### Answers on AxonIQ/AxonFramework#5422 (2027-01-01)
 
 MateuszNaKodach [answered](https://github.com/AxonIQ/AxonFramework/pull/5422#issuecomment-8279590111) at 11:08:38Z: "For
-sure, we will correct that!" The same comment asks whether the pull request is fine as it is. Before the answer, the head
-`b182bd06d7` was tried with four Kotlin decision models like those of this repository, on the in-memory event store. All 10
-probe tests pass:
+sure, we will correct that!" The same comment asks whether the pull request is fine as it is. Before the answer, the
+head `b182bd06d7` was tried with four Kotlin decision models like those of this repository, on the in-memory event
+store. All 10 probe tests pass:
 
 - The command handlers run although there are no events yet, with the default state enabled on the parameter or for the
   application.
 - Of two concurrent commands for the same new student one succeeds, and the store rejects the append of the other.
-- A non-null parameter of another handler still fails for a missing entity when only the one parameter enables the default
-  state.
+- A non-null parameter of another handler still fails for a missing entity when only the one parameter enables the
+  default state.
 
-The example "Mutable entity" of the `EntityCreator` Javadoc ran on `main` and on the pull request. On both the first create
-command fails with `EntityMissingForInstanceCommandHandlerException`, and works with `@ForcedEntityCreator`. Axon Server
-and Spring Boot were not tried.
+The example "Mutable entity" of the `EntityCreator` Javadoc ran on `main` and on the pull request. On both the first
+create command fails with `EntityMissingForInstanceCommandHandlerException`, and works with `@ForcedEntityCreator`. Axon
+Server and Spring Boot were not tried.
 
-Published at 11:28:53Z as [comment 8279983256](https://github.com/AxonIQ/AxonFramework/pull/5422#issuecomment-8279983256)
-after the author's approval:
+Published at 11:28:53Z as [comment
+8279983256](https://github.com/AxonIQ/AxonFramework/pull/5422#issuecomment-8279983256) after the author's approval:
 
 ```markdown
 @MateuszNaKodach Yes, I like it in the current state.
@@ -196,9 +196,8 @@ I noticed two small things:
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ```
 
-Published one second later as
-[an answer to the question on the names](https://github.com/AxonIQ/AxonFramework/pull/5422#discussion_r5116297842) of the
-values of `DefaultState`:
+Published one second later as [an answer to the question on the
+names](https://github.com/AxonIQ/AxonFramework/pull/5422#discussion_r5116297842) of the values of `DefaultState`:
 
 ```markdown
 I would keep the names. I like `INHERIT`, because it says that the value comes from the application's default.
@@ -206,7 +205,7 @@ I would keep the names. I like `INHERIT`, because it says that the value comes f
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ```
 
-A fact pass of Codex and a cold reader pass of both models read two earlier versions. Fixed: the exception of the example,
-the name of the example, and two sentences that promised more than the trial shows, on the first commands and on the other
-handlers. Declined: to drop the question on `@since 5.5.0`. The pull request is in the milestone 5.6.0, so the question
-stays a question.
+A fact pass of Codex and a cold reader pass of both models read two earlier versions. Fixed: the exception of the
+example, the name of the example, and two sentences that promised more than the trial shows, on the first commands and
+on the other handlers. Declined: to drop the question on `@since 5.5.0`. The pull request is in the milestone 5.6.0, so
+the question stays a question.

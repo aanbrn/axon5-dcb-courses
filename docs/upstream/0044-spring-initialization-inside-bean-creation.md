@@ -17,18 +17,18 @@ An application on Spring Boot declares an `Executor` bean of its own and runs wi
 `@SpringBootTest` also does. Then one of two things happens with Axon Framework 5.4.4:
 
 - **The application does not start.** With JPA, Spring reports a cycle of `entityManagerFactory`,
-  `dataSourceScriptDatabaseInitializer` and `aggregateBasedJpaEventStorageEngine` (AxonIQ/AxonFramework#5461). Axon 5.3.3
-  starts, but silently uses the in-memory event store.
+  `dataSourceScriptDatabaseInitializer` and `aggregateBasedJpaEventStorageEngine` (AxonIQ/AxonFramework#5461). Axon
+  5.3.3 starts, but silently uses the in-memory event store.
 - **A decorator is lost without a word.** A `DecoratorDefinition` bean that the main application class declares is never
-  applied (AxonIQ/AxonFramework#5462). A `Module` bean there is lost too, and a `ConfigurationEnhancer` bean there stops the
-  start.
+  applied (AxonIQ/AxonFramework#5462). A `Module` bean there is lost too, and a `ConfigurationEnhancer` bean there stops
+  the start.
 
-This repository is not affected. The command service has no `Executor` bean and no JPA, and its enhancers are declared in
-a configuration class of their own. Its `ConflictRetryExecutor` is a component of Axon and no Spring bean. A service that
-later combines Axon with JPA meets the defect as soon as it declares an `Executor` bean.
+This repository is not affected. The command service has no `Executor` bean and no JPA, and its enhancers are declared
+in a configuration class of their own. Its `ConflictRetryExecutor` is a component of Axon and no Spring bean. A service
+that later combines Axon with JPA meets the defect as soon as it declares an `Executor` bean.
 
-The lost decorator was seen on 2026-12-28 in a review of AxonIQ/AxonFramework#5338 (UP-0001), and the failing start while
-it was reproduced.
+The lost decorator was seen on 2026-12-28 in a review of AxonIQ/AxonFramework#5338 (UP-0001), and the failing start
+while it was reproduced.
 
 ## Minimal reproduction
 
@@ -38,14 +38,14 @@ example.
 
 ## Root cause
 
-`SpringComponentRegistry` initializes Axon from `postProcessBeforeInstantiation`, right before Spring instantiates a bean
-([line 328][start]). `isSafeToInitialize` is meant to pick a moment at which no bean is in creation. It skips the current
-bean ([line 343][check]), though Spring already treats that bean as being in creation too. When Axon then needs exactly
-this bean, it goes wrong:
+`SpringComponentRegistry` initializes Axon from `postProcessBeforeInstantiation`, right before Spring instantiates a
+bean ([line 328][start]). `isSafeToInitialize` is meant to pick a moment at which no bean is in creation. It skips the
+current bean ([line 343][check]), though Spring already treats that bean as being in creation too. When Axon then needs
+exactly this bean, it goes wrong:
 
-- In #5462 the bean is `demoApplication`. Axon asks for all decorators with `getBeansOfType` ([line 586][scan]), and Spring
-  leaves out one whose declaring bean is in creation. It says so only at the TRACE level: "Ignoring match to currently
-  created bean".
+- In #5462 the bean is `demoApplication`. Axon asks for all decorators with `getBeansOfType` ([line 586][scan]), and
+  Spring leaves out one whose declaring bean is in creation. It says so only at the TRACE level: "Ignoring match to
+  currently created bean".
 - In #5461 the bean is `dataSourceScriptDatabaseInitializer`. Axon sets up its JPA engine, which needs
   `entityManagerFactory`, and that one needs the initializer again.
 
@@ -53,11 +53,11 @@ The executor and the web server only decide which bean comes first. Without an o
 `applicationTaskExecutor`, and with an embedded server the web server factory. Axon needs neither of them in the usual
 application. AxonIQ/AxonFramework#4974 is the case in which it does need `applicationTaskExecutor`.
 
-The start from `postProcessBeforeInstantiation` came with AxonIQ/AxonFramework#5085 in 5.4.0. The lost decorator is older,
-because 5.3.3 loses it too.
+The start from `postProcessBeforeInstantiation` came with AxonIQ/AxonFramework#5085 in 5.4.0. The lost decorator is
+older, because 5.3.3 loses it too.
 
-Only the moment matters: calling `initialize()` of the unmodified 5.4.4 class once while no bean is in creation cures both
-examples and #4974. So "too early" in the two issues was not quite right, and the comment on #5461 corrects it.
+Only the moment matters: calling `initialize()` of the unmodified 5.4.4 class once while no bean is in creation cures
+both examples and #4974. So "too early" in the two issues was not quite right, and the comment on #5461 corrects it.
 
 [start]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.4/extensions/spring/spring/src/main/java/org/axonframework/extension/spring/config/SpringComponentRegistry.java#L328
 [check]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.4/extensions/spring/spring/src/main/java/org/axonframework/extension/spring/config/SpringComponentRegistry.java#L343
@@ -65,9 +65,9 @@ examples and #4974. So "too early" in the two issues was not quite right, and th
 
 ### The proposed change
 
-`SpringComponentRegistry` also implements `BeanFactoryInitializer<ListableBeanFactory>`, a callback that Spring has since
-6.2 for work right before it creates the regular singletons. The present start stays, because Spring Boot creates the web
-server with its filters, and `applicationTaskExecutor`, before that callback, and these beans may need Axon.
+`SpringComponentRegistry` also implements `BeanFactoryInitializer<ListableBeanFactory>`, a callback that Spring has
+since 6.2 for work right before it creates the regular singletons. The present start stays, because Spring Boot creates
+the web server with its filters, and `applicationTaskExecutor`, before that callback, and these beans may need Axon.
 
 ```diff
 -public class SpringComponentRegistry implements
@@ -93,8 +93,8 @@ The diff is shortened to what changes. What ran with it:
   version.
 
 Two cases stay as they are: #4974 on Spring Boot 4.1.0, and a decorator that needs `applicationTaskExecutor` in an
-application without a web server. AOT and native images, DevTools, `spring-modulith` at run time and a connected Axon Server
-were not tried.
+application without a web server. AOT and native images, DevTools, `spring-modulith` at run time and a connected Axon
+Server were not tried.
 
 ### The changes that were tried and not proposed
 
@@ -114,24 +114,25 @@ redesign, and it would not remove the cycle of the main class.
 
 A callback right after Spring has registered the bean post-processors, before it creates the web server, would let Axon
 start from one place. The start from the creation of `messageSource` comes close to that moment. In 101 runs only the
-application with the real cycle got worse on Spring Boot. Without Spring Boot, `${...}` placeholders are not resolved yet
-at that moment. spring-projects/spring-framework#32836 introduced `BeanFactoryInitializer` for a similar need. The author
-decided on 2027-01-01 to propose nothing to Spring directly and to suggest it to the maintainers of Axon instead.
+application with the real cycle got worse on Spring Boot. Without Spring Boot, `${...}` placeholders are not resolved
+yet at that moment. spring-projects/spring-framework#32836 introduced `BeanFactoryInitializer` for a similar need. The
+author decided on 2027-01-01 to propose nothing to Spring directly and to suggest it to the maintainers of Axon instead.
 
 ## Workaround
 
-None is needed here (section Symptom), and no file carries a marker for this record. For an application that is affected:
+None is needed here (section Symptom), and no file carries a marker for this record. For an application that is
+affected:
 
 - `spring.task.execution.mode=force` makes Spring Boot create its own executor as well, which cures #5461.
-- A decorator goes into a `@Configuration` class of its own, or its `@Bean` method becomes `static`. Spring
-  [describes `static`](https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html) as a way to
-  call such a method "without creating their containing configuration class as an instance", and recommends it for its own
+- A decorator goes into a `@Configuration` class of its own, or its `@Bean` method becomes `static`. Spring [describes
+  `static`](https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html) as a way to call such
+  a method "without creating their containing configuration class as an instance", and recommends it for its own
   post-processors. It does not help a decorator that needs `applicationTaskExecutor`.
 
 ## Removal criteria
 
-Not applicable while there is no workaround. The record moves to `fixed-upstream` when an Axon Framework release starts the
-example of #5461 and applies the decorator of #5462.
+Not applicable while there is no workaround. The record moves to `fixed-upstream` when an Axon Framework release starts
+the example of #5461 and applies the decorator of #5462.
 
 ## How to verify removal
 
@@ -151,21 +152,21 @@ three rounds, with these queries:
   `SpringComponentRegistry "main application class"`, `SpringComponentRegistry initialization`, `Executor bean cycle`,
   `aggregateBasedJpaEventStorageEngine`, `applicationTaskExecutor` and `entityManagerFactory cycle`.
 
-The discussions were searched for `DecoratorDefinition`, and the Axoniq forum for the same word and for
-`decorator spring bean`. No hit was recognised as a report of either symptom. AxonIQ/AxonFramework#4974 is a similar cycle, which
+The discussions were searched for `DecoratorDefinition`, and the Axoniq forum for the same word and for `decorator
+spring bean`. No hit was recognised as a report of either symptom. AxonIQ/AxonFramework#4974 is a similar cycle, which
 Spring Boot 4.1.1 fixed.
 
 Two open issues that bear on the cause were among the hits, for example of `SpringComponentRegistry initialization` and
 `entityManagerFactory cycle`. Their titles do not show it, and nobody opened them before the publication. They were read
 later on the same day:
 
-- [AxonIQ/AxonFramework#4575](https://github.com/AxonIQ/AxonFramework/issues/4575) is about `@MockitoBean`, but a comment of
-  2026-05-18 by `sdkawata` shows a cycle of JPA and a `taskExecutor`. The linked example fails on 5.1.0 and 5.3.3 and starts
-  on 5.4.0 and 5.4.4. With an own `taskExecutor` and the default JPA engine it fails on 5.4.4 again. The comment on #5461 does not
-  mention it, because the example as it stands works by now.
-- [AxonIQ/AxonFramework#3771](https://github.com/AxonIQ/AxonFramework/issues/3771), in the milestone 5.8.0, plans to rework
-  the start and names `postProcessAfterInitialization` as the first questionable place. In #4575 `smcvb` calls the real
-  fix "a rather tremendous undertaking".
+- [AxonIQ/AxonFramework#4575](https://github.com/AxonIQ/AxonFramework/issues/4575) is about `@MockitoBean`, but a
+  comment of 2026-05-18 by `sdkawata` shows a cycle of JPA and a `taskExecutor`. The linked example fails on 5.1.0 and
+  5.3.3 and starts on 5.4.0 and 5.4.4. With an own `taskExecutor` and the default JPA engine it fails on 5.4.4 again.
+  The comment on #5461 does not mention it, because the example as it stands works by now.
+- [AxonIQ/AxonFramework#3771](https://github.com/AxonIQ/AxonFramework/issues/3771), in the milestone 5.8.0, plans to
+  rework the start and names `postProcessAfterInitialization` as the first questionable place. In #4575 `smcvb` calls
+  the real fix "a rather tremendous undertaking".
 
 No trace was found in the history, the branches, the issues or the pull requests of Axon that a `BeanFactoryInitializer`
 was tried. Right before the comments were published on 2027-01-02, the queries `SpringComponentRegistry`,
@@ -392,8 +393,8 @@ _Prepared with an AI coding agent; I reviewed and approved the text before posti
 
 ### Reviews of the comments
 
-A fact pass of a fresh Claude agent on Opus and of Codex and a cold reader pass of both read the successive versions. The last four
-corrections were not reviewed again, which the author agreed to on 2027-01-02. Fixed:
+A fact pass of a fresh Claude agent on Opus and of Codex and a cold reader pass of both read the successive versions.
+The last four corrections were not reviewed again, which the author agreed to on 2027-01-02. Fixed:
 
 - The first versions described two causes. It is one: Axon needs the bean that is being created.
 - "Today this application starts" left out that it needs an own executor and no web server for that.
@@ -404,6 +405,6 @@ corrections were not reviewed again, which the author agreed to on 2027-01-02. F
 Declined:
 
 - To say that counting the current bean in the check does not help: a detail that the maintainers do not need.
-- To mention the fallback in `postProcessAfterInitialization` and an own `bootstrapExecutor`: neither changes the cause or
-  the proposal.
+- To mention the fallback in `postProcessAfterInitialization` and an own `bootstrapExecutor`: neither changes the cause
+  or the proposal.
 - To remove the sentence on "too early": it corrects the published issue.
