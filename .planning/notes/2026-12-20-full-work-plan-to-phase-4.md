@@ -606,9 +606,9 @@ tests to `:catalogues`; every test runs as before, and the generated catalogues 
 (`docs/upstream/0015-conflict-read-before-visibility.md`) with the reviewed forum post, published on 2026-12-22 as topic 6872 in the Axon Server category of the Axoniq forum;
 it waits for Axoniq's answer (Waits).
 
-**H3. Quick (report only, throwaway branch): Try the GSD knowledge graph against git grep** — after the ADR-0029 todos
-(C-G); compares `graphify` with the citation tables of quick tasks 261216-k8y and 261216-l5e; the author decides.
-~0.4M.
+**H3. Quick (report only, throwaway branch): Try the GSD knowledge graph against git grep** — done on 2027-01-01: quick
+task 270101-dc7 tried it on the citation tables of quick tasks 261216-k8y and 261216-l5e. Its SUMMARY holds the
+report and the recommendation; the author decides. ~0.4M.
 
 ### Stage I. Before Phase 4
 
