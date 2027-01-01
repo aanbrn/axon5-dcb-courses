@@ -130,8 +130,8 @@ Take these steps in this order, also when git reported no conflict:
    `src/mcp-command-policy.cts`, which `tests/mcp-command-policy.test.cjs` checks.
 3. **Generate the generated files again**, with the commands of "Lint, for every change", including those for the two
    files that `npm run regen:derived` leaves out.
-4. **Run the tests of both changes**, and after them the lint and the full test suite. trek-e asks to "re-run lint and
-   the affected tests"
+4. **Run the tests of both changes**, and after them every block of this section that fits the change.
+   trek-e asks to "re-run lint and the affected tests"
    ([open-gsd/gsd-core#5818](https://github.com/open-gsd/gsd-core/pull/5818#pullrequestreview-5986909859)).
 
 ### Lint, for every change
