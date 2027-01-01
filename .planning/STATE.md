@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-01T09:50:44.000Z"
+last_updated: "2027-01-01T10:01:24.000Z"
 last_activity: 2027-01-01
-last_activity_desc: "Completed quick task 270101-ikl: Shell tests start the scripts with links to named tools only, and the lint fails a test that hands its own PATH on"
-state_head: fce5a453c6da71333c4332abb59acad68b53b8b7
+last_activity_desc: "Completed quick task 270101-lrg: The upstream records outside GSD say what is true after the releases of December, and UP-0019 is closed"
+state_head: f2beacefe884396c56dcf6ba69beb2ae181f79a1
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2027-01-01 - Completed quick task 270101-ikl: Shell tests start the scripts with links to named tools only, and the lint fails a test that hands its own PATH on
+Last activity: 2027-01-01 - Completed quick task 270101-lrg: The upstream records outside GSD say what is true after the releases of December, and UP-0019 is closed
 
 Progress: [██░░░░░░░░] 23%
 
@@ -163,6 +163,7 @@ Recent decisions affecting current work:
 - [2026-12-28] [upstream] Report that a decorator bean can get lost silently to AxonFramework — [todo file](.planning/todos/pending/2026-12-28-report-that-a-decorator-bean-can-get-lost-silently-to-axonfr.md)
 - [2026-12-30] [docs] Check the pull request path of a contributor on the first one from a fork — [todo file](.planning/todos/pending/2026-12-30-check-the-pull-request-path-of-a-contributor-on-the-first-one-from-a-fork.md)
 - [2026-12-30] [docs] Remove every retelling of a decision that an ADR owns — [todo file](.planning/todos/pending/2026-12-30-remove-every-retelling-of-a-decision-that-an-adr-owns.md)
+- [2027-01-01] [upstream] Decide whether the EntityCreator Javadoc is reported to AxonFramework — [todo file](.planning/todos/pending/2027-01-01-decide-whether-the-entitycreator-javadoc-is-reported.md)
 
 ### Blockers/Concerns
 
@@ -656,6 +657,7 @@ Recent decisions affecting current work:
 | 270101-kfp | No CI job that runs pull-request code gets a secret, because the Gradle cache key protected nothing | 2027-01-01 | bcb883cf | [270101-kfp-no-job-of-ci-receives-the-secret-gradle-](./quick/270101-kfp-no-job-of-ci-receives-the-secret-gradle-/) |
 | 270101-le3 | Two verify gates of GSD that pass without their files are reported to open-gsd/gsd-core | 2027-01-01 | 3523980d | [270101-le3-up-0043-holds-a-bug-report-for-open-gsd-](./quick/270101-le3-up-0043-holds-a-bug-report-for-open-gsd-/) |
 | 270101-ikl | Shell tests start the scripts with links to named tools only, and the lint fails a test that hands its own PATH on | 2027-01-01 | fce5a453 | [270101-ikl-one-sourced-harness-owns-how-a-shell-tes](./quick/270101-ikl-one-sourced-harness-owns-how-a-shell-tes/) |
+| 270101-lrg | The upstream records outside GSD say what is true after the releases of December, and UP-0019 is closed | 2027-01-01 | f2beacef | [270101-lrg-each-upstream-record-outside-gsd-that-no](./quick/270101-lrg-each-upstream-record-outside-gsd-that-no/) |
 
 ## Deferred Items
 

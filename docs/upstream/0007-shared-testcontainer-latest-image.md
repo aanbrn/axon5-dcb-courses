@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/axoniq-framework/issues/812"]
 reported: "2026-11-23"
-updated: "2026-12-06"
+updated: "2027-01-01"
 ---
 
 # UP-0007: The shared Axon Server test container of axoniq-testcontainer hard-codes the floating latest image
@@ -58,8 +58,8 @@ honoured. The holder of `axoniq-testcontainer` is deliberately not used.
 
 An Axoniq Framework release in which the shared holder takes its image from a parameter, for example a system property
 or a method that is called before `INSTANCE` is used, and keeps the reuse hash stable across modules. The release notes
-or the changed `SharedAxonServerContainer` show it. Upstream plans it for Axoniq Framework 5.5.0 (milestone on
-2026-11-24).
+or the changed `SharedAxonServerContainer` show it. Upstream plans it for Axoniq Framework 5.7.0 (milestone since
+2026-12-31).
 
 ## How to verify removal
 

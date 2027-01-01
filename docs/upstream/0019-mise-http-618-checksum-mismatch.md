@@ -2,11 +2,11 @@
 id: "UP-0019"
 product: "mise"
 product-version: "2026.11.13"
-status: "fixed-upstream"
+status: "workaround-removed"
 workaround: false
 upstream: ["https://github.com/jdx/mise/issues/16284", "https://github.com/jdx/mise/pull/16283"]
 reported: "2026-11-30"
-updated: "2026-12-06"
+updated: "2027-01-01"
 ---
 
 # UP-0019: mise saves a GitHub CDN error page with status 618 as the download and fails the checksum
@@ -89,9 +89,9 @@ in the governed workflow files. No file carries a marker for this record.
 `min_version` in `mise.toml` is 2026.12.0 or later, which a Renovate pull request brings after the cooldown, and the CI
 jobs that install the tools pass on that version.
 
-Every pull request that bumps mise shows this record in its advisory. The one that brings mise 2026.12.0 or later also
-sets `status` to `workaround-removed` and `updated` to the day of the change, once its jobs that install the tools pass,
-which closes this record. There is no marker to remove.
+Result (2027-01-01): the criteria are met. `min_version` has been at 2026.12.0 or later since 2026-12-08
+(pull request #104), and the jobs install the tools on these versions without a checksum mismatch (see the result
+below). There was no workaround and no marker to remove.
 
 ## How to verify removal
 
@@ -100,6 +100,10 @@ Lint, Doctor and Secret scan jobs install the tools with a cold cache (their log
 Because the failure hit only about one cold-cache job in twelve, a green run alone is weak evidence, and a later
 checksum mismatch on mise 2026.12.0 or later would mean that the root cause above is wrong. The direct check is the
 local 618 reproduction above with mise 2026.12.0 or later: the first answer is retried and the install succeeds.
+
+Result (2027-01-01): the logs of 236 cold-cache jobs from 50 CI runs on mise 2026.12.0 to 2026.12.17 show no checksum
+mismatch, where the old rate would have given about 20. They show no 618 answer either, so the proof of the fix is the
+local reproduction: mise 2026.12.23 retried the 618 page and installed the archive.
 
 ## Prior reports
 

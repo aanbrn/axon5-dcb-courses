@@ -6,7 +6,7 @@ status: "fixed-upstream"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5379", "https://github.com/AxonIQ/AxonFramework/pull/5380"]
 reported: "2026-12-06"
-updated: "2026-12-17"
+updated: "2027-01-01"
 ---
 
 # UP-0026: `AsyncRetryScheduler` never completes a retry whose dispatcher throws, so the caller of `RetryingCommandBus` waits for good
@@ -406,10 +406,8 @@ to meet these criteria is therefore 5.5.0, unless the fix is backported to 5.4.x
 `attempt` and the decorator stay. 5.4.3, which lets [UP-0021](0021-stacked-message-stream-lost-callback.md) lift the
 5.4.1 pin of ADR-0027, removes neither.
 
-State on 2026-12-17: the `axon` key is at 5.4.3 and the pin of ADR-0027 is lifted (quick task 261217-e8o). The fresh
-check found #5380 still only on `main` (merge commit `723ad2c2fb`, which the tag `axon-5.4.3` does not contain), in the
-milestone "Release 5.5.0" (due 2027-01-14), and `AsyncRetryScheduler.java` unchanged at that tag. The marker and the
-decorator stay.
+State on 2027-01-01: the `axon` key is at 5.4.3. 5.5.0-RC1 of 2026-12-31 is the first release that contains #5380, and
+5.4.4 of 2026-12-30 does not contain it. The marker and the decorator wait for the final 5.5.0.
 
 ## How to verify removal
 
