@@ -2,10 +2,10 @@
 id: "UP-0042"
 product: "gsd"
 product-version: "1.25.0"
-status: "open"
+status: "reported"
 workaround: false
-upstream: []
-reported: null
+upstream: ["https://github.com/open-gsd/gsd-core/issues/8167"]
+reported: "2027-01-01"
 updated: "2027-01-01"
 ---
 
@@ -82,7 +82,8 @@ reproduction, and check that the planner gets what belongs to the word and the f
 
 ## Prior reports
 
-Searched on 2027-01-01, read only, before the issue draft was written. No report of this defect was found.
+Searched on 2027-01-01, read only, before the issue draft was written and again before its publication. No report of this
+defect was found.
 
 - open-gsd/gsd-core issues and pull requests in every state: `"graphify affected"`, `"No unique node match"`,
   `graphify affected ambiguous`, `"nodes in different files"`, `graphify "phase-goal-keyword"`,
@@ -108,3 +109,125 @@ The nearest reports, and how each differs:
 - [Graphify-Labs/graphify#3177](https://github.com/Graphify-Labs/graphify/issues/3177) and
   [#5902](https://github.com/Graphify-Labs/graphify/issues/5902) are about agents that do not call `affected` or cannot
   trust its answer, not about GSD.
+
+## Upstream issue draft
+
+Published on 2027-01-01 at 07:32:47Z as [open-gsd/gsd-core#8167](https://github.com/open-gsd/gsd-core/issues/8167), with
+the author's approval and the fields of the Bug Report form as `### <label>` sections. The issue offers no fix: the
+graph is not enabled here, and which way to fix it is for the maintainer to choose.
+
+Opus, Codex and two reader passes reviewed four versions in turn. After the last round four wordings changed. The author
+read the resulting text and waived another round for it. The summary of quick task 270101-gxs holds the findings of the
+reviews.
+
+Title: `bug(graphify): with the CLI installed, the planner's graph commands fail for a keyword that is the name of several nodes`
+
+<!-- prettier-ignore -->
+````markdown
+### Pre-submission checklist
+
+- [x] I have searched existing issues and this bug has not already been reported
+
+### GSD Version
+
+1.25.0 (the planner instructions are the same in 1.26.0)
+
+### Runtime
+
+Claude Code
+
+### Operating System
+
+macOS
+
+### Node.js Version
+
+v26.14.0
+
+### Shell
+
+/bin/zsh
+
+### Installation Method
+
+Updated from a previous version
+
+### What happened?
+
+I am thinking about turning on the knowledge graph for `/gsd-plan-phase`. So I ran by hand the two commands that the
+planner runs with the keyword of the phase goal when the `graphify` CLI is installed: `graphify query "<keyword>"` for
+what belongs to the topic, and `graphify affected "<keyword>"` for what the phase may affect.
+
+When the keyword is the name of several nodes in the graph, both commands stop with an error instead of an answer. They
+list these nodes and ask to retry with one of them. The
+[planner instructions](https://github.com/open-gsd/gsd-core/blob/v1.25.0/gsd-core/references/planner-load-graph-context.md#L20-L47)
+ask for a single query and do not say to retry. They only say to continue without graph context when nothing comes back.
+I have not run `/gsd-plan-phase` with the graph, so I cannot say what a planner makes of the error.
+
+This happens with ordinary topic words. On a graph of this repository I tried seven words from issue titles: `hooks`,
+`undo`, `dispatch`, `template`, `state`, `review` and `config`. Six of them failed with both commands. `undo`, which is
+only a part of several names, failed with `affected`.
+
+### What did you expect?
+
+For a word like `config`, the planner learns which files belong to it and what a change of them may affect.
+
+### Steps to reproduce
+
+I did this in a Debian 13 container. Build the graph of a commit of `next` from 2026-12-29:
+
+1. `uv tool install graphifyy==0.9.133`
+2. `git clone https://github.com/open-gsd/gsd-core.git && cd gsd-core`
+3. `git checkout a6553810a5df934d7bf37b6e3c09c73bae7c2f76`
+4. `graphify update .`, which `/gsd-graphify build` runs too
+
+Ask it as the planner does. Both commands exit with status 3:
+
+5. `graphify query "config" --graph graphify-out/graph.json --budget 2000`
+6. `graphify affected "config" --graph graphify-out/graph.json --depth 2`
+
+### Error output / logs
+
+Both commands print the same:
+
+```shell
+Ambiguous: 'config' matches 3 nodes in different files.
+  tests/gate-context-drift.unit.test.cjs
+    id: tests_gate_context_drift_unit_test_config
+  gsd-core/bin/gsd-tools.cjs
+    id: gsd_core_bin_gsd_tools_config
+  tests/config-get-default.test.cjs
+    id: tests_config_get_default_test_config
+Retry with path::symbol using one of the paths above (e.g. <path>::config()) or the full node id.
+```
+
+### How often does this happen?
+
+Every time (100% reproducible)
+
+### Impact
+
+Moderate — Feature is broken but I have a workaround
+
+### Workaround (if any)
+
+By hand, outside the planner, both questions get an answer in another way:
+
+- `graphify affected` accepts the path of a file, such as `gsd-core/bin/gsd-tools.cjs`.
+- With the graph turned on, `/gsd-graphify query config` searches it without the CLI, but its answer is very long.
+
+### Additional context
+
+- **Also affected:** the phase researcher. `agents/gsd-phase-researcher.md` runs `graphify query` with a keyword too.
+- **On `next`:** #8084 changed the instructions of both agents. They now say to report the error and continue without
+  graph context if the block stops. They still do not say what to do when graphify refuses a word.
+- **Why I report it here and not to graphify:** graphify refuses such a word on purpose, and its README says so.
+  `affected` needs a word that leads to one node, and `query` has refused the name of several nodes since 0.9.93
+  (Graphify-Labs/graphify#4511). GSD gives both of them a topic word, which often leads to several nodes.
+
+### Privacy Checklist
+
+- [x] I have reviewed all pasted output for PII (usernames, paths, API keys) and redacted where necessary
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
