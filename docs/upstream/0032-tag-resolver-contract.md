@@ -2,7 +2,7 @@
 id: "UP-0032"
 product: "axon"
 product-version: "5.5.0-SNAPSHOT"
-status: "reported"
+status: "fixed-upstream"
 workaround: false
 upstream:
   [
@@ -17,18 +17,19 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/pull/5440",
   ]
 reported: "2026-12-11"
-updated: 2026-12-30
+updated: 2027-01-01
 ---
 
 # UP-0032: `AnnotationBasedTagResolver` has no written contract for the members and values it tags
 
 ## Symptom
 
-`AnnotationBasedTagResolver` of Axon Framework had no written contract until AxonIQ/AxonFramework#5437 was merged on
-2026-12-29, and no release has that contract yet. Its class Javadoc, the Javadoc of `@EventTag` and `@EventTags` and the
-guide section "Event tagging" described tagged fields and methods, inherited members, the default key and the explicit
-key, the stripped `get` prefix of a getter, repeated annotations and meta-annotations, `Iterable` and `Map` values and
-`null` values. Whatever else JVM reflection returned for a payload type was tagged as well, without a written promise.
+`AnnotationBasedTagResolver` of Axon Framework had no written contract until release 5.4.4 of 2026-12-30, which holds
+the docs of AxonIQ/AxonFramework#5437. On 2026-12-11, on upstream `main`, the class Javadoc of the resolver, the Javadoc
+of `@EventTag` and `@EventTags` and the guide section "Event tagging" described tagged fields and methods, inherited
+members, the default key and the explicit key, the stripped `get` prefix of a getter, repeated annotations and
+meta-annotations, `Iterable` and `Map` values and `null` values. Whatever else JVM reflection returned for a payload
+type was tagged as well, without a written promise.
 
 This mattered on 2026-12-11 because a second resolver had to state what it repeats. The opt-in Kotlin resolver of
 AxonIQ/AxonFramework#5387 had the boundary rule that it supports nothing beyond `AnnotationBasedTagResolver`, and that
@@ -40,8 +41,10 @@ members that core reads (the question of
 [UP-0020](0020-record-component-tag-resolved-twice.md).
 
 The impact on this repository is none in code: its event payloads are Kotlin classes whose tagged members are plain
-properties. On 2026-12-11 this repository pinned `axon` 5.4.1 (held by UP-0021); no released version was probed. The record describes
-the code of upstream `main` at the commit named below, whose root `pom.xml` has the revision `5.5.0-SNAPSHOT`.
+properties. On 2026-12-11 this repository pinned `axon` 5.4.1 (held by UP-0021); no released version was probed then.
+The sections Minimal reproduction and Root cause describe the code of upstream `main` at the commit named below, whose
+root `pom.xml` has the revision `5.5.0-SNAPSHOT`. The comparison with the first release that has the docs is in the
+section "Comparison with Axon Framework 5.4.4".
 
 ## Minimal reproduction
 
@@ -216,6 +219,8 @@ payloads. None of them found a tagged member of that kind in a core test; the sc
 | value-class-payload-members | K10                | A tagged property that a value class payload declares compiles to a static method that takes the underlying value (`getUpper-impl(String)`), and that method fails the resolution as a tagged method with a parameter.                                                                                                                               | indirect   | [`@EventTag` Javadoc][event-tag-method] and [`assertValidTagMethod`][resolver-valid-method]; test `shouldThrowExceptionForMethodWithParameters` ([tests][test-invalid-methods]). The JVM member has a parameter.                                                                                                                                                                                                                                                                                    |
 
 ### Undefined behaviours
+
+As probed on 2026-12-11. What release 5.4.4 leaves open of it is in the section "Comparison with Axon Framework 5.4.4".
 
 - `acronym-getter-key`: the Javadoc promises that `get` is stripped. The key `uRL` strips it and also lower-cases the
   next letter, which gives a name that appears nowhere in the source and differs from the JavaBeans name `URL`.
@@ -636,6 +641,22 @@ The branch `axon-5.4.x` has the docs and the fixes too. `smcvb` backported #5437
 [#5440](https://github.com/AxonIQ/AxonFramework/pull/5440), merged at 12:17:36Z as `b3bcd99f27`, in the milestone
 Release 5.4.4.
 
-#5387 has taken in the merge of #5439 ([UP-0004](0004-tag-resolver-value-classes.md)). This record waits for the first
-release with the docs and the fixes, 5.4.4, whose milestone has no due date, or 5.5.0 (due 2027-01-14), which this
-project then takes in. With that release it moves to `fixed-upstream` (section Removal criteria).
+#5387 has taken in the merge of #5439 ([UP-0004](0004-tag-resolver-value-classes.md)).
+
+### Comparison with Axon Framework 5.4.4 (2027-01-01)
+
+[5.4.4](https://github.com/AxonIQ/AxonFramework/releases/tag/axon-5.4.4) of 2026-12-30 is the first release with the
+docs, the tests and the five fixes, through #5440. So the record moves to `fixed-upstream` (section Removal criteria).
+The Javadoc of `@EventTag` and the guide section now say which members and values give a tag and how its key is chosen.
+In the probe, only the cases of the five issues give other tags than in the matrix: A5, B3, G1, G2 and G8.
+
+What the docs of 5.4.4 leave open:
+
+- **G6:** with a key on the annotation, the value of a `null` map key is tagged too, while the first sentence of the
+  Javadoc on `Map` asks for a non-null key. The Javadoc of 5.5.0-RC1 corrects the sentence.
+- **D1, E1, E3, F2, F3 and K12:** the resolver reads the same value two or three times. 5.5.0-RC1 reads it once
+  ([UP-0020](0020-record-component-tag-resolved-twice.md)).
+- **K3, K4 and K5:** a property of a Kotlin value class type is tagged as the JVM sees it, in K4 with the key
+  `id-X5oRauM`. The opt-in Kotlin resolver of #5387 changes this ([UP-0004](0004-tag-resolver-value-classes.md)).
+- **K10:** an event that is itself a value class fails when a computed property of it is tagged. This is a known limit
+  that #5387 does not change (UP-0004, section Contract).

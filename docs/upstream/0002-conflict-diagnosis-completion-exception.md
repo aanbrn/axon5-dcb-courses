@@ -2,11 +2,11 @@
 id: "UP-0002"
 product: "axon"
 product-version: "5.4.2"
-status: "reported"
+status: "fixed-upstream"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5327"]
 reported: "2026-11-23"
-updated: "2026-12-30"
+updated: "2027-01-01"
 ---
 
 # UP-0002: ConflictDiagnosingEventStorageEngine does not unwrap CompletionException, so it never diagnoses on Axon Server
@@ -96,12 +96,13 @@ On 2026-12-24 the contributor `darkalph74` offered to fix the issue
 replied that they are not working on it and do not mind if someone else picks it up
 ([comment](https://github.com/AxonIQ/AxonFramework/issues/5327#issuecomment-8052827945)).
 
-The fix is merged for Axon Framework 5.5.0 (milestone due 2027-01-14). A contributor's pull request,
+The first release with the fix is 5.5.0-RC1 of 2026-12-31; 5.4.4 does not contain it. A contributor's pull request,
 [AxonIQ/AxonFramework#5423](https://github.com/AxonIQ/AxonFramework/pull/5423), searches the cause chain for the
 rejection. `smcvb` merged it on 2026-12-28 as `fb7b7bbfef2ce7c08d8451f8dc8c54e09e091427`, and #5327 was closed as
 completed ([comment](https://github.com/AxonIQ/AxonFramework/issues/5327#issuecomment-8145975581)). The workaround stays
-until this repository moves to that release. The pull request says that it was not tested against a real Axon Server, so
-the test below still has to show that the fix works there.
+until this repository moves to the final 5.5.0 (milestone due 2027-01-14). The pull request says that it was not tested
+against a real Axon Server, so the test below still has to show that the fix works there. That test has not run yet, and
+the Axon Server connector has no release 5.5.0-RC1.
 
 ## How to verify removal
 
