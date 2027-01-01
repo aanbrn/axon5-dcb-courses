@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-01T10:01:24.000Z"
+last_updated: "2027-01-01T10:28:07.000Z"
 last_activity: 2027-01-01
-last_activity_desc: "Completed quick task 270101-lrg: The upstream records outside GSD say what is true after the releases of December, and UP-0019 is closed"
-state_head: f2beacefe884396c56dcf6ba69beb2ae181f79a1
+last_activity_desc: "Completed quick task 270101-mvx: The records of Axon defects say whether 5.4.4 or 5.5.0-RC1 holds each fix, and UP-0032 is compared with 5.4.4"
+state_head: 87470dab88e5fd9faccafc09d2ba121521febbdb
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2027-01-01 - Completed quick task 270101-lrg: The upstream records outside GSD say what is true after the releases of December, and UP-0019 is closed
+Last activity: 2027-01-01 - Completed quick task 270101-mvx: The records of Axon defects say whether 5.4.4 or 5.5.0-RC1 holds each fix, and UP-0032 is compared with 5.4.4
 
 Progress: [██░░░░░░░░] 23%
 
@@ -658,6 +658,7 @@ Recent decisions affecting current work:
 | 270101-le3 | Two verify gates of GSD that pass without their files are reported to open-gsd/gsd-core | 2027-01-01 | 3523980d | [270101-le3-up-0043-holds-a-bug-report-for-open-gsd-](./quick/270101-le3-up-0043-holds-a-bug-report-for-open-gsd-/) |
 | 270101-ikl | Shell tests start the scripts with links to named tools only, and the lint fails a test that hands its own PATH on | 2027-01-01 | fce5a453 | [270101-ikl-one-sourced-harness-owns-how-a-shell-tes](./quick/270101-ikl-one-sourced-harness-owns-how-a-shell-tes/) |
 | 270101-lrg | The upstream records outside GSD say what is true after the releases of December, and UP-0019 is closed | 2027-01-01 | f2beacef | [270101-lrg-each-upstream-record-outside-gsd-that-no](./quick/270101-lrg-each-upstream-record-outside-gsd-that-no/) |
+| 270101-mvx | The records of Axon defects say whether 5.4.4 or 5.5.0-RC1 holds each fix, and UP-0032 is compared with 5.4.4 | 2027-01-01 | 87470dab | [270101-mvx-the-records-of-axon-defects-say-what-axo](./quick/270101-mvx-the-records-of-axon-defects-say-what-axo/) |
 
 ## Deferred Items
 
