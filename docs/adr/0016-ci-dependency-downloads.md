@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-30"
+date: "2027-01-01"
 decision-makers: ["repository author (gap G-02-1 decision, 2026-11-25; amendment decisions, 2026-12-17 and 2026-12-24)"]
 ---
 
@@ -28,8 +28,7 @@ repository reasons no more often than the shared infrastructure forces them to.
 - Local builds read exactly the repositories the settings files declare, and Renovate looks Maven dependencies up in the
   mirror first with the declared repositories behind it (amendment of 2026-12-24).
 - No weaker cache policy: the cache stays written from `main` only, and the provider stays `basic`.
-- Reproducibility: every run installs the same file with the same content, so configuration-cache entries restored from
-  `main` stay reusable.
+- Reproducibility: every run installs the same file with the same content.
 - The trust position of every download source is stated plainly.
 
 ## Considered Options
@@ -57,8 +56,7 @@ what local builds read or weakening the cache policy (amendment of 2026-12-24).
 - The local composite action `.github/actions/maven-central-mirror` installs the script into
   `${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/`, and each Gradle job of `ci.yml` calls it after `setup-gradle`. A file
   there reaches every Gradle invocation of a job, including the one inside `scripts/doctor.sh --ci`, with no change to
-  any command line. One definition replaces a copy in each job, so the step cannot drift between jobs, and the init
-  script's contribution to the configuration-cache fingerprint is the same everywhere, on `main` and on pull requests.
+  any command line. One definition replaces a copy in each job, so the step cannot drift between jobs.
 - `scripts/ci/retry-on-rate-limit.sh` (plan 02-24) stays as the second line: it reruns a Gradle step once, after a delay,
   when Gradle reports HTTP 429 from whichever host answered.
 - `cache-provider: basic` and `cache-read-only` on pull requests stay as they are. Both stand once, in the local
@@ -272,3 +270,9 @@ rebased.
 - Updated on 2026-12-30 (quick task 261230-oqs): no decision changed. The jobs repeated the `setup-gradle` step with its
   cache settings; the step now stands once in `.github/actions/setup-gradle-ci`. An action cannot read a secret, so each
   job still passes the cache encryption key, and the advisory job passes none and asks for a read-only cache.
+- Updated on 2027-01-01 (quick task 270101-kfp): no decision changed. No job passes a cache encryption key any more, as
+  the rule on secrets of [ADR-0040](0040-workflow-hardening-rules.md) says. Two sentences counted on
+  configuration-cache entries that a run restores from `main`: the driver on reproducibility, and the one on the
+  composite action of the mirror, which said that the init script adds the same to the configuration-cache fingerprint
+  in every run. No run ever restored such an entry, because the `basic` provider saves only `caches` and `wrapper` of
+  the Gradle user home, so both sentences lost that part.

@@ -833,6 +833,7 @@ skill of a project before every new pull request to it
 | A2 GSD feature request for a `quick --validate` default | The pull request open-gsd/gsd-core#7675 of unit UG7 is published since 2026-12-26, and the full review of 2026-12-31 is answered since 2027-01-01 (UP-0036): the next review of trek-e, then a GSD release that contains it |
 | The keep-on-mismatch proposal of UP-0034 (without `--auto`, keep a section whose fingerprint does not match) | The maintainers' review of the fingerprint pull request of UG2 |
 | UP-0042, the graph commands of the GSD planner | Published as open-gsd/gsd-core#8167 on 2027-01-01: the triage of trek-e, then a GSD release that contains a fix, by the Removal criteria of UP-0042 |
+| UP-0043, the verify gates that pass without their files | Published as open-gsd/gsd-core#8168 on 2027-01-01: the triage of trek-e, then a GSD release that contains a fix, by the Removal criteria of UP-0043 |
 | G7a axoniq-testcontainer upstream issue | Published as AxonIQ/axoniq-framework#889 on 2026-12-22 and triaged on 2026-12-23 for Release 5.6.0 with no question to answer (UP-0037): an Axoniq Framework release that contains the fix, by the Removal criteria of UP-0037 |
 | H2 UP-0015 forum topic | Published as Axoniq forum topic 6872 on 2026-12-22: Axoniq's answer on topic 6872 |
 | Check the GSD records whose fixes wait for a GSD release | Renovate proposes a GSD release in `governance/gsd-version` that contains the fix of UP-0025, UP-0027, UP-0028, UP-0029, UP-0031, UP-0033, UP-0041 or the #7219 part of UP-0034 |
