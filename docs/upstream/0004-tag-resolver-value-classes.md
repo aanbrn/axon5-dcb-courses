@@ -301,7 +301,8 @@ does not inline them, so core already tags them right.
     resolver rejected one before, because it has no `box-impl`.
   - `b87991de24`, which the author approved on 2026-12-31, replaces the hook `readValue` with `valueReaderOf`. It widens
     nothing, and the tags stay the same except for a wrong one that it fixes (run 32 below).
-- Open questions to the maintainers: none.
+- Open questions to the maintainers: none on the intent of a core behaviour. MateuszNaKodach is asked whether the new
+  hook still looks good (section on the review of 2026-12-31).
 
 ## Local CodeRabbit review
 

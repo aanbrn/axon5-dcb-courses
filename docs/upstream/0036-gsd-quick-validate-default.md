@@ -358,7 +358,8 @@ The design in short:
 
 - **One function owns the rule.** `quickRunModes` in `src/init.cts` turns the flags, the key, `--skip-validate` and
   `--resume` into the modes of a run. Both init commands build their sections from its result, so no workflow
-  decides the rule a second time.
+  decides the rule a second time. Since `422f42d3bf` the workflow of `/gsd-quick` decides one thing before: whether
+  `--skip-validate` stands before the task text. It passes the flag on only then.
 - **The workflows read the result.** Their first step still knows only the flags. After init they take their modes from
   `modes`, so the banner and the later steps agree with the sections.
 - **The guard of ordinary `/gsd-quick` has an exception for the change.** Row 48 of

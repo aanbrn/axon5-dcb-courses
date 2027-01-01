@@ -15,8 +15,8 @@ files:
 
 ## Problem
 
-The fixes of seven GSD records wait for a GSD release. Those of UP-0025 (pull request 7103, merged into `next` on
-2026-12-16), UP-0027 (7379), UP-0028 (7367), UP-0029 (7353), UP-0031 (7359) and UP-0033 (7369) are merged into `next`;
+The fixes of seven GSD records are not in the GSD release that this repository pins. Those of UP-0025 (pull request
+7103), UP-0027 (7379), UP-0028 (7367), UP-0029 (7353), UP-0031 (7359) and UP-0033 (7369) are in v1.26.0 of 2026-12-26;
 that of UP-0041 (8151) is an open pull request of the maintainer. v1.25.0, the version that `governance/gsd-version`
 pins, contains none of them. No advisory matches a GSD record (ADR-0031, Consequences), so nothing else brings their
 check back.
