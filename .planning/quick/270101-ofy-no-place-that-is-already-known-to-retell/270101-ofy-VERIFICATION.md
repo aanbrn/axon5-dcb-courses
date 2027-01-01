@@ -1,6 +1,6 @@
 ---
 phase: quick-270101-ofy
-verified: 2027-01-01T12:15:42Z
+verified: 2027-01-01T12:18:23Z
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -32,7 +32,7 @@ covered_files:
   - "mise.toml"
   - "renovate.json5"
   - "scripts/ci/functional-test-inputs.sh"
-covered_digest: "v4:sha256:468cc765bc2687257b66fdcc0e72265b55307e67e6628acf312956c199cdc79e"
+covered_digest: "v4:sha256:c06e97d9bc8a54b6fb71a9a60bbefc67e425914e24922d0930612adc45aae5aa"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -48,7 +48,7 @@ re_verification:
 
 **Goal:** the places already known to retell a decision cite its owner, no fact disappears, and the todo holds what is
 left.
-**Verified:** 2027-01-01T12:15:42Z, HEAD 402d24a3, base 57f935ed
+**Verified:** 2027-01-01T12:18:23Z, HEAD c21a65a3, base 57f935ed
 **Status:** passed
 **Re-verification:** Yes, after the gap was closed
 
@@ -79,9 +79,17 @@ left.
 | `./gradlew checkAdrs checkUpstreamRecords checkQodanaConfiguration` | exit 0 | a92865ed |
 | `scripts/lint.sh`, 15 selected steps | 15 of 15 passed | a92865ed |
 
-Not run by the verifier on 402d24a3: `checkAdrs`, `checkUpstreamRecords`, `spotlessCheck` and the lint without the shell
-tests, which the orchestrator runs. The full build, Qodana, the Renovate dry runs and the compose start ran on a71fd273
-(tree equal to a92865ed) and were not repeated. Probes: none declared.
+Reported by the orchestrator and not run by the verifier: `checkAdrs`, `checkUpstreamRecords` and `spotlessCheck` exit 0
+and the lint without the shell tests passes 19 of 19 on 402d24a3; the same lint passes on c21a65a3. The full build,
+Qodana, the Renovate dry runs and the compose start ran on a71fd273 (tree equal to a92865ed) and were not repeated.
+Probes: none declared.
+
+## Renewal on c21a65a3
+
+The digest was renewed because the SUMMARY changed after the last run: its section "After the verification" now names
+402d24a3 and the checks that passed on it. c21a65a3 adds the SUMMARY, this report and the row of the task in
+`.planning/STATE.md`; no implementation file differs from 402d24a3. The verifier ran `scripts/lint.sh editorconfig
+latin-script link-anchors link-cycles claude-md` on c21a65a3: 5 of 5 passed.
 
 ## Requirements Coverage
 
@@ -114,8 +122,6 @@ None.
   and not said outright.
 - `.github/workflows/ci.yml:264`: the aside on the job logs of debug session `testkit-ci-speedup-gap` is gone; the reason
   it illustrated stays.
-- The SUMMARY's Task Commits and Verification table stop at a71fd273 and do not name 402d24a3; its section "After the
-  verification" describes the change.
 
 ---
 
