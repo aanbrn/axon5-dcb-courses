@@ -161,7 +161,8 @@ Rejected, with one reason each:
 - Bad, because two residuals stay. The first (amendment of 2026-12-17): the run of `CiMavenMirrorFunctionalTest`
   without the script resolves the classpath of `build-logic` from the Plugin Portal and Maven Central, so an update of
   a `build-logic` dependency still exposes that one test to a 429, and the retry now covers it. The second: the `qodana`
-  job runs Gradle in its own container with its own Gradle home, so it is unchanged.
+  job runs Gradle in its own container with its own Gradle home, so it is unchanged. It has no retry either, because a
+  second run would repeat the whole analysis and its cache is restored from `main`, where the job already runs.
 - Bad, because the retry runs on the same runner IP address after 60 seconds, and Maven Central's operator publishes no block duration,
   so the second run can meet the 429 again (amendment of 2026-12-17).
 - Good, because a Maven Central 429 no longer fails a Renovate lookup while the mirror serves the file, so a throttled
@@ -276,3 +277,6 @@ rebased.
   composite action of the mirror, which said that the init script adds the same to the configuration-cache fingerprint
   in every run. No run ever restored such an entry, because the `basic` provider saves only `caches` and `wrapper` of
   the Gradle user home, so both sentences lost that part.
+- Updated on 2027-01-01 (quick task 270101-ofy): no decision changed. The comments of `ci.yml`, `renovate.json5` and
+  `build-logic/build.gradle.kts` cite this record and no longer repeat it. Why the `qodana` job has no retry stood only
+  in the header of `ci.yml`, and it stands with the residuals now.

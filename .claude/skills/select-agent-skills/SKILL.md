@@ -33,8 +33,8 @@ whenever the author asks.
 2. The installed set: the tracked directories under `.claude/skills/`, `enabledPlugins` in `.claude/settings.json` and
    `agent_skills` in `.planning/config.json`.
 3. The open verdicts: the rows of the Survey table of ADR-0014 whose phase column names the starting phase, and the
-   rows of `docs/agent-skills-survey.md` that name that phase or the next re-selection. A later verdict on that page
-   replaces one of the table.
+   rows of `docs/agent-skills-survey.md` that name that phase or the next re-selection. Where both judge a skill, read
+   the page.
 4. For each installed third-party skill, whether its source moved past its pin. This only tells whether the verdict
    still rests on the text that was read. Moving a pin is a dependency update and not part of the re-selection.
 
@@ -120,5 +120,5 @@ Propose a verdict for every installed skill and every candidate, with its eviden
 ## 7. The record
 
 Each re-selection adds one dated section to `docs/agent-skills-survey.md` with the author's decisions, every changed
-verdict and the trial results, also when nothing changed, so the next run sees what was checked. The tables of ADR-0014
-are records of the first two surveys and do not change. The trial files stay under `trials/` of the quick task.
+verdict and the trial results, also when nothing changed, so the next run sees what was checked. The trial files stay
+under `trials/` of the quick task.

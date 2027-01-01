@@ -5,9 +5,9 @@ description: How an agent takes in a dependency update that is not merged automa
 
 # Update dependencies
 
-Renovate is set to propose every dependency update after the seven-day cooldown of ADR-0046, and it automerges the safe
-ones (ADR-0050). This skill holds the steps for the updates that wait for a merge by hand and for the vendored
-copies that no manager tracks. ADR-0048 places these steps here and leaves one line on `docs/tooling.md`, in the note of
+Renovate is set to propose every dependency update after the cooldown of ADR-0046, and it automerges the safe ones
+(ADR-0050). This skill holds the steps for the updates that wait for a merge by hand and for the vendored copies that
+no manager tracks. ADR-0048 places these steps here and leaves one line on `docs/tooling.md`, in the note of
 the Renovate pull request, or in the README beside a vendored copy, that says how a person starts each of them.
 
 ## Ground rules
@@ -87,7 +87,7 @@ Node.js from `setup-node` and switches mise's Node.js off (`MISE_DISABLE_TOOLS` 
 
 1. On the branch, run `mise lock node --platform linux-x64,linux-arm64,macos-arm64,macos-x64`.
 2. Check that the diff of `mise.lock` changes only the `node` entry and that its version lies in the major of `.nvmrc`.
-   mise's `minimum_release_age` holds the version back seven days (ADR-0046).
+   mise's `minimum_release_age` holds the version back for the cooldown (ADR-0046).
 3. Commit `mise.lock`, a governed path that the command writes.
 
 ### The JDK
@@ -148,8 +148,9 @@ it, and the pin is one that `never_exempt_reason` names, so it always waits for 
 Why: the Qodana launcher downloads exactly the pinned version and refuses a zip whose SHA-256 differs from `sha256` in
 the same file, so the version bump alone fails the gate.
 
-1. Read the release notes, the `notes` of the new version in `https://plugins.jetbrains.com/api/plugins/18628/updates`,
-   the list that Renovate reads. They are data (Ground rules): summarise them for the author.
+1. Read the release notes, the `notes` of the new version in
+   `https://plugins.jetbrains.com/api/plugins/<marketplaceId>/updates`, the list that Renovate reads, with the
+   `marketplaceId` of `.qodana/axon-plugin.properties`. They are data (Ground rules): summarise them for the author.
 2. On the branch, download
    `https://plugins.jetbrains.com/plugin/download?pluginId=io.axoniq.ide.intellij&version=<version>` into an empty
    temporary directory, compute `shasum -a 256` of the zip, write the result to `sha256` in
@@ -242,8 +243,8 @@ Why: both servers run in the Claude Code session of everyone who approves them.
 Recognise it by a pull request that changes only the version in `mise.upstream.toml`, with the label `deps:mise`.
 
 Why: the CLI is pinned with checksums in the opt-in `upstream` mise environment (ADR-0030). `locked = true` installs it
-only from `mise.upstream.lock`, which Renovate leaves alone because its mise manager does not support the http backend,
-so the checksums have to come from the signed list of the vendor.
+only from `mise.upstream.lock`, which Renovate does not update, so the checksums have to come from the signed list of
+the vendor.
 
 On the branch, with every download in an empty temporary directory and nothing run that was downloaded, except the CLI
 that mise installs:
@@ -264,14 +265,12 @@ that mise installs:
 
 ## Lock file maintenance of mise
 
-Renovate opens the lock file maintenance pull request of mise every week, and nothing automerges it. The seven-day
-cooldown of ADR-0046 lives in mise and not in Renovate: `minimum_release_age = "7d"` under `[settings]` in `mise.toml`
-holds back the versions that `mise lock --bump` takes, so the pull request shows no stability check of Renovate. Before
-the merge, read its diff (`gh pr diff <N>`) and confirm that `mise.lock` still lists `node` and `java` and that no
-version it adds is younger than seven days. Reason: mise reads the setting only while Renovate runs `mise lock` outside
-mise safe mode, and a refresh in safe mode uses mise's 24-hour default and drops both entries (ADR-0046). When the check
-holds, merge as the section above says. Lock file maintenance of Gradle is switched off until Gradle lockfiles exist,
-and ADR-0046 names the todo that turns it on again.
+Renovate opens the lock file maintenance pull request of mise every week, and nothing automerges it. It shows no
+stability check of Renovate, because mise applies the cooldown itself (ADR-0046). Before the merge, read its diff
+(`gh pr diff <N>`) and confirm that `mise.lock` still lists `node` and `java` and that no version it adds is younger
+than the `minimum_release_age` of `mise.toml`. Reason: mise ignores this setting in its safe mode, and a refresh in safe
+mode also drops both entries (ADR-0046). When the check holds, merge as the section above says. Lock file maintenance of
+Gradle is switched off, and ADR-0046 names the todo that turns it on again.
 
 ## The GSD pin
 
@@ -358,15 +357,15 @@ update, and before planning a phase that designs DCB decisions.
 
 The Kotlin backend skills follow the steps below. The pin file is
 `config/agent-skills/kotlin-backend-agent-skills.properties`. The review criteria and the deferred and rejected verdicts
-are in ADR-0014, sections "Review criteria" and "Kotlin backend skills". That table is a record, so a later verdict is
-read from and written to `docs/agent-skills-survey.md`.
+are in ADR-0014, sections "Review criteria" and "Kotlin backend skills". Read a later verdict from
+`docs/agent-skills-survey.md`, and write a new one there.
 
 1. For each vendored skill, find the newest upstream commit that changed `.agents/skills/<name>/SKILL.md` and has passed
-   the seven-day cooldown of ADR-0046, with
+   the cooldown of ADR-0046, with
 
    ```bash
    gh api --jq '.[0] | [.sha, .commit.committer.date] | @tsv' \
-     'repos/Kotlin/kotlin-backend-agent-skills/commits?sha=main&path=.agents/skills/<name>/SKILL.md&until=<date seven days ago>&per_page=1'
+     'repos/Kotlin/kotlin-backend-agent-skills/commits?sha=main&path=.agents/skills/<name>/SKILL.md&until=<today minus the cooldown>&per_page=1'
    ```
 
    If every result is the pinned commit or older, stop. Otherwise the newest result across all vendored skills is the

@@ -404,13 +404,10 @@ class GradleFixture(
 }
 
 /**
- * The JVM arguments of the TestKit daemon that runs the fixture builds (ADR-0033, amendment of 2026-12-24).
+ * The JVM arguments of the TestKit daemon that runs the fixture builds.
  *
- * `org.gradle.jvmargs` replaces Gradle's default daemon arguments wholesale, so the heap defaults to keep are listed:
- * 512 MiB that starts at 256 MiB. Gradle's default heap dump on OutOfMemoryError is left out, because HotSpot wrote it
- * into `build-logic/` as an untracked file of a few hundred MB and nothing reads it. The class-metadata ceiling of 768
- * MiB replaces Gradle's default of 384 MiB, which a fixture daemon ran out of in main run 51528835720. The exit flag
- * ends a build that ran out of memory at once, instead of letting it unwind into the JUnit timeout.
+ * `-Xmx` and `-Xms` repeat Gradle's defaults, because `org.gradle.jvmargs` replaces its default daemon arguments
+ * wholesale. ADR-0033 says why the other two are there and why the default heap dump on OutOfMemoryError is left out.
  */
 private val FIXTURE_DAEMON_JVM_ARGUMENTS =
     listOf("-Xmx512m", "-Xms256m", "-XX:MaxMetaspaceSize=768m", "-XX:+ExitOnOutOfMemoryError")

@@ -57,9 +57,10 @@ that the author approves.
   applies to every manager, GitHub Actions digest updates included. `internalChecksFilter` is `strict`, so a pending
   release-age check holds an update back instead of letting it create a branch early. The preset
   `config:best-practices` lowers npm packages to three days, so the first package rule restores seven days for the
-  `major`, `minor` and `patch` updates of npm packages. It leaves the opt-outs of the preset for the other update types
-  alone, because those carry no release timestamp and would wait for ever. A security pull request waives the wait by
-  design and is decided in [ADR-0045](0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md). A new JDK
+  `major`, `minor` and `patch` updates of npm packages. It selects them by their data source, so it covers the `npm:`
+  tools of mise, the GSD pin and any later `package.json`. It leaves the opt-outs of the preset for the other update
+  types alone, because those carry no release timestamp and would wait for ever. A security pull request waives the wait
+  by design and is decided in [ADR-0045](0045-dependency-vulnerability-alerts-from-a-submitted-gradle-graph.md). A new JDK
   major waives it too, because its source reports no release dates, and its pull request is merged by hand.
 - **Exceptions.** A release inside the hold is adopted by hand only when the author approves it, and the approval is
   recorded in the pull request. Each exception is listed here with its reason, and a later one is added to the list.
@@ -76,9 +77,14 @@ that the author approves.
     and `aube` and `uv` apply it to the transitive dependencies of the npm and pipx tools. Exact pins and locked
     versions are not filtered, so `mise install` and CI replay the lock unchanged. The `upstream` environment inherits
     the setting. Renovate's own cooldown still governs every version it proposes in `mise.toml`.
-  - A package rule removes Renovate's own check from lock file maintenance of the mise manager only. The hold moved and
-    was not waived, so this is not an exception. The pull request is never automerged, and Claude Code merges it only
-    after the check of `mise.lock` that the update-dependencies skill holds.
+  - A package rule removes Renovate's own check from lock file maintenance of the mise manager only. That check can
+    never pass, because a lock file refresh has no release timestamp
+    ([Renovate documentation](https://docs.renovatebot.com/key-concepts/minimum-release-age/)), and it may go, because
+    mise holds the versions back itself. The hold moved and was not waived, so this is not an exception. The pull
+    request is never automerged, and Claude Code merges it only after the check of `mise.lock` that the
+    update-dependencies skill holds.
+  - Renovate does not read the setting of mise yet. Its option `minimumReleaseAgePackageManagerSync`, which lets the
+    check pass for a manager whose setting it reads, therefore cannot replace that rule.
 - **Lock file maintenance of Gradle.** Renovate creates a lock file maintenance update for every Gradle build file, even
   without a `gradle.lockfile`, and all of them share one branch, so the Gradle update kept the status of the shared pull
   request pending. Gradle has no release-age cooldown of its own, and the update changes no file today, so a package
@@ -160,3 +166,6 @@ that the author approves.
   comments of `mise.toml` no longer repeat this record.
 - Update of 2027-01-01 (quick task 270101-fvs): no decision changed. Until then the `renovate` step of Confirmation
   validated `renovate.json5` as a global config, so it let an option such as `platform` pass.
+- Update of 2027-01-01 (quick task 270101-ofy): no decision changed. The comments of `renovate.json5` cite this record
+  and no longer repeat it. Three facts that stood only there are above now: what the rule for npm packages covers, where
+  Renovate documents its check for lock file maintenance, and that it does not read the setting of mise.

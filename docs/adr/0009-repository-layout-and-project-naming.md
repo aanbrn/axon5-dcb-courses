@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-31"
+date: "2027-01-01"
 decision-makers: ["repository author"]
 ---
 
@@ -97,7 +97,7 @@ names that the decision of 2026-11-30 kept. The deciding argument is Gradle's be
 Creating Empty Projects": it gives one naming rule for the whole build and leaves no empty intermediate `:tooling`
 project, which Gradle synthesizes today because `tooling/` has no build script. The practice also asks that the pathless
 project name clearly indicate where the project is located. The cost is that the move also renames `:tooling:doctor` to
-`:doctor`. The project path appears in `settings.gradle.kts` and in ADR-0011, while `./gradlew doctor`, which CI,
+`:doctor`. The project path appears in `settings.gradle.kts` and in ADR-0034, while `./gradlew doctor`, which CI,
 `scripts/doctor.sh` and the docs run, selects the task by name and keeps working. The project paths no longer group the
 tools; only the `tooling/` directory does.
 
@@ -174,7 +174,7 @@ paths.
   backend's build, tests and structure rules live under `backend/`, while `tooling/` keeps the repository-wide tools
   (amendment of 2026-12-05).
 - Bad, because the move also renames `:tooling:doctor` to `:doctor`: the project path appears in `settings.gradle.kts`
-  and in ADR-0011, and `./gradlew doctor` keeps working because it selects the task by name (amendment of 2026-12-05).
+  and in ADR-0034, and `./gradlew doctor` keeps working because it selects the task by name (amendment of 2026-12-05).
 
 ### Confirmation
 
@@ -273,5 +273,7 @@ paths.
   to change: the rules about the structure of the backend, and the pages of `docs/catalogues/` (ADR-0029, question 1).
   Its name also fitted `:code-rules`, whose rules are architecture tests too. The rules check what they checked before,
   and texts that record an earlier date keep the old name.
+- Update of 2027-01-01 (quick task 270101-ofy): no decision changed. The two sentences on the project path `:doctor`
+  named ADR-0011. They now name ADR-0034, which took the `doctor` decision over on 2026-12-16.
 
 [empty-projects]: https://docs.gradle.org/current/userguide/best_practices_structuring_builds.html#avoid_empty_projects

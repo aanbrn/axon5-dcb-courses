@@ -3,19 +3,11 @@
 # Decides whether the `functional-test` job of .github/workflows/ci.yml must run the build-logic TestKit suite
 # (`./gradlew :build-logic:functionalTestLanes`), and writes `skip=true` or `skip=false` to GITHUB_OUTPUT. The later
 # steps of the job run on `skip != 'true'`, so only a proven skip skips anything.
+# docs/adr/0033-execution-of-the-build-logic-testkit-suite.md decides when the suite runs, what this script compares,
+# the mise comparison included, and that every doubt runs the suite.
 #
-# Why. The suite took about 14 minutes while it ran serially, the longest job of the workflow, and it still costs
-# minutes in four lanes, while most pull requests (documentation, upstream records, domain code) change nothing it
-# reads. The job still has to end with `success`: the required `ci-success` context counts a job that was skipped as a
-# whole as a failure (docs/adr/0001-workflow-permissions-and-required-checks.md), so the skip happens step by step
-# inside a job that always runs. docs/adr/0033-execution-of-the-build-logic-testkit-suite.md records the decision,
-# the parallel suite and the mise comparison.
-#
-# The base. For a `pull_request` event actions/checkout checks out a merge commit of the pull request into its base
-# branch. Its first parent is that base, and `fetch-depth: 2` is enough to have both parents. Comparing HEAD with its
-# first parent compares exactly the tree the job would test with the base it merges into. The event's base SHA would
-# need deeper history and can lag behind the merge ref. The `main` ruleset requires an up-to-date branch, so that base is
-# the tip of main, whose push run executed the full suite on the same inputs.
+# The base is the first parent of the merge commit that actions/checkout checks out, and not the base SHA of the event,
+# which would need deeper history and can lag behind the merge ref.
 #
 # The inputs, in three groups, derived from what the suite reads:
 #   1. The suite and the build that compiles and runs it. Most fixtures load build-logic from the jar its own build
@@ -32,23 +24,8 @@
 #      changes more than the `[tools]` entries of other tools (below). .mise/locks holds the sidecar lock files of npm
 #      and pipx tools the job never installs and is no input.
 #
-# The mise comparison. For each of mise.toml and mise.lock that the merge changes, the script writes the base and head
-# versions to a temporary directory and compares them with `python3 -I` and the standard library's tomllib, after
-# dropping from the top-level `tools` table every entry of a tool not in JOB_TOOLS. taplo cannot do it, because the
-# runner image does not ship it and mise-action installs it only after this step; `-I` keeps a module planted in the
-# checkout (a `tomllib.py`, say) off the import path. Fail-safe rule: a file that either parent lacks, TOML that does
-# not parse, a missing python3 and any other failure of the comparison count the file as a changed input. The
-# comparison prints nothing; a file that does not count is listed with the other changed files, plus one fixed line.
-# Deliberately not inputs: the root build.gradle.kts and the module build scripts that no fixture copies (the fixtures
-# never read them and every other Gradle job configures them), documentation, and the other workflows.
-# Maintenance rule: a fixture that reads a new repository file declares it as a `functionalTest` input (the task needs
-# that to stay cacheable), and scripts/ci/test-functional-test-inputs.sh then fails until the file is listed here.
-#
-# What it never does: skip on an event other than `pull_request`, skip when HEAD is not a merge commit with both
-# parents present, print a file name or an entry of the governed list outside a `::stop-commands::` block under Actions
-# (it is text a pull request author controls and could look like a workflow command), or write anything but `skip=true`
-# or `skip=false` to GITHUB_OUTPUT. A git failure or a governed list that it cannot use fails the step, which fails the
-# job and never skips the suite.
+# A repository file that a fixture starts to read becomes a `functionalTest` input in build-logic/build.gradle.kts and
+# an entry of INPUTS below.
 #
 # Usage: functional-test-inputs.sh   (no arguments; run inside the checkout, it acts on the repository of the current
 #                                     directory)
