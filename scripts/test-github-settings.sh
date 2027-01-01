@@ -9,18 +9,18 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SCRIPT="$SCRIPT_DIR/github-settings.sh"
 RULESET="$SCRIPT_DIR/../.github/rulesets/main.json"
 SETTINGS="$SCRIPT_DIR/../.github/repository-settings.json"
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/lib/tool-links.sh"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 LOG="$TMP/calls.log"
 BODIES="$LOG.bodies"
-mkdir -p "$TMP/bin" "$TMP/tools"
+mkdir -p "$TMP/bin"
 
 # The real tools that the script and the fake run, linked into one directory, so the PATH of a case holds the fake `gh`
 # and these tools and nothing else (the allowlist of the Build Rules in .claude/CLAUDE.md).
-for tool in bash env jq dirname sed diff tail grep cat; do
-  ln -s "$(command -v "$tool")" "$TMP/tools/$tool"
-done
+link_tools "$TMP/tools" bash env jq dirname sed diff tail grep cat
 
 # The fake serves, for `gh api METHOD ENDPOINT`, the file named after the endpoint with `/` turned
 # into `__`: its content, an empty success (HTTP 204), `.404` or `.500` marker files for errors.

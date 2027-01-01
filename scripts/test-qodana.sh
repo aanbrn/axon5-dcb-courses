@@ -13,6 +13,8 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
 LAUNCHER="$SCRIPT_DIR/qodana.sh"
 SCHEMA=config/json-schemas/claude-code-settings.json
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/lib/tool-links.sh"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -72,6 +74,10 @@ PLUGIN_ID=io.axoniq.ide.intellij
 PLUGIN_VERSION=9.9.9
 PLUGIN_PIN=.qodana/axon-plugin.properties
 ELAPSED=0
+
+# The tools that the launcher and the fake docker run. The launcher refuses to start without a curl, but no case calls
+# the real one: the case that downloads brings a fake.
+link_tools "$TMP/tools" bash cp curl cut dirname find grep head id mkdir mktemp rm sed shasum sleep timeout tr unzip wc
 
 # replace_line <file> <key> <new line>: replaces the line of the key in a file of $PROJECT.
 replace_line() {
@@ -135,13 +141,13 @@ FAKE
 }
 
 # run_launcher [VAR=value ...]: runs the launcher on $PROJECT and records its output, exit status and duration. The
-# launcher starts in an environment built from nothing: `env -i` with the PATH that puts the fake docker first, a HOME
+# launcher starts in an environment built from nothing: `env -i` with a PATH of the fakes and the linked tools, a HOME
 # and a TMPDIR inside the test's temporary directory, the work directory and the variables of the case is the whole
 # environment, so no XDG_CACHE_HOME or other variable of the caller reaches it.
 run_launcher() {
   local started="$SECONDS"
   CODE=0
-  OUT=$(env -i PATH="$BIN:$PATH" HOME="$TMP" TMPDIR="$TMP" QODANA_WORK_DIR="$TMP/work$n" "$@" \
+  OUT=$(env -i PATH="$BIN:$TMP/tools" HOME="$TMP" TMPDIR="$TMP" QODANA_WORK_DIR="$TMP/work$n" "$@" \
     bash "$LAUNCHER" "$PROJECT" 2>&1) || CODE=$?
   ELAPSED=$((SECONDS - started))
 }
@@ -276,7 +282,7 @@ refused_line() {
 }
 
 CODE=0
-OUT=$(env -i PATH="$PATH" HOME="$TMP" bash "$LAUNCHER" one two 2>&1) || CODE=$?
+OUT=$(env -i PATH="$TMP/tools" HOME="$TMP" bash "$LAUNCHER" one two 2>&1) || CODE=$?
 assert_code "two arguments" 2
 assert_out "two arguments" "usage: scripts/qodana.sh [project-dir]"
 
@@ -310,15 +316,13 @@ refused_line qodana.yaml linter "linter: jetbrains/qodana-jvm-community:2000.1" 
 # The tools that the launcher checks for one after the other, on a PATH that holds only links to the real tools it runs
 # before the first of these checks.
 image_case present
-mkdir "$TMP/tools"
-for tool in bash cut dirname grep head sed; do
-  ln -s "$(command -v "$tool")" "$TMP/tools/$tool"
-done
-refused "no SHA-256 command" "neither sha256sum nor shasum is on PATH" PATH="$TMP/tools"
-ln -s "$(command -v shasum)" "$TMP/tools/shasum"
+FEW_TOOLS="$TMP/few-tools"
+link_tools "$FEW_TOOLS" bash cut dirname grep head sed
+refused "no SHA-256 command" "neither sha256sum nor shasum is on PATH" PATH="$FEW_TOOLS"
+link_tools "$FEW_TOOLS" shasum
 for tool in docker timeout curl unzip; do
-  refused "no $tool" "qodana: $tool is not on PATH" PATH="$TMP/tools"
-  ln -s "$BIN/docker" "$TMP/tools/$tool"
+  refused "no $tool" "qodana: $tool is not on PATH" PATH="$FEW_TOOLS"
+  ln -s "$BIN/docker" "$FEW_TOOLS/$tool"
 done
 
 image_case present

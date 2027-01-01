@@ -11,6 +11,8 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ROOT=$(cd "$SCRIPT_DIR/../.." && pwd)
 HOOK="$SCRIPT_DIR/deny-claude-md-managed-edit.sh"
 SETTINGS="$ROOT/.claude/settings.json"
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/../lib/tool-links.sh"
 BASH_BIN=$(command -v bash)
 
 # The temp root is resolved physically, so the paths of the cases are the same on macOS and on Linux.
@@ -160,13 +162,21 @@ check() {
   fi
 }
 
+# The tools that the hook runs, and the same without jq or without tr.
+TOOLS="$TMP/tools"
+NO_JQ="$TMP/no-jq"
+NO_TR="$TMP/no-tr"
+link_tools "$TOOLS" awk cat cmp env jq mkdir mktemp readlink rm sort tr
+link_tools "$NO_JQ" cat readlink tr
+link_tools "$NO_TR" cat jq readlink
+
 # run_case <name> <deny|ask|none> <reason regex> <input JSON> [VAR=value ...]: starts the hook with an explicit allowlist
 # of variables (the Build Rules of .claude/CLAUDE.md), and the variables of the case after them.
 run_case() {
   local name=$1 expectation=$2 reason=$3 input=$4
   shift 4
   local output code=0
-  output=$(env -i PATH="$PATH" HOME="$TMP/home" TMPDIR="$TMP/tmp" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+  output=$(env -i PATH="$TOOLS" HOME="$TMP/home" TMPDIR="$TMP/tmp" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
     "$@" "$BASH_BIN" "$HOOK" <<<"$input" 2>/dev/null) || code=$?
   check "$name" "$expectation" "$reason" "$code" "$output"
 }
@@ -302,15 +312,6 @@ run_case "a relative file path with a relative cwd asks" ask 'no absolute cwd' \
   '{"tool_name": "Write", "tool_input": {"file_path": "CLAUDE.md", "content": "x"}, "cwd": "sub"}'
 
 # A PATH without jq: the hook still answers, with the fixed text. A PATH without tr: the hook cannot fold the file name.
-NO_JQ="$TMP/no-jq"
-NO_TR="$TMP/no-tr"
-mkdir -p "$NO_JQ" "$NO_TR"
-for tool in cat tr readlink; do
-  ln -s "$(command -v "$tool")" "$NO_JQ/$tool"
-done
-for tool in cat jq readlink; do
-  ln -s "$(command -v "$tool")" "$NO_TR/$tool"
-done
 run_case "without jq the hook asks with the fixed reason" ask 'could not finish its check' \
   "$(edit_input "$MAIN" "Hand text first." "x")" PATH="$NO_JQ"
 run_case "without tr the hook asks because it cannot fold the file name" ask 'file name' \
@@ -321,7 +322,7 @@ UNDECIDED="$TMP/undecided/deny-claude-md-managed-edit.sh"
 mkdir -p "$TMP/undecided"
 cp "$SCRIPT_DIR/hook-protocol.sh" "$SCRIPT_DIR/hook-paths.sh" "$TMP/undecided/"
 awk '{ print } /^install_fail_closed$/ { print "exit 3" }' "$HOOK" >"$UNDECIDED" 2>/dev/null || : >"$UNDECIDED"
-undecided_output=$(env -i PATH="$PATH" HOME="$TMP/home" TMPDIR="$TMP/tmp" "$BASH_BIN" "$UNDECIDED" \
+undecided_output=$(env -i PATH="$TOOLS" HOME="$TMP/home" TMPDIR="$TMP/tmp" "$BASH_BIN" "$UNDECIDED" \
   <<<"$(edit_input "$MAIN" "Hand text first." "x")" 2>/dev/null) && undecided_code=0 || undecided_code=$?
 check "a copy that exits early asks and names the status" ask 'exit status 3' "$undecided_code" "$undecided_output"
 
@@ -331,7 +332,7 @@ check "a copy that exits early asks and names the status" ask 'exit status 3' "$
 # finds its library beside its own directory.
 copy_case() {
   local name=$1 expectation=$2 reason=$3 copy=$4 input=$5 output code=0
-  output=$(env -i PATH="$PATH" HOME="$TMP/home" TMPDIR="$TMP/tmp" "$BASH_BIN" "$copy" <<<"$input" 2>/dev/null) ||
+  output=$(env -i PATH="$TOOLS" HOME="$TMP/home" TMPDIR="$TMP/tmp" "$BASH_BIN" "$copy" <<<"$input" 2>/dev/null) ||
     code=$?
   check "$name" "$expectation" "$reason" "$code" "$output"
 }
