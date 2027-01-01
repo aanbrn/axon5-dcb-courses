@@ -97,8 +97,7 @@ the checks that enforce a rule are named where they exist.
 - Use a `fun interface` for a single-method extension point (`DecisionRecorder` in
   `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionRecorder.kt`).
 - Give an infrastructure component its own type instead of registering a JDK type, so no component lookup finds it by
-  accident (`internal class ConflictRetryExecutor : AutoCloseable` and `internal class RecorderGuard` in
-  `CommandServiceConfigurationEnhancer.kt`).
+  accident (`internal class ConflictRetryExecutor : AutoCloseable` in `CommandServiceConfigurationEnhancer.kt`).
 
 ## Code Style
 
@@ -301,8 +300,9 @@ the checks that enforce a rule are named where they exist.
   the file is empty or not numeric). `reportProblems` does both (`ProblemReport.kt` in the root package of build-logic),
   and `requiredFile` and `parseJson` name an input file that is missing or is not valid JSON (`InputFiles.kt` beside it).
 - Catch broad exceptions only where a worker must survive, and say why in the `@Suppress` reason
-  (`DecisionRecordPublisher.kt`). Fail fast at startup when a required component is missing (the `RecorderGuard` in
-  `CommandServiceConfigurationEnhancer.kt`).
+  (`DecisionRecordPublisher.kt`). Fail fast at startup when a required component is missing (the `DecisionRecorder`: the
+  capture decorator in `CommandServiceConfigurationEnhancer.kt` looks it up when the storage engine is built, which the
+  command service does at start).
 
 ## Logging
 
@@ -353,9 +353,9 @@ the root level (`backend/command-service/src/componentTest/resources/logback-tes
   sentences (detekt `UndocumentedPublic*`, `EndOfSentenceFormat`, `OutdatedDocumentation`). Test sources are exempt,
   but every test class still begins with KDoc that states the behaviour it specifies and the requirements it covers.
 - Say in the KDoc of a class why it exists when its name does not tell: what would go wrong or be missing without it.
-  This concerns above all a workaround, a precaution, an adapter, a wrapper and a test fixture, such as `RecorderGuard`
-  and `AppendBarrier`. A simple class, such as `Created` ("The course was created."), needs no such sentence: it would
-  add only empty words.
+  This concerns above all a workaround, a precaution, an adapter, a wrapper and a test fixture, such as
+  `ConflictRetryExecutor` and `AppendBarrier`. A simple class, such as `Created` ("The course was created."), needs no
+  such sentence: it would add only empty words.
 - Document a decision model's consistency boundary in its class KDoc: which tags, restricted to which event types, and
   what stays outside (`SubscriptionDecision`, `CourseCreationDecision`, `StudentRegistrationDecision`).
 - Never write a slash-star sequence inside a comment, such as a glob of Markdown files in a path, because Kotlin

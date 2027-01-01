@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: MIT
 package io.github.aanbrn.courses.command
 
+import io.axoniq.framework.axonserver.connector.configuration.AxonServerConfigurationEnhancer
 import io.github.aanbrn.courses.command.capture.DecisionRecord
 import io.github.aanbrn.courses.command.capture.DecisionRecorder
 import io.github.aanbrn.courses.command.fixtures.ArrivalBarrier
 import io.github.aanbrn.courses.command.fixtures.CollectingDecisionRecorder
 import io.github.aanbrn.courses.command.fixtures.CommandServiceTestApplication
+import io.github.aanbrn.courses.command.fixtures.registerCommandSlices
 import io.github.aanbrn.courses.command.fixtures.shouldHaveAppended
 import io.github.aanbrn.courses.contracts.commands.CreateCourse
 import io.github.aanbrn.courses.contracts.commands.CreateCourseRejection
@@ -141,12 +143,15 @@ class DecisionCaptureTest {
     }
 
     @Test
-    fun `an application without a decision recorder does not start, so capture is never silently off`() {
+    fun `the command service does not start without a decision recorder, so capture is never silently off`() {
         val configurer =
             EventSourcingConfigurer.create().componentRegistry { registry ->
+                registry.disableEnhancer(AxonServerConfigurationEnhancer::class.java)
                 registry.registerEnhancer(CommandServiceConfigurationEnhancer())
                 registry.registerComponent(EventStorageEngine::class.java) { InMemoryEventStorageEngine() }
             }
+        // The slices make the start build the storage engine, as the start of the Spring application does.
+        configurer.registerCommandSlices()
 
         val failure = shouldThrow<LifecycleHandlerInvocationException> { configurer.start() }
 
