@@ -2,11 +2,11 @@
 id: "UP-0020"
 product: "axon"
 product-version: "5.4.2"
-status: "reported"
+status: "fixed-upstream"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5372", "https://github.com/AxonIQ/AxonFramework/pull/5392"]
 reported: "2026-12-04"
-updated: 2026-12-29
+updated: 2027-01-01
 ---
 
 # UP-0020: `AnnotationBasedTagResolver` evaluates a tagged Java record component twice
@@ -1234,4 +1234,8 @@ _Prepared with an AI coding agent; I reviewed and approved the text before posti
 pull request." ([review](https://github.com/AxonIQ/AxonFramework/pull/5392#pullrequestreview-6528461856)) and merged it
 two minutes later as `e2c31c5cb471c5b389f770eea943061f07b47acd`. #5372 was closed as completed
 ([comment](https://github.com/AxonIQ/AxonFramework/issues/5372#issuecomment-8145997119)). Both are in the milestone
-Release 5.5.0 (due 2027-01-14), and the record stays `reported` until that release is out.
+Release 5.5.0.
+
+The first release with the change is 5.5.0-RC1 of 2026-12-31; 5.4.4 does not contain it. Checked on 2027-01-01 against
+both: 5.5.0-RC1 reads a tagged record component once and 5.4.4 twice. The reproducer prints the same tags for
+`CourseCreated` in both, and for `UpperCased` 5.5.0-RC1 keeps only the value of the accessor.
