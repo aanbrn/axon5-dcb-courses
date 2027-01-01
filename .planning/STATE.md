@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-01T05:52:20.000Z"
+last_updated: "2027-01-01T06:50:49.000Z"
 last_activity: 2027-01-01
-last_activity_desc: "Completed quick task fast: The DOC-03 row of the roadmap cites the ADR template for the rule on coming from aggregates"
-state_head: 7b49ff9d5fd72e01c29ed6a7a33d6140f6bcd939
+last_activity_desc: "Completed quick task 270101-hyk: The upstream records state what happened up to 2027-01-01"
+state_head: 0db99c773ebe4e57adec4d95acc08f50ee9de65d
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2027-01-01 - Completed quick task fast: The DOC-03 row of the roadmap cites the ADR template for the rule on coming from aggregates
+Last activity: 2027-01-01 - Completed quick task 270101-hyk: The upstream records state what happened up to 2027-01-01
 
 Progress: [██░░░░░░░░] 23%
 
@@ -651,6 +651,7 @@ Recent decisions affecting current work:
 | 270101-fvu | The skill add-project-skill no longer asks for a one-line description because of a fixed defect | 2027-01-01 | 9ba9935f | ./quick/270101-fvu-step-3-of-the-skill-add-project-skill-gives-no-fixed-defect/ |
 | 270101-fvw | docs/tooling.md says how to create and renew the secrets of CI | 2027-01-01 | 0c437a98 | ./quick/270101-fvw-docs-tooling-md-has-one-short-section-on-the-secrets-of-ci-t/ |
 | 468 | The DOC-03 row of the roadmap cites the ADR template for the rule on coming from aggregates | 2027-01-01 | 7b49ff9d | — |
+| 270101-hyk | The upstream records state what happened up to 2027-01-01 | 2027-01-01 | 0db99c77 | [270101-hyk-the-upstream-records-state-what-happened](./quick/270101-hyk-the-upstream-records-state-what-happened/) |
 
 ## Deferred Items
 
