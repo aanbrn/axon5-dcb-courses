@@ -112,13 +112,13 @@ skill_mapping_check() {
 
   while IFS= read -r name; do
     if grep -Fxq -- "$name" "$work/mapped-names" || grep -Fxq -- "$name" "$work/listed"; then continue; fi
-    echo "skill-mapping: $(claude_tracking_safe "$CLAUDE_SKILLS_DIR$name") is mapped to no agent and not listed in $SKILL_MAPPING_LIST"
+    echo "skill-mapping: $(printable_path "$CLAUDE_SKILLS_DIR$name") is mapped to no agent and not listed in $SKILL_MAPPING_LIST"
     echo "  map it in agent_skills of $SKILL_MAPPING_CONFIG and of governance/gsd-config-policy.json, or list it in $SKILL_MAPPING_LIST under the reason that no agent loads it (ADR-0004)"
     findings=$((findings + 1))
   done <"$work/skills"
 
   while IFS=$tab read -r reason line name; do
-    shown=$(claude_tracking_safe "$name")
+    shown=$(printable_path "$name")
     if ! grep -Fxq -- "$name" "$work/skills"; then
       echo "skill-mapping: $SKILL_MAPPING_LIST:$line: $shown is not a tracked skill"
       echo "  remove the entry"

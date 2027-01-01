@@ -29,9 +29,9 @@ latest release on 2026-12-06, which the reproduction used.
 
 Impact on this repository: cosmetic. The three skill descriptions of this repository (two folded scalars without an
 empty line and one plain line, checked on 2026-12-06 in `.claude/skills/*/SKILL.md`) hit only the indicator, and no
-description is quoted. The stray `> ` stays in the managed Project Skills section, which is kept exactly as generated
-([ADR-0028](../adr/0028-generated-claude-md-sections.md)), so the two rows keep it. The product `gsd` has no pinned key that the dependency-update advisory compares, so the
-advisory never shows this record.
+description is quoted. The stray `> ` stayed in the managed Project Skills section, which is kept exactly as generated
+([ADR-0028](../adr/0028-generated-claude-md-sections.md)), so the two rows kept it then. The
+product `gsd` has no pinned key that the dependency-update advisory compares, so the advisory never shows this record.
 
 ## Minimal reproduction
 
@@ -141,10 +141,10 @@ and `|2` descriptions without the indicator. `profile-output.cjs` does not use i
 ## Workaround
 
 None in code. By the author's decision of 2026-12-13 ([ADR-0028](../adr/0028-generated-claude-md-sections.md)) the
-managed sections of `.claude/CLAUDE.md` are kept exactly as generated, and the two existing descriptions keep their
-folded form, which YAML allows. A plain, unquoted `description` on one line avoids the defect, and the skill
-`add-project-skill` asks new skills for one, but no existing file is changed for it. No file carries a marker for this
-record.
+managed sections of `.claude/CLAUDE.md` are kept exactly as generated. A plain, unquoted `description` on one line
+avoids the defect. On 2026-12-20 the description of `verify-before-commit`, then `verify-touched-modules`, got that form
+(quick task 261220-b9r), and the one of `dynamic-consistency-boundaries` keeps its folded form, which YAML allows. No
+file carries a marker for this record.
 
 ## Removal criteria
 
@@ -621,5 +621,4 @@ gave the four rows that "How to verify removal" expects:
 
 So by ADR-0013 the record moves to `fixed-upstream`, and with no workaround nothing is left to remove. #7040, the next
 issue of the order of 2026-12-06, closed on 2026-12-16 when #7103 merged
-([UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md)). Step 3 of the `add-project-skill` skill still gives this defect
-as the reason for a one-line description, a reason that no longer holds.
+([UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md)).
