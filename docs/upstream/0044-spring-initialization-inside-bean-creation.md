@@ -152,25 +152,25 @@ three rounds, with these queries:
   `SpringComponentRegistry "main application class"`, `SpringComponentRegistry initialization`, `Executor bean cycle`,
   `aggregateBasedJpaEventStorageEngine`, `applicationTaskExecutor` and `entityManagerFactory cycle`.
 
-The discussions were searched for `DecoratorDefinition`, and the Axoniq forum for the same word and for `decorator
-spring bean`. No hit was recognised as a report of either symptom. AxonIQ/AxonFramework#4974 is a similar cycle, which
-Spring Boot 4.1.1 fixed.
+The discussions were searched for `DecoratorDefinition`, and the Axoniq forum for the same word and for
+`decorator spring bean`. No hit was recognised as a report of either symptom. AxonIQ/AxonFramework#4974 is a similar
+cycle, which Spring Boot 4.1.1 fixed.
 
 Two open issues were among the hits, for example of `SpringComponentRegistry initialization` and
 `entityManagerFactory cycle`. Their titles do not show what they have to do with the symptoms, and nobody opened them
 before the publication. They were read later on the same day:
 
 - [AxonIQ/AxonFramework#4575](https://github.com/AxonIQ/AxonFramework/issues/4575) is about `@MockitoBean`, but in
-  [a comment of 2026-05-18](https://github.com/AxonIQ/AxonFramework/issues/4575#issuecomment-4475809063) `sdkawata` reports
-  the start failure of #5461 on Axon 5.1.0: an own `taskExecutor` and a cycle around `entityManagerFactory`. So #5461
+  [a comment of 2026-05-18](https://github.com/AxonIQ/AxonFramework/issues/4575#issuecomment-4475809063) `sdkawata`
+  reports the start failure of #5461 on Axon 5.1.0: an own `taskExecutor` and a cycle around `entityManagerFactory`. So #5461
   partly duplicates that comment, and a second comment on #5461 says so since 2027-01-02. #5462, the lost decorator, was
   not reported there. `smcvb` calls the real fix "a rather tremendous undertaking" and changing the order in
   `SpringComponentRegistry` "a request for other bugs to come in".
-- [AxonIQ/AxonFramework#3771](https://github.com/AxonIQ/AxonFramework/issues/3771), in the milestone 5.8.0, plans to rework
-  the start and names `postProcessAfterInitialization` as the first questionable place.
+- [AxonIQ/AxonFramework#3771](https://github.com/AxonIQ/AxonFramework/issues/3771), in the milestone 5.8.0, plans to
+  rework the start and names `postProcessAfterInitialization` as the first questionable place.
 
-The example that `sdkawata` links fails on 5.1.0 and 5.3.3 and starts on 5.4.0 and 5.4.4, because there it goes wrong only
-with the JPA engine that Axon sets up itself. It ran on 5.4.4 in three more forms:
+The example that `sdkawata` links fails on 5.1.0 and 5.3.3 and starts on 5.4.0 and 5.4.4, because there it goes wrong
+only with the JPA engine that Axon sets up itself. It ran on 5.4.4 in three more forms:
 
 | The example                                                               | 5.4.4                 | With the proposed change |
 | ------------------------------------------------------------------------- | --------------------- | ------------------------ |
