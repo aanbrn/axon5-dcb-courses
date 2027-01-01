@@ -9,14 +9,15 @@ reported: null
 updated: "2027-01-01"
 ---
 
-# UP-0042: GSD passes `graphify affected` a keyword, which it refuses unless the word resolves to one node
+# UP-0042: GSD asks the graph about a keyword, and `graphify` refuses a word that names several nodes
 
 ## Symptom
 
 When the GSD knowledge graph is enabled and the `graphify` CLI is on `PATH`, the planner is told to run
-`graphify affected "<phase-goal-keyword>"` to learn which subsystems a phase may affect. For most keywords the command
-returns no affected file. It exits 3 with `Ambiguous: '<word>' matches <n> nodes in different files.` and a list of
-those files, or it exits 4 with `No unique node match for <word>`.
+`graphify query "<phase-goal-keyword>"` for what belongs to the topic of a phase, and
+`graphify affected "<phase-goal-keyword>"` for what the phase may affect. For most keywords one of them or both return
+no graph context. They exit 3 with `Ambiguous: '<word>' matches <n> nodes in different files.` and a list of those
+files, or `affected` exits 4 with `No unique node match for <word>`.
 
 Observed with GSD 1.25.0 and `graphifyy` 0.9.133 on 2027-01-01, in quick task 270101-gxs, which asked one keyword for
 each of 14 real changes of two repositories (seven of this one, seven of open-gsd/gsd-core):
@@ -24,8 +25,7 @@ each of 14 real changes of two repositories (seven of this one, seven of open-gs
 - `affected` refused 12 of the 14 keywords. Of the other two, one answer said `No affected nodes found.` and one listed a
   file that the change did not touch.
 - The same command with the path of the main file of each change was answered all 14 times.
-- `graphify query` with the same keyword, which the planner runs first, refused 8 of the 14. The refusal text is the
-  same as for `affected`. This is a second, related defect.
+- `query` refused 8 of the 14, with the same kind of text.
 
 The impact on this repository: the graph is not enabled here (`.planning/config.json` has no `graphify` key), and this
 defect is one of the reasons not to enable it yet.
@@ -44,15 +44,16 @@ graphify query "config" --graph graphify-out/graph.json --budget 2000           
 
 ## Root cause
 
-GSD passes a topic word to commands that resolve a word as the name of one node.
+GSD passes a topic word to commands that want the name of one node when several nodes carry it.
 
 - The [planner instructions](https://github.com/open-gsd/gsd-core/blob/v1.25.0/gsd-core/references/planner-load-graph-context.md#L25)
   pass `"<phase-goal-keyword>"` to `query` and to `affected`, and say nothing about a refusal.
 - `affected` takes `<node-or-label>`. Its
-  [`resolve_seed`](https://github.com/Graphify-Labs/graphify/blob/v0.9.133/graphify/affected.py#L208) accepts a node id,
-  the one node with that label, a file path, or the one label that contains the word. Anything else is refused by
-  design, with the exit codes 3 and 4.
-- `query` refuses a word that names nodes in different files. `graphify` added this in 0.9.93
+  [`resolve_seed`](https://github.com/Graphify-Labs/graphify/blob/v0.9.133/graphify/affected.py#L208) accepts a node
+  id, a file path, `path::symbol`, or a word that leads to one node only. It refuses a word that leads to several or to
+  none by design, with the exit codes 3 and 4.
+- `query` searches for a word that is a part of names, but refuses one that is the whole name of nodes in different
+  files. `graphify` added this in 0.9.93
   (Graphify-Labs/graphify#4511, 2026-10-20), after GSD started to prefer the CLI (open-gsd/gsd-core#4874, merged on
   2026-09-22). So for such a word the CLI path returns no graph context, while the built-in reader of GSD, which runs
   only when `graphify` is not on `PATH`, would answer.
@@ -62,19 +63,20 @@ keyword.
 
 ## Workaround
 
-None in this repository: the graph is not enabled, and no file depends on the command. By hand, `affected` answers when
+None in this repository: the graph is not enabled, and no file depends on the commands. By hand, `affected` answers when
 it gets a file path.
 
 ## Removal criteria
 
-A released GSD version whose planner gets the affected files for a topic word, either because it passes `affected`
-something that resolves to a node, or because its instructions say how to get one.
+A released GSD version whose planner gets graph context from both questions for a topic word that names several nodes,
+either because GSD passes the commands something that they accept, or because its instructions say what to do after a
+refusal.
 
 ## How to verify removal
 
 Run the commands that the released
 `gsd-core/references/planner-load-graph-context.md` gives for a keyword such as `config` on the checkout of Minimal
-reproduction, and check that they name affected files.
+reproduction, and check that the planner gets what belongs to the word and the files that it affects.
 
 ## Prior reports
 
