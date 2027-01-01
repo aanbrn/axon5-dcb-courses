@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-01T10:52:01.971Z"
+last_updated: "2027-01-01T11:02:50.930Z"
 last_activity: 2027-01-01
 last_activity_desc: "Completed quick task 270101-nb9: The skill for gsd-core says how a branch takes in next, where a bug close to an epic goes and what a report says about versions"
-state_head: 46e4282365a69566d957dd9426498e4af24ebb69
+state_head: 4b6ec77d7026eeadf19dc969bf8141a5d7c0ae19
 progress:
   total_phases: 13
   completed_phases: 3
@@ -163,7 +163,6 @@ Recent decisions affecting current work:
 - [2026-12-28] [upstream] Report that a decorator bean can get lost silently to AxonFramework — [todo file](.planning/todos/pending/2026-12-28-report-that-a-decorator-bean-can-get-lost-silently-to-axonfr.md)
 - [2026-12-30] [docs] Check the pull request path of a contributor on the first one from a fork — [todo file](.planning/todos/pending/2026-12-30-check-the-pull-request-path-of-a-contributor-on-the-first-one-from-a-fork.md)
 - [2026-12-30] [docs] Remove every retelling of a decision that an ADR owns — [todo file](.planning/todos/pending/2026-12-30-remove-every-retelling-of-a-decision-that-an-adr-owns.md)
-- [2027-01-01] [upstream] Decide whether the EntityCreator Javadoc is reported to AxonFramework — [todo file](.planning/todos/pending/2027-01-01-decide-whether-the-entitycreator-javadoc-is-reported.md)
 
 ### Blockers/Concerns
 
@@ -662,6 +661,7 @@ Recent decisions affecting current work:
 | 270101-nb9 | The skill for gsd-core says how a branch takes in next, where a bug close to an epic goes and what a report says about versions | 2027-01-01 | b10665f1 | [270101-nb9-the-skill-contribute-to-gsd-core-tells-t](./quick/270101-nb9-the-skill-contribute-to-gsd-core-tells-t/) |
 | 483 | The skill upstream-contribution names the token scope that a push with workflow files needs | 2027-01-01 | 46e42823 | — |
 | 484 | The skill for gsd-core says which impact a report names when no real run met the problem | 2027-01-01 | 46e42823 | — |
+| 485 | UP-0014 records the published comment on the Javadoc of EntityCreator, and its todo is done | 2027-01-01 | 4b6ec77d | — |
 
 ## Deferred Items
 
