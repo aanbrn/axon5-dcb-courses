@@ -128,7 +128,7 @@ Planned top-level and backend directories that do not exist yet (ADR-0009, `sett
 
 **`scripts/`:**
 - Purpose: Shell entry points for developers, hooks and CI.
-- Key files: `scripts/doctor.sh`, `scripts/qodana.sh`, `scripts/format-staged.sh`, `scripts/governance/ask-governed-edit.sh`, `scripts/governance/ask-governed-merge.sh` (ADR-0015 hooks), `scripts/governance/check-pr.sh`, `scripts/ci/maven-central-mirror.init.gradle.kts`, `scripts/upstream/changed-dependencies.sh`. Each script `x.sh` has a `test-x.sh` beside it.
+- Key files: `scripts/doctor.sh`, `scripts/qodana.sh`, `scripts/format-staged.sh`, `scripts/governance/ask-governed-edit.sh`, `scripts/governance/ask-governed-merge.sh` (ADR-0015 hooks), `scripts/governance/check-governed-files.sh`, `scripts/ci/maven-central-mirror.init.gradle.kts`, `scripts/upstream/changed-dependencies.sh`. Each script `x.sh` has a `test-x.sh` beside it.
 
 **`governance/`:**
 - Purpose: Policy data that build checks and hooks read.

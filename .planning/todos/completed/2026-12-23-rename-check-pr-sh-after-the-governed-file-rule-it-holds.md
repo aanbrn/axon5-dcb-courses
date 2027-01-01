@@ -7,6 +7,8 @@ files:
   - scripts/governance/check-pr.sh
   - scripts/governance/test-check-pr.sh
   - .github/workflows/governance.yml:49
+completed: 2027-01-01
+status: completed
 ---
 
 ## Problem
@@ -36,3 +38,16 @@ Live citations to change, as found on 2026-12-23:
 
 ADRs 0003, 0015, 0018 and 0041 name the script: decide per ADR whether it needs a dated note. The change touches
 governed paths, so the pull request needs the label. Size M.
+
+## Outcome
+
+Closed in quick task 270101-ikk on 2027-01-01.
+
+- The script is `scripts/governance/check-governed-files.sh`, after its workflow step, and its test is
+  `scripts/governance/test-check-governed-files.sh`. Both texts are unchanged except for the names, and the test passes
+  the same 172 cases.
+- Every live text follows. Four places of the list above no longer named the script: `governed-paths.sh`,
+  `governance/governed-paths.txt`, the merge-pull-request skill and `GovernedPathsFormatFunctionalTest.kt`. One was new:
+  `test-governed-paths.sh`.
+- ADR-0015, ADR-0018 and ADR-0041 name the script in their text, so each got a dated note. ADR-0003 names it only in its
+  note of 2026-12-23, which stays.

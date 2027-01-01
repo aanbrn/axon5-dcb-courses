@@ -74,7 +74,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
   - Shell in `scripts/` (11.7k) and `.github/workflows/` (1.0k).
   - The ADRs of `docs/adr/`.
 
-  The largest scripts are `scripts/governance/ask-governed-merge.sh` (1394 lines), `scripts/test-doctor.sh` (1147), `scripts/governance/test-check-pr.sh` (1056), `scripts/doctor.sh` (956) and `.github/workflows/ci.yml` (667).
+  The largest scripts are `scripts/governance/ask-governed-merge.sh` (1394 lines), `scripts/test-doctor.sh` (1147), `scripts/governance/test-check-governed-files.sh` (1029), `scripts/doctor.sh` (956) and `.github/workflows/ci.yml` (667).
 - Impact: Every phase pays a large maintenance cost before it reaches the domain. Large Bash scripts are hard to change safely, even with their `test-*.sh` suites.
 - Fix approach: Where a Gradle task can do the job, add a Kotlin task in `build-logic` instead of new Bash. Pair each new governance check with a functional test. Split `ask-governed-merge.sh` by concern before it grows any further.
 

@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-29"
+date: "2027-01-01"
 decision-makers: ["repository author (debug session ask-rules-skip-worktree-agents)", "repository author (2026-11-24)"]
 ---
 
@@ -139,11 +139,11 @@ only where the file lives.
   - **Reason.** The reason lists each governed file and each problem once, in the order they were found, with problems
     capped at ten and a count of the rest, so a repeated problem cannot push the governed files or the other problems
     out of the prompt.
-- **Shared code.** `governed-paths.sh` holds the grammar and the glob matcher and is also sourced by `check-pr.sh`.
-  Three files hold what the hooks share, each with one purpose: `hook-protocol.sh` the protocol below, which the
-  CLAUDE.md hook of [ADR-0028](0028-generated-claude-md-sections.md) uses too, with its own reason prefix and
-  confirmation sentence; `governed-hook.sh` the governed-path part of the two hooks of this decision, which reads
-  the governed list from the session's tree and matches a path in folded ASCII case; and `hook-paths.sh` the
+- **Shared code.** `governed-paths.sh` holds the grammar and the glob matcher and is also sourced by
+  `check-governed-files.sh`. Three files hold what the hooks share, each with one purpose: `hook-protocol.sh` the
+  protocol below, which the CLAUDE.md hook of [ADR-0028](0028-generated-claude-md-sections.md) uses too, with its own
+  reason prefix and confirmation sentence; `governed-hook.sh` the governed-path part of the two hooks of this decision,
+  which reads the governed list from the session's tree and matches a path in folded ASCII case; and `hook-paths.sh` the
   reading of a path as written and with its symbolic links followed, by one helper.
   [ADR-0003](0003-governance-gate-trust-boundary.md) does not require the gate to be self-contained: `governed-paths.sh`
   lies under the same governed `scripts/governance/**` and comes from the same tree. `checkClaudeGovernanceSettings` runs
@@ -201,8 +201,8 @@ only where the file lives.
   and programs that run git themselves, except the wrappers and the argument lists it analyses (see The hooks). The pull
   request gate
   (`governance-success`) and the maintainer's review stay the control there, as ADR-0003 records.
-- Unapproved governed edits can accumulate in an agent worktree. They are gated only at the merge prompt and at the
-  pull request, where `governance-success` (`check-pr.sh`) requires the `governance-approved` label (ADR-0001,
+- Unapproved governed edits can accumulate in an agent worktree. They are gated only at the merge prompt and at the pull
+  request, where `governance-success` (`check-governed-files.sh`) requires the `governance-approved` label (ADR-0001,
   ADR-0003).
 - The integration channels the merge hook does not see (`cherry-pick`, `rebase`, `checkout <ref> -- <path>`, a shell
   copy from the agent worktree into the main checkout) now carry file-tool edits as well as shell writes.
@@ -286,3 +286,6 @@ only where the file lives.
 - Update of 2026-12-29 (quick task 261229-qay): no decision changed. `checkClaudeGovernanceSettings` runs the functions of
   `governed-paths.sh` instead of a second implementation in Kotlin, as the author decided on 2026-12-20
   ([ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md), question 2). It needs `bash` on the `PATH`.
+- Update of 2027-01-01 (quick task 270101-ikk): no decision changed. The gate script that also sources
+  `governed-paths.sh` is named `check-governed-files.sh` after the rule it holds
+  ([ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md), question 4). Its name was `check-pr.sh`.

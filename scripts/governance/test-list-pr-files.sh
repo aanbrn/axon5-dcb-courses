@@ -8,7 +8,7 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 LIST="$SCRIPT_DIR/list-pr-files.sh"
-CHECK="$SCRIPT_DIR/check-pr.sh"
+CHECK="$SCRIPT_DIR/check-governed-files.sh"
 GOVERNED="$SCRIPT_DIR/../../governance/governed-paths.txt"
 
 TMP=$(mktemp -d)

@@ -121,7 +121,7 @@ A reference implementation of the classic "students subscribe to courses" domain
 - Give a test class the suffix of its suite and no other suite suffix: `*Test` in `src/test`, `*ComponentTest` in
 - Name golden event files `golden/events/<EventName>-v<version>.json`, one per event version
 - Name an Event Modeling page after the kebab-case of its command class: `docs/event-model/<kebab>.md` with
-- Name shell tests `test-<script>.sh` next to the script (`scripts/governance/test-check-pr.sh`). CI runs every
+- Name shell tests `test-<script>.sh` next to the script (`scripts/governance/test-check-governed-files.sh`). CI runs
 - Use the root package `io.github.aanbrn.courses.<module>`: `contracts.kernel`, `contracts.commands`,
 - Put test fixtures in a `fixtures` sub-package
 - Name command-service packages by role: `slice.<command>` for business rules, the root `slice` package for helpers

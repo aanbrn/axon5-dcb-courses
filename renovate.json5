@@ -397,7 +397,7 @@
     },
 
     // A GSD release is never automerged, and its pin never takes the governance exemption (`never_exempt_reason` in
-    // scripts/governance/check-pr.sh), for the reason that ADR-0041 gives. The review steps are in the
+    // scripts/governance/check-governed-files.sh), for the reason that ADR-0041 gives. The review steps are in the
     // update-dependencies skill. Like the rule above, it stays after every automerge rule because later rules win.
     {
       description: "GSD (agent commands, agents and hooks): never automerge, with the review steps",
@@ -464,7 +464,7 @@
     },
 
     // The Axon Framework plugin is never automerged, and its pin never takes the governance exemption
-    // (`never_exempt_reason` in scripts/governance/check-pr.sh), for the reason that ADR-0041 gives. The
+    // (`never_exempt_reason` in scripts/governance/check-governed-files.sh), for the reason that ADR-0041 gives. The
     // update-dependencies skill holds the checksum steps.
     {
       description: "Axon Framework IntelliJ plugin: never automerge, with the checksum steps in the update-dependencies skill",
