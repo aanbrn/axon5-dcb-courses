@@ -9,6 +9,8 @@ files:
   - scripts/lint/test-renovate-notes.sh:34
   - scripts/lint/test-renovate-notes.sh:60
   - scripts/lint/test-renovate-notes.sh:73
+completed: 2027-01-01
+status: completed
 ---
 
 ## Problem
@@ -30,3 +32,16 @@ End state: the step passes `--no-global`, so a global-only option in `renovate.j
 `"platform"` option fails `mise x -- scripts/lint.sh renovate`, the unchanged config passes, and the call patterns of
 `scripts/test-lint.sh:169` and `scripts/lint/test-renovate-notes.sh:34,60,73` expect the flag. While there, check the
 environment and `config.js` detection and isolate the call if it applies. Size S.
+
+## Outcome
+
+Closed in quick task 270101-fvs on 2027-01-01.
+
+- The `renovate` step passes `--no-global`. With `platform: "github"` planted in a copy of `renovate.json5` it fails and
+  names the option, and the unchanged file passes.
+- The validator does load the global config of a workstation, and that changed its verdict. A `config.js` in the current
+  directory or `RENOVATE_ALLOWED_ENV` let an `env` option pass that fails without them. A broken `config.js`, a
+  `RENOVATE_CONFIG_FILE` that does not exist or a bad value of a `RENOVATE_*` variable failed the unchanged file. With
+  `CODESPACES=true` and no input it exited 0 without having validated anything. So the step gives the validator an empty
+  config file and none of these variables, and a case of `scripts/test-lint.sh` proves it.
+- Confirmation of ADR-0046 says that the file is validated as a repository config. This todo did not name that place.

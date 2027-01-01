@@ -170,7 +170,7 @@ assert_calls "$D" "all pass: node asks the identity of GSD" \
 assert_calls "$D" "all pass: node regenerates into a temporary copy" \
   '^node .*/\.claude/gsd-core/bin/gsd-tools\.cjs generate-claude-md --output .*/copy\.md \[token=\]$'
 assert_calls "$D" \
-  "all pass: renovate-config-validator" '^renovate-config-validator --strict renovate\.json5 \[token=\]$'
+  "all pass: renovate-config-validator" '^renovate-config-validator --strict --no-global renovate\.json5 \[token=\]$'
 assert_calls "$D" "all pass: docker" '^docker compose config --quiet \[token=\]$'
 assert_eq "all pass: both tracked shell tests ran, the untracked one did not" \
   "$(sort "$D/shell-tests.log" | tr '\n' ' ')" "nested ok "
@@ -456,6 +456,23 @@ assert_eq "CRLF case: the real index is unchanged" "$after" "$before"
 assert_eq "CRLF case: the temporary index is removed" "$(find "$D/tmp" -type f | wc -l | tr -d ' ')" "0"
 run_lint "$D" eol
 assert_eq "eol: no temporary file is left after a second run" "$(find "$D/tmp" -type f | wc -l | tr -d ' ')" "0"
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Renovate: the validator never sees a global Renovate config of the machine
+
+D=$TMP/renovate
+make_env "$D"
+# This fake prints what the real validator would read a global config from.
+cat >"$D/bin/renovate-config-validator" <<'FAKE'
+#!/usr/bin/env bash
+env | sed -n -E 's/^(RENOVATE_[A-Z_]*|ENV_PREFIX|CODESPACES)=.*/variable \1/p'
+printf 'global config: %s\n' "$(cat "$RENOVATE_CONFIG_FILE")"
+FAKE
+EXTRA_ENV='RENOVATE_CONFIG_FILE=config.js RENOVATE_ALLOWED_ENV=[] ENV_PREFIX=MY_ CODESPACES=true' run_lint "$D" renovate
+assert_code "renovate: a machine with a global config" 0
+assert_eq "renovate: the validator gets no Renovate variable of the machine" "$(grep '^variable ' <<<"$OUT")" \
+  "variable RENOVATE_CONFIG_FILE"
+assert_out "renovate: the global config of the validator is empty" '^global config: \{\}$'
 
 # ---------------------------------------------------------------------------------------------------------------------
 # GitHub Actions: log groups, annotations and the step summary

@@ -31,7 +31,8 @@ make_env "$D"
 run_lint "$D" renovate
 assert_code "renovate: a file without notes" 0
 assert_out "renovate: a file without notes counts none" '^renovate: 0 pull request notes checked'
-assert_calls "$D" "renovate: the validator runs" '^renovate-config-validator --strict renovate\.json5 \[token=\]$'
+assert_calls "$D" "renovate: the validator runs" \
+  '^renovate-config-validator --strict --no-global renovate\.json5 \[token=\]$'
 
 D=$TMP/rn-pass
 make_env "$D"
@@ -57,7 +58,7 @@ run_lint "$D" renovate
 assert_code "renovate: good notes in both forms" 0
 assert_out "renovate: good notes in both forms are counted" '^renovate: 3 pull request notes checked; '
 assert_calls "$D" "renovate: the validator runs before good notes" \
-  '^renovate-config-validator --strict renovate\.json5 \[token=\]$'
+  '^renovate-config-validator --strict --no-global renovate\.json5 \[token=\]$'
 
 D=$TMP/rn-phrase
 make_env "$D"
@@ -70,7 +71,7 @@ assert_out "renovate: the file and line of the note are named" \
 assert_eq "renovate: only the note without the phrase is named" "$(grep -c '^renovate\.json5:' <<<"$OUT")" "1"
 assert_out "renovate: the failed step is listed" '^lint: failed steps: renovate$'
 assert_calls "$D" "renovate: the validator ran although the notes fail" \
-  '^renovate-config-validator --strict renovate\.json5 \[token=\]$'
+  '^renovate-config-validator --strict --no-global renovate\.json5 \[token=\]$'
 
 D=$TMP/rn-command
 make_env "$D"
