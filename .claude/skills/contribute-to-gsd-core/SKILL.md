@@ -62,11 +62,12 @@ rule from the review itself.
 `CONTRIBUTING.md` asks to fill out the form of a bug report completely. `gh` does not apply the form, so take the fields
 and their choices from `.github/ISSUE_TEMPLATE/bug_report.yml` and write them by hand:
 
-- **Each field is a section under its label**, as in
-  [open-gsd/gsd-core#7321](https://github.com/open-gsd/gsd-core/issues/7321). A fitting choice of a dropdown stands
-  there word for word, and a detail may follow it. Where no choice fits, use your own words.
+- **Each field that you fill in is a section under its label**, as in
+  [open-gsd/gsd-core#7321](https://github.com/open-gsd/gsd-core/issues/7321). Only an optional field may stay out. A
+  fitting choice of a dropdown stands there word for word, and a detail may follow it. Where no choice fits, use your own
+  words.
 - **The title is `bug(<area>):` and what goes wrong**, also as in #7321. The area is a command, an agent or another part
-  of GSD. The form sets no title, but 96 of 124 recent bug reports have one of this kind (read on 2027-01-01, without
+  of GSD. The form sets no title, but 97 of 125 recent bug reports have one of this kind (read on 2027-01-01, without
   trek-e and davdittrich, who open most).
 - **When the problem shows in another program, name the part of GSD that causes it.**
   [open-gsd/gsd-core#7777](https://github.com/open-gsd/gsd-core/issues/7777) names the parser that skips a line of
