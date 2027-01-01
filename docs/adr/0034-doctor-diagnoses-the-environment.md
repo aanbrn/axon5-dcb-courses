@@ -95,7 +95,7 @@ missing, which is exactly when a contributor needs a diagnosis.
   DNS servers of colima, which the agent proposed and the author approved.
   [UP-0011](../upstream/0011-colima-aaaa-dns.md) gives the reason.
 - Updated on 2027-01-01 (quick task 270101-ofy): no decision changed. The lists of the checks left this record, because
-  each lacked some: the tooling page lists the checks, and the script marks those that `--ci` skips. The Context no
+  some of them had gaps: the tooling page lists the checks, and the script marks those that `--ci` skips. The Context no
   longer calls the container engine pinned, which it is not.
 - Upstream record: [UP-0012](../upstream/0012-docker-containerd-platform-export.md) (the image-store check of `doctor`,
   ADR-0008).
