@@ -6,6 +6,8 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 HOOK="$SCRIPT_DIR/ask-governed-edit.sh"
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/../lib/tool-links.sh"
 BASH_BIN=$(command -v bash)
 
 # The temp root is resolved physically. The runner's /tmp has no symbolic link, while macOS's /var/folders is one, and
@@ -66,6 +68,12 @@ ln -s "$REPO/governance" "$AGENT/linked-main"
 mkdir -p "$AGENT/sub"
 ln -s "$REPO/docs/.editorconfig" "$AGENT/sub/.editorconfig"
 
+# The tools that the hook runs, and the same without jq.
+TOOLS="$TMP/tools"
+NO_JQ="$TMP/no-jq"
+link_tools "$NO_JQ" cat git tr readlink dirname
+link_tools "$TOOLS" cat git tr readlink dirname jq
+
 # edit_input <tool> <path> [cwd]: the PreToolUse input for a file tool call.
 edit_input() {
   local tool=$1 path=$2 cwd=${3:-$REPO}
@@ -114,7 +122,7 @@ run_case() {
   local name=$1 expectation=$2 reason=$3 input=$4
   shift 4
   local output code=0
-  output=$(env -i PATH="$PATH" HOME="$TMP" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+  output=$(env -i PATH="$TOOLS" HOME="$TMP" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
     CLAUDE_PROJECT_DIR="$REPO" "$@" "$BASH_BIN" "$HOOK" <<<"$input" 2>/dev/null) || code=$?
   check "$name" "$expectation" "$reason" "$code" "$output"
 }
@@ -273,12 +281,7 @@ ln -s loop "$LOOP"
 run_case "a symbolic link loop asks" ask 'cannot be resolved' "$(edit_input Write "$LOOP")"
 rm -f "$LOOP"
 
-# A PATH with the commands the hook needs, without jq: the hook still answers, with the static reason.
-NO_JQ="$TMP/no-jq"
-mkdir -p "$NO_JQ"
-for tool in cat git tr readlink dirname; do
-  ln -s "$(command -v "$tool")" "$NO_JQ/$tool"
-done
+# On a PATH without jq the hook still answers, with the static reason.
 run_case "without jq the hook asks with the static reason" ask 'could not finish its check' \
   "$(edit_input Edit "$REPO/docs/readme.md")" PATH="$NO_JQ"
 
@@ -286,7 +289,7 @@ run_case "without jq the hook asks with the static reason" ask 'could not finish
 LONELY="$TMP/lonely"
 mkdir -p "$LONELY"
 cp "$HOOK" "$LONELY/"
-lonely_output=$(env -i PATH="$PATH" CLAUDE_PROJECT_DIR="$REPO" "$BASH_BIN" "$LONELY/ask-governed-edit.sh" \
+lonely_output=$(env -i PATH="$TOOLS" CLAUDE_PROJECT_DIR="$REPO" "$BASH_BIN" "$LONELY/ask-governed-edit.sh" \
   <<<"$(edit_input Edit "$REPO/docs/readme.md")" 2>/dev/null) && lonely_code=0 || lonely_code=$?
 check "a hook without its shared scripts asks" ask 'could not load its shared scripts' "$lonely_code" "$lonely_output"
 
@@ -295,7 +298,7 @@ NO_ROOT_LIB="$TMP/no-root-lib/governance"
 mkdir -p "$NO_ROOT_LIB"
 cp "$HOOK" "$SCRIPT_DIR/hook-protocol.sh" "$SCRIPT_DIR/governed-paths.sh" "$SCRIPT_DIR/governed-hook.sh" \
   "$SCRIPT_DIR/hook-paths.sh" "$NO_ROOT_LIB/"
-no_root_lib_output=$(env -i PATH="$PATH" HOME="$TMP" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+no_root_lib_output=$(env -i PATH="$TOOLS" HOME="$TMP" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
   CLAUDE_PROJECT_DIR="$REPO" "$BASH_BIN" "$NO_ROOT_LIB/ask-governed-edit.sh" \
   <<<"$(edit_input Edit "$REPO/docs/readme.md")" 2>/dev/null) && no_root_lib_code=0 || no_root_lib_code=$?
 check "a hook without scripts/lib/main-checkout.sh asks" ask 'could not load its shared scripts' "$no_root_lib_code" \
@@ -308,7 +311,7 @@ cp "$SCRIPT_DIR/hook-protocol.sh" "$SCRIPT_DIR/governed-paths.sh" "$SCRIPT_DIR/g
   "$SCRIPT_DIR/hook-paths.sh" "$TMP/undecided/governance/"
 cp "$SCRIPT_DIR/../lib/main-checkout.sh" "$TMP/undecided/lib/"
 awk '{ print } /^install_fail_closed$/ { print "exit 3" }' "$HOOK" >"$UNDECIDED" 2>/dev/null || : >"$UNDECIDED"
-undecided_output=$(env -i PATH="$PATH" HOME="$TMP" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+undecided_output=$(env -i PATH="$TOOLS" HOME="$TMP" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
   CLAUDE_PROJECT_DIR="$REPO" "$BASH_BIN" "$UNDECIDED" \
   <<<"$(edit_input Edit "$REPO/docs/readme.md")" 2>/dev/null) && undecided_code=0 || undecided_code=$?
 check "a copy that exits early asks and names the status" ask 'exit status 3' "$undecided_code" "$undecided_output"

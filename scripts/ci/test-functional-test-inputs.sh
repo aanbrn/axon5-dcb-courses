@@ -19,6 +19,8 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SCRIPT="$SCRIPT_DIR/functional-test-inputs.sh"
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/../lib/tool-links.sh"
 REPO_ROOT=$(cd "$SCRIPT_DIR/../.." && pwd)
 
 TMP=$(mktemp -d)
@@ -153,11 +155,12 @@ new_out() {
   OUTFILE="$TMP/out-$CASE-$RANDOM$RANDOM"
 }
 
-# The environment that the script starts with, and nothing else: PATH, a HOME and a TMPDIR inside the test's own
-# temporary directory (the script creates a temporary directory and runs git and python3), and the hermetic git pair
-# (`env -i` drops the exported copies). No variable of the caller, such as the Actions variables of a runner, reaches the
-# script.
-BASE_ENV=(PATH="$PATH" HOME="$TMP" TMPDIR="$TMP" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1)
+# The environment that the script starts with, and nothing else: a PATH of the tools that it runs, a HOME and a TMPDIR
+# inside the test's own temporary directory (the script creates a temporary directory and runs git and python3), and the
+# hermetic git pair (`env -i` drops the exported copies). No variable of the caller, such as the Actions variables of a
+# runner, reaches the script.
+link_tools "$TMP/tools" bash dirname git grep mktemp od python3 rm tr
+BASE_ENV=(PATH="$TMP/tools" HOME="$TMP" TMPDIR="$TMP" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1)
 
 # run_script <dir> [VAR=value...]: runs the script inside the repository in an environment built from nothing: `env -i`
 # with BASE_ENV and the given variables is the whole environment, so a run behaves the same on a runner and on a
@@ -538,7 +541,7 @@ expect "mise, pull request #60 shape under Actions: raises only the skip notice"
 mkdir -p "$TMP/failing-python"
 printf '#!/bin/sh\nexit 1\n' >"$TMP/failing-python/python3"
 chmod +x "$TMP/failing-python/python3"
-run_pr "$REPO" PATH="$TMP/failing-python:$PATH"
+run_pr "$REPO" PATH="$TMP/failing-python:$TMP/tools"
 expect "mise, a python3 that fails: runs the suite" runs_suite
 expect "mise, a python3 that fails: names mise.toml" has_line '  mise.toml'
 

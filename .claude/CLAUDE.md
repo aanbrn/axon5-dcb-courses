@@ -486,14 +486,14 @@ Rules of the build that every plan and change must follow from the start; each h
   production code consumes them or a module has nothing else
   ([ADR-0058](../docs/adr/0058-test-fixtures-hold-only-test-helpers.md)).
 - A shell test starts every repository script it runs (a bash script whose name ends in `.sh` and does not start with
-  `test-`), and every copy of one, with `env -i` and an explicit allowlist: `PATH` with the fakes first and then a
-  directory of links to the real tools that the script and the fakes run, `bash` and `env` included for a fake's
-  shebang; a `HOME` and a `TMPDIR` in its own temporary directory when the script or a tool it runs reads them; the git
-  isolation pair `GIT_CONFIG_NOSYSTEM=1` and `GIT_CONFIG_GLOBAL=/dev/null` when the script runs git; a locale only when a
-  case depends on it, with a comment that names the dependency; the variables of the case; nothing else. It never starts
-  one with an inherited environment or an `env` that only unsets names, because a runner exports `GITHUB_*` variables
-  that a workstation lacks. The `shell-tests-and-isolation` step of `scripts/lint.sh` fails otherwise, in the Lint job
-  and locally.
+  `test-`), and every copy of one, with `env -i` and an explicit allowlist: a `PATH` of the fakes first and then the
+  directory in which `link_tools` of `scripts/lib/tool-links.sh` links the real tools that the test names; a `HOME` and
+  a `TMPDIR` in its own temporary directory when the script or a tool it runs reads them; the git isolation pair
+  `GIT_CONFIG_NOSYSTEM=1` and `GIT_CONFIG_GLOBAL=/dev/null` when the script runs git; a locale only when a case depends
+  on it, with a comment that names the dependency; the variables of the case; nothing else. It never starts one with an
+  inherited environment, the `PATH` of its caller or an `env` that only unsets names, because a runner exports
+  `GITHUB_*` variables that a workstation lacks, and the two have different tools. The `shell-tests-and-isolation` step
+  of `scripts/lint.sh` fails otherwise, in the Lint job and locally.
 
 ## Working Rules
 

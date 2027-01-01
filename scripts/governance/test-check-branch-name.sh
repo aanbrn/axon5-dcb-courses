@@ -6,6 +6,8 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 CHECK="$SCRIPT_DIR/check-branch-name.sh"
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/../lib/tool-links.sh"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -17,8 +19,7 @@ failed=0
 # `env -i` drops every inherited variable, such as the Actions variables of a runner. The script runs only bash
 # builtins and reads no HOME or TMPDIR, so PATH is a directory that links bash alone.
 TOOLS="$TMP/tools"
-mkdir "$TOOLS"
-ln -s "$(command -v bash)" "$TOOLS/bash"
+link_tools "$TOOLS" bash
 BASE_ENV=(PATH="$TOOLS")
 
 # Defaults for a same-repository pull request on a GSD phase branch; a case overrides any of them by naming the variable

@@ -10,6 +10,8 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 DOCTOR="$SCRIPT_DIR/doctor.sh"
 BASH_BIN=$(command -v bash)
 REAL_GIT=$(command -v git)
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/lib/tool-links.sh"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -17,11 +19,8 @@ trap 'rm -rf "$TMP"' EXIT
 # The real tools doctor.sh may call. They are linked into one directory so that PATH can be restricted to it:
 # a `java` or `docker` that the machine has must never leak into a case that expects it to be absent.
 SYSBIN="$TMP/sysbin"
-mkdir -p "$SYSBIN"
-for tool in bash env awk sed sort grep cat dirname basename jq paste tr head tail find git shasum sha256sum \
-  comm xargs wc uname cmp; do
-  if command -v "$tool" >/dev/null 2>&1; then ln -s "$(command -v "$tool")" "$SYSBIN/$tool"; fi
-done
+link_tools "$SYSBIN" bash env awk sed sort grep cat dirname basename jq paste tr head tail find git shasum sha256sum \
+  comm xargs wc uname cmp
 
 passed=0
 failed=0

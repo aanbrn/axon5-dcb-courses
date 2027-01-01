@@ -6,19 +6,15 @@
 # compare endpoint of the dependency graph. The guard cases read the real workflow files and prove the wiring that the
 # wait depends on: `ci-success` needs the review job, the review job waits before it reviews, the submission workflow
 # runs for pull requests, and only its `submit` job holds a write token and runs no code of the repository.
-# The last cases run the script in the environment of the Build Rules of .claude/CLAUDE.md, with a fake sleep.
+# github-api-poll-harness.sh starts the script and holds the fakes.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 WAIT="$SCRIPT_DIR/wait-for-dependency-snapshots.sh"
 WORKFLOWS="$SCRIPT_DIR/../../.github/workflows"
 
-TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"' EXIT
-mkdir -p "$TMP/bin"
-
-passed=0
-failed=0
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/github-api-poll-harness.sh"
 
 readonly BASE=0123456789abcdef0123456789abcdef01234567
 readonly HEAD=89abcdef0123456789abcdef0123456789abcdef
@@ -27,103 +23,7 @@ readonly API_PATH="repos/octo/repo/dependency-graph/compare/$BASE...$HEAD"
 readonly WAIT_PREFIX='wait-for-dependency-snapshots:'
 readonly WARNING_HEADER=X-Github-Dependency-Graph-Snapshot-Warnings
 
-# --- fake gh -------------------------------------------------------------------------------------
-
-# For call N the fake prints $FAKE_DIR/call.N.json to standard output, writes $FAKE_DIR/call.N.stderr to standard
-# error when that file exists and exits with $FAKE_DIR/call.N.status (default 0). When N exceeds the number of
-# scripted answers (the file $FAKE_DIR/scripted), the last scripted answer repeats. Every call logs its arguments
-# as one line to $FAKE_DIR/gh.log.
-cat >"$TMP/bin/gh" <<'FAKE'
-#!/usr/bin/env bash
-set -u
-count=0
-if [[ -f $FAKE_DIR/count ]]; then
-  count=$(<"$FAKE_DIR/count")
-fi
-count=$((count + 1))
-echo "$count" >"$FAKE_DIR/count"
-echo "$*" >>"$FAKE_DIR/gh.log"
-scripted=$(<"$FAKE_DIR/scripted")
-n=$count
-if ((n > scripted)); then
-  n=$scripted
-fi
-if [[ -f $FAKE_DIR/call.$n.json ]]; then
-  cat "$FAKE_DIR/call.$n.json"
-fi
-if [[ -f $FAKE_DIR/call.$n.stderr ]]; then
-  cat "$FAKE_DIR/call.$n.stderr" >&2
-fi
-status=0
-if [[ -f $FAKE_DIR/call.$n.status ]]; then
-  status=$(<"$FAKE_DIR/call.$n.status")
-fi
-exit "$status"
-FAKE
-chmod +x "$TMP/bin/gh"
-
-# --- assertion helpers ---------------------------------------------------------------------------
-
-CASE=0
-FAKE_DIR=''
-OUT=''
-CODE=0
-
-# expect <name> <command...>: passes when the command succeeds; a failure prints the last run's output.
-expect() {
-  local name=$1
-  shift
-  if "$@"; then
-    passed=$((passed + 1))
-    echo "ok   - $name"
-  else
-    failed=$((failed + 1))
-    echo "FAIL - $name (exit $CODE, $(calls) call(s))"
-    while IFS= read -r line; do
-      echo "       | $line"
-    done <<<"$OUT"
-  fi
-}
-
-contains() { grep -Fq -- "$1" <<<"$OUT"; }
-absent() { ! grep -Fq -- "$1" <<<"$OUT"; }
-exit_code_is() { [[ $CODE -eq $1 ]]; }
-calls_is() { [[ $(calls) -eq $1 ]]; }
-# line_count_is <fixed-string-prefix> <count>: exactly <count> lines of the output start with the prefix.
-line_count_is() { [[ $(grep -c -- "^$1" <<<"$OUT" || true) -eq $2 ]]; }
-# logged_call_is <n> <text>: the n-th logged gh call is exactly the text.
-logged_call_is() { [[ $(sed -n "${1}p" "$FAKE_DIR/gh.log" 2>/dev/null) == "$2" ]]; }
-
-calls() {
-  if [[ -f "$FAKE_DIR/count" ]]; then
-    cat "$FAKE_DIR/count"
-  else
-    echo 0
-  fi
-}
-
 # --- scenario helpers ----------------------------------------------------------------------------
-
-# new_case: a fresh scenario directory, so one case never sees another's counter or scripted answers.
-new_case() {
-  CASE=$((CASE + 1))
-  FAKE_DIR="$TMP/case-$CASE"
-  mkdir -p "$FAKE_DIR"
-  : >"$FAKE_DIR/gh.log"
-  OUT=''
-  CODE=0
-}
-
-# script_call <n> <status> <raw> [stderr-text]: scripts answer <n> of the fake gh with the raw standard output.
-script_call() {
-  local n=$1 status=$2 raw=$3 err=${4:-}
-  printf '%s' "$raw" >"$FAKE_DIR/call.$n.json"
-  echo "$status" >"$FAKE_DIR/call.$n.status"
-  if [[ -n $err ]]; then
-    printf '%s\n' "$err" >"$FAKE_DIR/call.$n.stderr"
-  fi
-  echo "$n" >"$FAKE_DIR/scripted"
-}
 
 # answer <n> <warning> <body> [crlf|lf] [header-name]: scripts a successful answer as `gh api --include` prints it: the
 # status line ends with LF, every header line with CR LF (or LF), then a blank line and the body. The warning is the
@@ -143,55 +43,13 @@ answer() {
   script_call "$n" 0 "$text"
 }
 
-# run_wait [VAR=value | !VAR ...]: runs the real wait script in an environment built from nothing: `env -i` followed by
-# the assignments is the whole environment, so no variable of the caller (a runner's GITHUB_REPOSITORY, a GH_TOKEN, a
-# tunable) reaches the script, on a workstation or in CI. The defaults describe a valid call that does not sleep, with
-# a PATH that has the fake gh first, and a HOME and a TMPDIR inside the test's own temporary directory, because the
-# script keeps the answer of gh in temporary files. A case overrides a variable by naming it again and removes one with
-# a leading "!". Sets OUT (both streams, interleaved as a log would show them) and CODE.
+# run_wait [VAR=value | !VAR ...]: runs the real wait script as run_isolated does, with the variables of a valid call
+# unless the case overrides or removes one.
 run_wait() {
-  local -a assignments=(
-    "GITHUB_REPOSITORY=octo/repo"
-    "BASE_SHA=$BASE"
-    "HEAD_SHA=$HEAD"
-    "GH_TOKEN=fake-token"
-    "DEPENDENCY_SNAPSHOT_POLL_SECONDS=0"
-    "FAKE_DIR=$FAKE_DIR"
-    "PATH=$TMP/bin:$PATH"
-    "HOME=$TMP"
-    "TMPDIR=$TMP"
-  )
-  local arg name item
-  local -a kept=()
-  for arg in "$@"; do
-    if [[ $arg == '!'* ]]; then
-      name=${arg#!}
-      kept=()
-      for item in "${assignments[@]}"; do
-        [[ $item == "$name="* ]] || kept+=("$item")
-      done
-      assignments=("${kept[@]}")
-    else
-      assignments+=("$arg")
-    fi
-  done
-  CODE=0
-  OUT=$(env -i "${assignments[@]}" "$WAIT" 2>&1) || CODE=$?
+  run_isolated "$WAIT" GITHUB_REPOSITORY=octo/repo "BASE_SHA=$BASE" "HEAD_SHA=$HEAD" GH_TOKEN=fake-token "$@"
 }
 
 # --- guard helpers -------------------------------------------------------------------------------
-
-# code_lines <file>: the file without comment lines, so a guard matches on code only.
-code_lines() { grep -v '^[[:space:]]*#' "$1" || true; }
-
-# job_block <file> <job>: the lines of one job, from its two-space-indented key to the next job key or the end.
-job_block() {
-  code_lines "$1" | awk -v job="$2" '
-    $0 ~ "^  " job ":[[:space:]]*$" { inblock = 1; print; next }
-    /^[^[:space:]]/ { inblock = 0 }
-    /^  [^[:space:]]/ { inblock = 0 }
-    inblock { print }'
-}
 
 # job_key_block <file> <job> <key>: the lines of one four-space-indented key of a job, from `<key>:` to the next key,
 # whatever way a formatter lays a list out over lines.
@@ -202,42 +60,12 @@ job_key_block() {
     inkey { print }'
 }
 
-# on_block <file>: the `on:` block, from the `on:` line to the next line that starts with a non-space character.
-on_block() {
-  code_lines "$1" | awk '
-    /^on:/ { inblock = 1; print; next }
-    /^[^[:space:]]/ { inblock = 0 }
-    inblock { print }'
-}
-
-# The matchers read a captured block, never a pipe: with pipefail, `grep -q` closing the pipe early would fail the
-# pipeline of a match.
-# job_has_line <file> <job> <line>: the job block has exactly this line.
-job_has_line() {
-  local block
-  block=$(job_block "$1" "$2")
-  grep -Fxq -- "$3" <<<"$block"
-}
-# job_matches <file> <job> <ere>: some line of the job block matches the pattern.
-job_matches() {
-  local block
-  block=$(job_block "$1" "$2")
-  grep -Eq -- "$3" <<<"$block"
-}
 # job_needs <file> <job> <need>: the `needs:` of the job lists the need as a whole word.
 job_needs() {
   local block
   block=$(job_key_block "$1" "$2" needs)
   grep -Eq -- "(^|[^A-Za-z0-9-])$3([^A-Za-z0-9-]|\$)" <<<"$block"
 }
-# on_matches <file> <ere>: some line of the `on:` block matches the pattern.
-on_matches() {
-  local block
-  block=$(on_block "$1")
-  grep -Eq -- "$2" <<<"$block"
-}
-not() { ! "$@"; }
-
 # line_of <block> <ere>: the number of the first line of the block that matches the pattern, or nothing.
 line_of() { awk -v re="$2" '$0 ~ re { print NR; exit }' <<<"$1"; }
 
@@ -248,15 +76,6 @@ step_before() {
   first=$(line_of "$block" "$3")
   second=$(line_of "$block" "$4")
   [[ -n $first && -n $second && $first -lt $second ]]
-}
-
-# write_only_in <file> <job>: `contents: write` appears exactly once in the code of the file, and inside that job.
-write_only_in() {
-  local total inside block
-  total=$(code_lines "$1" | grep -c 'contents: write' || true)
-  block=$(job_block "$1" "$2")
-  inside=$(grep -c 'contents: write' <<<"$block" || true)
-  [[ $total -eq 1 && $inside -eq 1 ]]
 }
 
 # --- cases ---------------------------------------------------------------------------------------
@@ -449,7 +268,7 @@ expect "submission: triggers on a push" on_matches "$SUBMISSION" '^[[:space:]]+p
 expect "submission: triggers on a pull request" on_matches "$SUBMISSION" '^[[:space:]]+pull_request:'
 expect "submission: has no privileged trigger" \
   not on_matches "$SUBMISSION" 'pull_request_target|workflow_run'
-expect "submission: contents write appears only in the submit job" write_only_in "$SUBMISSION" submit
+expect "submission: contents write appears only in the submit job" text_only_in "$SUBMISSION" submit 'contents: write'
 expect "submission: submit checks nothing out" not job_matches "$SUBMISSION" submit 'actions/checkout'
 expect "submission: submit has no run step" not job_matches "$SUBMISSION" submit '^[[:space:]-]*run:'
 expect "submission: generate holds contents read only" \
@@ -457,78 +276,21 @@ expect "submission: generate holds contents read only" \
 expect "submission: a fork pull request is skipped by a condition on the head repository" \
   job_matches "$SUBMISSION" generate '^    if: .*github\.event\.pull_request\.head\.repo\.full_name == github\.repository'
 
-# The tools that the script, its helper and the fakes run, as links in a directory of their own, so the cases below
-# start the script with a PATH that holds nothing else. There are two sources: a system tool comes from /usr/bin and
-# /bin only, because a shell can put a stand-in first on PATH (an rm guard that runs the next rm on PATH), which must
-# never become a link, and jq comes from the caller's PATH, where mise puts the pinned version.
-TOOLS="$TMP/tools"
-mkdir -p "$TOOLS"
-for tool in awk bash cat dirname env jq mktemp rm; do
-  search=/usr/bin:/bin
-  if [[ $tool == jq ]]; then
-    search=$PATH
-  fi
-  found=$(PATH=$search && command -v "$tool") || found=''
-  if [[ $found != /* ]]; then
-    echo "test-wait-for-dependency-snapshots: $tool not found" >&2
-    exit 1
-  fi
-  ln -s "$found" "$TOOLS/$tool"
-done
-
-# A fake sleep, in a directory of its own, so the cases above keep the real one. Every call appends one line to
-# $FAKE_DIR/sleep.log: the number of gh calls so far and the arguments of the sleep.
-mkdir -p "$TMP/fake-sleep"
-cat >"$TMP/fake-sleep/sleep" <<'FAKE'
-#!/usr/bin/env bash
-set -u
-count=0
-if [[ -f $FAKE_DIR/count ]]; then
-  count=$(<"$FAKE_DIR/count")
-fi
-echo "$count $*" >>"$FAKE_DIR/sleep.log"
-FAKE
-chmod +x "$TMP/fake-sleep/sleep"
-
-# run_wait_isolated [VAR=value ...]: runs the real wait script as run_wait does, but in the environment of the Build
-# Rules: the PATH holds the fake sleep, the fake gh and the linked tools and nothing after them. It sets no interval, so
-# a case sees the script's own default. A case's assignment wins over a default of the same name. Sets OUT (standard
-# error alone) and CODE, and keeps standard output in $FAKE_DIR/stdout.
-run_wait_isolated() {
-  local -a assignments=(
-    "GITHUB_REPOSITORY=octo/repo"
-    "BASE_SHA=$BASE"
-    "HEAD_SHA=$HEAD"
-    "GH_TOKEN=fake-token"
-    "FAKE_DIR=$FAKE_DIR"
-    "PATH=$TMP/fake-sleep:$TMP/bin:$TOOLS"
-    "HOME=$TMP"
-    "TMPDIR=$TMP"
-  )
-  CODE=0
-  OUT=$(env -i "${assignments[@]}" "$@" "$WAIT" 2>&1 >"$FAKE_DIR/stdout") || CODE=$?
-}
-
-stderr_is() { [[ $OUT == "$1" ]]; }
-stdout_is_empty() { [[ ! -s $FAKE_DIR/stdout ]]; }
-# sleeps_are <text>: the log of the fake sleep is exactly the text.
-sleeps_are() { [[ $(cat "$FAKE_DIR/sleep.log" 2>/dev/null) == "$1" ]]; }
-
 # 12. The wait between attempts: the default interval, or the one of the script's own variable, after every attempt but
 # the last.
 new_case
 answer 1 'Tm8gc25hcHNob3Rz' '[]'
-run_wait_isolated DEPENDENCY_SNAPSHOT_ATTEMPTS=3
+run_wait DEPENDENCY_SNAPSHOT_ATTEMPTS=3
 expect "default interval: exits 1 after the attempts" exit_code_is 1
 expect "default interval: calls gh once per attempt" calls_is 3
 expect "default interval: waits 10 seconds between attempts and not after the last" sleeps_are $'1 10\n2 10'
 new_case
 answer 1 'Tm8gc25hcHNob3Rz' '[]'
-run_wait_isolated DEPENDENCY_SNAPSHOT_ATTEMPTS=3 DEPENDENCY_SNAPSHOT_POLL_SECONDS=7
+run_wait DEPENDENCY_SNAPSHOT_ATTEMPTS=3 DEPENDENCY_SNAPSHOT_POLL_SECONDS=7
 expect "given interval: waits that long between attempts and not after the last" sleeps_are $'1 7\n2 7'
 
 # 13. Every input check gives its whole message on standard error and nothing on standard output.
-# Each row is <assignment for run_wait_isolated>|<message>.
+# Each row is <assignment for run_wait>|<message>.
 for row in \
   'GITHUB_REPOSITORY=octo|GITHUB_REPOSITORY must be owner/name' \
   'GITHUB_REPOSITORY=octo/..|GITHUB_REPOSITORY must be owner/name' \
@@ -540,12 +302,10 @@ for row in \
   IFS='|' read -r assignment message <<<"$row"
   new_case
   answer 1 '' '[]'
-  run_wait_isolated "$assignment"
+  run_wait "$assignment"
   expect "input message ($assignment): exits 2" exit_code_is 2
   expect "input message ($assignment): standard error is exactly the message" stderr_is "$WAIT_PREFIX $message"
   expect "input message ($assignment): standard output is empty" stdout_is_empty
 done
 
-echo
-echo "$passed passed, $failed failed"
-[[ $failed -eq 0 ]]
+finish
