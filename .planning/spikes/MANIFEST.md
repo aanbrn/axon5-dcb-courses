@@ -12,7 +12,7 @@ behaviour (D-14, D-25, D-26), and Paketo images for the static frontend and a Bo
 
 - Spikes run in the order 003 → 001 → 002 → 004 → 005 (author's choice); numbering reflects risk.
 - Decision-record capture uses the `EventStorageEngine` decorator (variant A), accepting the `@Internal` API with the D-13 safeguards; conflict retries run handling-side.
-- Local Docker (colima) runs with the classic image store (`containerd-snapshotter: false`); author-approved during spike 005. On Docker Engine 29.9.0 or newer the containerd image store works too (UP-0012).
+- Local Docker (colima) runs with the classic image store (`containerd-snapshotter: false`); author-approved during spike 005. UP-0012 names the Docker Engine with which the containerd image store works too.
 - Spike code lives in `.planning/spikes/`, built by a standalone Gradle build whose versions come from the main catalog.
 
 ## Spikes
