@@ -13,9 +13,10 @@ context: approved by the author on 2026-12-20; built from every pending todo and
 - Unit G0 (Spring Boot 4.2.0, Renovate PR 27) is dropped: the author held Spring Boot until 4.2.1 (`renovate.json5`), so it is a wait whose trigger is the release of 4.2.1 past the cooldown, which ends on 2026-12-25 at 02:21 UTC. Stage G starts with G1.
 - H2 (the UP-0015 reproduction) has a budget of about 1M tokens; a reproduction not found within it is recorded as the result.
 - G1 may need an ADR-0024 amendment, which the author decides during the unit.
-- G1 and G2 wait for Axon Framework 5.5.0 (author decision of 2026-12-25): the fixes of UP-0018, UP-0021 and UP-0026 are
-  in no released version, and Spring Boot 4.2.1 did not bring them. The item of G3 on the DCB conflict test waits with
-  them, because its todo asks for G1 first. G6 ran ahead of them, because it shares no file with them.
+- G1 and G2 wait for the final Axon Framework 5.5.0 (agreed on 2026-12-25): no earlier release but its candidate
+  5.5.0-RC1 has the fixes of UP-0018 and UP-0026, and the workaround of UP-0021 goes only together with that of UP-0026.
+  The item of G3 on the DCB conflict test waits with them, because its todo asks for G1 first. G6 ran ahead of them,
+  because it shares no file with them.
 - The licence question to the maintainers of feature-sliced/skills joins stage A as a draft with the reviews of `independent-reviews`, beside A2.
 - Unit A0 (Renovate PR 229) is done; PR 232 (renovate 45.32.1) was merged as well.
 

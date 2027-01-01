@@ -6,7 +6,7 @@ status: "fixed-upstream"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5350", "https://github.com/AxonIQ/AxonFramework/pull/5359"]
 reported: "2026-11-29"
-updated: "2026-12-06"
+updated: "2027-01-01"
 ---
 
 # UP-0018: The constructors of CommandExecutionException require a cause, although its base class accepts none
@@ -96,7 +96,8 @@ dispatcher always receives a `CommandExecutionException` that the connector rebu
 ## Removal criteria
 
 An Axon Framework release in which the constructors of `CommandExecutionException` accept a nullable cause. The release
-notes or the `@Nullable` annotations in the source of the class show it.
+notes or the `@Nullable` annotations in the source of the class show it. 5.5.0-RC1 of 2026-12-31 is the first such
+release and 5.4.4 is not one. The workaround waits for the final 5.5.0.
 
 ## How to verify removal
 

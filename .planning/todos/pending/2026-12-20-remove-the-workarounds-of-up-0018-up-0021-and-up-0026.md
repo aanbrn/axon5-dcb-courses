@@ -30,10 +30,10 @@ catalog pins (`axon` key of `gradle/libs.versions.toml`).
 ## Solution
 
 For each record: confirm from the upstream pull request which Axon Framework release carries the fix and that the
-catalog pins that release or a later one; if not, the record's status is wrong and that is the fix instead. Then replace
-the workaround with the framework's own behaviour and remove the marker, keeping every test of promised behaviour green
-(conflict retry, `CommandOverloadedException` without a cause per UP-0003, no hang when a dispatcher throws). For
-UP-0021 and UP-0026 the replacement may bring back Axon's retry chain, which is an ADR-0024 decision: amend it with the
-author's approval before changing the retry path. Close each record as ADR-0013 says (`workaround: false`, resolution
-note). Verification: `verify-before-commit` for `:command-service`, the architecture suites, `checkUpstreamRecords`,
-`scripts/qodana.sh`, and `./gradlew checkUpstreamRecords` without the warnings about these records.
+catalog pins that release or a later one; if not, this todo waits for it. Then replace the workaround with the
+framework's own behaviour and remove the marker, keeping every test of promised behaviour green (conflict retry,
+`CommandOverloadedException` without a cause per UP-0003, no hang when a dispatcher throws). For UP-0021 and UP-0026 the
+replacement may bring back Axon's retry chain, which is an ADR-0024 decision: amend it with the author's approval before
+changing the retry path. Close each record as ADR-0013 says (`workaround: false`, resolution note). Verification:
+`verify-before-commit` for `:command-service`, the architecture suites, `checkUpstreamRecords`, `scripts/qodana.sh`, and
+`./gradlew checkUpstreamRecords` without the warnings about these records.

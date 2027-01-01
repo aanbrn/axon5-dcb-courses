@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://discuss.axoniq.io/t/dcb-a-read-right-after-an-append-rejection-sometimes-returns-no-events/6872"]
 reported: "2026-12-22"
-updated: "2026-12-26"
+updated: "2027-01-01"
 ---
 
 # UP-0015: Axon Server rejects a DCB append before the competing events are readable, so a single read beyond the marker can miss the conflicting event
@@ -61,8 +61,7 @@ describes the test and offers the program; the program and the build file live h
 
 ### Run it
 
-Start Axon Server 2026.1.9 with a DCB `default` context. The digest of the image is pinned by the catalog entry
-`image-axonserver` of `gradle/libs.versions.toml`.
+Start Axon Server 2026.1.9 with a DCB `default` context.
 
 ```sh
 docker run -d --rm -p 8024:8024 -p 8124:8124 \

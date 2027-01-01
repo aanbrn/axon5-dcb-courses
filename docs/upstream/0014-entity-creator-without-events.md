@@ -4,9 +4,9 @@ product: "axon"
 product-version: "5.4.2"
 status: "reported"
 workaround: true
-upstream: ["https://github.com/AxonIQ/AxonFramework/pull/5124"]
+upstream: ["https://github.com/AxonIQ/AxonFramework/pull/5124", "https://github.com/AxonIQ/AxonFramework/pull/5422"]
 reported: "2026-10-07"
-updated: "2026-12-06"
+updated: "2027-01-01"
 ---
 
 # UP-0014: A plain `@EntityCreator` without a payload yields no entity when no event exists, contrary to its Javadoc
@@ -58,8 +58,11 @@ create the initial instance, then replays all events to rebuild state". It does 
 does not mention `@ForcedEntityCreator`.
 
 Pull request AxonIQ/AxonFramework#5124 dates the change to 5.3.0: since then such creators return `null` without a
-first event. It would restore always-create and deprecate `@ForcedEntityCreator` for removal. On 2026-11-26 it was an
-open draft on milestone "Release 5.5.0", stacked on #4948. It does not modify `EntityCreator.java`.
+first event. It would have restored always-create for every handler, and its author closed it unmerged on 2026-12-17,
+because that changes too much for applications that come from Axon Framework 4. AxonIQ/AxonFramework#5422, opened on
+2026-12-24, lets a handler ask for such an entity instead: with `@InjectEntity(defaultState = DefaultState.ENABLED)`, or
+with the same default for the whole application, it receives what the plain creator builds. On 2027-01-01 #5422 is open
+in the milestone "Release 5.6.0", and it does not modify `EntityCreator.java`.
 
 [factory]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/eventsourcing/src/main/java/org/axonframework/eventsourcing/annotation/reflection/AnnotationBasedEventSourcedEntityFactory.java#L392
 [creator]: https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/eventsourcing/src/main/java/org/axonframework/eventsourcing/annotation/reflection/EntityCreator.java#L51-L53
@@ -87,52 +90,31 @@ exist, because a plain identifier-based creator would take precedence over the f
 
 ## Removal criteria
 
-An Axon Framework release in which a no-argument and an identifier-based `@EntityCreator` create the entity without
-events (#5124, milestone 5.5.0 at the time of writing), shown by its release notes or the changed factory.
+An Axon Framework release that contains #5422, so that a handler can receive the entity of a plain no-argument or
+identifier-based `@EntityCreator` when no event exists. Its release notes or the `defaultState` attribute of
+`@InjectEntity` show it.
 
-Such a release deprecates `@ForcedEntityCreator`, so `allWarningsAsErrors` fails the dependency bump until the markers
-are worked off.
-
-If upstream instead keeps the behaviour and fixes the Javadoc, the record becomes `wont-fix` and the markers stay.
+If upstream closes #5422 without such a way, the record becomes `wont-fix` and the markers stay.
 
 ## How to verify removal
 
-Replace `@ForcedEntityCreator` with `@EntityCreator` in every marked file and delete the markers. Then run
+In every marked file replace `@ForcedEntityCreator` with `@EntityCreator`, set `defaultState` to `DefaultState.ENABLED`
+on the `@InjectEntity` parameter of the handler, and delete the marker. Then run
 `mise x -- ./gradlew :command-service:test :command-service:integrationTest --console=plain`: first registrations,
 creations and subscriptions still succeed, and the consistency-marker assertion of `RegisterStudentIntegrationTest`
 still holds.
 
 ## Prior reports
 
-No search for an existing report was recorded at the time. The record reports through the existing pull request
+No search for an existing report was recorded at the time. The record first reported through the existing pull request
 [AxonIQ/AxonFramework#5124](https://github.com/AxonIQ/AxonFramework/pull/5124), opened on 2026-10-07 by someone else,
-instead of opening a new report, and drafts a comment in support of it. That comment is not published. Where and with
-which queries #5124 was found, and on which day, are not recorded.
+instead of opening a new report. A comment in support of it was drafted and never published. Where and with which
+queries #5124 was found, and on which day, are not recorded.
+
+On 2027-01-01 the queries `ForcedEntityCreator`, `EntityCreator javadoc`, `EntityCreator "always initialize"` and
+`EntityCreator no events` over the issues and pull requests of `AxonIQ/AxonFramework` found #5422, which the record
+reports through since then, and no report of the `EntityCreator` Javadoc.
 
 ## Upstream issue draft
 
-Target: a comment on AxonIQ/AxonFramework#5124, or a documentation issue if that pull request is closed unmerged.
-
-Status: not published; waits for the author's approval (UPS-03).
-
-```markdown
-In Axon Framework 5.4.2 (Axoniq Framework 5.4.2, Axon Server 2026.1.8 with a DCB context) a plain `@EntityCreator`
-without a payload does not create the entity when the stream has no event, which this change would fix.
-
-The `EntityCreator` Javadoc still promises the opposite in 5.3.x up to 5.4.2: "This will always initialize the entity,
-even if no events are found in the stream. This is useful for entities that are created without an origin event, such as
-those with a dynamic boundary."
-([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/eventsourcing/src/main/java/org/axonframework/eventsourcing/annotation/reflection/EntityCreator.java#L51-L53))
-In fact `AnnotationBasedEventSourcedEntityFactory` returns `null` for a no-argument or identifier-only creator that is
-not forced and has no first event
-([source](https://github.com/AxonIQ/AxonFramework/blob/axon-5.4.2/eventsourcing/src/main/java/org/axonframework/eventsourcing/annotation/reflection/AnnotationBasedEventSourcedEntityFactory.java#L392)),
-so a `@CommandHandler` with a non-null `@InjectEntity` of such a model fails with
-`EntityNotFoundException: No entity found for identifier [...]` on the first command.
-
-Our use case is a DCB decision model: an entity sourced by criteria before its first event, which exists only to carry
-the consistency marker of the append condition. That is the case the `EntityCreator` Javadoc describes, and the
-`ForcedEntityCreator` Javadoc calls aggregate-centric. We therefore support #5124.
-
-If #5124 does not land in a 5.4.x patch, could the `EntityCreator` Javadoc and the "Entity Creator" page of the
-reference guide state the actual behaviour and point to `@ForcedEntityCreator` for entities without events?
-```
+None. The todo `2027-01-01-decide-whether-the-entitycreator-javadoc-is-reported.md` holds what is left to report.
