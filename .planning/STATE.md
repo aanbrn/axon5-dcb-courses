@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-01T08:35:35.000Z"
+last_updated: "2027-01-01T09:26:17.000Z"
 last_activity: 2027-01-01
-last_activity_desc: "Completed quick task 270101-kfp: No CI job that runs pull-request code gets a secret, because the Gradle cache key protected nothing"
-state_head: bcb883cf19fde99f916dbeb06adbc98859d9e756
+last_activity_desc: "Completed quick task 270101-le3: Two verify gates of GSD that pass without their files are reported to open-gsd/gsd-core"
+state_head: 3523980d8b69922600e4561d0c5f59c3ca1a937e
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2027-01-01 - Completed quick task 270101-kfp: No CI job that runs pull-request code gets a secret, because the Gradle cache key protected nothing
+Last activity: 2027-01-01 - Completed quick task 270101-le3: Two verify gates of GSD that pass without their files are reported to open-gsd/gsd-core
 
 Progress: [██░░░░░░░░] 23%
 
@@ -164,7 +164,6 @@ Recent decisions affecting current work:
 - [2026-12-28] [upstream] Report that a decorator bean can get lost silently to AxonFramework — [todo file](.planning/todos/pending/2026-12-28-report-that-a-decorator-bean-can-get-lost-silently-to-axonfr.md)
 - [2026-12-30] [docs] Check the pull request path of a contributor on the first one from a fork — [todo file](.planning/todos/pending/2026-12-30-check-the-pull-request-path-of-a-contributor-on-the-first-one-from-a-fork.md)
 - [2026-12-30] [docs] Remove every retelling of a decision that an ADR owns — [todo file](.planning/todos/pending/2026-12-30-remove-every-retelling-of-a-decision-that-an-adr-owns.md)
-- [2027-01-01] [upstream] Report the verify gates of UP-0043 to GSD — [todo file](.planning/todos/pending/2027-01-01-report-the-verify-gates-of-up-0043-to-gsd.md)
 
 ### Blockers/Concerns
 
@@ -656,6 +655,7 @@ Recent decisions affecting current work:
 | 270101-gxs | The GSD knowledge graph stays off for planning, and its failing commands are reported as UP-0042 | 2027-01-01 | e3a6aeac | [270101-gxs-a-report-says-whether-the-gsd-knowledge-](./quick/270101-gxs-a-report-says-whether-the-gsd-knowledge-/) |
 | 270101-ka5 | The skill contribute-to-gsd-core says how a bug report is written | 2027-01-01 | ac94193c | [270101-ka5-the-skill-contribute-to-gsd-core-says-ho](./quick/270101-ka5-the-skill-contribute-to-gsd-core-says-ho/) |
 | 270101-kfp | No CI job that runs pull-request code gets a secret, because the Gradle cache key protected nothing | 2027-01-01 | bcb883cf | [270101-kfp-no-job-of-ci-receives-the-secret-gradle-](./quick/270101-kfp-no-job-of-ci-receives-the-secret-gradle-/) |
+| 270101-le3 | Two verify gates of GSD that pass without their files are reported to open-gsd/gsd-core | 2027-01-01 | 3523980d | [270101-le3-up-0043-holds-a-bug-report-for-open-gsd-](./quick/270101-le3-up-0043-holds-a-bug-report-for-open-gsd-/) |
 
 ## Deferred Items
 
