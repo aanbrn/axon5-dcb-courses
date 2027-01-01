@@ -21,7 +21,8 @@
 # `env -i` drops the hook, so a test that clears the environment and then hands the caller's PATH back needs a second
 # look. The step starts every test with a directory of its own first on PATH, so a PATH that names this directory comes
 # from the caller. The directory holds one program, an `env` that appends the test and the script to the same log when
-# the PATH it is told to set names the directory, and then becomes the real `env`.
+# the PATH it is told to set names the directory, and then becomes the real `env`. It reports a start without any PATH
+# too, because bash then falls back to the system directories. A test that links `env` for its scripts links this one.
 #
 # The step fails when a test fails or the log has a line, even when every test passed, and prints one line per pair:
 # `inherited environment: <test> started <script>` or `inherited PATH: <test> started <script>`.
@@ -59,14 +60,15 @@ main() {
 trap 'trap - DEBUG; case ${0##*/} in test-*) ;; *.sh) { printf "environment %s %s\n" "${LINT_HOOK_TEST-}" "$0" >>"${LINT_HOOK_LOG-/dev/null}"; } 2>/dev/null ;; esac; :' DEBUG
 HOOK
   # The program is no `env bash` script, because that env would be this one again, and dash starts several times faster
-  # than the bash that is sh on macOS. The last PATH before the script is the one that env sets.
+  # than the bash that is sh on macOS. The last PATH before the script is the one that env sets, and without one the start
+  # counts as one with the PATH of the caller.
   real_env=$(type -P env) || exit 1
   shell=$(type -P dash) || shell=/bin/sh
   mkdir "$callers_path" || exit 1
   {
     printf '#!%s\ncallers_path=%q\nreal_env=%q\n' "$shell" "$callers_path" "$real_env"
     cat <<'ENV'
-path=
+path=$callers_path
 for argument in "$@"; do
   case $argument in
   PATH=*) path=${argument#PATH=} ;;

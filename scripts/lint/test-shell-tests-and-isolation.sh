@@ -119,8 +119,8 @@ assert_no_out "isolated shell test: lint.sh itself never saw GITHUB_ACTIONS" '^:
 assert_eq "isolated shell test: no shell test sees a token" "$(sort -u "$D/shell-tests-token.log")" "token="
 assert_no_out "isolated shell test: the tokens are never printed" 'secret-'
 
-# The negative fixtures: four ways to start a script with the inherited environment, and three ways to hand the PATH of
-# the caller on. Each fixture test passes on its own.
+# The negative fixtures: four ways to start a script with the inherited environment, three ways to hand the PATH of the
+# caller on, and a start without any PATH. Each fixture test passes on its own.
 D=$TMP/hostile-bad
 make_env "$D"
 rm "$D/repo/scripts/test-untracked.sh"
@@ -132,8 +132,11 @@ write_fixture_test "$D/repo" scripts/test-path.sh <<'START'
 out=$(env -i PATH="$PATH" bash scripts/target.sh) && status=0 || status=$?
 START
 write_fixture_test "$D/repo" scripts/test-path-after-fakes.sh <<'START'
-base_env=(HOME=/nowhere "PATH=/nowhere:$PATH")
+base_env=(FILE=/nowhere/file.sh "PATH=/nowhere:$PATH")
 out=$(env -i "${base_env[@]}" scripts/target.sh one.sh) && status=0 || status=$?
+START
+write_fixture_test "$D/repo" scripts/test-no-path.sh <<'START'
+out=$(env -i HOME=/nowhere "$(command -v bash)" scripts/target.sh) && status=0 || status=$?
 START
 write_fixture_test "$D/repo" scripts/test-path-renamed.sh <<'START'
 callers=$PATH
@@ -173,10 +176,12 @@ assert_out "inherited environment: a copy in a temporary directory is reported" 
   '^inherited environment: scripts/test-copy\.sh started .*/target\.sh$'
 assert_no_out "the isolated fixture is not reported" '^inherited [A-Za-z]+: scripts/test-isolated\.sh'
 assert_eq "inherited PATH: one report line per negative fixture" "$(grep '^inherited PATH: ' <<<"$OUT")" \
-  "inherited PATH: scripts/test-path-after-fakes.sh started scripts/target.sh
+  "inherited PATH: scripts/test-denylist.sh started scripts/target.sh
+inherited PATH: scripts/test-no-path.sh started scripts/target.sh
+inherited PATH: scripts/test-path-after-fakes.sh started scripts/target.sh
 inherited PATH: scripts/test-path-renamed.sh started scripts/target.sh
 inherited PATH: scripts/test-path.sh started scripts/target.sh"
-assert_eq "inherited environment: every fixture test passed on its own" "$(grep -c '^fixture-pass ' <<<"$OUT")" "8"
+assert_eq "inherited environment: every fixture test passed on its own" "$(grep -c '^fixture-pass ' <<<"$OUT")" "9"
 assert_no_out "inherited environment: no fixture test failed on its own" '^fixture-fail '
 
 D=$TMP/shell-tests-usage
