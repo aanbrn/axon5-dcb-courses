@@ -24,14 +24,16 @@ Last refresh: 2026-12-27, against `c8727bc0c710ec4b194f6dbf1151afdfded70921` of 
    ([open-gsd/gsd-core#7103](https://github.com/open-gsd/gsd-core/pull/7103#pullrequestreview-6362958008)).
 4. **No approval with a merge conflict.** "a conflicting PR cannot be approved or queued"
    ([open-gsd/gsd-core#7127](https://github.com/open-gsd/gsd-core/pull/7127#pullrequestreview-6285608359)), and CI does
-   not run on one. Rebase onto the `next` of the upstream, not of your fork, and push with `--force-with-lease`, as
-   `CONTRIBUTING.md`, section "A conflicted PR runs no CI", says. The rebase changes `HEAD`, so the full test suite has
-   to pass again, and the self-test report of a fix has to name the new commit. Until then a review covers the conflict
-   alone, and an approval that the pull request had is taken back: "A conflicting PR is never approved, so the verdict is
+   not run on one. Merge the `next` of the upstream, not of your fork, or rebase onto it as `CONTRIBUTING.md`, section
+   "A conflicted PR runs no CI", shows. The maintainer accepts both: "A merge of `next` or a rebase are both fine."
+   ([open-gsd/gsd-core#7675](https://github.com/open-gsd/gsd-core/pull/7675#pullrequestreview-6564648486)). A merge
+   keeps the commits that reviews and replies name. Either one changes `HEAD`, so the full test suite has to pass again,
+   and the self-test report of a fix has to name the new commit. Until then a review covers the conflict alone, and an
+   approval that the pull request had is taken back: "A conflicting PR is never approved, so the verdict is
    request-changes and the earlier approval is withdrawn."
    ([open-gsd/gsd-core#7210](https://github.com/open-gsd/gsd-core/pull/7210#pullrequestreview-6506813128)). Many
-   conflicts are in generated files only. Take either side of those and generate them again (section Checks, "Lint, for
-   every change").
+   conflicts are in generated files only. Take either side of those, and go on with section Checks, "After a merge of
+   `next` or a rebase".
 5. **A silent pull request is closed.** "Closing as stale: the changes requested in the 2026-12-10 review have had no
    reply or new commit for more than 5 days."
    ([open-gsd/gsd-core#7099](https://github.com/open-gsd/gsd-core/pull/7099#issuecomment-7755074174)). When the answer
@@ -48,10 +50,9 @@ Before you plan or change anything, read these on the branch `next` of the targe
 - `TESTING-STANDARDS.md` and `docs/TESTING-SUITES.md`, before the first test;
 - `docs/branch-protection.md`, section "Self-test report", for a fix.
 
-As ADR-0030 decides (part Pull requests), these rules win over this skill and over the rules of this repository, those
-on branches included. A step of theirs that posts, pushes or resolves a thread still waits for the approval of the
-author. `CONTEXT.md` has to be read in full and holds about 700 KB, so read it in parts, and share the parts among
-several agents when one cannot hold them.
+These rules win on the terms of ADR-0030 (part Pull requests). Resolving a thread needs the approval of the author, like
+a push or a published text. `CONTEXT.md` has to be read in full and holds about 700 KB, so read it in parts, and share
+the parts among several agents when one cannot hold them.
 
 The project asks for no CLA and no sign-off. It has no inspection profile for IntelliJ IDEA, so the inspection step of
 `upstream-contribution` does not apply. Reviews quote a `CLAUDE.md` that the repository does not contain, so take such a
@@ -69,6 +70,18 @@ and their choices from `.github/ISSUE_TEMPLATE/bug_report.yml` and write them by
 - **The title is `bug(<area>):` and what goes wrong**, also as in #7321. The area is a command, an agent or another part
   of GSD. The form sets no title, but 97 of 125 recent bug reports have one of this kind (read on 2027-01-01, without
   trek-e and davdittrich, who open most).
+- **`GSD Version` starts with the version that you ran.** A version that you only read follows it and is marked as read:
+  "1.24.0 (published package). Also read on `next` at 3e11483dd."
+  ([open-gsd/gsd-core#6943](https://github.com/open-gsd/gsd-core/issues/6943)).
+- **When no real run met the problem, the report says so:** "I found this by reading. I did not run a phase."
+  ([open-gsd/gsd-core#7830](https://github.com/open-gsd/gsd-core/issues/7830)).
+- **A bug close to an open epic gets an issue of its own, unless the epic lists it.** The tables in the epic and in its
+  comments name the bugs that it covers. What you know about one of these goes into a comment on its issue, or on the
+  epic when that issue is closed: "add any new information there"
+  ([open-gsd/gsd-core#7924](https://github.com/open-gsd/gsd-core/issues/7924#issuecomment-8225964270)). When a new
+  issue belongs to the epic, trek-e adds it to the tables and closes it, or keeps it open with the note "Fix it on its
+  own"
+  ([open-gsd/gsd-core#7855](https://github.com/open-gsd/gsd-core/issues/7855#issuecomment-8241855953)).
 - **When the problem shows in another program, name the part of GSD that causes it.**
   [open-gsd/gsd-core#7777](https://github.com/open-gsd/gsd-core/issues/7777) names the parser that skips a line of
   `xcodebuild`. trek-e closed a report in which GSD has no part
@@ -103,6 +116,24 @@ npm run build:lib && node --test tests/<file>.test.cjs
 
 The tests load the compiled `gsd-core/bin/lib`. Without the build they pass or fail on the old code.
 
+### After a merge of `next` or a rebase
+
+Take these steps in this order, also when git reported no conflict:
+
+1. **Delete each compiled file whose source is gone.** `npm run build:lib` leaves it in `gsd-core/bin/lib`, and
+   `git status --short gsd-core/bin/lib` shows it as `??`. Otherwise step 3 writes it into
+   `docs/INVENTORY-MANIFEST.json`.
+2. **Fit your change to the new code.** Two changes can meet in a file that "merges without a textual conflict"
+   ([open-gsd/gsd-core#7127](https://github.com/open-gsd/gsd-core/pull/7127#pullrequestreview-6375421141)), or `next`
+   has a new list that your change belongs in. `GRAMMARS` in `src/run-context.cts` lists the flags of some workflows,
+   and the full suite can pass while a new flag is missing there. A new setting needs a group in
+   `src/mcp-command-policy.cts`, which `tests/mcp-command-policy.test.cjs` checks.
+3. **Generate the generated files again**, with the commands of "Lint, for every change", including those for the two
+   files that `npm run regen:derived` leaves out.
+4. **Run the tests of both changes**, and after them the lint and the full test suite. trek-e asks to "re-run lint and
+   the affected tests"
+   ([open-gsd/gsd-core#5818](https://github.com/open-gsd/gsd-core/pull/5818#pullrequestreview-5986909859)).
+
 ### Lint, for every change
 
 ```bash
@@ -115,8 +146,8 @@ leaves out two generated files
 ([open-gsd/gsd-core#7284](https://github.com/open-gsd/gsd-core/pull/7284#pullrequestreview-6512227718)):
 
 - `docs/CLI-SURFACE-MANIFEST.json`, which a changed verb or flag makes stale. Run `npm run build:lib` and
-  `npm run gen:cli-surface-manifest` before `npm run regen:derived`, also after a rebase: the manifest is written from
-  the compiled registry, and `regen:derived` writes `docs/reference/coverage-matrix.md` from the manifest.
+  `npm run gen:cli-surface-manifest` before `npm run regen:derived`: the manifest is written from the compiled registry,
+  and `regen:derived` writes `docs/reference/coverage-matrix.md` from the manifest.
 - `tests/fixtures/compact-content-benchmark-baseline.json`, which `npm run lint:ci` does not check either:
   `node scripts/benchmark-compact-content.cjs --check`, and `--write` when it reports a drift. The check "exits 0 even
   when the file is out of date, so read the output"
