@@ -25,10 +25,11 @@ updated: 2027-01-01
 ## Symptom
 
 `AnnotationBasedTagResolver` of Axon Framework had no written contract until release 5.4.4 of 2026-12-30, which holds
-the docs of AxonIQ/AxonFramework#5437. Its class Javadoc, the Javadoc of `@EventTag` and `@EventTags` and the
-guide section "Event tagging" described tagged fields and methods, inherited members, the default key and the explicit
-key, the stripped `get` prefix of a getter, repeated annotations and meta-annotations, `Iterable` and `Map` values and
-`null` values. Whatever else JVM reflection returned for a payload type was tagged as well, without a written promise.
+the docs of AxonIQ/AxonFramework#5437. Until then the class Javadoc of the resolver, the Javadoc of `@EventTag` and
+`@EventTags` and the guide section "Event tagging" described tagged fields and methods, inherited members, the default
+key and the explicit key, the stripped `get` prefix of a getter, repeated annotations and meta-annotations, `Iterable`
+and `Map` values and `null` values. Whatever else JVM reflection returned for a payload type was tagged as well, without
+a written promise.
 
 This mattered on 2026-12-11 because a second resolver had to state what it repeats. The opt-in Kotlin resolver of
 AxonIQ/AxonFramework#5387 had the boundary rule that it supports nothing beyond `AnnotationBasedTagResolver`, and that
@@ -40,8 +41,10 @@ members that core reads (the question of
 [UP-0020](0020-record-component-tag-resolved-twice.md).
 
 The impact on this repository is none in code: its event payloads are Kotlin classes whose tagged members are plain
-properties. On 2026-12-11 this repository pinned `axon` 5.4.1 (held by UP-0021); no released version was probed. The record describes
-the code of upstream `main` at the commit named below, whose root `pom.xml` has the revision `5.5.0-SNAPSHOT`.
+properties. On 2026-12-11 this repository pinned `axon` 5.4.1 (held by UP-0021); no released version was probed then.
+The sections Minimal reproduction and Root cause describe the code of upstream `main` at the commit named below, whose
+root `pom.xml` has the revision `5.5.0-SNAPSHOT`. The comparison with the first release that has the docs is in the
+section "Comparison with Axon Framework 5.4.4".
 
 ## Minimal reproduction
 
@@ -216,6 +219,8 @@ payloads. None of them found a tagged member of that kind in a core test; the sc
 | value-class-payload-members | K10                | A tagged property that a value class payload declares compiles to a static method that takes the underlying value (`getUpper-impl(String)`), and that method fails the resolution as a tagged method with a parameter.                                                                                                                               | indirect   | [`@EventTag` Javadoc][event-tag-method] and [`assertValidTagMethod`][resolver-valid-method]; test `shouldThrowExceptionForMethodWithParameters` ([tests][test-invalid-methods]). The JVM member has a parameter.                                                                                                                                                                                                                                                                                    |
 
 ### Undefined behaviours
+
+As probed on 2026-12-11. What release 5.4.4 leaves open of it is in the section "Comparison with Axon Framework 5.4.4".
 
 - `acronym-getter-key`: the Javadoc promises that `get` is stripped. The key `uRL` strips it and also lower-cases the
   next letter, which gives a name that appears nowhere in the source and differs from the JavaBeans name `URL`.
