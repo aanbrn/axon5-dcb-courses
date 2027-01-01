@@ -74,7 +74,8 @@ and their choices from `.github/ISSUE_TEMPLATE/bug_report.yml` and write them by
   "1.24.0 (published package). Also read on `next` at 3e11483dd."
   ([open-gsd/gsd-core#6943](https://github.com/open-gsd/gsd-core/issues/6943)).
 - **When no real run met the problem, the report says so:** "I found this by reading. I did not run a phase."
-  ([open-gsd/gsd-core#7830](https://github.com/open-gsd/gsd-core/issues/7830)).
+  ([open-gsd/gsd-core#7830](https://github.com/open-gsd/gsd-core/issues/7830)). The field `Impact` then names the effect
+  on a user who would meet the problem.
 - **A bug close to an open epic gets an issue of its own, unless the epic lists it.** The tables in the epic and in its
   comments name the bugs that it covers. What you know about one of these goes into a comment on its issue, or on the
   epic when that issue is closed: "add any new information there"

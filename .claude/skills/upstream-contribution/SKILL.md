@@ -225,7 +225,9 @@ A pull request passes the approval gate of ADR-0030 (part Pull requests) and goe
      nothing else changed.
 2. **Fork.** Work in a fork cloned outside this repository, on a branch freshly based on the upstream default branch.
    Sync the branch with that branch before every verification run. The last sync comes before the final review, because
-   a later one makes new commits.
+   a later one makes new commits. GitHub refuses a push that brings in changed workflow files of the upstream while the
+   token of `gh` lacks the scope `workflow`. Then ask the author to run `gh auth refresh -h github.com -s workflow`.
+   Reason: the merge of `next` for open-gsd/gsd-core#7675 on 2027-01-01.
 3. **Search first.** Before any code is written, run the search of "Before drafting", with the open and draft pull
    requests that touch the same code included, and settle the place of each change, as that section says. Then find the
    reviewers of the change: who owns its files (`CODEOWNERS`, when the project has one), and who reviewed the last pull

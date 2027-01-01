@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-01T10:39:41.000Z"
+last_updated: "2027-01-01T10:52:01.971Z"
 last_activity: 2027-01-01
 last_activity_desc: "Completed quick task 270101-nb9: The skill for gsd-core says how a branch takes in next, where a bug close to an epic goes and what a report says about versions"
-state_head: b10665f1193e41c1a59b0f3f50efff8b99fd5927
+state_head: 46e4282365a69566d957dd9426498e4af24ebb69
 progress:
   total_phases: 13
   completed_phases: 3
@@ -660,6 +660,8 @@ Recent decisions affecting current work:
 | 270101-lrg | The upstream records outside GSD say what is true after the releases of December, and UP-0019 is closed | 2027-01-01 | f2beacef | [270101-lrg-each-upstream-record-outside-gsd-that-no](./quick/270101-lrg-each-upstream-record-outside-gsd-that-no/) |
 | 270101-mvx | The records of Axon defects say whether 5.4.4 or 5.5.0-RC1 holds each fix, and UP-0032 is compared with 5.4.4 | 2027-01-01 | 87470dab | [270101-mvx-the-records-of-axon-defects-say-what-axo](./quick/270101-mvx-the-records-of-axon-defects-say-what-axo/) |
 | 270101-nb9 | The skill for gsd-core says how a branch takes in next, where a bug close to an epic goes and what a report says about versions | 2027-01-01 | b10665f1 | [270101-nb9-the-skill-contribute-to-gsd-core-tells-t](./quick/270101-nb9-the-skill-contribute-to-gsd-core-tells-t/) |
+| 483 | The skill upstream-contribution names the token scope that a push with workflow files needs | 2027-01-01 | 46e42823 | — |
+| 484 | The skill for gsd-core says which impact a report names when no real run met the problem | 2027-01-01 | 46e42823 | — |
 
 ## Deferred Items
 
