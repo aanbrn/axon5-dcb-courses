@@ -21,6 +21,8 @@ package depends on a type outside it (questions 1 and 3 of ADR-0029). ADR-0029 a
 Move the class into `command.retry` (its own file) and its test next to the tests of `ConflictRetryingCommandBus`.
 Coordinate with the pending todo "Remove the workarounds of UP-0018, UP-0021 and UP-0026": if it brings back Axon's
 retry chain, the retry types named here may change or go, so do that todo first and re-read the sites.
+The codebase map names `CommandServiceConfigurationEnhancer.kt` as the place of the class in several documents, so
+correct them too (`git grep ConflictRetryExecutor -- .planning/codebase`).
 
 Verification: `./gradlew :command-service:check` (all suites, detekt, Dokka, coverage tiers), the architecture suites
 (`./gradlew architectureTest`), `scripts/qodana.sh`;

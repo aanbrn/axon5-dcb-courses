@@ -300,9 +300,8 @@ the checks that enforce a rule are named where they exist.
   the file is empty or not numeric). `reportProblems` does both (`ProblemReport.kt` in the root package of build-logic),
   and `requiredFile` and `parseJson` name an input file that is missing or is not valid JSON (`InputFiles.kt` beside it).
 - Catch broad exceptions only where a worker must survive, and say why in the `@Suppress` reason
-  (`DecisionRecordPublisher.kt`). Fail fast at startup when a required component is missing (the `DecisionRecorder`: the
-  capture decorator in `CommandServiceConfigurationEnhancer.kt` looks it up when the storage engine is built, which the
-  command service does at start).
+  (`DecisionRecordPublisher.kt`). Fail fast at startup when a required component is missing, such as the
+  `DecisionRecorder` (ADR-0006).
 
 ## Logging
 
