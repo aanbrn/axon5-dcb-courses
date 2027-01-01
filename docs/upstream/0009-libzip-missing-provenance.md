@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/yarnpkg/berry/issues/7182"]
 reported: "2026-06-08"
-updated: "2026-12-06"
+updated: "2027-01-01"
 ---
 
 # UP-0009: `@yarnpkg/libzip@3.2.2`, pulled by Renovate, was published without provenance
@@ -37,10 +37,13 @@ policy `no-downgrade`.
 
 ## Root cause
 
-Described in the upstream issue: the 3.2.2 release commit came from a cherry-pick branch whose `.yarnrc.yml` lacked
-`npmPublishProvenance: true`, a setting that exists on the main branch, so the Yarn binary built from that branch
-published without provenance. The release is the newest one, so every Renovate version that depends on `libzip` with
-a compatible range resolves it.
+A person published 3.2.2 by hand, without the provenance that the release bot adds. A [comment of 2026-12-28][comment]
+on the upstream issue says why: the automatic publishing was broken on the day of the release. The issue itself names
+another cause, a release commit whose `.yarnrc.yml` lacked `npmPublishProvenance: true`, but that commit, `2eb9830716`,
+is on the main branch and has the setting. The release is the newest one, so every Renovate version that depends on
+`libzip` with a compatible range resolves it.
+
+[comment]: https://github.com/yarnpkg/berry/issues/7182#issuecomment-8154915282
 
 ## Workaround
 
@@ -74,6 +77,6 @@ recorded.
 
 ## Upstream issue draft
 
-Not needed: `https://github.com/yarnpkg/berry/issues/7182` (opened 2026-06-08, open) is this defect, with the root
-cause, the verification command and a suggested fix. Add a reaction or a comment only after the author approves it
+Not needed: `https://github.com/yarnpkg/berry/issues/7182` (opened 2026-06-08, open) is this defect, with the
+verification command and a suggested fix. Add a reaction or a comment only after the author approves it
 (plan 02-22).

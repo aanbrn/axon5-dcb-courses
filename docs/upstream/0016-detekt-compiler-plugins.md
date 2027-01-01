@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/detekt/detekt/issues/7531"]
 reported: "2024-08-10"
-updated: "2026-12-25"
+updated: "2027-01-01"
 ---
 
 # UP-0016: detekt does not apply the SAM-with-receiver plugin, so the bodies of Gradle `Action` lambdas stay unresolved
@@ -59,9 +59,10 @@ detekt 2.0.0-alpha.6 analyses through a standalone Kotlin Analysis API session t
 `detekt-core` (`dev/detekt/core/settings/EnvironmentAware.kt`) builds with one source module. It never registers
 compiler plugins: `createCompilerConfiguration` parses `freeCompilerArgs` but loads no plugin, and the session builder's
 `registerCompilerPluginServices` is not called. detekt/detekt#7531 tracks compiler plugin support. Its examples are the
-`kotlinx.serialization` and `parcelize` plugins, the cause is the same, and the maintainers mark it blocked on
-detekt/detekt#9676 (a switch to the official Analysis API artifacts); the pull request detekt/detekt#9331, which
-registered the plugin services, was closed unmerged.
+`kotlinx.serialization` and `parcelize` plugins, the cause is the same, and the maintainers plan it for
+detekt 2.1.0 (milestone since 2026-12-24). The switch to the official Analysis API artifacts that blocked it,
+detekt/detekt#9676, came with 2.0.0-alpha.8, and that release still registers no compiler plugin. The pull request
+detekt/detekt#9331, which registered the plugin services, was closed unmerged.
 
 ## Workaround
 
@@ -113,6 +114,7 @@ found, and on which day, are not recorded.
 
 ## Upstream issue draft
 
-Not needed: detekt/detekt#7531 (opened 2024-08-10, open, labels `bug` and `gradle-plugin`) is the defect. It does not
-name the `kotlin-dsl` case yet. A comment that adds it, or a reaction, is posted only after the author approves the
-text.
+Not needed: detekt/detekt#7531 (opened 2024-08-10, open, labels `bug` and `gradle-plugin`) is the defect. On
+2026-12-11 someone else reported the `kotlin-dsl` case for the rule `UnusedParameter` in detekt/detekt#9981. The open
+detekt/detekt#10045 fixes only that rule, so this defect stays when detekt/detekt#9981 closes. A comment or a reaction
+is posted only after the author approves it.

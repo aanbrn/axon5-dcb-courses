@@ -6,7 +6,7 @@ status: "fixed-upstream"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/pull/5322", "https://github.com/AxonIQ/AxonFramework/pull/5330"]
 reported: "2026-11-21"
-updated: "2026-12-17"
+updated: "2027-01-01"
 ---
 
 # UP-0021: Stacked message streams lose the callback for an entry that arrives during a nested read, so a command can wait for good
@@ -326,11 +326,8 @@ State on 2026-12-17: quick task 261217-e8o moved the key to 5.4.3 and replaced R
 only have moved the key. Steps 1 and 2 of How to verify removal ran, and so did the probe of the event-store read of
 step 6 (results under Root cause and Workaround). The bump also brings back the 5.4.2 fixes that ADR-0027 lists as
 needed by the read side of Phase 4. Steps 3 to 5 and the status change of step 6 wait for a release that meets the
-Removal criteria of [UP-0026](0026-retry-dispatcher-throw-never-completes.md). 5.4.3 does not contain #5380, its fix,
-which is merged into `main` only, in the milestone "Release 5.5.0" (due 2027-01-14, with 61 open items of 192 on
-2026-12-17). The check of 2026-12-17 found `AsyncRetryScheduler.java` unchanged at the tag `axon-5.4.3`, its last commit
-still `fe22bc9995`. The decorator therefore stays with the markers of both records, and this record stays
-`fixed-upstream` until that release.
+Removal criteria of [UP-0026](0026-retry-dispatcher-throw-never-completes.md), which names the releases with its fix.
+Until then the decorator stays with the markers of both records, and this record stays `fixed-upstream`.
 
 ## How to verify removal
 
