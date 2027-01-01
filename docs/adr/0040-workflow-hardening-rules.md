@@ -72,15 +72,15 @@ Seven rules apply to every workflow:
 
 - Good, because a workflow change meets the pedantic findings before merge although CI gates only the default persona.
 - Good, because no event value and no repository text in the log can turn into a script or a workflow command.
-- Good, because no code of a pull request, such as a new version of a dependency, can read a secret of the repository.
+- Good, because the code of a pull request, such as a new version of a dependency, finds no secret of the repository in
+  the job that runs it.
 - Good, because an owner who moves a tag or a branch cannot change the code that a workflow runs, and a new version
   arrives only as a pull request that changes the pin.
 - Bad, because the pedantic run is a review duty and not a gate, so a review that skips it lets a finding through.
 - Bad, because the token of the settings drift check, which the auditor persona names, stays outside a dedicated
   environment.
-- Bad, because a run cannot keep its configuration cache for a later run, which would need a secret key. The key that
-  Gradle makes itself lies in the Gradle home that `main` saves and every job restores, so it would protect nothing
-  there.
+- Bad, because a configuration cache that is kept for later runs would need a secret key to protect it, which no job
+  that runs pull-request code may have. No run keeps that cache today, because the `basic` provider does not save it.
 
 ### Confirmation
 
@@ -167,7 +167,8 @@ No check runs the pedantic or the auditor persona.
     with the key, saves only `caches` and `wrapper` of the Gradle user home
     ([`cache-service-basic.ts`](https://github.com/gradle/actions/blob/e8fca55a592a1b6a1217db26eec54c8faaf5aceb/sources/src/cache-service-basic.ts)).
     No other cache and no artifact of the workflows holds the directory.
-  - In the logs of ten runs of `ci.yml` Gradle stored a new configuration-cache entry 60 times and never reused one.
+  - In the logs of the 45 successful runs of `ci.yml` of 2026-12-31 and 2027-01-01, Gradle stored new configuration-cache
+    entries in every run and never reused one.
   - Without the key Gradle makes one of its own. `qodana`, `upstream-records` and the `generate` job of the dependency
     submission never had the key and run that way.
   - INFRA-10 asks for an encrypted configuration cache. Gradle encrypts it with its own key too.
