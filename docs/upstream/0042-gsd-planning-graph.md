@@ -48,8 +48,8 @@ GSD passes a topic word to two commands that both refuse a word when it is the n
 
 - The [planner instructions](https://github.com/open-gsd/gsd-core/blob/v1.25.0/gsd-core/references/planner-load-graph-context.md#L25)
   pass `"<phase-goal-keyword>"` to `query` and to `affected`, and say nothing about a refusal. On `next` they also say,
-  since open-gsd/gsd-core#8084 of 2027-01-01, to report the error and continue without graph context when the commands
-  stop. The phase researcher (`agents/gsd-phase-researcher.md`) passes a keyword to `query` in the same way.
+  since open-gsd/gsd-core#8084 of 2027-01-01, to report the error and continue without graph context if the block
+  stops. A refusal of the first command does not stop it. The phase researcher (`agents/gsd-phase-researcher.md`) passes a keyword to `query` in the same way.
 - `affected` takes `<node-or-label>`. Its
   [`resolve_seed`](https://github.com/Graphify-Labs/graphify/blob/v0.9.133/graphify/affected.py#L208) accepts a node
   id, a file path, `path::symbol`, or a word that leads to one node only. It refuses a word that leads to several or to
