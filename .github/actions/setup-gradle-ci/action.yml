@@ -3,10 +3,6 @@ description: Validate the Gradle wrapper and restore the Gradle home, which only
 
 # See docs/adr/0016-ci-dependency-downloads.md.
 inputs:
-  cache-encryption-key:
-    description: The key that encrypts the configuration cache. An action cannot read a secret, so the job passes it.
-    required: false
-    default: ""
   cache-read-only:
     description: Set to true for a job that must not save the Gradle home on main either.
     required: false
@@ -20,4 +16,3 @@ runs:
       with:
         cache-provider: basic
         cache-read-only: ${{ inputs.cache-read-only == 'true' || github.ref != 'refs/heads/main' }}
-        cache-encryption-key: ${{ inputs.cache-encryption-key }}

@@ -171,9 +171,8 @@ version comment on each `uses:` line names its version).
 **Secrets location:**
 - Local: untracked `.env` in the repository root (present; git-ignored through `.env` / `.env.*` with
   `!.env.example`). Compose reads it itself; it is never listed as an `env_file`.
-- CI: GitHub secrets `GRADLE_ENCRYPTION_KEY` (configuration-cache encryption in `setup-gradle`) and
-  `SETTINGS_READ_TOKEN` (read-only token for `settings-drift.yml`); repository variable `SETTINGS_DRIFT_SECTIONS`. CI
-  uses no Platform token and no registry login (images are pulled anonymously).
+- CI: GitHub secret `SETTINGS_READ_TOKEN` (read-only token for `settings-drift.yml`); repository variable
+  `SETTINGS_DRIFT_SECTIONS`. CI uses no Platform token and no registry login (images are pulled anonymously).
 
 ## Webhooks & Callbacks
 
