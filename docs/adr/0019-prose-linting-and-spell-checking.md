@@ -45,7 +45,7 @@ in the documentation are a quality risk of their own. The constraints that apply
   3.29.0 that lists the paths to leave out.
 - For distribution, vendoring the style at a pinned release with checksum and blob verification (chosen) against Vale's
   package download in the hook or in CI, which at adoption ran unpinned third-party content at lint time. Since 3.29.0
-  Vale can pin a package to the digest of its archive.
+  Vale can pin a package to the digest of its archive, which could replace the copy or stand beside it.
 
 ## Decision Outcome
 
@@ -62,8 +62,9 @@ are ignored, and the run fails when a rule or a setting cannot run.
 `IgnoredPaths` is not set. It keeps a file out of the lint even when the command names it, and no file needs that today.
 A verbatim text of a third party is kept out by its place. A code of conduct, for example, can stand in the repository
 root: GitHub finds it there, and of the files in the root the section header selects only `README.md`. Linting every
-Markdown file and leaving paths out with the key would catch a new document in the root at once, but from adoption to
-2027-01-01 only `AGENTS.md` appeared there, which is written for an agent.
+Markdown file and leaving paths out with the key would catch a new document outside `docs/` and `.github/` at once. But
+on 2027-01-01, apart from the files of Claude Code and GSD, the section header left out only two documents: `AGENTS.md`,
+which is written for an agent, and `config/vale/README.md`.
 
 **Distribution of the style.** The Google style stays a copy in the repository, and `.vale.ini` sets no `Packages`. Vale
 can also install a package that is pinned to the digest of its archive, with the command `vale sync`. Such a pin helps
@@ -141,8 +142,8 @@ scope.
 - Bad, because `Vale.Terms` also reads the front matter values of a Markdown file and `TokenIgnores` does not reach
   them, so a name whose lowercase form is a literal value, such as `gradle` in an upstream record, is accepted in any
   case.
-- Bad, because the scope lists the documents to check, so a new document in the repository root is not linted until
-  someone adds it to the section header.
+- Bad, because the scope lists the documents to check, so a new document outside `docs/` and `.github/` is not
+  linted until someone adds it to the section header.
 
 ### Confirmation
 
@@ -187,5 +188,5 @@ staged, so CI is the one that always notices such a line. These probes are never
   - `IgnoredPaths` works with the command of the `vale` step, for all files and for the staged ones. A misspelled word
     failed under `docs/` and passed under an ignored path that the command named. The Contributor Covenant 3.0, a likely
     code of conduct for GH-03, fails under `.github/` with two spelling errors and is not linted in the root.
-  - `vale sync` refused an archive with another digest and wrote the same bytes as the copy. With the pin of the style
-    v0.9.0 beside the copy of v0.8.0, the lint run of a new checkout passed.
+  - `vale sync` refused an archive with another digest, and with the right one it wrote the same bytes as the copy. With
+    the pin of the style v0.9.0 beside the copy of v0.8.0, the lint run of a new checkout passed.
