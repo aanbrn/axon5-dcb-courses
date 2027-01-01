@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 # Tests how governed_globs of governed-paths.sh reads the file through tr. The cases of the grammar are in
-# test-check-pr.sh. Each case runs the function in a shell of its own with a tr that misbehaves, started through env -i
-# with an explicit allowlist (the Build Rules of .claude/CLAUDE.md): PATH with links to the real sleep and tr, and
-# TMPDIR, where bash 3.2 keeps a here-string in a temporary file.
+# test-check-governed-files.sh. Each case runs the function in a shell of its own with a tr that misbehaves, started
+# through env -i with an explicit allowlist (the Build Rules of .claude/CLAUDE.md): PATH with links to the real sleep
+# and tr, and TMPDIR, where bash 3.2 keeps a here-string in a temporary file.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)

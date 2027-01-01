@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-31"
+date: "2027-01-01"
 decision-makers: ["repository author (decision D-27 of phase 03, as amended on 2026-11-26)"]
 ---
 
@@ -119,7 +119,8 @@ id exits 1 before Docker starts (both probed). The plugin loads this way: on 202
   [ADR-0046](0046-seven-day-renovate-cooldown-and-its-exceptions.md) and with no automerge. The pull request uses the
   repository's existing `deps` label, because the `deps:*` labels belong to `.github/labels.yml`; its body note tells a
   person to ask Claude Code, and the update-dependencies skill holds the checksum steps. The pin never takes the
-  `renovate[bot]` governance exemption, so a bump needs the `governance-approved` label (`test-check-pr.sh` proves it).
+  `renovate[bot]` governance exemption, so a bump needs the `governance-approved` label (`test-check-governed-files.sh`
+  proves it).
 - **Sentry.** Version 0.10.1 of the plugin bundles a Sentry client. Static analysis of its jar (2026-11-26):
   `ReportingService` initialises Sentry with a hard-coded DSN, `sampleRate` 1.0 and `enableUncaughtExceptionHandler`
   false, and is referenced only by the `Report to AxonIQ` button of the IDE error dialog and a Tools-menu action, both
@@ -168,7 +169,7 @@ own it.
 On 2026-11-26 `scripts/qodana.sh` exited 0 with zero results on the final commit of the change that brought the profile,
 the entry point and the plugin (quick task 261126-pf1, 53 modules, plugin loaded). `checkQodanaConfiguration` and its
 functional tests, the probes (a lookalike `Bean`, an unannotated unused function, a private same-value parameter, a bad
-checksum and a different plugin id) and `bash scripts/governance/test-check-pr.sh` pin the behaviour.
+checksum and a different plugin id) and `bash scripts/governance/test-check-governed-files.sh` pin the behaviour.
 
 The phase-end confirmation of Phase 3 (plan 03-25, run on 2026-11-29 at commit `5cef6e0`, the final commit of the phase's
 sources) found the decision unchanged:
@@ -265,6 +266,8 @@ this ADR the way the entry for `DynamicPropertySource` did.
   `.qodana/axon-plugin.properties` holds, and the length of the cooldown, which ADR-0046 decides, were copied here. The
   copies are gone. The checksum of the jar inside the zip, which nothing checks, stands in the summary of quick task
   261126-pf1.
+- Updated on 2027-01-01 (quick task 270101-ikk): no decision changed. The test that proves the label rule for the pin is
+  named `test-check-governed-files.sh`. Its name was `test-check-pr.sh`.
 
 Amendment of 2026-11-28 (author decision): the `exclude` list of `qodana.yaml` is now pinned like the profile and the
 entry-point list: `checkQodanaConfiguration` compares it with the policy in `courses.governance.gradle.kts` and fails on

@@ -52,7 +52,7 @@ mise x -- ./gradlew :build-logic:functionalTest --tests '*NoticeCheckFunctionalT
 mise x -- ./gradlew :koverVerify :checkCoverageTiers --console=plain  # Root coverage rules
 mise x -- ./gradlew build --console=plain                      # Regression gate (needs Docker)
 mise x -- ./gradlew integrationTest -Pcourses.axonserver.external=localhost:8124  # Use an Axon Server that already runs
-bash scripts/governance/test-check-pr.sh                       # One shell self-test
+bash scripts/governance/test-check-governed-files.sh           # One shell self-test
 scripts/qodana.sh                                              # Zero-problem gate on the committed HEAD (needs Docker)
 ```
 `check` runs every suite of a module. There is no `quickCheck` or `fullCheck` (ADR-0010). Run
@@ -369,17 +369,17 @@ class NoticeCheckFunctionalTest {
 **Shell self-test:**
 - Write `scripts/<dir>/test-<name>.sh` as a self-contained script: build inputs in `mktemp -d` with a `trap` cleanup,
   run the real script under `env -i`, and check exit code and output with a `run_case <name> <code> <regex> [VAR=value]`
-  helper that prints `ok   -` or `FAIL -` (`scripts/governance/test-check-pr.sh`). CI runs every tracked
+  helper that prints `ok   -` or `FAIL -` (`scripts/governance/test-check-governed-files.sh`). CI runs every tracked
   `scripts/test-*.sh` and `scripts/*/test-*.sh` with `bash` (`.github/workflows/ci.yml`).
 - Keep the logic that CI runs in one function of the script, which the test calls, and build fixtures from real tool
   output (a real `mise lock` diff), never by hand.
 - The governed list has one grammar, `scripts/governance/governed-paths.sh`, which build-logic runs too (ADR-0015). Its
-  case table is G1-G9 in `scripts/governance/test-check-pr.sh`. Of the grammar, the functional tests of
+  case table is G1-G9 in `scripts/governance/test-check-governed-files.sh`. Of the grammar, the functional tests of
   `ClaudeSettingsGovernanceCheck` prove only that a malformed list and a library without an answer fail the task.
 - Pin every governed path, and every exclusion that the comments of `governance/governed-paths.txt` state, with
   `boundary_case <path> <governed|ungoverned>`. It runs the real gate against the real commented list with no label and
   a human author: governed expects exit 1 with `touches governed files`, ungoverned exit 0 with
-  `no governed file is touched` (`scripts/governance/test-check-pr.sh`).
+  `no governed file is touched` (`scripts/governance/test-check-governed-files.sh`).
 - Give a cleanup test its own empty `TMPDIR` (`run_tmpdir_case`). It passes only when the exit code and output match, a
   log written by a wrapper shows that the temp file existed during the run, and the directory is empty afterwards.
 - Keep every token-shaped literal out of tests, plans, summaries and committed files. A test of secret scanning
@@ -610,8 +610,8 @@ withClue("an event class or version has no golden file under $GOLDEN_DIRECTORY (
   evaluates the real data or fails closed.
 - A pass-through wrapper first on PATH `exec`s the real binary and either logs its arguments to a file outside the
   fixture, to prove which executable a build launched (`ExecutableOnPathFunctionalTest`), or breaks one call chosen by
-  a mode variable (`fake_jq` with `FAKE_JQ_MODE` in `scripts/governance/test-check-pr.sh`), so that each of several
-  independent guards is proven to fail on its own.
+  a mode variable (`fake_jq` with `FAKE_JQ_MODE` in `scripts/governance/test-check-governed-files.sh`), so that each of
+  several independent guards is proven to fail on its own.
 - Find the real binary through an oracle independent of the production resolver (`realNode()`), and keep wrappers and
   logs in a directory outside the Spotless targets (`toolsDir`).
 
