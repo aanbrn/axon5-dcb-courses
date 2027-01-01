@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-01T06:50:49.000Z"
+last_updated: "2027-01-01T06:50:54.000Z"
 last_activity: 2027-01-01
-last_activity_desc: "Completed quick task 270101-hyk: The upstream records state what happened up to 2027-01-01"
-state_head: 0db99c773ebe4e57adec4d95acc08f50ee9de65d
+last_activity_desc: "Completed quick task 270101-i7b: ADR-0019 decides against two features of Vale"
+state_head: f2c7544418246332f5d285d4adb289044c4b46f8
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2027-01-01 - Completed quick task 270101-hyk: The upstream records state what happened up to 2027-01-01
+Last activity: 2027-01-01 - Completed quick task 270101-i7b: ADR-0019 decides against two features of Vale
 
 Progress: [██░░░░░░░░] 23%
 
@@ -165,7 +165,6 @@ Recent decisions affecting current work:
 - [2026-12-26] [upstream] Check a pull request for AxonFramework 3761 against stored tags — [todo file](.planning/todos/pending/2026-12-26-check-a-pull-request-for-axonframework-3761-against-stored-t.md)
 - [2026-12-28] [upstream] Report that a decorator bean can get lost silently to AxonFramework — [todo file](.planning/todos/pending/2026-12-28-report-that-a-decorator-bean-can-get-lost-silently-to-axonfr.md)
 - [2026-12-30] [docs] Check the pull request path of a contributor on the first one from a fork — [todo file](.planning/todos/pending/2026-12-30-check-the-pull-request-path-of-a-contributor-on-the-first-one-from-a-fork.md)
-- [2026-12-30] [ci] Decide on Vale's IgnoredPaths key and digest-pinned packages — [todo file](.planning/todos/pending/2026-12-30-decide-on-vale-s-ignoredpaths-key-and-digest-pinned-packages.md)
 - [2026-12-30] [docs] Remove every retelling of a decision that an ADR owns — [todo file](.planning/todos/pending/2026-12-30-remove-every-retelling-of-a-decision-that-an-adr-owns.md)
 
 ### Blockers/Concerns
@@ -652,6 +651,7 @@ Recent decisions affecting current work:
 | 270101-fvw | docs/tooling.md says how to create and renew the secrets of CI | 2027-01-01 | 0c437a98 | ./quick/270101-fvw-docs-tooling-md-has-one-short-section-on-the-secrets-of-ci-t/ |
 | 468 | The DOC-03 row of the roadmap cites the ADR template for the rule on coming from aggregates | 2027-01-01 | 7b49ff9d | — |
 | 270101-hyk | The upstream records state what happened up to 2027-01-01 | 2027-01-01 | 0db99c77 | [270101-hyk-the-upstream-records-state-what-happened](./quick/270101-hyk-the-upstream-records-state-what-happened/) |
+| 270101-i7b | ADR-0019 decides against two features of Vale | 2027-01-01 | f2c75444 | [270101-i7b-adr-0019-holds-a-decision-with-its-reaso](./quick/270101-i7b-adr-0019-holds-a-decision-with-its-reaso/) |
 
 ## Deferred Items
 
