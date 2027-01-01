@@ -10,6 +10,8 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 LIST="$SCRIPT_DIR/list-pr-files.sh"
 CHECK="$SCRIPT_DIR/check-governed-files.sh"
 GOVERNED="$SCRIPT_DIR/../../governance/governed-paths.txt"
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/../lib/tool-links.sh"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -27,6 +29,10 @@ fi
 exit "${FAKE_GH_EXIT:-0}"
 FAKE
 chmod +x "$TMP/bin/gh"
+
+# The tools that the listing, the gate and the fake run.
+TOOLS="$TMP/tools"
+link_tools "$TOOLS" bash cat dirname jq mktemp mv rm sed sort tr
 
 passed=0
 failed=0
@@ -78,7 +84,7 @@ run_list() {
     fi
   done
   CODE=0
-  OUT=$(env -i PATH="$TMP/bin:$PATH" "${assignments[@]}" bash "$LIST" 2>&1) || CODE=$?
+  OUT=$(env -i PATH="$TMP/bin:$TOOLS" "${assignments[@]}" bash "$LIST" 2>&1) || CODE=$?
 }
 
 # run_gate <files json path> [VAR=value ...]: runs the real gate with the labels and author of a
@@ -87,7 +93,7 @@ run_gate() {
   local files=$1
   shift
   CODE=0
-  OUT=$(env -i PATH="$PATH" GOVERNED_PATHS_FILE="$GOVERNED" PR_FILES_JSON="$files" \
+  OUT=$(env -i PATH="$TOOLS" GOVERNED_PATHS_FILE="$GOVERNED" PR_FILES_JSON="$files" \
     PR_LABELS_JSON='[]' PR_AUTHOR=maintainer "$@" bash "$CHECK" 2>&1) || CODE=$?
 }
 

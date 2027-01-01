@@ -11,6 +11,8 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SCRIPT="$SCRIPT_DIR/dump-java-processes.sh"
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/../lib/tool-links.sh"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -45,6 +47,9 @@ fi
 echo "\$1 \${*:2} $SECRET_MARKER"
 STUB
 chmod +x "$TMP/bin/jcmd"
+
+# The tools that the script and the stub run.
+link_tools "$TMP/tools" bash cat cp dirname find grep mkdir ps sleep timeout
 
 # --- assertion helpers ---------------------------------------------------------------------------
 
@@ -96,11 +101,11 @@ new_case() {
 }
 
 # run_dump <argument...>: runs the script inside the case directory in an environment built from nothing: `env -i` with
-# the stub first on PATH and the case directory is the whole environment, so JAVA_HOME is absent by construction and
-# no real JVM is touched. Sets OUT (both streams) and CODE.
+# a PATH of the stub and the linked tools and with the case directory is the whole environment, so JAVA_HOME and a real
+# jcmd are absent by construction and no real JVM is touched. Sets OUT (both streams) and CODE.
 run_dump() {
   CODE=0
-  OUT=$(cd "$STUB_DIR" && env -i PATH="$TMP/bin:$PATH" STUB_DIR="$STUB_DIR" bash "$SCRIPT" "$@" 2>&1) || CODE=$?
+  OUT=$(cd "$STUB_DIR" && env -i PATH="$TMP/bin:$TMP/tools" STUB_DIR="$STUB_DIR" bash "$SCRIPT" "$@" 2>&1) || CODE=$?
 }
 
 # --- 1. usage ------------------------------------------------------------------------------------
@@ -184,7 +189,7 @@ expect "--after 1: waits at least a second" waited
 expect "--after 1: dumps after the wait" file_has "$DUMP/jcmd-l.txt" 'sun.tools.jcmd.JCmd'
 
 new_case
-(cd "$STUB_DIR" && exec env -i PATH="$TMP/bin:$PATH" STUB_DIR="$STUB_DIR" bash "$SCRIPT" --after 30 "$DUMP") \
+(cd "$STUB_DIR" && exec env -i PATH="$TMP/bin:$TMP/tools" STUB_DIR="$STUB_DIR" bash "$SCRIPT" --after 30 "$DUMP") \
   >"$STUB_DIR/after.log" 2>&1 &
 dump_pid=$!
 sleeper=''

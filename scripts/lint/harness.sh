@@ -11,6 +11,8 @@
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 LINT="$SCRIPT_DIR/lint.sh"
 BASH_BIN=$(command -v bash)
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/lib/tool-links.sh"
 
 # No user or system git configuration may change how the fixture repositories behave.
 export GIT_CONFIG_GLOBAL=/dev/null
@@ -22,16 +24,8 @@ trap 'rm -rf "$TMP"' EXIT
 # The real tools lint.sh may call. They are linked into one directory so that PATH can be restricted to it: a `docker`
 # or `typos` that the machine has must never leak into a case that expects it to be absent.
 SYSBIN="$TMP/sysbin"
-mkdir -p "$SYSBIN"
-for tool in bash env git xargs mktemp cp rm cat sed awk grep sort tr head tail wc dirname basename touch find printf \
-  cksum mkdir ls rg jq diff cut sha256sum shasum; do
-  if command -v "$tool" >/dev/null 2>&1; then ln -s "$(command -v "$tool")" "$SYSBIN/$tool"; fi
-done
-# The loop skips a missing tool silently, and some cases need the real rg and jq.
-if [[ ! -e $SYSBIN/rg || ! -e $SYSBIN/jq ]]; then
-  echo "${0##*/}: rg and jq must be on PATH; run it as mise x -- bash <test script>" >&2
-  exit 1
-fi
+link_tools "$SYSBIN" bash env git xargs mktemp cp rm cat sed awk grep sort tr head tail wc dirname basename touch find \
+  printf cksum mkdir ls chmod rg jq diff cut sha256sum shasum
 
 # The tools that make_env installs as fakes under their own names.
 FAKE_NAMES='actionlint zizmor shellcheck editorconfig-checker reuse typos vale renovate-config-validator docker gh mise node'

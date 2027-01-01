@@ -13,6 +13,8 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SCRIPT="$SCRIPT_DIR/check-coming-from-aggregates.sh"
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/../lib/tool-links.sh"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -116,9 +118,10 @@ last_line_is() { [[ $(tail -n 1 <<<"$OUT") == "$1" ]]; }
 # line_count_is <prefix> <count>: exactly <count> lines of the output start with the fixed prefix.
 line_count_is() { [[ $(grep -Fc -- "$1" <<<"$OUT" || true) -eq $2 ]]; }
 
-# The environment that the script starts with, and nothing else: PATH and the git isolation pair (`env -i` drops the
-# exported copies above).
-BASE_ENV=(PATH="$PATH" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null)
+# The environment that the script starts with, and nothing else: a PATH of the tools that it runs and the git isolation
+# pair (`env -i` drops the exported copies above).
+link_tools "$TMP/tools" awk bash git grep tr wc
+BASE_ENV=(PATH="$TMP/tools" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null)
 
 # run_check [<argument>...]: runs the script from the scratch repository in an environment built from nothing (`env -i`
 # with BASE_ENV), by default on the ADR against the base. Sets OUT (both streams) and CODE.

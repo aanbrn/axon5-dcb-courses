@@ -11,6 +11,8 @@ export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SCRIPT="$SCRIPT_DIR/changed-dependencies.sh"
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/../lib/tool-links.sh"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -19,10 +21,8 @@ BASELINE="$TMP/baseline"
 # The script runs with nothing but a fake `git` and links to the real tools that it, the fake and the fake Gradle
 # wrapper of the fixture call. The fake runs the real git, unless its arguments contain the text of FAIL_GIT.
 TOOLS="$TMP/tools"
-mkdir -p "$TMP/bin" "$TOOLS"
-for tool in bash env awk cat cp grep jq mkdir mktemp rm sed sort; do
-  ln -s "$(command -v "$tool")" "$TOOLS/$tool"
-done
+mkdir -p "$TMP/bin"
+link_tools "$TOOLS" bash env awk cat cp grep jq mkdir mktemp rm sed sort
 cat >"$TMP/bin/git" <<'FAKE'
 #!/usr/bin/env bash
 if [[ -n ${FAIL_GIT:-} && "$*" == *"$FAIL_GIT"* ]]; then

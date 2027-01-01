@@ -6,6 +6,8 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 CHECK="$SCRIPT_DIR/check-governed-files.sh"
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/../lib/tool-links.sh"
 GOVERNED="$SCRIPT_DIR/../../governance/governed-paths.txt"
 
 TMP=$(mktemp -d)
@@ -13,6 +15,10 @@ trap 'rm -rf "$TMP"' EXIT
 
 passed=0
 failed=0
+
+# The tools that the script and the fake jq run.
+TOOLS="$TMP/tools"
+link_tools "$TOOLS" bash dirname jq ls mktemp rm sed sort tr
 
 # Defaults for a pull request from a human; a case overrides any of them by naming the variable again.
 DEFAULT_ENV=(
@@ -26,7 +32,7 @@ run_case() {
   local name=$1 expected_code=$2 expected_output=$3
   shift 3
   local output code=0
-  output=$(env -i PATH="$PATH" GOVERNED_PATHS_FILE="$GOVERNED" "${DEFAULT_ENV[@]}" "$@" \
+  output=$(env -i PATH="$TOOLS" GOVERNED_PATHS_FILE="$GOVERNED" "${DEFAULT_ENV[@]}" "$@" \
     bash "$CHECK" 2>&1) || code=$?
   if [[ $code -eq $expected_code ]] && grep -Eq -- "$expected_output" <<<"$output"; then
     passed=$((passed + 1))
@@ -711,7 +717,7 @@ run_tmpdir_case() {
   mkdir -p "$tmpdir"
   : >"$log"
   local output code=0 leftover during
-  output=$(env -i PATH="$PATH" GOVERNED_PATHS_FILE="$GOVERNED" "${DEFAULT_ENV[@]}" \
+  output=$(env -i PATH="$TOOLS" GOVERNED_PATHS_FILE="$GOVERNED" "${DEFAULT_ENV[@]}" \
     TMPDIR="$tmpdir" FAKE_JQ_LOG="$log" "$@" bash "$CHECK" 2>&1) || code=$?
   leftover=$(find "$tmpdir" -mindepth 1 -print)
   during=$(grep -c 'check-governed-files-records\.' "$log" || true)
@@ -733,7 +739,7 @@ fake_dir=$(fake_jq)
 
 run_case "R7 a jq that exits non-zero after writing every record fails on its status alone" 1 \
   "jq exited with status 3" \
-  PATH="$fake_dir:$PATH" FAKE_JQ_REAL="$REAL_JQ" FAKE_JQ_MODE=exit-after-output \
+  PATH="$fake_dir:$TOOLS" FAKE_JQ_REAL="$REAL_JQ" FAKE_JQ_MODE=exit-after-output \
   PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE"
 
 two_entries=$(
@@ -746,19 +752,19 @@ JSON
 )
 run_case "R8 a jq that exits 0 one record short fails on the completeness check alone" 1 \
   "1 of 2 entries were evaluated" \
-  PATH="$fake_dir:$PATH" FAKE_JQ_REAL="$REAL_JQ" FAKE_JQ_MODE=drop-entries \
+  PATH="$fake_dir:$TOOLS" FAKE_JQ_REAL="$REAL_JQ" FAKE_JQ_MODE=drop-entries \
   PR_FILES_JSON="$two_entries" PR_LABELS_JSON="$LABEL_NONE"
 run_case "R9 a torn record fails the completeness check" 1 "0 of 1 entries were evaluated" \
-  PATH="$fake_dir:$PATH" FAKE_JQ_REAL="$REAL_JQ" FAKE_JQ_MODE=torn-record \
+  PATH="$fake_dir:$TOOLS" FAKE_JQ_REAL="$REAL_JQ" FAKE_JQ_MODE=torn-record \
   PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE"
 
 run_tmpdir_case "R10 no records file is left behind when the gate fails" 1 \
   "jq exited with status 3" "$TMP/r10-tmp" "$TMP/r10.log" \
-  PATH="$fake_dir:$PATH" FAKE_JQ_REAL="$REAL_JQ" FAKE_JQ_MODE=exit-after-output \
+  PATH="$fake_dir:$TOOLS" FAKE_JQ_REAL="$REAL_JQ" FAKE_JQ_MODE=exit-after-output \
   PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE"
 run_tmpdir_case "R11 no records file is left behind when the gate passes" 0 \
   "no governed file is touched" "$TMP/r11-tmp" "$TMP/r11.log" \
-  PATH="$fake_dir:$PATH" FAKE_JQ_REAL="$REAL_JQ" FAKE_JQ_MODE=pass \
+  PATH="$fake_dir:$TOOLS" FAKE_JQ_REAL="$REAL_JQ" FAKE_JQ_MODE=pass \
   PR_FILES_JSON="$docs_only" PR_LABELS_JSON="$LABEL_NONE"
 
 # --- governed paths grammar (WR-04) -------------------------------------------------------------
@@ -792,7 +798,7 @@ run_order_case() {
   local name=$1 first=$2 second=$3
   shift 3
   local output code=0
-  output=$(env -i PATH="$PATH" GOVERNED_PATHS_FILE="$GOVERNED" "${DEFAULT_ENV[@]}" "$@" \
+  output=$(env -i PATH="$TOOLS" GOVERNED_PATHS_FILE="$GOVERNED" "${DEFAULT_ENV[@]}" "$@" \
     bash "$CHECK" 2>&1) || code=$?
   if [[ $code -eq 1 && $output == *"$first"*"$second"* ]]; then
     passed=$((passed + 1))
