@@ -156,17 +156,29 @@ The discussions were searched for `DecoratorDefinition`, and the Axoniq forum fo
 spring bean`. No hit was recognised as a report of either symptom. AxonIQ/AxonFramework#4974 is a similar cycle, which
 Spring Boot 4.1.1 fixed.
 
-Two open issues that bear on the cause were among the hits, for example of `SpringComponentRegistry initialization` and
-`entityManagerFactory cycle`. Their titles do not show it, and nobody opened them before the publication. They were read
-later on the same day:
+Two open issues were among the hits, for example of `SpringComponentRegistry initialization` and
+`entityManagerFactory cycle`. Their titles do not show what they have to do with the symptoms, and nobody opened them
+before the publication. They were read later on the same day:
 
-- [AxonIQ/AxonFramework#4575](https://github.com/AxonIQ/AxonFramework/issues/4575) is about `@MockitoBean`, but a
-  comment of 2026-05-18 by `sdkawata` shows a cycle of JPA and a `taskExecutor`. The linked example fails on 5.1.0 and
-  5.3.3 and starts on 5.4.0 and 5.4.4. With an own `taskExecutor` and the default JPA engine it fails on 5.4.4 again.
-  The comment on #5461 does not mention it, because the example as it stands works by now.
-- [AxonIQ/AxonFramework#3771](https://github.com/AxonIQ/AxonFramework/issues/3771), in the milestone 5.8.0, plans to
-  rework the start and names `postProcessAfterInitialization` as the first questionable place. In #4575 `smcvb` calls
-  the real fix "a rather tremendous undertaking".
+- [AxonIQ/AxonFramework#4575](https://github.com/AxonIQ/AxonFramework/issues/4575) is about `@MockitoBean`, but in
+  [a comment of 2026-05-18](https://github.com/AxonIQ/AxonFramework/issues/4575#issuecomment-4475809063) `sdkawata` reports
+  the start failure of #5461 on Axon 5.1.0: an own `taskExecutor` and a cycle around `entityManagerFactory`. So #5461
+  partly duplicates that comment, and a second comment on #5461 says so since 2027-01-02. #5462, the lost decorator, was
+  not reported there. `smcvb` calls the real fix "a rather tremendous undertaking" and changing the order in
+  `SpringComponentRegistry` "a request for other bugs to come in".
+- [AxonIQ/AxonFramework#3771](https://github.com/AxonIQ/AxonFramework/issues/3771), in the milestone 5.8.0, plans to rework
+  the start and names `postProcessAfterInitialization` as the first questionable place.
+
+The example that `sdkawata` links fails on 5.1.0 and 5.3.3 and starts on 5.4.0 and 5.4.4, because there it goes wrong only
+with the JPA engine that Axon sets up itself. It ran on 5.4.4 in three more forms:
+
+| The example                                                               | 5.4.4                 | With the proposed change |
+| ------------------------------------------------------------------------- | --------------------- | ------------------------ |
+| without its own Axon beans, so with the default JPA engine                | fails, cycle of #5461 | starts                   |
+| the same with a `taskExecutor` bean instead of the excluded configuration | fails, cycle of #5461 | starts                   |
+| with its own Axon beans and a `taskExecutor` bean                         | starts                | not run                  |
+
+AxonIQ/AxonFramework#4340 and #4364 are about other cycles of Spring Boot and Axon beans, which 5.1.0 fixed.
 
 No trace was found in the history, the branches, the issues or the pull requests of Axon that a `BeanFactoryInitializer`
 was tried. Right before the comments were published on 2027-01-02, the queries `SpringComponentRegistry`,
@@ -391,6 +403,21 @@ I also found a similar case that this change doesn't fix, and it doesn't need an
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
 
+### Second comment on AxonIQ/AxonFramework#5461 (2027-01-02)
+
+Published as [comment 8287342836](https://github.com/AxonIQ/AxonFramework/issues/5461#issuecomment-8287342836):
+
+<!-- prettier-ignore -->
+````markdown
+I should have linked #4575 here. In [a comment there](https://github.com/AxonIQ/AxonFramework/issues/4575#issuecomment-4475809063), sdkawata describes nearly the same problem on Axon 5.1.0: an application with a `taskExecutor` of its own doesn't start, because Spring reports a cycle around `entityManagerFactory`.
+
+The example linked there declares its own Axon beans for JPA, and it starts for me on Axon 5.4.4. When I remove these beans, Axon uses its default JPA event storage engine, and I get exactly the cycle from this issue. With the change above, the example starts again.
+
+So I think that comment and this issue are about the same problem. `@MockitoBean`, the topic of #4575 itself, is a different case, and I don't think the change helps there.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
 ### Reviews of the comments
 
 A fact pass of a fresh Claude agent on Opus and of Codex and a cold reader pass of both read the successive versions.
@@ -408,3 +435,8 @@ Declined:
 - To mention the fallback in `postProcessAfterInitialization` and an own `bootstrapExecutor`: neither changes the cause
   or the proposal.
 - To remove the sentence on "too early": it corrects the published issue.
+
+The second comment on #5461 had the same passes. All of them stumbled over one sentence, which named one change of the
+example where the run had two. A new run with the one change gave the same cycle, and the text now describes that run. The
+invitation to merge the issues went, because the maintainers decide that. The author agreed to publish the corrected text
+without another review.
