@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Creates one login role and one database per service on the shared PostgreSQL server (D-24). The projections and the
-# Axon token store of a service live in that service's database, so a service owns everything it writes.
+# Creates a login role and a database for each service (ADR-0011). The comment on the mount of this directory in
+# compose/infra.yaml says when the PostgreSQL image runs it.
 #
-# The PostgreSQL image runs this script only when the data directory is empty, that is once per volume. Passwords reach
-# psql as variables and are interpolated as quoted literals (`:'name'`), never spliced into the SQL text.
+# Passwords reach psql as variables and are interpolated as quoted literals (`:'name'`), never spliced into the SQL
+# text.
 set -euo pipefail
 
 : "${QUERY_SERVICE_DB_PASSWORD:?QUERY_SERVICE_DB_PASSWORD is not set}"

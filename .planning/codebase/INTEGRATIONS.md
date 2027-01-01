@@ -18,7 +18,7 @@ last_mapped_at: 2026-12-06
     `backend/command-service/src/main/resources/application.yml`. In Compose the gRPC port is `8124` and the HTTP
     dashboard/actuator `8024`, both published on `127.0.0.1` only (`compose/infra.yaml`). Fixed `hostname: axonserver`
     (ADR-0011).
-  - DCB context: created at boot by `AXONIQ_AXONSERVER_STANDALONE_DCB=true`, with no init container (ADR-0011). Dev mode
+  - DCB context: created at boot by `AXONIQ_AXONSERVER_STANDALONE_DCB=true` (ADR-0011). Dev mode
     `AXONIQ_AXONSERVER_DEVMODE_ENABLED=true`, update checker off (`AXONIQ_UPDATE_CHECKER_DISABLED=true`).
   - Auth: none (development Axon Server has no access control). Optional `AXONIQ_PLATFORM_AUTHENTICATION` passed
     through from `.env` (ADR-0005).

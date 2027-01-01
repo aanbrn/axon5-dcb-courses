@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-29"
+date: "2027-01-01"
 decision-makers: ["repository author"]
 ---
 
@@ -56,7 +56,7 @@ keeps one source for every version.
 - **Both scenarios, to the depth that exists.** The host scenario is proven functionally: the conditional-append
   integration test runs against `localhost:8124`. The in-network scenario is proven at network level: a `probe` service on
   the compose network reaches Axon Server by its service name on the HTTP and the gRPC port. Functional in-network gRPC
-  clients arrive with the services of Phases 3 and 6. The `Compose smoke test` CI job runs both against the stack a
+  clients arrive with the service containers of Phase 6. The `Compose smoke test` CI job runs both against the stack a
   contributor starts.
 
 ### Consequences
@@ -107,6 +107,8 @@ keeps one source for every version.
 
 ## More Information
 
+- Updated on 2027-01-01 (quick task 270101-ofy): no decision changed. This record announced gRPC clients on the compose
+  network for Phase 3 too. Phase 3 ended without a service container, so they come with Phase 6.
 - Updated on 2026-12-29 (quick task 261229-t45), when the image moved to Axon Server 2026.2.0: the list of consequences
   no longer names the wrong `dcbContext` flag of the v1 context endpoint, because UP-0013 is fixed. No decision changed.
 - Updated on 2026-12-16 (quick task 261216-anr): how the environment is checked, the `doctor` decision with its
