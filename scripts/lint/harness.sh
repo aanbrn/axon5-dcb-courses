@@ -1,13 +1,12 @@
 # SPDX-License-Identifier: MIT
 # shellcheck shell=bash
-# The shared setup of the lint tests, sourced by scripts/test-lint.sh and by every scripts/lint/test-*.sh. A case runs
+# The shared setup of the lint tests. Source this file; it sets no shell option, so each test sets its own. A case runs
 # lint.sh against a temporary git repository, with fake `actionlint`, `zizmor`, `typos` and the other lint tools first on
 # a PATH that holds nothing else but symlinks to the few real tools the script needs. The fakes stand in for every tool
 # but ripgrep and jq, which some checks run for real. The PATH of a case holds no perl. The fake `node` plays the GSD
 # generator of the claude-md step: it answers `runtime-identity` and `generate-claude-md` from case files. Each fake logs
 # its name, its arguments and whether GH_TOKEN is set, and fails when a marker file says so. So the tests prove which
 # command every step runs, and a case sees a token in the log of the tool that got it.
-# The file sets no shell option: each test sets its own.
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 LINT="$SCRIPT_DIR/lint.sh"
@@ -28,7 +27,7 @@ for tool in bash env git xargs mktemp cp rm cat sed awk grep sort tr head tail w
   cksum mkdir ls rg jq diff cut sha256sum shasum; do
   if command -v "$tool" >/dev/null 2>&1; then ln -s "$(command -v "$tool")" "$SYSBIN/$tool"; fi
 done
-# The loop skips a missing tool silently, and the latin-script cases need the real rg and jq.
+# The loop skips a missing tool silently, and some cases need the real rg and jq.
 if [[ ! -e $SYSBIN/rg || ! -e $SYSBIN/jq ]]; then
   echo "${0##*/}: rg and jq must be on PATH; run it as mise x -- bash <test script>" >&2
   exit 1

@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: MIT
 # shellcheck shell=bash
-# How a Claude Code hook reads a path: as written, made absolute, and with its symbolic links followed. Sourced by
-# ask-governed-edit.sh and ask-governed-merge.sh (ADR-0015) and by deny-claude-md-managed-edit.sh (ADR-0028). It defines
-# the limit of followed links and functions, and keeps no other state.
+# How a Claude Code hook reads a path: as written, made absolute, and with its symbolic links followed (ADR-0015).
+# Source this file; it defines the limit of followed links and functions, and keeps no other state.
 #
 # Callers export LC_ALL=C first. Everything runs under bash 3.2, the bash macOS ships, because Claude Code starts the
 # hooks with the first bash on PATH.

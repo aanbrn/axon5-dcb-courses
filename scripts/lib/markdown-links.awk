@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
-# The Markdown reading that the link-cycles and link-anchors steps share: the path helpers (norm, dirname_of), the
-# percent-decoding (unpct), the destination of a link as CommonMark reads it (title_end, dest_of) and the fenced code
-# blocks (fence_line, in_fence). Both checks load this file with `awk -f` before their own program, from beside
-# scripts/lint/ and never from the linted tree, so a change here changes both checks. POSIX awk under LC_ALL=C. POSIX awk
-# joins the -f files in order, so the BEGIN block below runs before the BEGIN of the loading program.
+# The Markdown reading that the link checks share: the path helpers (norm, dirname_of), the percent-decoding (unpct),
+# the destination of a link as CommonMark reads it (title_end, dest_of) and the fenced code blocks (fence_line,
+# in_fence). A check loads this file with `awk -f` before its own program, from beside scripts/lint/ and never from the
+# linted tree, so a change here changes every check that loads it. POSIX awk under LC_ALL=C. POSIX awk joins the -f
+# files in order, so the BEGIN block below runs before the BEGIN of the loading program.
 #
 # norm(p) resolves the . and .. segments of a path and returns "" when p leaves the root. dest_of(s, inline) reads the
 # destination at the start of s: it sets dest_ok, and for an inline link also dest_end, the position in s of the closing
