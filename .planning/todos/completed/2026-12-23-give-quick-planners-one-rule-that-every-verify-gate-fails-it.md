@@ -6,6 +6,8 @@ severity: minor
 files:
   - .claude/skills/orchestrate-gsd/SKILL.md:197-200
   - .planning/config.json
+completed: 2027-01-01
+status: completed
 ---
 
 ## Problem
@@ -28,3 +30,25 @@ empty capture included, and it reaches every quick planner. Candidates for the o
 `orchestrate-gsd` (`SKILL.md:197-200`) or a skill mapped to `gsd-planner` in `agent_skills`
 (`.planning/config.json`). Check whether the GSD shortfall needs an upstream record (ADR-0013). Proof: the plans of the
 next quick batch pass the plan checker without this finding. Size S.
+
+## Outcome
+
+Closed in quick task 270101-i1o on 2027-01-01 without a rule. In the 102 quick plans from 2026-12-24 to 2027-01-01 none
+of the 845 `<automated>` blocks passed falsely by one of the two shapes:
+
+- **A later command hides a failed gate.** No block does this. A shell parser listed the commands that can fail without
+  failing their block, inside `bash -c` and loops too, and a reading of each one found no gate among them.
+- **An empty value is compared with a number.** 22 blocks compare a count from `grep -c` with `-eq 0`. zsh runs 20 of
+  them, the last on 2026-12-26. The other two run in bash, where an empty value fails. Every file that the counts read
+  was there.
+
+The plans of the next quick batches passed as this todo asked: since 2026-12-24 no report of the plan checker names one
+of the shapes. Most blocks with several gates still do not print which one failed, but no summary or verification report
+says that somebody missed it.
+
+Why the plans got better is not known. GSD did not change: release 1.25.0 has been installed since 2026-12-20, before
+this todo. What its guidance still recommends wrongly is recorded as UP-0043.
+
+If the plan checker names one of the shapes again, the rule belongs in the entry "Acceptance criteria" of the Working
+Rules in `.claude/CLAUDE.md`. Every planner reads that file before it plans, and the entry already says how a gate is
+written.
