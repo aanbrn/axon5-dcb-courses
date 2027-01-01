@@ -42,13 +42,14 @@ of the 845 `<automated>` blocks passed falsely by one of the two shapes:
   them, the last on 2026-12-26. The other two run in bash, where an empty value fails. Every file that the counts read
   was there.
 
-The plans of the next quick batches passed as this todo asked: since 2026-12-24 no report of the plan checker names one
-of the shapes. Most blocks with several gates still do not print which one failed, but no summary or verification report
-says that somebody missed it.
+The plan checker still meets the first shape in a draft: at least two of its reports since 2026-12-24 name it (quick
+tasks 261230-9bo and 261230-pv2). Both plans were fixed before they ran. So the shape has become rare, and the checker
+stops it without a rule. Most blocks with several gates still do not print which one failed, but no summary or
+verification report says that somebody missed it.
 
 Why the plans got better is not known. GSD did not change: release 1.25.0 has been installed since 2026-12-20, before
 this todo. What its guidance still recommends wrongly is recorded as UP-0043.
 
-If the plan checker names one of the shapes again, the rule belongs in the entry "Acceptance criteria" of the Working
-Rules in `.claude/CLAUDE.md`. Every planner reads that file before it plans, and the entry already says how a gate is
-written.
+If a gate of one of the shapes passes falsely, or the plan checker sends several plans back for one again, the rule
+belongs in the entry "Acceptance criteria" of the Working Rules in `.claude/CLAUDE.md`. Every planner reads that file
+before it plans, and the entry already says how a gate is written.

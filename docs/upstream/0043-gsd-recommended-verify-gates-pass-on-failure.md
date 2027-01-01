@@ -51,7 +51,8 @@ Each prints an error about the missing file and exits with 0. Run on 2027-01-01 
 ## Root cause
 
 Only the last command of a block decides its exit status, and the guidance never says so. Here the command that fails
-comes earlier, so the comparison runs on what is left. At the v1.25.0 tag (`5365a9354b15c454167748b730aa17e7079d4d76`):
+comes earlier, so the comparison runs on what is left. In the second gate the pipe hides the failure as well, so
+`set -e` stops the first gate but not the second. At the v1.25.0 tag (`5365a9354b15c454167748b730aa17e7079d4d76`):
 
 - [`planner-antipatterns.md` lines 218 to 223](https://github.com/open-gsd/gsd-core/blob/5365a9354b15c454167748b730aa17e7079d4d76/gsd-core/references/planner-antipatterns.md#L218-L223)
   hold the good example. Nothing in it stops the block when `jq` fails.
@@ -94,5 +95,5 @@ Nothing is published for this record yet. All searches ran on 2027-01-01 in `ope
   - [#7868](https://github.com/open-gsd/gsd-core/issues/7868), open since 2026-12-29: the maintainer plans to turn the
     rules about plans into checks of the command line tool. None of the 22 reports it takes in is about these gates.
 - **Discussions**, for `verify`, `gate`, `zsh`, `"exit status"` and `planner-antipatterns`. The closest is
-  [#7315](https://github.com/open-gsd/gsd-core/discussions/7315), a list of 13 problems of the planner and the checker,
-  without one of these.
+  [#7315](https://github.com/open-gsd/gsd-core/discussions/7315), a list of 13 problems of the planner, the executor and
+  the checker, without one of these.
