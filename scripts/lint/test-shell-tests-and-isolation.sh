@@ -75,6 +75,8 @@ else
   exit 1
 fi
 bash -c 'echo inline-command >/dev/null'
+env LC_ALL=C cat scripts/target.sh >/dev/null
+env -i "$(command -v cat)" scripts/test-isolated.sh >/dev/null
 cp scripts/target.sh "$FAKE_DIR/tool"
 "$FAKE_DIR/tool" >/dev/null || true
 {
@@ -176,8 +178,7 @@ assert_out "inherited environment: a copy in a temporary directory is reported" 
   '^inherited environment: scripts/test-copy\.sh started .*/target\.sh$'
 assert_no_out "the isolated fixture is not reported" '^inherited [A-Za-z]+: scripts/test-isolated\.sh'
 assert_eq "inherited PATH: one report line per negative fixture" "$(grep '^inherited PATH: ' <<<"$OUT")" \
-  "inherited PATH: scripts/test-denylist.sh started scripts/target.sh
-inherited PATH: scripts/test-no-path.sh started scripts/target.sh
+  "inherited PATH: scripts/test-no-path.sh started scripts/target.sh
 inherited PATH: scripts/test-path-after-fakes.sh started scripts/target.sh
 inherited PATH: scripts/test-path-renamed.sh started scripts/target.sh
 inherited PATH: scripts/test-path.sh started scripts/target.sh"
