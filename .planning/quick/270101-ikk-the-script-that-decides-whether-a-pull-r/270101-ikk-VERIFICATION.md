@@ -1,6 +1,6 @@
 ---
 phase: quick-270101-ikk
-verified: 2027-01-01T07:18:22Z
+verified: 2027-01-01T07:23:21Z
 status: passed
 score: 7/7 must-haves verified
 covered_files:
@@ -23,7 +23,7 @@ covered_files:
   - "scripts/governance/test-check-governed-files.sh"
   - "scripts/governance/test-governed-paths.sh"
   - "scripts/governance/test-list-pr-files.sh"
-covered_digest: "v4:sha256:98138145a1565e6a5c9457cb5bb3f17e3e74cfce425dc139013683a2e86c0927"
+covered_digest: "v4:sha256:dcaf55c8a0bacad9592ed87a53d496a57943a1d126e3a9d9b0b9862eb0f4b436"
 behavior_unverified: 0
 overrides_applied: 0
 ---
@@ -33,11 +33,12 @@ overrides_applied: 0
 **Goal:** the script that applies the label rule for governed files is renamed from `scripts/governance/check-pr.sh` to
 `scripts/governance/check-governed-files.sh`, with its test, and every live text follows.
 
-**Verified:** 2027-01-01T07:18:22Z
+**Verified:** 2027-01-01T07:23:21Z
 **Status:** passed
-**Re-verification:** No, initial verification
+**Re-verification:** 2027-01-01, after `origin/main` (`004fadba`, #412 to #414) was merged into the lane as `f8ffbaf6`:
+the update-dependencies skill holds both changes, `main` brought no live use of the old name, and the must-haves stand.
 
-**Checked on:** HEAD `609ab698` (the merge of executor commit `bd60a623` into plan commit `7b47cb7b`).
+**First checked on:** HEAD `609ab698` (the merge of executor commit `bd60a623` into plan commit `7b47cb7b`).
 `git diff bd60a623 HEAD` is empty. The only uncommitted file was the SUMMARY.
 
 ## Goal Achievement
@@ -49,7 +50,7 @@ overrides_applied: 0
 | 1   | A governed file still fails without the `governance-approved` label and passes with it; the test passes the same 172 cases; the script text is the old one except for the name of its temporary file | VERIFIED | Test run: `172 passed, 0 failed`. `diff` of `git show 7b47cb7b:` of both old files, names substituted, against the new files: no output. Modes stay 100755. The new script on the file list of `origin/main...HEAD` exits 1 without the label and names the eight governed paths, and exits 0 with it |
 | 2   | The governance workflow runs the new script, and every script it names exists and is executable | VERIFIED | `governance.yml:56`. The four `run: scripts/...` lines (49, 56, 65, 72) name tracked files of mode 100755 |
 | 3   | Every live text has the new name | VERIFIED | Full diff read. New name in the scripts, the workflow, `renovate.json5`, the skill, five map documents, `.claude/CLAUDE.md:124` and the text of ADR-0015, ADR-0018, ADR-0041 |
-| 4   | The old name is left only in records | VERIFIED | Case-insensitive `git grep` for `check-pr`, `check_pr`, `checkpr`: outside records only `check-pr-title.sh`, its test, ADR-0049 and `checkPrTemplate` (other things), `STATE.md:120,122,530` (history lines), `STATE.md:163` (Pending Todos, orchestrator's step), the pending todo on the isolation harness (quick task 270101-ikl) and ADR notes. No ADR has the old name above `## More Information` |
+| 4   | The old name is left only in records | VERIFIED | Case-insensitive `git grep` for `check-pr`, `check_pr`, `checkpr`: outside records only `check-pr-title.sh`, its test, ADR-0049 and `checkPrTemplate` (other things), `STATE.md:120,122,528` (history lines), the pending todo on the isolation harness (quick task 270101-ikl) and ADR notes. No ADR has the old name above `## More Information` |
 | 5   | ADR-0015, ADR-0018, ADR-0041 have a dated note and a new date; ADR-0003 is unchanged | VERIFIED | Notes at `0015:289`, `0018:269`, `0041:118`, each with the day of its `date` field. ADR-0003 has no diff against `7b47cb7b` or `12855039` |
 | 6   | `renovate.json5` differs in comment lines only, and Renovate extracts and proposes the same | VERIFIED | Changed lines are `//` lines only. Own extract dry run: 63 files, 185 dependencies, stats equal to the run before the change. Lookup: compared the executor's `lookup.log` with its `before.log`, no difference; the lookup was not run again |
 | 7   | The todo is closed with its Outcome, and no pending copy is left | VERIFIED | Completed copy has `status: completed`, `completed: 2027-01-01`, `## Outcome`; no pending copy. Its claim on the four places and the one new place holds at `7b47cb7b` |
@@ -156,11 +157,9 @@ status.
 
 ### For the Orchestrator
 
-- `origin/main` is two commits ahead of the merge base (`785b3c33`, pull requests #412 and #413). They add no old name.
-  Both sides changed `.claude/skills/update-dependencies/SKILL.md`; a trial `git merge-file` has no conflict.
-- `.planning/STATE.md:163` still links the pending todo that moved.
-- Not run here, and the orchestrator's to run: the whole `scripts/lint.sh`, and
-  `./gradlew checkAdrs checkUpstreamRecords checkImageReferences checkClaudeGovernanceSettings architectureTest spotlessCheck`.
+- On `f8ffbaf6` the orchestrator ran the lint without `shell-tests-and-isolation` (19 of 19), the three governance
+  tests (172/0, 25/0, 2/0) and the Gradle checks of the task, all passed. The verifier did not run these again; the
+  merge changed no file under `scripts/`, `governance/` or `.github/`.
 - The governance run on GitHub can only happen on the pull request, after the `governance-approved` label.
 - The author's approval of the two `git mv` of governed files is relayed by the orchestrator through the task and the
   executor's SUMMARY. The verifier did not confirm it.
@@ -175,5 +174,5 @@ No gaps. The rename is complete, the gate decides as before and every live text 
 
 ---
 
-_Verified: 2027-01-01T07:18:22Z_
+_Verified: 2027-01-01T07:23:21Z_
 _Verifier: Claude (gsd-verifier)_
