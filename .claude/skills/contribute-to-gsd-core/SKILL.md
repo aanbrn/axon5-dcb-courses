@@ -32,8 +32,8 @@ Last refresh: 2026-12-27, against `c8727bc0c710ec4b194f6dbf1151afdfded70921` of 
    approval that the pull request had is taken back: "A conflicting PR is never approved, so the verdict is
    request-changes and the earlier approval is withdrawn."
    ([open-gsd/gsd-core#7210](https://github.com/open-gsd/gsd-core/pull/7210#pullrequestreview-6506813128)). Many
-   conflicts are in generated files only. Take either side of those, and go on with section Checks, "After a merge of
-   `next` or a rebase".
+   conflicts are in generated files only. Take either side of those. After every merge or rebase go on with section
+   Checks, "After a merge of `next` or a rebase".
 5. **A silent pull request is closed.** "Closing as stale: the changes requested in the 2026-12-10 review have had no
    reply or new commit for more than 5 days."
    ([open-gsd/gsd-core#7099](https://github.com/open-gsd/gsd-core/pull/7099#issuecomment-7755074174)). When the answer
