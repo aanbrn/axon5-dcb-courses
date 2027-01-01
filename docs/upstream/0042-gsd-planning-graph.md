@@ -44,7 +44,7 @@ graphify query "config" --graph graphify-out/graph.json --budget 2000           
 
 ## Root cause
 
-GSD passes a topic word to commands that want the name of one node when several nodes carry it.
+GSD passes a topic word to two commands that both refuse a word when it is the name of several nodes.
 
 - The [planner instructions](https://github.com/open-gsd/gsd-core/blob/v1.25.0/gsd-core/references/planner-load-graph-context.md#L25)
   pass `"<phase-goal-keyword>"` to `query` and to `affected`, and say nothing about a refusal.
