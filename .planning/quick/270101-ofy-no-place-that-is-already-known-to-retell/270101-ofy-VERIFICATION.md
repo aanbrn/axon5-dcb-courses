@@ -1,6 +1,6 @@
 ---
 phase: quick-270101-ofy
-verified: 2027-01-01T12:18:23Z
+verified: 2027-01-01T12:47:55Z
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -32,7 +32,7 @@ covered_files:
   - "mise.toml"
   - "renovate.json5"
   - "scripts/ci/functional-test-inputs.sh"
-covered_digest: "v4:sha256:c06e97d9bc8a54b6fb71a9a60bbefc67e425914e24922d0930612adc45aae5aa"
+covered_digest: "v4:sha256:6aa7b3e35860b940d20a4c1d79b1131cdafb472a0eed23082709afbefe8b05ca"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -48,7 +48,7 @@ re_verification:
 
 **Goal:** the places already known to retell a decision cite its owner, no fact disappears, and the todo holds what is
 left.
-**Verified:** 2027-01-01T12:18:23Z, HEAD c21a65a3, base 57f935ed
+**Verified:** 2027-01-01T12:47:55Z, HEAD 52e16298, base 57f935ed
 **Status:** passed
 **Re-verification:** Yes, after the gap was closed
 
@@ -84,12 +84,13 @@ and the lint without the shell tests passes 19 of 19 on 402d24a3; the same lint 
 Qodana, the Renovate dry runs and the compose start ran on a71fd273 (tree equal to a92865ed) and were not repeated.
 Probes: none declared.
 
-## Renewal on c21a65a3
+## Renewal on 52e16298
 
-The digest was renewed because the SUMMARY changed after the last run: its section "After the verification" now names
-402d24a3 and the checks that passed on it. c21a65a3 adds the SUMMARY, this report and the row of the task in
-`.planning/STATE.md`; no implementation file differs from 402d24a3. The verifier ran `scripts/lint.sh editorconfig
-latin-script link-anchors link-cycles claude-md` on c21a65a3: 5 of 5 passed.
+The digest was renewed because the lane merged origin/main (34a7df07, pull request #427), which changed the covered file
+`mise.toml`: `min_version` went from 2026.12.17 to 2026.12.18. `git diff 94cde245 52e16298` holds nothing else, and
+`mise.toml` still differs from origin/main in comments only (the parsed TOML is equal). No other check ran again. The
+earlier renewal on c21a65a3 followed a change of the SUMMARY, and `scripts/lint.sh editorconfig latin-script
+link-anchors link-cycles claude-md` passed 5 of 5 there.
 
 ## Requirements Coverage
 
