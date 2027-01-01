@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/AxonFramework/pull/5124", "https://github.com/AxonIQ/AxonFramework/pull/5422"]
 reported: "2026-10-07"
-updated: "2027-01-01"
+updated: "2027-01-02"
 ---
 
 # UP-0014: A plain `@EntityCreator` without a payload yields no entity when no event exists, contrary to its Javadoc
@@ -161,6 +161,52 @@ A fact pass of a fresh Claude agent on Opus and of Codex and a cold reader pass 
 | Codex fact                  | Name the non-null `@InjectEntity` parameter                                                       | Declined: the description of #5422 explains the same failure                                                                  |
 | All readers                 | "What do you think?" and the footer can go                                                        | Declined: the question leaves the decision with the author of #5422, and the footer is required (ADR-0030, bullet Disclosure) |
 
-Not in the comment: the example "Mutable entity" in the same Javadoc has a plain identifier-based creator and says that
-an instance handler takes the creating command. By the code that fails too, which was not run. It is worth a mention
-when the author of #5422 wants to correct the sentence.
+Not in the comment: the example "Mutable entity" in the same Javadoc, which the next answer reports.
+
+### Answers on AxonIQ/AxonFramework#5422 (2027-01-01)
+
+MateuszNaKodach [answered](https://github.com/AxonIQ/AxonFramework/pull/5422#issuecomment-8279590111) at 11:08:38Z: "For
+sure, we will correct that!" The same comment asks whether the pull request is fine as it is. Before the answer, the head
+`b182bd06d7` was tried with four Kotlin decision models like those of this repository, on the in-memory event store. All 10
+probe tests pass:
+
+- The command handlers run although there are no events yet, with the default state enabled on the parameter or for the
+  application.
+- Of two concurrent commands for the same new student one succeeds, and the store rejects the append of the other.
+- A non-null parameter of another handler still fails for a missing entity when only the one parameter enables the default
+  state.
+
+The example "Mutable entity" of the `EntityCreator` Javadoc ran on `main` and on the pull request. On both the first create
+command fails with `EntityMissingForInstanceCommandHandlerException`, and works with `@ForcedEntityCreator`. Axon Server
+and Spring Boot were not tried.
+
+Published at 11:28:53Z as [comment 8279983256](https://github.com/AxonIQ/AxonFramework/pull/5422#issuecomment-8279983256)
+after the author's approval:
+
+```markdown
+@MateuszNaKodach Yes, I like it in the current state.
+
+I tried it in Kotlin with decision models like ours, on the in-memory event store. The command handlers ran as expected, although there were no events yet. When two commands tried to create the same entity at the same time, only one succeeded, as it should. I also like that I can turn it on for a single parameter, so other handlers still fail when the entity is missing.
+
+I noticed two small things:
+
+- The "Mutable entity" example in the Javadoc of `EntityCreator` also expects the entity to exist without events. I ran it, and the first create command fails with `EntityMissingForInstanceCommandHandlerException`. With `@ForcedEntityCreator` on the constructor it works. Maybe you can correct it together with the sentence?
+- The new code says `@since 5.5.0`, while this PR is in the 5.6.0 milestone. Should it be 5.6.0?
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+Published one second later as
+[an answer to the question on the names](https://github.com/AxonIQ/AxonFramework/pull/5422#discussion_r5116297842) of the
+values of `DefaultState`:
+
+```markdown
+I would keep the names. I like `INHERIT`, because it says that the value comes from the application's default.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+A fact pass of Codex and a cold reader pass of both models read two earlier versions. Fixed: the exception of the example,
+the name of the example, and two sentences that promised more than the trial shows, on the first commands and on the other
+handlers. Declined: to drop the question on `@since 5.5.0`. The pull request is in the milestone 5.6.0, so the question
+stays a question.
