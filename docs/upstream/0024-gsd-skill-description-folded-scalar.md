@@ -142,9 +142,8 @@ and `|2` descriptions without the indicator. `profile-output.cjs` does not use i
 
 None in code. By the author's decision of 2026-12-13 ([ADR-0028](../adr/0028-generated-claude-md-sections.md)) the
 managed sections of `.claude/CLAUDE.md` are kept exactly as generated, and the two existing descriptions keep their
-folded form, which YAML allows. A plain, unquoted `description` on one line avoids the defect, and the skill
-`add-project-skill` asks new skills for one, but no existing file is changed for it. No file carries a marker for this
-record.
+folded form, which YAML allows. A plain, unquoted `description` on one line avoids the defect, but no existing file is
+changed for it. No file carries a marker for this record.
 
 ## Removal criteria
 
@@ -621,5 +620,4 @@ gave the four rows that "How to verify removal" expects:
 
 So by ADR-0013 the record moves to `fixed-upstream`, and with no workaround nothing is left to remove. #7040, the next
 issue of the order of 2026-12-06, closed on 2026-12-16 when #7103 merged
-([UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md)). Step 3 of the `add-project-skill` skill still gives this defect
-as the reason for a one-line description, a reason that no longer holds.
+([UP-0025](0025-gsd-claude-md-auto-false-manual-edit.md)).
