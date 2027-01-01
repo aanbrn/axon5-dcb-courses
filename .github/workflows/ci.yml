@@ -4,24 +4,14 @@ name: CI
 # `ci-success` job is the single stable context the repository ruleset requires (together with
 # `governance-success`, see docs/adr/0001-workflow-permissions-and-required-checks.md). The workflow declares no
 # `paths` filter on purpose, so every job runs on every change and reports a result to `ci-success`. A job that can
-# prove its work is not needed decides that inside itself: `functional-test` skips its setup and Gradle steps on a pull
-# request that changes none of the inputs of the build-logic TestKit suite and still ends with `success`
-# (scripts/ci/functional-test-inputs.sh, docs/adr/0033-execution-of-the-build-logic-testkit-suite.md).
+# prove its work is not needed decides that inside itself, as `functional-test` does.
 #
-# Dependency downloads of the Gradle jobs (docs/adr/0016-ci-dependency-downloads.md). Pull-request runs of the
-# jobs that main does not run yet start with an empty cache (.github/actions/setup-gradle-ci says why a pull request
-# never writes the cache) and download the whole classpath, which is when Maven Central rate-limits a runner.
-# Gradle does not move on to the next repository after an HTTP 429 or 5xx, so two mechanisms cover it. First, the local
-# composite action .github/actions/maven-central-mirror, called after setup-gradle in each of these jobs, installs
-# scripts/ci/maven-central-mirror.init.gradle.kts into the runner's Gradle user home, which puts Google's Maven Central
-# mirror first in every build's plugin and dependency repositories with the declared ones behind it; local builds never
-# see it, and Renovate reaches the same mirror through a package rule of `renovate.json5`. The local actions are
-# referenced as `./.github/actions/...`, with a zizmor ignore for its self-repository audit, because actionlint does not
-# parse the `$/...` form that audit asks for yet. Second, every Gradle step runs through
-# scripts/ci/retry-on-rate-limit.sh, which runs the step once more after a delay, and only then, when Gradle reports
-# HTTP 429; any other failure fails at once.
-# The `qodana` job is the exception to both: it runs Gradle inside its own container through scripts/qodana.sh, a retry
-# would repeat an analysis of up to 60 minutes, and its cache is restored from main, where the job already runs.
+# A job that runs Gradle calls .github/actions/maven-central-mirror after setup-gradle-ci and runs each Gradle step
+# through scripts/ci/retry-on-rate-limit.sh. docs/adr/0016-ci-dependency-downloads.md says why, and why `qodana` does
+# neither.
+#
+# The local actions are referenced as `./.github/actions/...`, with a zizmor ignore for its self-repository audit,
+# because actionlint does not parse the `$/...` form that audit asks for yet.
 on:
   push:
     branches: [main]
@@ -166,21 +156,11 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # The TestKit tests of build-logic, in their own job so that they run in parallel with `build` (D-20). The suite
-  # runs in four balanced single-fork lanes through `functionalTestLanes`, its default fixtures loading build-logic from
-  # its jar (docs/adr/0033-execution-of-the-build-logic-testkit-suite.md records these decisions and those below);
-  # while it ran serially it took about 14 minutes and was the longest job. Locally, `check` still runs it (D-19). The
-  # job restores the fixtures' own dependency cache into a TestKit home of its own before the suite, saves it from main
-  # only, and keeps the XML results of every run that executes the suite as the `functional-test-results` artifact. A
-  # run that fails, is cancelled or hangs past the step timeout leaves thread dumps of every JVM, the TestKit daemon logs
-  # and the binary test results as the `functional-test-diagnostics` artifact.
-  # A pull request runs the suite only when its merge commit changes an input of it. The first step after the checkout
-  # runs scripts/ci/functional-test-inputs.sh, and every step after that one carries
-  # `if: steps.suite-inputs.outputs.skip != 'true'`, so the job still runs and ends with `success`. A job-level `if:`
-  # would end the job as `skipped`, which `ci-success` counts as a failure (docs/adr/0001-workflow-permissions-and-
-  # required-checks.md). Every push to main and every other event run the suite in full, and so does any step output
-  # that is missing, because only a proven skip writes `skip=true`. The inputs and the reason for each are in the
-  # header of the script.
+  # The TestKit tests of build-logic, in their own job so that they run in parallel with `build` (D-20).
+  # docs/adr/0033-execution-of-the-build-logic-testkit-suite.md decides which runs execute the suite, its lanes, its
+  # dependency caches and what a hanging run leaves behind. Every step after the one that decides carries
+  # `if: steps.suite-inputs.outputs.skip != 'true'`, and the job carries no `if:`, because `ci-success` counts a skipped
+  # job as a failure.
   functional-test:
     name: Functional tests (build-logic)
     runs-on: ubuntu-latest
@@ -224,15 +204,8 @@ jobs:
         if: steps.suite-inputs.outputs.skip != 'true'
         uses: ./.github/actions/maven-central-mirror # zizmor: ignore[self-repository]
 
-      # The fixtures keep a dependency cache of their own, the `caches/modules-2` of the TestKit home. On CI the fixture
-      # builds resolve through the Maven Central mirror, which GradleFixture adds to each build when the `Functional
-      # tests` step below switches it on. It is not a file in the TestKit home's `init.d`: that would reach the runs of
-      # CiMavenMirrorFunctionalTest too, whose subject is the declared repositories without the script. Gradle keys
-      # cached metadata per repository, so the mirror script is part of the key below: it defines the repository the
-      # entry was written under. The cache spares the downloads from the mirror and, between dependency updates, the
-      # downloads of CiMavenMirrorFunctionalTest's declared-repository runs from Maven Central. The lock and cleanup
-      # files are deleted before the save. Sizes, timings, the reasons for keeping the cache and why main goes without
-      # the prefix restore key are in ADR-0033; the mirror and its retry are in ADR-0016.
+      # The dependency cache of the fixtures. ADR-0033 says what belongs in the key and why main restores no older
+      # entry.
       - id: testkit-deps
         if: steps.suite-inputs.outputs.skip != 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -242,10 +215,8 @@ jobs:
           key: testkit-modules-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'platform/build.gradle.kts', 'build-logic/*.gradle.kts', 'build-logic/src/**', 'scripts/ci/maven-central-mirror.init.gradle.kts') }}
           restore-keys: ${{ github.ref != 'refs/heads/main' && format('testkit-modules-{0}-', runner.os) || '' }}
 
-      # A watchdog dumps every live JVM, the test workers included, once 18 minutes into the step, beyond any normal run
-      # (about 12.5 minutes at most), and before the step timeout ends the Gradle client, whose cancellation stops the
-      # test workers. 22 minutes leave the job's 30 minutes room for the dumps and the uploads. The EXIT trap ends the
-      # watchdog when Gradle ends first.
+      # The watchdog dumps every live JVM before the step timeout ends the Gradle client, and ADR-0033 derives both
+      # times. The EXIT trap ends the watchdog when Gradle ends first.
       - name: Functional tests
         if: steps.suite-inputs.outputs.skip != 'true'
         timeout-minutes: 22
@@ -253,8 +224,7 @@ jobs:
           # Step level, because job-level `env` cannot read the `runner` context. build-logic/build.gradle.kts hands it
           # to the fixtures as their TestKit home.
           COURSES_TESTKIT_DIR: ${{ runner.temp }}/gradle-test-kit
-          # build-logic/build.gradle.kts hands it to GradleFixture, which then adds the Maven Central mirror init script
-          # to every fixture build except those of CiMavenMirrorFunctionalTest (ADR-0016).
+          # Gives the fixture builds the Maven Central mirror too (ADR-0016).
           COURSES_TESTKIT_MAVEN_MIRROR: "true"
         run: |
           scripts/ci/dump-java-processes.sh --after 1080 \
@@ -273,17 +243,16 @@ jobs:
           scripts/ci/dump-java-processes.sh build-logic/build/functional-test-diagnostics/after-failure
           "$COURSES_TESTKIT_DIR"
 
-      # Gradle's guidance for copying the dependency cache leaves out the lock files and `gc.properties`. A negated
-      # entry in the cache steps' `path` cannot do that, because actions/cache archives a listed directory whole
-      # (actions/toolkit#713, actions/cache#494), so this step deletes them first.
+      # A copied dependency cache must not hold them, and the `path` of the cache steps cannot leave them out
+      # (ADR-0033).
       - name: Delete the lock files of the TestKit dependency cache
         if: steps.suite-inputs.outputs.skip != 'true' && github.ref == 'refs/heads/main' && steps.testkit-deps.outputs.cache-hit != 'true'
         env:
           TESTKIT_MODULES: ${{ runner.temp }}/gradle-test-kit/caches/modules-2
         run: find "$TESTKIT_MODULES" -type f \( -name '*.lock' -o -name gc.properties \) -delete
 
-      # The cache is written from main only, so a pull request can never poison what main restores; an exact hit saves
-      # nothing. The path list must equal the restore step's, because a different list is a different cache version.
+      # Only main saves, so a pull request can never poison what main restores. The path list must equal the restore
+      # step's, because a different list is a different cache version.
       - name: Save the TestKit dependency cache
         if: steps.suite-inputs.outputs.skip != 'true' && github.ref == 'refs/heads/main' && steps.testkit-deps.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -292,9 +261,8 @@ jobs:
             ${{ runner.temp }}/gradle-test-kit/caches/modules-2
           key: ${{ steps.testkit-deps.outputs.cache-primary-key }}
 
-      # Every run that executes the suite keeps its per-class XML results, so the CI test windows can be compared over
-      # runs (debug session `testkit-ci-speedup-gap` had only job logs). The artifact holds one directory per lane. 30
-      # days, because such a comparison spans weeks, unlike the failure reports below.
+      # Kept from every run, so that the CI test windows can be compared over runs (ADR-0033). 30 days, unlike the
+      # failure reports below, because such a comparison spans weeks.
       - name: Upload functional test results
         if: always() && steps.suite-inputs.outputs.skip != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -315,10 +283,8 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      # Run 282 hung for more than 29 minutes and left nothing that showed where. This keeps the dumps of both dump
-      # steps, the TestKit daemon logs and the lanes' binary test results. Gradle writes a lane's XML only when the lane
-      # ends; while it runs, the lane's results so far sit in `binary/in-progress-results-generic.bin`, and a finished
-      # lane has `binary/results-generic.bin`, so a hung run still shows which lanes ended and what the hung one ran.
+      # The dumps of both dump steps with the TestKit daemon logs, and the binary results, which show what a hung lane
+      # ran (ADR-0033).
       - name: Upload functional test diagnostics
         if: (failure() || cancelled()) && steps.suite-inputs.outputs.skip != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -441,9 +407,9 @@ jobs:
       - name: Run the other lint checks
         run: scripts/lint.sh --ci --skip zizmor
 
-  # Proves that the environment description holds on a clean runner (TOOL-03, D-29): the pinned tools, a Java runtime,
-  # Docker, the image store and Testcontainers connectivity through `./gradlew doctor`. The checks that only make
-  # sense on a developer machine (GSD, MCP servers, the Platform token, Claude Code) report skip in `--ci`.
+  # Proves that the environment description holds on a clean runner (TOOL-03, D-29). The section Environment check of
+  # docs/tooling.md lists the checks. Those that call `local_only` in scripts/doctor.sh only make sense on a developer
+  # machine, so they report skip in `--ci`.
   # Nothing here installs or changes anything beyond what the setup steps do, and no secret is involved.
   doctor:
     name: Doctor

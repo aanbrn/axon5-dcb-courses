@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-31"
+date: "2027-01-01"
 decision-makers:
   ["repository author (decisions of 2026-12-01, 2026-12-02, 2026-12-17 and 2026-12-24, restated by 261216-anq)"]
 ---
@@ -135,9 +135,10 @@ gives the reason:
   entries of the other tools. The script finds that out with the standard library's `tomllib` under `python3 -I`.
 
 The root build script, the module build scripts that no fixture copies, the documentation and the other workflows are
-deliberately not inputs, because the fixtures never read them. The rule for a fixture that reads a new repository file
-is to declare the file as a `functionalTest` input, which Gradle needs anyway for the task to stay cacheable. After
-that, `scripts/ci/test-functional-test-inputs.sh` fails until the script lists the file.
+deliberately not inputs, because the fixtures never read them, and every other Gradle job configures those build
+scripts. The rule for a fixture that reads a new repository file is to declare the file as a `functionalTest` input,
+which Gradle needs anyway for the task to stay cacheable. After that, `scripts/ci/test-functional-test-inputs.sh` fails
+until the script lists the file.
 
 The decision fails safe in these cases:
 
@@ -271,7 +272,8 @@ The fixtures get a TestKit home of their own. The test tasks hand it to the test
 through an `@Internal` argument provider, so the location never enters the task's cache key, and `GradleFixture` uses it
 as the TestKit home of every fixture build. On CI the home comes from `COURSES_TESTKIT_DIR`, which the `Functional
 tests` step sets to `${{ runner.temp }}/gradle-test-kit`. Elsewhere the variable stays unset, and the lanes and
-`functionalTest` share one home under `build-logic/build/tmp/functionalTest/work/.gradle-test-kit`.
+`functionalTest` share one home under `build-logic/build/tmp/functionalTest/work/.gradle-test-kit`. Several processes
+can use one TestKit home at the same time.
 
 The CI cache of that home works like this:
 
@@ -356,8 +358,9 @@ runs the same script on a failure or a cancellation. The script writes, for ever
 command line, the class-metadata summary (`VM.metaspace`) and the heap summary, and writes the process table and the
 TestKit daemon logs. It never asks for system properties or the environment, never copies a heap dump, and prints only
 fixed progress lines. The `functional-test-diagnostics` artifact holds the dumps of both steps and the binary test
-results of the lanes. While a lane runs, its results so far sit in `binary/in-progress-results-generic.bin`, and a
-finished lane has `binary/results-generic.bin`, so a hung run still shows which lanes ended and what the hung one ran.
+results of the lanes. Gradle writes the XML results of a lane only when the lane ends. While it runs, its results so far
+sit in `binary/in-progress-results-generic.bin`, and a finished lane has `binary/results-generic.bin`, so a hung run
+still shows which lanes ended and what the hung one ran.
 
 Two probes on the real suite, with a random value in the environment of every fixture build, dumped the live test
 workers with their `Test worker` thread inside `GradleRunner` and the fixture daemons of the TestKit home. The random
@@ -632,3 +635,8 @@ logs only then.
 - Updated on 2026-12-31 (quick task 261231-iik): no decision changed. This record said that the fixtures never read a
   module build script. They have copied the one of `:platform` all along, and now the test of the Testcontainers probe
   copies the one of `:doctor`. The sentence is now about the scripts that no fixture copies.
+- Updated on 2027-01-01 (quick task 270101-ofy): no decision changed. The comments of `ci.yml`, of
+  `build-logic/build.gradle.kts`, of `scripts/ci/functional-test-inputs.sh` and of `GradleFixture` cite this record and
+  no longer repeat it. Three facts that stood only there are above now: the other Gradle jobs configure the build
+  scripts that are no inputs, several processes can share a TestKit home, and Gradle writes the XML results of a lane at
+  its end.
