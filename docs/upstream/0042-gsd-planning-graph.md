@@ -47,7 +47,9 @@ graphify query "config" --graph graphify-out/graph.json --budget 2000           
 GSD passes a topic word to two commands that both refuse a word when it is the name of several nodes.
 
 - The [planner instructions](https://github.com/open-gsd/gsd-core/blob/v1.25.0/gsd-core/references/planner-load-graph-context.md#L25)
-  pass `"<phase-goal-keyword>"` to `query` and to `affected`, and say nothing about a refusal.
+  pass `"<phase-goal-keyword>"` to `query` and to `affected`, and say nothing about a refusal. On `next` they also say,
+  since open-gsd/gsd-core#8084 of 2027-01-01, to report the error and continue without graph context when the commands
+  stop. The phase researcher (`agents/gsd-phase-researcher.md`) passes a keyword to `query` in the same way.
 - `affected` takes `<node-or-label>`. Its
   [`resolve_seed`](https://github.com/Graphify-Labs/graphify/blob/v0.9.133/graphify/affected.py#L208) accepts a node
   id, a file path, `path::symbol`, or a word that leads to one node only. It refuses a word that leads to several or to
@@ -95,6 +97,8 @@ The nearest reports, and how each differs:
 
 - [open-gsd/gsd-core#4836](https://github.com/open-gsd/gsd-core/issues/4836) and its pull request
   [#4874](https://github.com/open-gsd/gsd-core/pull/4874) added the two commands. Neither is about a refused word.
+- [open-gsd/gsd-core#8084](https://github.com/open-gsd/gsd-core/pull/8084), merged on 2027-01-01, changes how the same
+  commands get the path of the graph and not the keyword.
 - [open-gsd/gsd-core#2738](https://github.com/open-gsd/gsd-core/issues/2738) is about the budget of the built-in reader,
   and [#2990](https://github.com/open-gsd/gsd-core/issues/2990) about a newer `graphify` breaking the build.
 - [Graphify-Labs/graphify#4511](https://github.com/Graphify-Labs/graphify/issues/4511) asked for the refusal of `query`.
