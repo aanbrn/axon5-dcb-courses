@@ -45,9 +45,10 @@ reads each one whole, and the issue, but no earlier conclusions, and it verifies
 go into the summary of the task that applies the reviews, next to those of the other passes.
 
 The brief of the fact pass, and of the Codex request, for an upstream issue draft asks the reviewer to check the facts,
-to cut what a user who hit the problem would not write, and to add only what makes the meaning fuller or clearer for
-the reader, never analysis or evidence chains. Reason: on 2026-12-11 the issue draft of UP-0031 grew into a source
-analysis through two review rounds whose brief asked for evidence, and the author asked for a plain problem description.
+to cut what a user who hit the problem would not write, and to add only what counts under ADR-0044. The brief quotes the
+two sentences of that ADR (bullet Findings judged by their meaning) that say when a finding counts and what stays in the
+record. Reason: on 2026-12-11 two review rounds whose brief asked for evidence turned the issue draft of UP-0031 into a
+source analysis.
 
 For a pull request description, a comment or an answer to a review, and for what a patch writes into the files, its
 documentation included, both briefs also hold what the skill of the project says about how people write there, and the
