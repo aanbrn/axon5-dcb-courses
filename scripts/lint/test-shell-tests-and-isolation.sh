@@ -24,8 +24,9 @@ assert_out "a failing shell test: the step fails" '^fail +shell-tests-and-isolat
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Shell tests: the environment of every repository script a test starts. The step runs each test with the variables of
-# a GitHub Actions runner set to decoys and with a bash startup hook that reports every `*.sh` script (not a `test-*`
-# one) that a test starts with its inherited environment.
+# a GitHub Actions runner set to decoys, with a bash startup hook that reports every `*.sh` script (not a `test-*` one)
+# that a test starts with its inherited environment, and with an `env` that reports every such script that a test starts
+# with the PATH of the caller.
 
 # write_target_fixture <repo>: scripts/target.sh, the script that the fixture tests start. It prints one fixed line and
 # exits 7, so a fixture test can prove that the hook changes neither its output nor its exit status.
@@ -57,15 +58,16 @@ fi
 TEST
 }
 
-# The positive fixture: the test starts its script through `env -i` and runs a `bash -c` command and an executable
-# without a `.sh` name with its inherited environment, which the hook must not report. It records the decoys it sees.
+# The positive fixture: the test starts its script through `env -i` with a PATH of its own, and runs a `bash -c` command
+# and an executable without a `.sh` name with its inherited environment, which the step must not report. It records the
+# decoys it sees.
 D=$TMP/hostile-ok
 make_env "$D"
 rm "$D/repo/scripts/test-untracked.sh"
 write_target_fixture "$D/repo"
 cat >"$D/repo/scripts/test-isolated.sh" <<'TEST'
 #!/usr/bin/env bash
-out=$(env -i PATH="$PATH" bash scripts/target.sh) && status=0 || status=$?
+out=$(env -i PATH=/nowhere "$(command -v bash)" scripts/target.sh) && status=0 || status=$?
 if [[ $out == target-ran && $status -eq 7 ]]; then
   echo "fixture-pass scripts/test-isolated.sh"
 else
@@ -94,7 +96,7 @@ commit_all "$D/repo" "positive fixture"
 EXTRA_ENV='GH_TOKEN=secret-one GITHUB_TOKEN=secret-two' run_lint "$D" shell-tests-and-isolation
 assert_code "isolated shell test" 0
 assert_out "isolated shell test: the step passes" '^ok +shell-tests-and-isolation'
-assert_no_out "isolated shell test: nothing is reported" '^inherited environment: '
+assert_no_out "isolated shell test: nothing is reported" '^inherited '
 assert_out "isolated shell test: the fixture test passed on its own" '^fixture-pass scripts/test-isolated\.sh$'
 assert_eq "isolated shell test: the test saw the decoys of a runner, and no token" "$(cat "$D/decoys.log")" \
   "GITHUB_ACTIONS=true
@@ -117,13 +119,25 @@ assert_no_out "isolated shell test: lint.sh itself never saw GITHUB_ACTIONS" '^:
 assert_eq "isolated shell test: no shell test sees a token" "$(sort -u "$D/shell-tests-token.log")" "token="
 assert_no_out "isolated shell test: the tokens are never printed" 'secret-'
 
-# The negative fixtures: four ways to start a script with the inherited environment. Each fixture test passes on its own.
+# The negative fixtures: four ways to start a script with the inherited environment, and three ways to hand the PATH of
+# the caller on. Each fixture test passes on its own.
 D=$TMP/hostile-bad
 make_env "$D"
 rm "$D/repo/scripts/test-untracked.sh"
 write_target_fixture "$D/repo"
 write_fixture_test "$D/repo" scripts/test-isolated.sh <<'START'
+out=$(env -i PATH="$PATH" PATH=/nowhere "$(command -v bash)" scripts/target.sh) && status=0 || status=$?
+START
+write_fixture_test "$D/repo" scripts/test-path.sh <<'START'
 out=$(env -i PATH="$PATH" bash scripts/target.sh) && status=0 || status=$?
+START
+write_fixture_test "$D/repo" scripts/test-path-after-fakes.sh <<'START'
+base_env=(HOME=/nowhere "PATH=/nowhere:$PATH")
+out=$(env -i "${base_env[@]}" scripts/target.sh one.sh) && status=0 || status=$?
+START
+write_fixture_test "$D/repo" scripts/test-path-renamed.sh <<'START'
+callers=$PATH
+out=$(exec env -i PATH="$callers" "$(command -v bash)" scripts/target.sh) && status=0 || status=$?
 START
 write_fixture_test "$D/repo" scripts/test-inherits.sh <<'START'
 out=$(bash scripts/target.sh) && status=0 || status=$?
@@ -157,9 +171,12 @@ assert_out "inherited environment: an assignment prefix and the shebang are repo
   '^inherited environment: scripts/sub/test-prefix\.sh started scripts/target\.sh$'
 assert_out "inherited environment: a copy in a temporary directory is reported" \
   '^inherited environment: scripts/test-copy\.sh started .*/target\.sh$'
-assert_no_out "inherited environment: the isolated fixture is not reported" \
-  '^inherited environment: scripts/test-isolated\.sh'
-assert_eq "inherited environment: every fixture test passed on its own" "$(grep -c '^fixture-pass ' <<<"$OUT")" "5"
+assert_no_out "the isolated fixture is not reported" '^inherited [A-Za-z]+: scripts/test-isolated\.sh'
+assert_eq "inherited PATH: one report line per negative fixture" "$(grep '^inherited PATH: ' <<<"$OUT")" \
+  "inherited PATH: scripts/test-path-after-fakes.sh started scripts/target.sh
+inherited PATH: scripts/test-path-renamed.sh started scripts/target.sh
+inherited PATH: scripts/test-path.sh started scripts/target.sh"
+assert_eq "inherited environment: every fixture test passed on its own" "$(grep -c '^fixture-pass ' <<<"$OUT")" "8"
 assert_no_out "inherited environment: no fixture test failed on its own" '^fixture-fail '
 
 D=$TMP/shell-tests-usage

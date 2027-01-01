@@ -48,3 +48,22 @@ fails on a script that starts with the inherited `PATH`. Proof: a planted test t
 extend or split.
 
 Related: "Make the shell tests pass under Homebrew bash" touches the same tests. Size L.
+
+## Outcome
+
+Closed in quick task 270101-ikl on 2027-01-01.
+
+- `scripts/lib/tool-links.sh` holds `link_tools`, which links the real tools that a test names and fails on a missing
+  one. Every shell test builds its directory of links with it and hands no `PATH` of its caller to a script.
+- `scripts/ci/github-api-poll-harness.sh` holds what the two wait tests share: the fakes of `gh` and `sleep`, the
+  assertions, the isolated start and the guard helpers. Every case of both tests now starts its script in the isolated
+  environment.
+- The `shell-tests-and-isolation` step reports `inherited PATH: <test> started <script>` and fails. It does not see
+  `env` started by its path, system directories written into `PATH`, a removed `BASH_ENV`, `bash -c` commands,
+  executables without a `.sh` name or a grandchild, and its header names them for a reviewer.
+- `scripts/test-apply-github-settings.sh` of the list above is `scripts/test-github-settings.sh` today, and it was
+  isolated already.
+- "Every shell test starts its scripts through it" holds as: every test builds its directory of links with the library.
+  The start stays in the test, because the variables behind `env -i` differ in every test and a reader looks for them
+  there.
+- `scripts/lint/harness.sh` is not extended or split. It builds the fixtures of the lint tests.
