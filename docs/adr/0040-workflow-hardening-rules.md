@@ -167,7 +167,7 @@ No check runs the pedantic or the auditor persona.
     with the key, saves only `caches` and `wrapper` of the Gradle user home
     ([`cache-service-basic.ts`](https://github.com/gradle/actions/blob/e8fca55a592a1b6a1217db26eec54c8faaf5aceb/sources/src/cache-service-basic.ts)).
     No other cache and no artifact of the workflows holds the directory.
-  - In the logs of the 45 successful runs of `ci.yml` of 2026-12-31 and 2027-01-01, Gradle stored new configuration-cache
+  - In the logs of 48 successful runs of `ci.yml` of 2026-12-31 and 2027-01-01, Gradle stored new configuration-cache
     entries in every run and never reused one.
   - Without the key Gradle makes one of its own. `qodana`, `upstream-records` and the `generate` job of the dependency
     submission never had the key and run that way.
