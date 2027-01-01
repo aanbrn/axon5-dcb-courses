@@ -827,6 +827,7 @@ skill of a project before every new pull request to it
 | U2 Move #5387 to the protected hook in core | In the milestone Release 5.6.0, with the review of `smcvb` of 2026-12-31 answered on the same day (UP-0004): the new review of `smcvb`, the answer of MateuszNaKodach on the changed hook, and the reviews of `schananas` and `hatzlj` |
 | U3 Opt-in issue for tagging a value class with its underlying value | Published as AxonIQ/AxonFramework#5421 on 2026-12-22 and answered on 2026-12-26 ([comment 8087164645](https://github.com/AxonIQ/AxonFramework/issues/5421#issuecomment-8087164645)): #5387 merged and #3761 settled, then decide between a pull request and a proposal to close it |
 | Check a pull request for AxonFramework 3761 against stored tags | AxonIQ/AxonFramework#3761 has a pull request, or a maintainer has started a design for it (UP-0004) |
+| The comment on the Javadoc of `EntityCreator` on AxonIQ/AxonFramework#5422 (UP-0014) | An answer of its author, or #5422 is merged or closed without a correction: then ask the author whether a documentation issue follows |
 | Offer detekt a fix for the hidden CLI argument error | detekt/detekt#9993 is merged or closed |
 | UG6 Resume the GSD embed-mode fix PR after 7103 and 7127 merge | open-gsd/gsd-core PR 7127 merged into `next` (PR 7103 merged on 2026-12-16): its reviews up to 2026-12-31 are answered (UG1), and trek-e's next review is awaited |
 | Adopt the Feature-Sliced Design skill and the frontend agent skills | The frontend phase starts; the licence is there since 2026-12-27 |

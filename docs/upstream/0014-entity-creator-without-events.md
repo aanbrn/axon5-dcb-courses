@@ -115,6 +115,52 @@ On 2027-01-01 the queries `ForcedEntityCreator`, `EntityCreator javadoc`, `Entit
 `EntityCreator no events` over the issues and pull requests of `AxonIQ/AxonFramework` found #5422, which the record
 reports through since then, and no report of the `EntityCreator` Javadoc.
 
+Right before the comment on #5422 was published on 2027-01-01, the queries `EntityCreator javadoc`, `"always
+initialize"` and `EntityCreator "no events"` ran again and found no report of it either. Nobody mentions it in the
+conversation on #5422. #4205, "Incorrect documentation for EntityCreator", is about a static handler in the guide, and
+#5191 corrected the Javadoc of `ForcedEntityCreator` only.
+
 ## Upstream issue draft
 
-None. The todo `2027-01-01-decide-whether-the-entitycreator-javadoc-is-reported.md` holds what is left to report.
+None. The Javadoc is reported with a comment on #5422, because that pull request changes when such a creator runs.
+
+### Comment on AxonIQ/AxonFramework#5422 (2027-01-01)
+
+Published as [comment 8278832748](https://github.com/AxonIQ/AxonFramework/pull/5422#issuecomment-8278832748) after the
+author's approval. The posted text was read back and matches the approved one:
+
+```markdown
+@MateuszNaKodach I'm looking forward to this option. Our DCB decision models often have no events yet when a command arrives, so today each of them has a `@ForcedEntityCreator`.
+
+One sentence in the Javadoc of `EntityCreator` doesn't match what Axon does. It says about a creator without a payload:
+
+> This will always initialize the entity, even if no events are found in the stream.
+
+We ran into this with our first decision model. It had an `@EntityCreator` constructor without arguments, and the first command failed with `EntityNotFoundException`. With this PR the command would still fail unless the default state is enabled.
+
+Maybe the sentence could be corrected here, or separately if you prefer, for example like this:
+
+> If no event is found, the entity will be `null` until the first event is published. `InjectEntity#defaultState()` and `@ForcedEntityCreator` can change that.
+
+What do you think?
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+A fact pass of a fresh Claude agent on Opus and of Codex and a cold reader pass of both read each of the three versions:
+
+| Pass                        | Finding                                                                                           | Disposition                                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Opus fact, Codex fact       | The replacement said that a `@ForcedEntityCreator` always creates the entity, which is not so     | Fixed: it "can change that"                                                                                                   |
+| Opus fact                   | The replacement did not fit the sentence that follows it in the Javadoc                           | Fixed: the wording of the paragraph above it in the Javadoc                                                                   |
+| Opus fact, Codex fact       | Not every model lacks events before its first command, and the annotation is not the only way     | Fixed: "often have no events yet" and "has"                                                                                   |
+| Opus fact                   | "While reading the PR I noticed" contradicts this record                                          | Fixed: removed                                                                                                                |
+| Codex reader, Claude reader | "With this PR that stays so" left open what "that" is                                             | Fixed: "the command would still fail"                                                                                         |
+| Codex fact                  | "`null` until the first event" is too strong, for example for state set through a `ManagedEntity` | Declined: the sentence says what the creator does, in the words that the Javadoc already uses for a creator with a payload    |
+| Codex fact                  | A creator without a payload that takes another parameter can run without an event                 | Left out: read from the code and not run, and the sentence in the Javadoc has the same limit                                  |
+| Codex fact                  | Name the non-null `@InjectEntity` parameter                                                       | Declined: the description of #5422 explains the same failure                                                                  |
+| All readers                 | "What do you think?" and the footer can go                                                        | Declined: the question leaves the decision with the author of #5422, and the footer is required (ADR-0030, bullet Disclosure) |
+
+Not in the comment: the example "Mutable entity" in the same Javadoc has a plain identifier-based creator and says that
+an instance handler takes the creating command. By the code that fails too, which was not run. It is worth a mention
+when the author of #5422 wants to correct the sentence.

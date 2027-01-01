@@ -5,6 +5,8 @@ area: upstream
 severity: minor
 files:
   - docs/upstream/0014-entity-creator-without-events.md
+completed: 2027-01-01
+status: completed
 ---
 
 ## Problem
