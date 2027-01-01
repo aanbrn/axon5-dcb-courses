@@ -25,11 +25,11 @@ updated: 2027-01-01
 ## Symptom
 
 `AnnotationBasedTagResolver` of Axon Framework had no written contract until release 5.4.4 of 2026-12-30, which holds
-the docs of AxonIQ/AxonFramework#5437. Until then the class Javadoc of the resolver, the Javadoc of `@EventTag` and
-`@EventTags` and the guide section "Event tagging" described tagged fields and methods, inherited members, the default
-key and the explicit key, the stripped `get` prefix of a getter, repeated annotations and meta-annotations, `Iterable`
-and `Map` values and `null` values. Whatever else JVM reflection returned for a payload type was tagged as well, without
-a written promise.
+the docs of AxonIQ/AxonFramework#5437. On 2026-12-11, on upstream `main`, the class Javadoc of the resolver, the Javadoc
+of `@EventTag` and `@EventTags` and the guide section "Event tagging" described tagged fields and methods, inherited
+members, the default key and the explicit key, the stripped `get` prefix of a getter, repeated annotations and
+meta-annotations, `Iterable` and `Map` values and `null` values. Whatever else JVM reflection returned for a payload
+type was tagged as well, without a written promise.
 
 This mattered on 2026-12-11 because a second resolver had to state what it repeats. The opt-in Kotlin resolver of
 AxonIQ/AxonFramework#5387 had the boundary rule that it supports nothing beyond `AnnotationBasedTagResolver`, and that
