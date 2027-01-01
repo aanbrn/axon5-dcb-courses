@@ -126,8 +126,7 @@ The author's agent judges every finding of the reader pass by the meaning rule o
 
 - Accept an addition when the finding names an open question of the reader that the text leaves unanswered, such as the
   scope of a problem (forum topic 6865 of UP-0032).
-- Decline an addition that only proves what the reader already accepts, adds an evidence chain or retells the work.
-  Point 4 keeps those in the record.
+- Decline an addition that points 4 and 5 of the pattern keep out of the text.
 - Accept a cut that the reader would not miss.
 - Accept a regrouping that gives the reader the top level before the details (point 6), because it moves and groups
   what is there and adds no analysis.

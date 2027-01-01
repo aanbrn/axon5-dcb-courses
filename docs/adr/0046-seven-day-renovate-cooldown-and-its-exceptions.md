@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-30"
+date: "2027-01-01"
 decision-makers:
   [
     "repository author (CICD-04 and D-11 of phase 01, the exceptions approved on 2026-11-22 and 2026-12-01, the decisions of 2026-12-07 and 2026-12-09, moved here by quick task 261217-kf1)",
@@ -117,8 +117,8 @@ that the author approves.
 
 ### Confirmation
 
-- The `renovate` step of `scripts/lint.sh` runs `renovate-config-validator --strict` over `renovate.json5`, in the Lint
-  job and locally.
+- The `renovate` step of `scripts/lint.sh` validates `renovate.json5` as a repository config, in the Lint job and
+  locally, so an option that only the global config of a self-hosted Renovate may hold fails it.
 - mise and Renovate each need the seven days in their own file, so the `cooldown` step of `scripts/lint.sh` fails when
   `mise.toml` and `renovate.json5` hold different values.
 - Observed for Docker digests: every digest of pull requests 35, 67 and 99 and the Axon Server pin of pull request 28
@@ -158,3 +158,5 @@ that the author approves.
   (pull request 332).
 - Update of 2026-12-30 (quick task 261230-pv0): no decision changed. The `cooldown` step of Confirmation is new, and the
   comments of `mise.toml` no longer repeat this record.
+- Update of 2027-01-01 (quick task 270101-fvs): no decision changed. Until then the `renovate` step of Confirmation
+  validated `renovate.json5` as a global config, so it let an option such as `platform` pass.

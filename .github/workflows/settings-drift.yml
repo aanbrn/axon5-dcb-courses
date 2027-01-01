@@ -5,11 +5,13 @@ name: Settings drift
 # check mode of the script issues GET requests only, and the token it receives is a read-only
 # fine-grained token. The workflow is deliberately not a required status check.
 #
-# Until the author creates the `SETTINGS_READ_TOKEN` secret (approval gate, plan 01-14) the job
-# prints a notice and succeeds. The repository variable `SETTINGS_DRIFT_SECTIONS` records, as
-# space-separated section names, which sections the author has applied while those are only some of
-# the sections that `scripts/github-settings.sh --help` names. The job passes each recorded name as
-# an `--only` option; when the variable is unset it passes none, and the script checks every section.
+# Without the `SETTINGS_READ_TOKEN` secret the job prints a notice and succeeds. The section
+# "CI secrets" of docs/tooling.md says how to create and renew the token.
+#
+# The repository variable `SETTINGS_DRIFT_SECTIONS` records, as space-separated section names,
+# which sections the author has applied while those are only some of the sections that
+# `scripts/github-settings.sh --help` names. The job passes each recorded name as an `--only`
+# option; when the variable is unset it passes none, and the script checks every section.
 on:
   schedule:
     - cron: "17 5 * * 1"
@@ -48,7 +50,7 @@ jobs:
           DRIFT_SECTIONS: ${{ vars.SETTINGS_DRIFT_SECTIONS }}
         run: |
           if [[ -z "${GH_TOKEN}" ]]; then
-            echo "::notice::Settings drift check skipped: the SETTINGS_READ_TOKEN secret does not exist yet. The author creates the read-only token at the approval gate (plan 01-14)."
+            echo "::notice::Settings drift check skipped: the SETTINGS_READ_TOKEN secret does not exist. See CI secrets in docs/tooling.md."
             exit 0
           fi
 

@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
 # shellcheck shell=bash
-# The protocol of a Claude Code PreToolUse hook, shared by ask-governed-edit.sh and ask-governed-merge.sh (ADR-0015) and
-# by deny-claude-md-managed-edit.sh (ADR-0028).
+# The protocol of a Claude Code PreToolUse hook, written once for the hooks of this repository (ADR-0015). Source this
+# file.
 #
 # A hook answers a call in one of three ways and exits 0 in each:
 #   - ask_author <reason>: prints one JSON object with permissionDecision "ask", which sends the call to the author's
 #     permission prompt in every permission mode, auto mode included;
-#   - deny_call <reason>: the same with permissionDecision "deny", which only the CLAUDE.md hook uses;
+#   - deny_call <reason>: the same with permissionDecision "deny";
 #   - no_decision: prints nothing, so the normal permission flow decides.
 # It never returns "allow". It fails closed: install_fail_closed makes any exit that did not go through one of these
 # functions, such as an unset variable or a failing command, an "ask" as well. Claude Code treats any other exit code,
@@ -20,7 +20,7 @@
 #
 # hook_fixed_ask is the answer that needs no program: a hook gives it when it cannot load its shared files, and the
 # protocol gives it when jq, which writes the JSON, is unavailable or fails. Each hook therefore keeps a copy of its
-# definition above the first file it loads, and test-hook-protocol.sh keeps each copy byte-equal to the text below.
+# definition above the first file it loads, and the test of this file keeps each copy byte-equal to the text below.
 #
 # A hook may set HOOK_WORK to a temporary directory of its own, which the EXIT trap removes. read_hook_input,
 # input_string and input_file_path read the PreToolUse JSON.
