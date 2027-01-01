@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-31T15:04:22.000Z"
-last_activity: 2026-12-31
-last_activity_desc: "Completed quick task 261231-sgs: The KDoc of a class says why it exists when its name does not tell"
-state_head: be3917bef558f315e97d25e5413825c5487cd866
+last_updated: "2027-01-01T05:27:12.000Z"
+last_activity: 2027-01-01
+last_activity_desc: "Completed quick task 270101-eyx: RecorderGuard is gone, and the command service still does not start without a decision recorder"
+state_head: 40cd9bc643d6a48464d3c33a290fdefe67a82f38
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-31 - Completed quick task 261231-sgs: The KDoc of a class says why it exists when its name does not tell
+Last activity: 2027-01-01 - Completed quick task 270101-eyx: RecorderGuard is gone, and the command service still does not start without a decision recorder
 
 Progress: [██░░░░░░░░] 23%
 
@@ -650,6 +650,7 @@ Recent decisions affecting current work:
 | 261231-iik | The Testcontainers probe owns the colima settings, prints ones that work, and a variable exported after a failed run counts (UP-0040) | 2026-12-31 | a5f88ab7 | [261231-iik-colima-settings-of-testcontainers-have-o](./quick/261231-iik-colima-settings-of-testcontainers-have-o/) |
 | 261231-rat | The repository no longer checks or advises DNS servers of colima, and UP-0011 is closed as no defect of colima | 2026-12-31 | 13c766db | [261231-rat-the-repository-no-longer-checks-or-advis](./quick/261231-rat-the-repository-no-longer-checks-or-advis/) |
 | 261231-sgs | The KDoc of a class whose name does not tell why it exists says why, and ADR-0030 allows our habits in an upstream project where nothing contradicts them | 2026-12-31 | be3917be | [261231-sgs-the-kdoc-of-a-class-whose-name-does-not-](./quick/261231-sgs-the-kdoc-of-a-class-whose-name-does-not-/) |
+| 270101-eyx | RecorderGuard is gone, and the command service still does not start without a decision recorder | 2027-01-01 | 40cd9bc6 | [270101-eyx-recorderguard-is-gone-from-the-command-s](./quick/270101-eyx-recorderguard-is-gone-from-the-command-s/) |
 
 ## Deferred Items
 
