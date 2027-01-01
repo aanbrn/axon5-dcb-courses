@@ -160,9 +160,9 @@ Two open issues were among the hits, for example of `SpringComponentRegistry ini
 `entityManagerFactory cycle`. Their titles do not show what they have to do with the symptoms, and nobody opened them
 before the publication. They were read later on the same day:
 
-- [AxonIQ/AxonFramework#4575](https://github.com/AxonIQ/AxonFramework/issues/4575) is about `@MockitoBean`, but in
-  [a comment of 2026-05-18](https://github.com/AxonIQ/AxonFramework/issues/4575#issuecomment-4475809063) `sdkawata`
-  reports the start failure of #5461 on Axon 5.1.0: an own `taskExecutor` and a cycle around `entityManagerFactory`. So #5461
+- [AxonIQ/AxonFramework#4575](https://github.com/AxonIQ/AxonFramework/issues/4575) is about `@MockitoBean`, but in [a
+  comment of 2026-05-18](https://github.com/AxonIQ/AxonFramework/issues/4575#issuecomment-4475809063) `sdkawata` reports
+  the start failure of #5461 on Axon 5.1.0: an own `taskExecutor` and a cycle around `entityManagerFactory`. So #5461
   partly duplicates that comment, and a second comment on #5461 says so since 2027-01-02. #5462, the lost decorator, was
   not reported there. `smcvb` calls the real fix "a rather tremendous undertaking" and changing the order in
   `SpringComponentRegistry` "a request for other bugs to come in".
@@ -437,6 +437,6 @@ Declined:
 - To remove the sentence on "too early": it corrects the published issue.
 
 The second comment on #5461 had the same passes. All of them stumbled over one sentence, which named one change of the
-example where the run had two. A new run with the one change gave the same cycle, and the text now describes that run. The
-invitation to merge the issues went, because the maintainers decide that. The author agreed to publish the corrected text
-without another review.
+example where the run had two. A new run with the one change gave the same cycle, and the text now describes that run.
+The invitation to merge the issues went, because the maintainers decide that. The author agreed to publish the corrected
+text without another review.
