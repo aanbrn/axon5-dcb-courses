@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Self-contained tests for check-pr.sh: every case builds its inputs in a temporary directory, runs
+# Self-contained tests for check-governed-files.sh: every case builds its inputs in a temporary directory, runs
 # the real script in a clean environment and asserts the exit code and a key output line.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-CHECK="$SCRIPT_DIR/check-pr.sh"
+CHECK="$SCRIPT_DIR/check-governed-files.sh"
 GOVERNED="$SCRIPT_DIR/../../governance/governed-paths.txt"
 
 TMP=$(mktemp -d)
@@ -20,7 +20,7 @@ DEFAULT_ENV=(
 )
 
 # run_case <name> <expected exit code> <expected output regex> [VAR=value ...]
-# Runs check-pr.sh with only the default and the given variables set and checks exit code and
+# Runs check-governed-files.sh with only the default and the given variables set and checks exit code and
 # combined output.
 run_case() {
   local name=$1 expected_code=$2 expected_output=$3
@@ -714,7 +714,7 @@ run_tmpdir_case() {
   output=$(env -i PATH="$PATH" GOVERNED_PATHS_FILE="$GOVERNED" "${DEFAULT_ENV[@]}" \
     TMPDIR="$tmpdir" FAKE_JQ_LOG="$log" "$@" bash "$CHECK" 2>&1) || code=$?
   leftover=$(find "$tmpdir" -mindepth 1 -print)
-  during=$(grep -c 'check-pr-records\.' "$log" || true)
+  during=$(grep -c 'check-governed-files-records\.' "$log" || true)
   if [[ $code -eq $expected_code && $during -ge 1 && -z $leftover ]] &&
     grep -Eq -- "$expected_output" <<<"$output"; then
     passed=$((passed + 1))

@@ -276,8 +276,9 @@ and ADR-0046 names the todo that turns it on again.
 ## The GSD pin
 
 The pull request of a new GSD release changes only `governance/gsd-version`, because the GSD installation is not
-committed. The pin never takes the governance exemption (`never_exempt_reason` in `scripts/governance/check-pr.sh`, for
-the reason that ADR-0041 gives), so the steps below review the release before it is installed.
+committed. The pin never takes the governance exemption (`never_exempt_reason` in
+`scripts/governance/check-governed-files.sh`, for the reason that ADR-0041 gives), so the steps below review the release
+before it is installed.
 
 Order rule. Step 5 is a commit of your own, so the rule for a commit of your own in the section "A Renovate pull request
 merged by hand" applies, with any rebase or retry before step 3. Step 5 runs again after `gh pr update-branch <N>`.
@@ -312,7 +313,7 @@ pin fails the same way, so a new release reaches a checkout only through the pin
 ## Vendored copies
 
 No Renovate manager tracks a vendored copy. The reasons are in ADR-0014, in its two vendored sections, for the skills,
-and in ADR-0051 for the settings schema. ADR-0019 vendors the
+in ADR-0051 for the settings schema and in ADR-0019 for the
 Google style of Vale. Each copy holds the upstream bytes at a pinned commit or release (the Kotlin backend skills add
 one marked project note), and one provenance file per copy is the only place of its pin, so a subsection below names
 that file and never a pin value. The update is therefore a hand-made pull request that the author approves. Before that,

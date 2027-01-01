@@ -138,8 +138,8 @@ version comment on each `uses:` line names its version).
 - `.github/workflows/scorecard.yml` - OpenSSF Scorecard, SARIF uploaded, results published.
 - `.github/workflows/governance.yml` - `governance-success`: governed paths (`governance/governed-paths.txt`) need the
   `governance-approved` label and branch names must match `gsd/phase-<N>-<slug>` (or bot prefixes); scripts
-  `scripts/governance/list-pr-files.sh`, `scripts/governance/check-pr.sh` (ADR-0003; scope of the governed list,
-  ADR-0041).
+  `scripts/governance/list-pr-files.sh`, `scripts/governance/check-governed-files.sh` (ADR-0003; scope of the governed
+  list, ADR-0041).
 - `.github/workflows/gradle-wrapper-validation.yml`, `.github/workflows/labels.yml` (labels from `.github/labels.yml`),
   `.github/workflows/settings-drift.yml` (read-only comparison against `.github/rulesets/main.json` and
   `.github/repository-settings.json`).
