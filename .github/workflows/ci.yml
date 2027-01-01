@@ -62,8 +62,6 @@ jobs:
           install_args: aqua:mvdan/sh aqua:tamasfe/taplo
 
       - uses: ./.github/actions/setup-gradle-ci # zizmor: ignore[self-repository]
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       # See docs/adr/0016-ci-dependency-downloads.md.
       - name: Use the Maven Central mirror (CI only)
@@ -128,8 +126,6 @@ jobs:
           java-version-file: .java-version
 
       - uses: ./.github/actions/setup-gradle-ci # zizmor: ignore[self-repository]
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       # See docs/adr/0016-ci-dependency-downloads.md.
       - name: Use the Maven Central mirror (CI only)
@@ -222,8 +218,6 @@ jobs:
 
       - if: steps.suite-inputs.outputs.skip != 'true'
         uses: ./.github/actions/setup-gradle-ci # zizmor: ignore[self-repository]
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       # See docs/adr/0016-ci-dependency-downloads.md.
       - name: Use the Maven Central mirror (CI only)
@@ -359,8 +353,6 @@ jobs:
           java-version-file: .java-version
 
       - uses: ./.github/actions/setup-gradle-ci # zizmor: ignore[self-repository]
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       # See docs/adr/0016-ci-dependency-downloads.md.
       - name: Use the Maven Central mirror (CI only)
@@ -477,8 +469,6 @@ jobs:
       - uses: ./.github/actions/setup-mise # zizmor: ignore[self-repository]
 
       - uses: ./.github/actions/setup-gradle-ci # zizmor: ignore[self-repository]
-        with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       # See docs/adr/0016-ci-dependency-downloads.md.
       - name: Use the Maven Central mirror (CI only)
@@ -492,9 +482,8 @@ jobs:
   # workarounds might now be removable. It never fails on a match, posts no comment and has no write permission or
   # secret. The base commit reaches the script through the environment, never through the script text; an empty or
   # all-zero base (workflow_dispatch, a new branch) makes the script skip. When a key changed, the script reads the
-  # records through the Gradle task `exportUpstreamRecords`, so the job sets up Java and Gradle. It gets no
-  # `cache-encryption-key`, because a reporting job holds no secret (ADR-0040), and it never writes the cache, because a
-  # home that holds only what one task resolves must not be the entry that the build jobs restore.
+  # records through the Gradle task `exportUpstreamRecords`, so the job sets up Java and Gradle. It never writes the
+  # cache, because a home that holds only what one task resolves must not be the entry that the build jobs restore.
   upstream-records:
     name: Upstream records advisory
     runs-on: ubuntu-latest

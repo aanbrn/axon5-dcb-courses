@@ -368,7 +368,7 @@ changed in its hooks. After the pull request has merged, `scripts/doctor.sh` fai
 ## CI secrets
 
 You need this section when the Settings drift workflow fails with `Bad credentials (HTTP 401)` or skips its check
-because its secret is missing, or when you want to replace a secret. The workflows read two secrets, which the
+because its secret is missing, or when you want to replace the secret. The workflows read one secret, which the
 maintainer sets. Every other token in the workflows comes from GitHub itself.
 
 Run the commands in your own terminal, in your clone. Paste a value only at the prompt of `gh`, never into a chat or a
@@ -391,13 +391,3 @@ pull request waits for this workflow.
    - `drift:`: the token works, but the settings differ from the declared ones.
    - `HTTP 401`: GitHub refused the token.
    - Any other error: check the repository and the permissions of the token first.
-
-**`GRADLE_ENCRYPTION_KEY`** is a random key. Jobs of `ci.yml` pass it to Gradle, which encrypts its configuration cache
-with it. The key never expires. Without the secret Gradle makes a key of its own, and the jobs run as before. You can
-replace the key at any time, because Gradle then only builds its configuration cache again.
-
-1. Run `openssl rand -base64 16 | gh secret set GRADLE_ENCRYPTION_KEY`, which makes the key as the
-   [Gradle action](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md#cache-encryption-key) recommends.
-   The value goes straight into the secret, and you never see it.
-2. Run `gh workflow run ci.yml`, open the link and wait for the run to end. When Gradle cannot use the stored key, the
-   run fails with `Error loading encryption key`. When the run succeeds, Gradle has accepted the key.
