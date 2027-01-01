@@ -11,6 +11,8 @@ set -euo pipefail
 SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 ROOT=$(cd -P -- "$SCRIPT_DIR/../.." && pwd -P)
 BASH_BIN=$(command -v bash)
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/../lib/tool-links.sh"
 
 TMP_CREATED=$(mktemp -d)
 trap 'rm -rf "$TMP_CREATED"' EXIT
@@ -19,16 +21,6 @@ mkdir -p "$TMP/home" "$TMP/tmp"
 
 passed=0
 failed=0
-
-# link_tools <directory> <tool>...: a PATH directory that holds these tools and nothing else.
-link_tools() {
-  local directory=$1 tool
-  shift
-  mkdir -p "$directory"
-  for tool in "$@"; do
-    ln -s "$(command -v "$tool")" "$directory/$tool"
-  done
-}
 
 # The tools of the protocol cases, a PATH without jq, and the tools of the hooks in the load matrix.
 TOOLS="$TMP/tools"

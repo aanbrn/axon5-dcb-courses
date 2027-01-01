@@ -9,15 +9,13 @@ set -euo pipefail
 SCRIPT_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 LIBRARY="$SCRIPT_DIR/governed-paths.sh"
 BASH_BIN=$(command -v bash)
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/../lib/tool-links.sh"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 TOOLS="$TMP/tools"
-mkdir -p "$TOOLS"
-for tool in sleep tr; do
-  real=$(command -v "$tool")
-  ln -s "$real" "$TOOLS/$tool"
-done
+link_tools "$TOOLS" sleep tr
 
 passed=0
 failed=0

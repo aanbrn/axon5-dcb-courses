@@ -7,6 +7,8 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 HOOK="$SCRIPT_DIR/ask-governed-merge.sh"
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/../lib/tool-links.sh"
 BASH_BIN=$(command -v bash)
 
 TMP=$(mktemp -d)
@@ -94,6 +96,12 @@ GOVERNED_MANIFEST=$(manifest governed-manifest.json worktree-agent-a)
 DOCS_MANIFEST=$(manifest docs-manifest.json docs-only)
 echo '{"worktrees": [' >"$TMP/malformed-manifest.json"
 
+# The tools that the hook runs, and the same without jq.
+TOOLS="$TMP/tools"
+NO_JQ="$TMP/no-jq"
+link_tools "$NO_JQ" cat git tr dirname sed
+link_tools "$TOOLS" awk cat git tr dirname sed jq
+
 # bash_input <command> [cwd]: the PreToolUse input for a Bash call.
 bash_input() {
   jq -cn --arg c "$1" --arg d "${2:-$REPO}" \
@@ -134,7 +142,7 @@ run_raw() {
   local name=$1 expectation=$2 reason=$3 input=$4
   shift 4
   local output code=0
-  output=$(env -i PATH="$PATH" HOME="$TMP" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+  output=$(env -i PATH="$TOOLS" HOME="$TMP" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
     CLAUDE_PROJECT_DIR="$REPO" "$@" "$BASH_BIN" "$HOOK" <<<"$input" 2>/dev/null) || code=$?
   check "$name" "$expectation" "$reason" "$code" "$output"
 }
@@ -472,11 +480,6 @@ else
   echo "FAIL - the 150 KB command took $big_elapsed s, the limit is 10 s"
 fi
 
-NO_JQ="$TMP/no-jq"
-mkdir -p "$NO_JQ"
-for tool in cat git tr dirname sed; do
-  ln -s "$(command -v "$tool")" "$NO_JQ/$tool"
-done
 run_raw "without jq a merge command asks with the static reason" ask 'could not finish its check' \
   "$(bash_input 'git merge governed')" PATH="$NO_JQ"
 run_raw "without jq an ordinary command passes silently" none '' "$(bash_input 'ls -la')" PATH="$NO_JQ"
@@ -484,11 +487,11 @@ run_raw "without jq an ordinary command passes silently" none '' "$(bash_input '
 LONELY="$TMP/lonely"
 mkdir -p "$LONELY"
 cp "$HOOK" "$LONELY/"
-lonely_output=$(env -i PATH="$PATH" CLAUDE_PROJECT_DIR="$REPO" "$BASH_BIN" "$LONELY/ask-governed-merge.sh" \
+lonely_output=$(env -i PATH="$TOOLS" CLAUDE_PROJECT_DIR="$REPO" "$BASH_BIN" "$LONELY/ask-governed-merge.sh" \
   <<<"$(bash_input 'git merge governed')" 2>/dev/null) && lonely_code=0 || lonely_code=$?
 check "a hook without its shared scripts asks on a merge" ask 'could not read its input or load its shared scripts' \
   "$lonely_code" "$lonely_output"
-lonely_output=$(env -i PATH="$PATH" CLAUDE_PROJECT_DIR="$REPO" "$BASH_BIN" "$LONELY/ask-governed-merge.sh" \
+lonely_output=$(env -i PATH="$TOOLS" CLAUDE_PROJECT_DIR="$REPO" "$BASH_BIN" "$LONELY/ask-governed-merge.sh" \
   <<<"$(bash_input 'ls -la')" 2>/dev/null) && lonely_code=0 || lonely_code=$?
 check "a hook without its shared scripts passes an ordinary command" none '' "$lonely_code" "$lonely_output"
 
@@ -498,7 +501,7 @@ mkdir -p "$TMP/undecided"
 cp "$SCRIPT_DIR/hook-protocol.sh" "$SCRIPT_DIR/governed-paths.sh" "$SCRIPT_DIR/governed-hook.sh" \
   "$SCRIPT_DIR/hook-paths.sh" "$SCRIPT_DIR/shell-lexer.sh" "$TMP/undecided/"
 awk '{ print } /^install_fail_closed$/ { print "exit 3" }' "$HOOK" >"$UNDECIDED" 2>/dev/null || : >"$UNDECIDED"
-undecided_output=$(env -i PATH="$PATH" HOME="$TMP" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+undecided_output=$(env -i PATH="$TOOLS" HOME="$TMP" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
   CLAUDE_PROJECT_DIR="$REPO" "$BASH_BIN" "$UNDECIDED" \
   <<<"$(bash_input 'git merge docs-only')" 2>/dev/null) && undecided_code=0 || undecided_code=$?
 check "a copy that exits early asks and names the status" ask 'exit status 3' "$undecided_code" "$undecided_output"

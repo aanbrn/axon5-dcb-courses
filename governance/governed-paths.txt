@@ -288,8 +288,9 @@ scripts/lint/**
 # scripts/lib/claude-files.sh the facts about .claude/ that several of the checks read (ADR-0029), scripts/lib/gsd.sh
 # the facts about the pinned GSD installation, scripts/lib/main-checkout.sh how a script finds the main checkout from a
 # worktree, scripts/lib/sha256.sh how a script hashes a file that it compares with a pin or a manifest,
-# scripts/lib/usage.sed how a script prints its header as its usage text, and scripts/lib/markdown-links.awk the reading
-# of Markdown paths, link destinations and fenced blocks of the link-cycles and link-anchors checks.
+# scripts/lib/tool-links.sh how a shell test links the real tools that it lets a script see, scripts/lib/usage.sed how a
+# script prints its header as its usage text, and scripts/lib/markdown-links.awk the reading of Markdown paths, link
+# destinations and fenced blocks of the link-cycles and link-anchors checks.
 scripts/lib/**
 
 # The CI launchers of the required jobs. scripts/ci/retry-on-rate-limit.sh decides the exit status of every Gradle step of

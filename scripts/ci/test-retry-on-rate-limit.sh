@@ -9,6 +9,8 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 WRAPPER="$SCRIPT_DIR/retry-on-rate-limit.sh"
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/../lib/tool-links.sh"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -56,6 +58,9 @@ set -euo pipefail
 printf '%s\n' "$@" >"$FAKE_DIR/args"
 FAKE
 chmod +x "$TMP/fake-command" "$TMP/fake-args"
+
+# The tools that the wrapper and the fake commands run.
+link_tools "$TMP/tools" bash cat env grep mktemp rm sleep tee
 
 # --- assertion helpers ---------------------------------------------------------------------------
 
@@ -112,14 +117,15 @@ runs() {
 }
 
 # run_wrapper <delay> <github-actions> <command...>: runs the wrapper with the given delay, in an environment built
-# from nothing: `env -i` with a PATH, a TMPDIR inside the test's temporary directory (the wrapper keeps the output of the
-# command in a temporary file), the case directory and the delay is the whole environment, so the cases behave the same
-# on a runner and on a workstation. github-actions is `true` to run as a workflow step, which adds GITHUB_ACTIONS=true,
-# and anything else to run without the variable. Sets OUT (both streams, interleaved as a log would show them) and CODE.
+# from nothing: `env -i` with a PATH of the linked tools, a TMPDIR inside the test's temporary directory (the wrapper
+# keeps the output of the command in a temporary file), the case directory and the delay is the whole environment, so the
+# cases behave the same on a runner and on a workstation. github-actions is `true` to run as a workflow step, which adds
+# GITHUB_ACTIONS=true, and anything else to run without the variable. Sets OUT (both streams, interleaved as a log would
+# show them) and CODE.
 run_wrapper() {
   local delay=$1 actions=$2
   shift 2
-  local -a runner=(env -i PATH="$PATH" TMPDIR="$TMP")
+  local -a runner=(env -i PATH="$TMP/tools" TMPDIR="$TMP")
   if [[ $actions == true ]]; then
     runner+=(GITHUB_ACTIONS=true)
   fi
@@ -239,7 +245,7 @@ chmod +x "$FAKE_DIR/bin/sleep"
 script_run 1 1 stdout "$RATE_LIMIT_LINE"
 script_run 2 0
 CODE=0
-OUT=$(env -i FAKE_DIR="$FAKE_DIR" PATH="$FAKE_DIR/bin:$PATH" TMPDIR="$TMP" "$WRAPPER" "$TMP/fake-command" 2>&1) || CODE=$?
+OUT=$(env -i FAKE_DIR="$FAKE_DIR" PATH="$FAKE_DIR/bin:$TMP/tools" TMPDIR="$TMP" "$WRAPPER" "$TMP/fake-command" 2>&1) || CODE=$?
 expect "default delay: exits 0" exit_code_is 0
 expect "default delay: shows 60 s" contains 'running the command once more in 60 s'
 expect "default delay: sleeps 60 seconds" [ "$(cat "$FAKE_DIR/slept" 2>/dev/null || echo none)" = 60 ]
@@ -260,7 +266,7 @@ for caller_lc_all in '<unset>' POSIX; do
   new_case
   script_run 1 1 stdout "$RATE_LIMIT_LINE"
   script_run 2 0 stdout 'BUILD SUCCESSFUL in 5s'
-  caller_env=(PATH="$PATH" TMPDIR="$TMP" FAKE_DIR="$FAKE_DIR" RATE_LIMIT_RETRY_DELAY_SECONDS=0)
+  caller_env=(PATH="$TMP/tools" TMPDIR="$TMP" FAKE_DIR="$FAKE_DIR" RATE_LIMIT_RETRY_DELAY_SECONDS=0)
   if [[ $caller_lc_all != '<unset>' ]]; then
     caller_env+=(LC_ALL="$caller_lc_all")
   fi
