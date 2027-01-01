@@ -346,6 +346,11 @@ smcvb, MateuszNaKodach, schananas and hatzlj review the pull requests. Their rev
   ([AxonIQ/AxonFramework#5406](https://github.com/AxonIQ/AxonFramework/pull/5406#discussion_r4931939724)). "Chances are
   extremely slim users would ever customize the `UnitOfWorkFactory` themselves"
   ([AxonIQ/AxonFramework#5302](https://github.com/AxonIQ/AxonFramework/pull/5302#discussion_r5043783852)).
+- **Look for the nicer path before you show a change.** "Can you perhaps ask your LLM if there's a nicer path that
+  eliminates this?"
+  ([AxonIQ/AxonFramework#5332](https://github.com/AxonIQ/AxonFramework/pull/5332#discussion_r4978480949)). On an
+  argument in a review: "reads like any other LLM cruft"
+  ([AxonIQ/AxonFramework#4948](https://github.com/AxonIQ/AxonFramework/pull/4948#discussion_r5045920149)).
 - **Write each piece of logic once.** "Seems a bit double to do that check again here."
   ([AxonIQ/AxonFramework#5332](https://github.com/AxonIQ/AxonFramework/pull/5332#discussion_r4978429150)). "two maps
   with the same keys, kept in sync by hand"
@@ -394,6 +399,9 @@ smcvb, MateuszNaKodach, schananas and hatzlj review the pull requests. Their rev
   ([AxonIQ/AxonFramework#5332](https://github.com/AxonIQ/AxonFramework/pull/5332#discussion_r4912971662)). On an
   interceptor from a customization bean: "is called 2 times for every event, on main 1 time"
   ([AxonIQ/AxonFramework#5302](https://github.com/AxonIQ/AxonFramework/pull/5302#discussion_r4944482089)).
+- **Show what a new order of the start does to other applications.** "'Simply' changing the ordering we're doing things
+  in the `SpringComponentRegistry` is, in my eyes, a request for other bugs to come in."
+  ([AxonIQ/AxonFramework#4575](https://github.com/AxonIQ/AxonFramework/issues/4575#issuecomment-4428240581)).
 - **Test the promised outcome end to end, and see each test fail without the change.** "nothing tests the handler order
   end to end" ([AxonIQ/AxonFramework#5304](https://github.com/AxonIQ/AxonFramework/pull/5304#discussion_r4667530541)).
   "tests pass even without the fix, i tried locally"

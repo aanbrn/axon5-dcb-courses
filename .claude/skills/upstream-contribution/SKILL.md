@@ -33,6 +33,9 @@ record or the issue that prompted it.
 - Repeat the search right before each text goes to the author for approval, for every issue, comment and pull request,
   competing open and draft pull requests included, even when an earlier search for the same record exists.
 - Record each search in the section Prior reports of the record, as ADR-0013 says (Lifecycle).
+- Open every hit that names the same class or the same error, and read its comments too, before you call it unrelated. A
+  title does not show what the comments hold. Reason: UP-0044, where AxonIQ/AxonFramework#4575 and #3771 stood in the
+  results, were judged by their titles and were read only after the issues had been published.
 - When a report exists, join it. The record links it, and the author adds a comment on the issue, or a comment that
   joins the existing draft pull request, instead of opening a duplicate issue or a competing pull request.
 - A series of GitHub searches is paced below the limits of the GitHub search API, which allows 30 requests a minute for
@@ -99,6 +102,10 @@ record or the issue that prompted it.
 - A comment that asks a maintainer to decide starts with an intentional `@login` mention of that maintainer, raised at
   draft stage. Reason: a mention added by a later edit does not notify. Annotation names such as `@EventTag` stay in
   code spans, so that they never mention a user.
+- A comment that gives the cause of an issue opens with what was done and found. It names the exact place where things go
+  wrong, says where the present code misses its own intention, why the change helps and what it does not fix. It openly
+  corrects an earlier statement of ours. Reason: the comment on AxonIQ/AxonFramework#5461 (UP-0044), whose first drafts
+  read like an interim result.
 
 ## Replying in a thread
 
@@ -138,6 +145,10 @@ explains or verifies promised behaviour.
 - Before the fix's own code path matches a behaviour of core, check that behaviour as ADR-0030 says (part The contract
   of a fix, bullet Behaves as core).
 - Ask the author before adding behaviour that the brief did not ask for.
+- Passing trials prove the cause, not that a change is ready to be proposed. Compare several changes and propose the
+  smallest one that uses what the framework offers for this purpose. When a change needs tricks or a growing list of
+  exceptions, it is not finished: look further, or give the cause alone. Reason: UP-0044, where the first change passed
+  every trial but looked like a trick.
 - Collapse characterisation tests into compact table-driven ones.
 - The body starts from the form that people use there, as the first point of "Writing the text" says. Within that form
   its first paragraph says what a user of the project gains. Where the form leaves it open, the detail tree of
