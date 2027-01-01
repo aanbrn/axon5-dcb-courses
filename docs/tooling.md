@@ -364,3 +364,40 @@ checkout installs GSD for itself. Before you approve a new release, Claude Code 
 changed in its hooks. After the pull request has merged, `scripts/doctor.sh` fails in every other checkout with
 "installed GSD <old> differs from `governance/gsd-version` <new>" and prints the reinstall command. Run it, then run
 `scripts/doctor.sh` again.
+
+## CI secrets
+
+You need this section when the Settings drift workflow fails with `Bad credentials (HTTP 401)` or skips its check
+because its secret is missing, or when you want to replace a secret. The workflows read two secrets, which the
+maintainer sets. Every other token in the workflows comes from GitHub itself.
+
+Run the commands in your own terminal, in your clone. Paste a value only at the prompt of `gh`, never into a chat or a
+file. `gh secret set` confirms that it has stored the secret, and `gh workflow run` prints a link to the run that it has
+started.
+
+**`SETTINGS_READ_TOKEN`** is a fine-grained personal access token. With it, `settings-drift.yml` reads the settings of
+the repository on GitHub every week and compares them with the ones declared in `.github/`. Without the secret the
+workflow succeeds, but it compares nothing and says so in a notice. When the token has expired, the workflow fails. No
+pull request waits for this workflow.
+
+1. On the GitHub page [Fine-grained tokens](https://github.com/settings/personal-access-tokens), generate a new token,
+   or regenerate the old one when its page offers that.
+2. Give a new token access to this repository only, and the permissions Administration and Metadata, both read-only. Its
+   name and its expiration date are up to you. Check that a regenerated token has the same access and no more.
+3. Copy the token, run `gh secret set SETTINGS_READ_TOKEN` and paste it at the prompt.
+4. Run `gh workflow run settings-drift.yml`, open the link and wait for the run to end. The log of its job, not the
+   green check mark, tells you whether the token works:
+   - `no drift`: the token works. Warnings that a setting is not visible to the token are normal.
+   - `drift:`: the token works, but the settings differ from the declared ones.
+   - `HTTP 401`: GitHub refused the token.
+   - Any other error: check the repository and the permissions of the token first.
+
+**`GRADLE_ENCRYPTION_KEY`** is a random key. Jobs of `ci.yml` pass it to Gradle, which encrypts its configuration cache
+with it. The key never expires. Without the secret Gradle makes a key of its own, and the jobs run as before. You can
+replace the key at any time, because Gradle then only builds its configuration cache again.
+
+1. Run `openssl rand -base64 16 | gh secret set GRADLE_ENCRYPTION_KEY`, which makes the key as the
+   [Gradle action](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md#cache-encryption-key) recommends.
+   The value goes straight into the secret, and you never see it.
+2. Run `gh workflow run ci.yml`, open the link and wait for the run to end. When Gradle cannot use the stored key, the
+   run fails with `Error loading encryption key`. When the run succeeds, Gradle has accepted the key.
