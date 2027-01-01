@@ -152,11 +152,12 @@ three rounds, with these queries:
   `aggregateBasedJpaEventStorageEngine`, `applicationTaskExecutor` and `entityManagerFactory cycle`.
 
 The discussions were searched for `DecoratorDefinition`, and the Axoniq forum for the same word and for
-`decorator spring bean`. No hit reports either symptom. AxonIQ/AxonFramework#4974 is a similar cycle, which Spring Boot
-4.1.1 fixed.
+`decorator spring bean`. No hit was recognised as a report of either symptom. AxonIQ/AxonFramework#4974 is a similar cycle, which
+Spring Boot 4.1.1 fixed.
 
-They missed two open issues that bear on the cause. They were found on the same day, after the publication, with
-searches for the component instead of the symptom:
+Two open issues that bear on the cause were among the hits, for example of `SpringComponentRegistry initialization` and
+`entityManagerFactory cycle`. Their titles do not show it, and nobody opened them before the publication. They were read
+later on the same day:
 
 - [AxonIQ/AxonFramework#4575](https://github.com/AxonIQ/AxonFramework/issues/4575) is about `@MockitoBean`, but a comment of
   2026-05-18 by `sdkawata` shows a cycle of JPA and a `taskExecutor`. The linked example fails on 5.1.0 and 5.3.3 and starts
