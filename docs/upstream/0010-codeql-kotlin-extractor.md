@@ -6,7 +6,7 @@ status: "open"
 workaround: true
 upstream: []
 reported: null
-updated: "2026-11-25"
+updated: "2027-01-01"
 ---
 
 # UP-0010: The CodeQL Kotlin extractor extracted no sources from the Kotlin 2.4.21 Gradle build
@@ -72,6 +72,13 @@ cause is the Isolated Projects interaction, which no upstream issue or CodeQL do
 removal criterion, a throwaway `workflow_dispatch` run of a `java-kotlin` leg on Linux x86-64 with bundle 2.27.6 (action
 v4.39.5), is the next step and is an outward action that needs its own approval; it is not done here. The spike itself
 ran on bundle 2.27.5 and was not repeated on 2.27.6.
+
+Check of 2027-01-01. The build uses Kotlin 2.5.0 since 2026-12-09, and no CodeQL bundle supports it, so the first
+removal criterion is no longer met. The pinned action v4.39.7 already runs the newest bundle, 2.27.7, which still
+documents 1.8.0 to 2.4.2x, and the extractor refuses Kotlin 2.5.0 as too recent (`github/codeql#23167`, open). The
+support waits for `github/codeql#23511`, which the maintainers do not expect to merge before January 2027. Until a
+bundle has it, the run of the second criterion cannot pass. The Isolated Projects interaction still has no upstream
+issue.
 
 Sources: `https://codeql.github.com/docs/codeql-overview/supported-languages-and-frameworks/`,
 `https://github.com/github/codeql-action/releases/tag/v4.39.5`,
