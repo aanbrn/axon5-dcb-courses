@@ -19,10 +19,8 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
-import java.util.function.BiConsumer
 import org.axonframework.common.configuration.ComponentDefinition
 import org.axonframework.common.configuration.ComponentRegistry
-import org.axonframework.common.configuration.Configuration
 import org.axonframework.common.configuration.ConfigurationEnhancer
 import org.axonframework.common.lifecycle.Phase
 import org.axonframework.conversion.DelegatingGeneralConverter
@@ -55,7 +53,8 @@ import org.axonframework.messaging.core.interception.HandlerInterceptorRegistry
  *   code (D-26).
  * - [DecisionCaptureEngine] decorates the [EventStorageEngine], so that every command attempt produces a decision
  *   record without any code in a slice (D-13). It reports to the [DecisionRecorder] component, which the application
- *   must register: a missing recorder fails the configuration, so that capture is never silently off.
+ *   must register: the engine cannot be built without one, so the command service does not start and capture is never
+ *   silently off.
  * - [AttemptCounter] is one component that numbers the attempts of a command: the capture advances it when an attempt
  *   ends, and [DecisionReferenceProvider], registered with the [CorrelationDataProviderRegistry], reads it, so that
  *   every event a command appends carries the `commandId` and the `attempt` of the record of the attempt that committed
@@ -79,8 +78,8 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
 
     /**
      * Registers the converter, the tag resolver, the idempotency tag decorator, metadata provider and interceptor, the
-     * attempt counter, the decision reference provider and rejection code interceptor, the capture decorator, the guard
-     * that requires a decision recorder at start, the retry executor and the retry decorator.
+     * attempt counter, the decision reference provider and rejection code interceptor, the capture decorator, the retry
+     * executor and the retry decorator.
      *
      * @param registry the registry of the Axon configuration being built
      */
@@ -126,16 +125,6 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
             )
         }
         registry.registerComponent(
-            ComponentDefinition.ofType(RecorderGuard::class.java)
-                .withBuilder { RecorderGuard() }
-                .onStart(
-                    Phase.EXTERNAL_CONNECTIONS,
-                    BiConsumer<Configuration, RecorderGuard> { config, _ ->
-                        config.getComponent(DecisionRecorder::class.java)
-                    },
-                ),
-        )
-        registry.registerComponent(
             ComponentDefinition.ofType(ConflictRetryExecutor::class.java)
                 .withBuilder { ConflictRetryExecutor() }
                 // The executor is the last thing to stop, so that a command handled during shutdown can still retry.
@@ -159,13 +148,6 @@ class CommandServiceConfigurationEnhancer(private val retry: ConflictRetryProper
         const val CAPTURE_DECORATION_ORDER = 0
     }
 }
-
-/**
- * Exists only to carry the start handler that requires a [DecisionRecorder]. Without it an application that builds no
- * storage engine at start would start without a recorder, because the decision capture asks for the recorder only when
- * the engine is first built.
- */
-internal class RecorderGuard
 
 /**
  * The threads that run delayed retries of conflicting commands, owned by the Axon configuration and closed with it.

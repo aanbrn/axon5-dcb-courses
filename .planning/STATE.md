@@ -649,6 +649,7 @@ Recent decisions affecting current work:
 | 261231-iik | The Testcontainers probe owns the colima settings, prints ones that work, and a variable exported after a failed run counts (UP-0040) | 2026-12-31 | a5f88ab7 | [261231-iik-colima-settings-of-testcontainers-have-o](./quick/261231-iik-colima-settings-of-testcontainers-have-o/) |
 | 261231-rat | The repository no longer checks or advises DNS servers of colima, and UP-0011 is closed as no defect of colima | 2026-12-31 | 13c766db | [261231-rat-the-repository-no-longer-checks-or-advis](./quick/261231-rat-the-repository-no-longer-checks-or-advis/) |
 | 261231-sgs | The KDoc of a class whose name does not tell why it exists says why, and ADR-0030 allows our habits in an upstream project where nothing contradicts them | 2026-12-31 | be3917be | [261231-sgs-the-kdoc-of-a-class-whose-name-does-not-](./quick/261231-sgs-the-kdoc-of-a-class-whose-name-does-not-/) |
+| 270101-eyx | RecorderGuard is gone, and the command service still does not start without a decision recorder | 2027-01-01 | 40cd9bc6 | [270101-eyx-recorderguard-is-gone-from-the-command-s](./quick/270101-eyx-recorderguard-is-gone-from-the-command-s/) |
 | 270101-dc7 | A trial shows that the GSD knowledge graph does not find the citations of a moved ADR rule, so git grep stays | 2027-01-01 | c8aa4305 | [270101-dc7-the-summary-of-this-task-reports-what-th](./quick/270101-dc7-the-summary-of-this-task-reports-what-th/) |
 
 ## Deferred Items
