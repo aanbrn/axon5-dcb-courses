@@ -46,7 +46,8 @@ n=$(grep -v '^#' findings.txt | wc -l)
 test "$n" -eq 0
 ```
 
-Each prints an error about the missing file and exits with 0. Run on 2027-01-01 with zsh 5.9 and bash 3.2.57.
+Each prints an error about the missing file and exits with 0. Run on 2027-01-01 with zsh 5.9, bash 3.2.57 and
+bash 5.3.20.
 
 ## Root cause
 
@@ -65,7 +66,7 @@ For the same reason a failed gate is lost when a command that only prints someth
 The guidance already has what helps. Right below the good example it shows a guard that tests with `test -f` whether the
 files exist, and with such a guard in front both gates fail in both shells.
 
-`next` had the same texts on 2027-01-01, at `65c90e122f9d89566aaa4320658e331ed4aada64`.
+1.26.0 has the same texts, and so had `next` on 2027-01-01, at `50f139fe4bb7a1568933830eefe8b51a7b75cb2c`.
 
 ## Workaround
 
@@ -82,18 +83,143 @@ with 0.
 
 ## Prior reports
 
-Nothing is published for this record yet. All searches ran on 2027-01-01 in `open-gsd/gsd-core`.
+Nothing is published for this record yet. `open-gsd/gsd-core` was searched twice on 2027-01-01, for the record and again
+for the issue draft. Nothing there reports one of these gates, so the draft is an issue of its own.
 
-- **Issues and pull requests** in every state, for `planner-antipatterns`, `planner-guidance`, `EN_KEYS`,
+- **Issues and pull requests** in every state, both times for `planner-antipatterns`, `planner-guidance`, `EN_KEYS`,
   `"let failure propagate"`, `"explicit guard"`, `"verify gate"`, `"verify block"`, `"missing file" gate`,
   `"wc -l" verify`, `"-eq 0" gate`, `"last command" verify`, `"exit status" gate`, `zsh`, `vacuous`, `pipefail verify`,
-  `R5 wc` and `plan-structure R4`. None reports one of these gates. The closest are:
+  `R5 wc` and `plan-structure R4`. The second search added `"missing input files"`, `"false pass" planner`,
+  `"passes vacuously"`, `"vacuous pass"`, `"false green" verify`, `"both empty" gate`, `"No such file" verify planner`,
+  `jq verify planner`, `"set -e" verify planner`, `"test -f" verify planner`, `"BSD wc"`, `"Verify-gate hygiene"`
+  and `"#1479"`. It read the titles of the first 30 results of each query and of everything opened since 2026-12-31. The
+  closest are:
   - [#1479](https://github.com/open-gsd/gsd-core/issues/1479), closed: a gate passed because `|| echo "0"` hid that both
     files were missing. Its fix, [#1482](https://github.com/open-gsd/gsd-core/pull/1482), is the source of the example.
   - [#7276](https://github.com/open-gsd/gsd-core/issues/7276), closed: a count from `grep -rc` compared with 0 can never
-    pass, the opposite of this defect.
-  - [#7868](https://github.com/open-gsd/gsd-core/issues/7868), open since 2026-12-29: the maintainer plans to turn the
-    rules about plans into checks of the command line tool. None of the 22 reports it takes in is about these gates.
-- **Discussions**, for `verify`, `gate`, `zsh`, `"exit status"` and `planner-antipatterns`. The closest is
+    pass, the opposite of this defect. The epic [#7865](https://github.com/open-gsd/gsd-core/issues/7865) took it over,
+    and asks that the gate recommended instead fails on a missing path.
+  - [#7868](https://github.com/open-gsd/gsd-core/issues/7868), an open epic of 2026-12-29: the maintainer plans to turn
+    the rules about plans into checks of the command line tool. None of the 22 reports it takes in is about these gates,
+    it has no child issue yet, and its only comment approves it. A new bug still gets an issue of its own:
+    [#7924](https://github.com/open-gsd/gsd-core/issues/7924) got one, and the maintainer then took it into #7865.
+- **Discussions**, for `verify`, `gate`, `zsh`, `"exit status"` and `planner-antipatterns`, and the second time also for
+  `planner verify`, `"missing file"` and `plan-checker`. The closest is
   [#7315](https://github.com/open-gsd/gsd-core/discussions/7315), a list of 13 problems of the planner, the executor and
   the checker, without one of these.
+
+## Upstream issue draft
+
+Not published. The draft waits for its reviews and for the approval of the author. It holds the fields of the Bug Report
+form, as `next` had it on 2027-01-01, as `### <label>` sections. It offers no pull request, and whether it should is for
+the author to decide.
+
+Title: `bug(planner): recommended verify gates pass when the file they read is missing`
+
+<!-- prettier-ignore -->
+````markdown
+### Pre-submission checklist
+
+- [x] I have searched existing issues and this bug has not already been reported
+
+### GSD Version
+
+1.25.0 (1.26.0 and `next` of 2027-01-01 recommend the same)
+
+### Runtime
+
+Claude Code
+
+### Operating System
+
+macOS
+
+### Node.js Version
+
+v26.14.0
+
+### Shell
+
+/bin/zsh
+
+### Installation Method
+
+Updated from a previous version
+
+### What happened?
+
+The planner writes verify gates into the tasks of a plan: shell commands that show whether a task is done. When the file
+that a gate reads is missing, because the path is wrong or the task did not write the file, the gate should fail. Two
+gates pass instead, although they follow GSD's own guidance for the planner:
+
+- **Two counts that must be equal.** #1479 was about such a gate, which passed although both paths were wrong. The
+  guidance now shows how to write it well, under "Good — let failure propagate". With both files missing, that version
+  passes too: both counts are empty, so they are equal.
+- **A count that must be zero.** For a count from `wc`, rule R5 recommends the comparison `test "$n" -eq 0`. With the
+  file missing, the count in my example below is 0, so the gate passes.
+
+Both gates print an error about the missing file, but end with exit status 0.
+
+I found this by running the gates by hand, and I have not seen a gate pass this way in a real plan. But
+`gsd-tools verify plan-structure` accepts a plan with both gates, without an error or a warning.
+
+### What did you expect?
+
+A gate that follows the guidance fails when the file that it reads is missing.
+
+### Steps to reproduce
+
+Run both gates in an empty folder, and `echo "exit $?"` after each. The result is the same in zsh 5.9, bash 3.2 and
+bash 5.3.
+
+The two counts, copied from `gsd-core/references/planner-antipatterns.md`. This gate needs `jq`:
+
+```bash
+EN_KEYS=$(jq 'keys | length' src/i18n/en.json)
+DE_KEYS=$(jq 'keys | length' src/i18n/de.json)
+[ "$EN_KEYS" = "$DE_KEYS" ] && echo "ok"
+```
+
+The count of zero, with the comparison of rule R5 in `gsd-core/references/planner-guidance.md`. The line that counts is
+my own example:
+
+```bash
+n=$(grep -v '^#' findings.txt | wc -l)
+test "$n" -eq 0
+```
+
+### Error output / logs
+
+```shell
+jq: error: Could not open file src/i18n/en.json: No such file or directory
+jq: error: Could not open file src/i18n/de.json: No such file or directory
+ok
+exit 0
+grep: findings.txt: No such file or directory
+exit 0
+```
+
+### How often does this happen?
+
+Every time (100% reproducible)
+
+### Impact
+
+Minor — Cosmetic or edge case. A gate that passes this way reports a check that never took place.
+
+### Workaround (if any)
+
+Test first whether the file exists. The guidance shows such a line right below the good example, under "Good — explicit
+guard". With such a line in front, both gates fail.
+
+### Additional context
+
+#7868 plans to turn the rules about plans into checks, so this may belong there. None of the issues that it lists is
+about these two gates.
+
+### Privacy Checklist
+
+- [x] I have reviewed all pasted output for PII (usernames, paths, API keys) and redacted where necessary
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
