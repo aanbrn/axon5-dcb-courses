@@ -42,9 +42,8 @@ sourceSets.main { compileClasspath = files(suppressionCompiler) + compileClasspa
 
 // build-logic follows the module rule that compiler warnings are errors (INFRA-12). The project-level convention
 // reaches every compilation: main with the bodies of the precompiled script plugins, test and functionalTest. The
-// kotlin-dsl plugin keeps its own Kotlin language and API version (2.2, the settings of Kotlin DSL scripts), so the
-// compiler does not report the unnecessary `!!`, the unnecessary `?.` or the impossible cast here, and detekt is the
-// gate for them. See ADR-0035.
+// kotlin-dsl plugin sets an older Kotlin language version here, at which the compiler misses three constructs that it
+// reports in the modules, so detekt is the gate for them (ADR-0035).
 kotlin { compilerOptions { allWarningsAsErrors.set(true) } }
 
 // build-logic is analysed under the same rules as every module (INFRA-12): the strict detekt configuration is shared
@@ -276,14 +275,9 @@ val syncPluginUnderTest =
 val pluginDependencies: FileCollection = sourceSets["main"].runtimeClasspath - sourceSets["main"].output
 
 // TestKit suite proving the conventions in isolation (INFRA-12). `check` and CI run it through `functionalTestLanes`
-// below, in four single-fork lanes that run at the same time; `functionalTest` runs the whole suite in four round-robin
-// forks, for a focused `--tests` run. Several test JVMs at once are safe because default-mode fixtures read only the
-// snapshot jar, which only syncPluginUnderTest writes and before any functional-test task starts; the few fixtures that
-// include this directory as a build hold an exclusive lock across test JVMs; and the shared TestKit home is safe for
-// several processes. Four because a test JVM mostly waits on its fixture daemon; the measured numbers and memory are in
-// ADR-0033, More Information. Gradle still marks the JVM Test Suite API @Incubating; it is the documented
-// way to declare test levels (TEST-11), and a Gradle upgrade that changes it fails this build in its Renovate pull
-// request.
+// below, and `functionalTest` runs it as one task, for a focused `--tests` run. ADR-0033 decides how the suite runs,
+// the four forks here included. Gradle still marks the JVM Test Suite API @Incubating; it is the documented way to
+// declare test levels (TEST-11), and a Gradle upgrade that changes it fails this build in its Renovate pull request.
 @Suppress("UnstableApiUsage")
 testing {
     suites {
@@ -349,14 +343,10 @@ tasks
         // The snapshot jar first, then the plugin dependencies. The jar comes from the outputs of syncPluginUnderTest,
         // so Gradle infers that the sync runs before these tasks.
         jvmArgumentProviders += PluginClasspath(files(files(syncPluginUnderTest).asFileTree, pluginDependencies))
-        // Every fixture build reads the outer Gradle home's dependency cache read-only through GRADLE_RO_DEP_CACHE, so
-        // a fresh TestKit home does not download what the outer build already has. ADR-0033 records the trade-off
-        // against Gradle's guidance on live caches.
+        // The read-only dependency cache of every fixture build (ADR-0033).
         systemProperty("outerGradleCaches", gradle.gradleUserHomeDir.resolve("caches").absolutePath)
-        // One TestKit home for every fixture of all these tasks. CI sets COURSES_TESTKIT_DIR and restores the
-        // `caches/modules-2` of that home; ADR-0033, The dependency caches, says why it does so next to the read-only
-        // cache above. Elsewhere the lanes and `functionalTest` share the default home below, the directory in which
-        // TestKit kept its default home for the forks of the one task before.
+        // The one TestKit home of every fixture (ADR-0033), which CI names in COURSES_TESTKIT_DIR. The default is the
+        // directory that TestKit itself chose while `functionalTest` was the only task.
         jvmArgumentProviders +=
             TestKitHome(
                 providers
@@ -367,17 +357,12 @@ tasks
                         },
                     ),
             )
-        // The console shows the standard error of a test next to the failure, so that the line GradleFixture writes
-        // there for a build that met an HTTP 429 reaches scripts/ci/retry-on-rate-limit.sh. Gradle's lifecycle default
-        // is `FAILED` alone, which prints the class and place of a failure but never its message. No functional test
-        // writes to standard error otherwise, so a passing run stays quiet. Standard output, which holds the thread
-        // dumps of the JUnit timeout, stays off the console. ADR-0016 records the decision (amendment of 2026-12-17).
+        // The console shows the standard error of a test, because GradleFixture writes the line of an HTTP 429 there
+        // for scripts/ci/retry-on-rate-limit.sh (ADR-0016). Standard output stays off the console, because it holds the
+        // thread dumps of the JUnit timeout.
         testLogging { events(TestLogEvent.FAILED, TestLogEvent.STANDARD_ERROR) }
-        // Hands the mirror switch to GradleFixture. Only the `Functional tests` step of the CI job sets
-        // COURSES_TESTKIT_MAVEN_MIRROR, to `true`; unset means false, so local runs resolve from the declared
-        // repositories, and any other text fails the build. With the switch on, GradleFixture adds the Maven Central
-        // mirror init script to every fixture build, except those of a test that opts out. ADR-0016 (amendment of
-        // 2026-12-17) records the decision.
+        // The Maven Central mirror switch of the fixture builds (ADR-0016). Unset means false, and any text but `true`
+        // or `false` fails the build.
         jvmArgumentProviders +=
             MavenCentralMirrorSwitch(
                 providers
@@ -387,13 +372,9 @@ tasks
             )
     }
 
-// The lanes. Gradle deals the test classes of one Test task to its forks round-robin and up front, so in every CI run
-// from 271 to 281 the fork that got CiMavenMirrorFunctionalTest ended at 1.3 to 1.8 times the balanced bound. Every
-// test JVM takes a worker lease, so at most max-workers of them run at once across all Test tasks, four on the 4-vCPU
-// runner; four single-fork lanes therefore run together there, each with the classes listed for it. The lists come
-// from the normalised per-class times of those CI runs, assigned longest first. Lane 4 runs every class the lists do
-// not name, so a new or renamed class still runs. Rebalance the lists when the `functional-test-results` windows show
-// one lane ending far after the others (ADR-0033).
+// The classes of the first three lanes, balanced by their times on CI. The last lane runs every class that the lists do
+// not name. Rebalance the lists when the `functional-test-results` windows show one lane ending far after the others
+// (ADR-0033).
 val functionalTestLaneClasses: List<List<String>> =
     listOf(
         listOf(

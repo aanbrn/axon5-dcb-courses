@@ -7,7 +7,7 @@ Patterns and stack choices established across spike sessions. New spikes follow 
   spike module by `projectDir`); versions come from the main catalog via `versionCatalogs { from(files(...)) }` and
   BOMs are imported in the root `build.gradle.kts`. Run with `./gradlew -p .planning/spikes <task>` from the repo root.
 - Axon spikes test both backends: in-memory (`InMemoryEventStorageEngine`, `disableEnhancer(AxonServerConfigurationEnhancer)`)
-  and Axon Server 2026.1.8 via `AxonServerContainer(...).withDevMode(true).withDcbContext(true)`.
+  and Axon Server via `AxonServerContainer(...).withDevMode(true).withDcbContext(true)`.
 - Plain `EventSourcingConfigurer` for fast checks; one `SpringApplicationBuilder` test when Boot wiring matters.
 
 ## Structure
@@ -21,8 +21,8 @@ Patterns and stack choices established across spike sessions. New spikes follow 
 - Container images are built with Gradle (`bootBuildImage` / `BootBuildImage` tasks), not `pack`.
 
 ## Tools & Libraries
-- Jackson 3 (`tools.jackson`) with jackson-module-kotlin; `com.fasterxml.uuid:java-uuid-generator` 5.2.0 for UUIDv7.
+- Jackson 3 (`tools.jackson`) with jackson-module-kotlin; `com.fasterxml.uuid:java-uuid-generator` for UUIDv7.
 - Testcontainers on colima needs environment variables. When it does not reach the engine, `./gradlew doctor` prints the
   command that sets them.
-- Avoid: `pack` CLI and, on a Docker Engine older than 29.9.0, Docker's containerd image store for Paketo exports on the
-  full noble run image (moby#52193, UP-0012).
+- Avoid: `pack` CLI and, on a Docker Engine with the defect of UP-0012, Docker's containerd image store for Paketo
+  exports on the full noble run image.

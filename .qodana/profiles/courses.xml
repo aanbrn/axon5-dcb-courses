@@ -1,8 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!--
   The inspection profile of the Qodana gate: IntelliJ IDEA's `Default` profile plus the deviations recorded in ADR-0018.
-  LatestMinorVersion is off because Renovate keeps the Gradle wrapper current with its seven-day cooldown
-  (ADR-0018, amendment of 2026-12-02).
+  LatestMinorVersion is off because Renovate alone keeps the Gradle wrapper current.
 -->
 <profile version="1.0">
   <option name="myName" value="courses" />

@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-31"
+date: "2027-01-01"
 decision-makers: ["repository author"]
 ---
 
@@ -9,7 +9,7 @@ decision-makers: ["repository author"]
 ## Context and Problem Statement
 
 A contributor builds, tests and runs the system on their own machine, and the environment that makes this work is
-fragile: a pinned container engine on macOS (colima or Docker Desktop), mise-pinned tools, a DCB context in Axon Server,
+fragile: a container engine on macOS (colima or Docker Desktop), mise-pinned tools, a DCB context in Axon Server,
 Testcontainers settings and an AI tooling installation. A contributor who sees a failure needs to learn the cause and the
 fix without reading the build. The question is how that environment is checked.
 
@@ -30,11 +30,9 @@ it tells the contributor what to run without running it, and because the shell p
 missing, which is exactly when a contributor needs a diagnosis.
 
 - **Entry point.** `scripts/doctor.sh` runs the checks that must work before Gradle can start or that Gradle does not
-  own: mise and its tools, a Java runtime for the wrapper, the Docker engine and its image store, the Testcontainers
-  settings, the pinned GSD installation against the hashes of its manifest, the global GSD defaults, the MCP servers, the
-  Platform token and the Claude Code release. It then runs `./gradlew doctor`, which
-  holds the JVM-side checks: the Node major, the formatter binaries, the daemon JVM criteria and Testcontainers
-  connectivity through the Testcontainers library itself (`:doctor`).
+  own. It then runs `./gradlew doctor`, which holds the JVM-side checks, the connection of Testcontainers to Docker
+  through the Testcontainers library itself (`:doctor`) included. The tooling page lists the checks
+  ([Environment check](../tooling.md#environment-check-doctor)).
 - **One implementation per check (D-48).** The shell delegates the checks Gradle already owns instead of repeating them. When
   Java is missing, the shell reports that as the failure and the delegated checks as skipped.
 - **Diagnose only.** One run reports every check and does not stop at the first check that fails, so a contributor sees
@@ -47,8 +45,8 @@ missing, which is exactly when a contributor needs a diagnosis.
   spellings of one directory differ. It prints only identifiers that it validated and fixed messages, never a field of
   the file, and a file that it cannot read ends as one warning with the manual fix.
 - **`--ci` mode.** A separate `Doctor` CI job runs `scripts/doctor.sh --ci` on Ubuntu with Docker. The checks that only make
-  sense on a developer machine (GSD, its defaults, MCP, the Platform token and the Claude Code release) are
-  reported as `skip`.
+  sense on a developer machine are reported as `skip`. Each of them calls `local_only` in the script, and the output of
+  the run names them.
 
 ### Consequences
 
@@ -96,5 +94,8 @@ missing, which is exactly when a contributor needs a diagnosis.
 - Updated on 2026-12-31 (quick task 261231-rat): no decision of this record changed. `doctor` no longer checks the
   DNS servers of colima, which the agent proposed and the author approved.
   [UP-0011](../upstream/0011-colima-aaaa-dns.md) gives the reason.
+- Updated on 2027-01-01 (quick task 270101-ofy): no decision changed. The lists of the checks left this record, because
+  some of them had gaps: the tooling page lists the checks, and the script marks those that `--ci` skips. The Context no
+  longer calls the container engine pinned, which it is not.
 - Upstream record: [UP-0012](../upstream/0012-docker-containerd-platform-export.md) (the image-store check of `doctor`,
   ADR-0008).

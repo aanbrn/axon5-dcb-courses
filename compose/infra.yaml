@@ -1,16 +1,14 @@
 # Infrastructure shared by every service: the DCB event store and the database server.
 #
-# Both ports of each service are published on the loopback interface only: the development Axon Server has no access
-# control and the PostgreSQL passwords below are development defaults, so neither may be reachable from the network.
+# Every port is published on the loopback interface only, because the network must not reach these development services
+# (ADR-0011).
 services:
   axonserver:
     image: ${AXONSERVER_IMAGE:?run ./gradlew generateComposeVersions}
-    # Fixed on purpose: Axon Server stores its node name in the control database, and a random container hostname
-    # would orphan the stored contexts when the container is recreated (spike 003).
+    # Fixed on purpose, because Axon Server stores its node name (ADR-0011).
     hostname: axonserver
     environment:
-      # Creates the DCB `default` context at boot. There is no init container: calling /v2/cluster/init a second time
-      # corrupts the single-node Raft group.
+      # Creates the DCB `default` context at boot. ADR-0011 says why no init container does it.
       - AXONIQ_AXONSERVER_STANDALONE_DCB=true
       - AXONIQ_AXONSERVER_DEVMODE_ENABLED=true
       - AXONIQ_UPDATE_CHECKER_DISABLED=true
@@ -31,10 +29,9 @@ services:
       - as-events:/axonserver/events
       - as-log:/axonserver/log
 
-  # Network-level proof of the in-network scenario (D-26, D-46): a container on the compose network reaches Axon Server
-  # by its service name, on the HTTP port and on the gRPC port. It runs only on request, with
+  # Proves the in-network scenario of ADR-0011. It runs only on request, with
   # `docker compose --profile probe run --rm probe`, and reuses the Axon Server image (it ships `curl`), so no extra
-  # image is pinned. Functional gRPC clients arrive with the services of Phases 3 and 6.
+  # image is pinned.
   probe:
     image: ${AXONSERVER_IMAGE:?run ./gradlew generateComposeVersions}
     profiles: [probe]

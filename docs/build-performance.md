@@ -22,12 +22,7 @@ into `profile-out/`, or into `profile-out-2/` and so on when that directory alre
 delete it first. Both directories are ignored by git and excluded from every formatter, so they
 never need cleaning up for the build to pass. Remove them when you are done.
 
-| Scenario           | Tasks      | What it measures                                                                  |
-| ------------------ | ---------- | --------------------------------------------------------------------------------- |
-| `clean_build`      | `build`    | The root project cleaned, the build cache bypassed, then built and checked        |
-| `noop_build`       | `build`    | A build with nothing changed, which may do up-to-date checks only                 |
-| `abi_change`       | `assemble` | An API change to the kernel's `TypeId.kt`, so incremental compilation and fan-out |
-| `config_cache_hit` | `help`     | Configuration only: the configuration cache entry reused for a trivial task       |
+The comment above each scenario in `build-performance.scenarios` says what it measures.
 
 ## Speed-ups in place
 

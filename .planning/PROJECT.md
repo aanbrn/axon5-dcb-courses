@@ -15,7 +15,7 @@ Show convincingly — in working, tested, documented code — how DCB enforces b
 - ✓ Repository foundation: one-command build (`./gradlew build`) over `build-logic` conventions, the version catalog and `:platform`, with pinned tools from `mise.toml` — Phase 1
 - ✓ Every produced artifact type auto-formatted and style-checked (pre-commit hook, CI), with REUSE licence compliance and normalised line endings — Phase 1
 - ✓ Secret leak detection in the repository (gitleaks over the full history in CI and on staged files in the pre-commit hook) — Phase 1
-- ✓ Automated dependency and tool version update tracking (Renovate with grouping and a 7-day minimum release age) — Phase 1
+- ✓ Automated dependency and tool version update tracking (Renovate with grouping and the cooldown of ADR-0046) — Phase 1
 - ✓ Repository governance as code: `main` ruleset, settings drift check, `governance-approved` label gate and GSD config policy — Phase 1
 - ✓ Course creation with a unique course name, compared in a canonical normalised form and enforced by one DCB decision without a registry or saga — Phase 3
 - ✓ Student registration — Phase 3
@@ -114,7 +114,7 @@ Show convincingly — in working, tested, documented code — how DCB enforces b
 | Services split by CQRS role (command / query / automation + BFF), not by entity | DCB invariants span courses and students; role split showcases CQRS | — Pending |
 | One narrow decision model per command slice | ADR-0026 | ✓ Good — Phase 3 |
 | Decision records as diagnostic events, idempotency keys inside the decision | ADR-0020, ADR-0021 | ✓ Good — Phase 3 |
-| Scenario-led `Coming from aggregates` sections, with their shape checked by `scripts/adr/check-coming-from-aggregates.sh` and their clarity confirmed by the author's reading (DOC-03, ADR-0044) | Correct but abstract ADR bridges did not reach a reader who knows aggregates (UAT gap G-03-116) | ✓ Good — Phase 3; to extend to the Phase 13 site (SEED-261201-dw3). The fresh-agent reader test that also gated them was removed on 2026-12-12 (quick task 261212-vcw, ADR-0044) |
+| Scenario-led `Coming from aggregates` sections in the shape of `docs/templates/adr.md` (DOC-03, ADR-0044) | Correct but abstract ADR bridges did not reach a reader who knows aggregates (UAT gap G-03-116) | ✓ Good — Phase 3; to extend to the Phase 13 site (SEED-261201-dw3) |
 | Aggregate comparison only in docs | Keeps scope manageable while preserving the "before/after" story | — Pending |
 | No auth in v1, demo role switcher | Keeps focus on DCB; auth deferred to v2 | — Pending |
 | AI-assisted process documented as part of the reference | Second learning goal of the author | — Pending |
@@ -144,7 +144,7 @@ Show convincingly — in working, tested, documented code — how DCB enforces b
 | The `renovate[bot]` version-only governance exemption covers the version moves of mise sidecar lockfiles (ADR-0041) | Every `npm:renovate` or `pipx:reuse` bump moved its sidecar lock to a new versioned directory and needed the label by hand, which also stopped the mise patch automerge | ✓ 2026-11-22 (author decision) |
 | A JVM test class name ends with the suffix of its Gradle test suite (ADR-0010); Playwright `*.spec.ts`, Vitest `*.test.ts(x)` and Gatling `*Simulation` keep their runners' conventions | One subject is tested at several levels (`SubscribeDecisionTest`, `SubscribeDecisionIntegrationTest`), so suffixes keep class names unique across suites and show the level in IDE, CI reports, Kover and stack traces; full words match the existing `*FunctionalTest` and need no decoding, and Gradle suites do not need an `IT` marker to select tests | ✓ 2026-11-22 (author decision; applied from Phase 2, TEST-11) |
 | Qodana JVM Community is a required CI gate at zero problems with no baseline; ADR-0018 decides its profile, Spring entry point and Axon Framework plugin | The compiler, detekt and ktfmt cannot see the inspections that only IntelliJ IDEA reports | ✓ 2026-11-22 (author decision) |
-| Gradle wrapper 9.9.3 adopted on 2026-12-01 as an exception to the seven-day Renovate cooldown | ADR-0046 | ✓ 2026-12-01 (author decision) |
+| Gradle wrapper 9.9.3 adopted on 2026-12-01 as an exception to the Renovate cooldown | ADR-0046 | ✓ 2026-12-01 (author decision) |
 | The CI `functional-test` job skips the build-logic TestKit suite on a pull request that changes none of its inputs | ADR-0033 | ✓ 2026-12-01 (author decision) |
 | Renovate rebases the pull requests it does not automerge only when they conflict | ADR-0050 | ✓ 2026-12-01 (author decision) |
 | The `main` ruleset binds administrators and requires no approval | ADR-0037 | ✓ 2026-12-02 (author decision) |

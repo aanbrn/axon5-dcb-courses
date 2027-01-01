@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-01T11:02:50.930Z"
+last_updated: "2027-01-01T12:16:17.000Z"
 last_activity: 2027-01-01
-last_activity_desc: "Completed quick task 270101-nb9: The skill for gsd-core says how a branch takes in next, where a bug close to an epic goes and what a report says about versions"
-state_head: 4b6ec77d7026eeadf19dc969bf8141a5d7c0ae19
+last_activity_desc: "Completed quick task 270101-ofy: The places known to retell a decision cite its owner, and seven facts that stood only in comments moved to their ADRs"
+state_head: 402d24a32ebb0331e6e2fba74d30749b23036851
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2027-01-01 - Completed quick task 270101-nb9: The skill for gsd-core says how a branch takes in next, where a bug close to an epic goes and what a report says about versions
+Last activity: 2027-01-01 - Completed quick task 270101-ofy: The places known to retell a decision cite its owner, and seven facts that stood only in comments moved to their ADRs
 
 Progress: [██░░░░░░░░] 23%
 
@@ -662,6 +662,7 @@ Recent decisions affecting current work:
 | 483 | The skill upstream-contribution names the token scope that a push with workflow files needs | 2027-01-01 | 46e42823 | — |
 | 484 | The skill for gsd-core says which impact a report names when no real run met the problem | 2027-01-01 | 46e42823 | — |
 | 485 | UP-0014 records the published comment on the Javadoc of EntityCreator, and its todo is done | 2027-01-01 | 4b6ec77d | — |
+| 270101-ofy | The places known to retell a decision cite its owner, and seven facts that stood only in comments moved to their ADRs | 2027-01-01 | 402d24a3 | [270101-ofy-no-place-that-is-already-known-to-retell](./quick/270101-ofy-no-place-that-is-already-known-to-retell/) |
 
 ## Deferred Items
 
