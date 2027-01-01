@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-01T05:52:20.000Z"
+last_updated: "2027-01-01T07:19:27.000Z"
 last_activity: 2027-01-01
-last_activity_desc: "Completed quick task fast: The DOC-03 row of the roadmap cites the ADR template for the rule on coming from aggregates"
-state_head: 7b49ff9d5fd72e01c29ed6a7a33d6140f6bcd939
+last_activity_desc: "Completed quick task 270101-ikk: The check of the governed files is named check-governed-files.sh after its rule"
+state_head: 609ab698166bd8fc5195b8390403a574cdf4a7f9
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2027-01-01 - Completed quick task fast: The DOC-03 row of the roadmap cites the ADR template for the rule on coming from aggregates
+Last activity: 2027-01-01 - Completed quick task 270101-ikk: The check of the governed files is named check-governed-files.sh after its rule
 
 Progress: [██░░░░░░░░] 23%
 
@@ -160,7 +160,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [backend] Rename retry/ConflictRetry.kt after its main declaration — [todo file](.planning/todos/pending/2026-12-20-rename-retry-conflictretry-kt-after-its-main-declaration.md)
 - [2026-12-23] [planning] Give quick planners one rule that every verify gate fails its block and names itself — [todo file](.planning/todos/pending/2026-12-23-give-quick-planners-one-rule-that-every-verify-gate-fails-it.md)
 - [2026-12-23] [testing] Give the shell tests one isolation harness and reject an inherited PATH — [todo file](.planning/todos/pending/2026-12-23-give-the-shell-tests-one-isolation-harness-and-reject-an-inh.md)
-- [2026-12-23] [ci] Rename check-pr.sh after the governed-file rule it holds — [todo file](.planning/todos/pending/2026-12-23-rename-check-pr-sh-after-the-governed-file-rule-it-holds.md)
 - [2026-12-24] [upstream] Check the GSD records whose fixes wait for a GSD release — [todo file](.planning/todos/pending/2026-12-24-check-the-gsd-records-whose-fixes-wait-for-a-gsd-release.md)
 - [2026-12-26] [upstream] Check a pull request for AxonFramework 3761 against stored tags — [todo file](.planning/todos/pending/2026-12-26-check-a-pull-request-for-axonframework-3761-against-stored-t.md)
 - [2026-12-28] [upstream] Report that a decorator bean can get lost silently to AxonFramework — [todo file](.planning/todos/pending/2026-12-28-report-that-a-decorator-bean-can-get-lost-silently-to-axonfr.md)
@@ -651,6 +650,7 @@ Recent decisions affecting current work:
 | 270101-fvu | The skill add-project-skill no longer asks for a one-line description because of a fixed defect | 2027-01-01 | 9ba9935f | ./quick/270101-fvu-step-3-of-the-skill-add-project-skill-gives-no-fixed-defect/ |
 | 270101-fvw | docs/tooling.md says how to create and renew the secrets of CI | 2027-01-01 | 0c437a98 | ./quick/270101-fvw-docs-tooling-md-has-one-short-section-on-the-secrets-of-ci-t/ |
 | 468 | The DOC-03 row of the roadmap cites the ADR template for the rule on coming from aggregates | 2027-01-01 | 7b49ff9d | — |
+| 270101-ikk | The check of the governed files is named check-governed-files.sh after its rule | 2027-01-01 | 609ab698 | [270101-ikk-the-script-that-decides-whether-a-pull-r](./quick/270101-ikk-the-script-that-decides-whether-a-pull-r/) |
 
 ## Deferred Items
 
