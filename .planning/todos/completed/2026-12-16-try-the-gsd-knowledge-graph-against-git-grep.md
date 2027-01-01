@@ -6,6 +6,8 @@ severity: minor
 files:
   - .planning/config.json
   - .planning/quick/261216-l5e-repoint-the-citations-made-stale-by-the-/261216-l5e-SUMMARY.md
+completed: 2027-01-01
+status: completed
 ---
 
 ## Problem
@@ -21,3 +23,8 @@ After the ADR-0029 batches, on a throwaway branch: enable graphify, build the gr
 one or two other moved rules) with the citation tables of quick tasks 261216-k8y and 261216-l5e. Report what the graph
 finds that `git grep` missed, what it misses, and its cost (build time, tokens, files it adds). The author decides from
 that whether to enable it for good; nothing is enabled before.
+
+## Outcome
+
+Closed in quick task 270101-dc7 on 2027-01-01. The report and the recommendation are in the SUMMARY of that task. The
+trial ran in a clone and a container instead of a branch, so nothing was enabled or installed.
