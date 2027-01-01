@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-30"
+date: "2027-01-01"
 decision-makers: ["repository author (decision of 2026-11-27, quick task 261127-d2o)"]
 ---
 
@@ -41,6 +41,8 @@ in the documentation are a quality risk of their own. The constraints that apply
 - For the style, the Google style (chosen) against the Microsoft style. Over the 41 documents in scope at adoption,
   Google raised 42 errors that are not spelling errors, 39 of them from `Google.Quotes`, which is switched off below;
   Microsoft raised 422, 364 of them from `Microsoft.Contractions`, which demands contractions at error level.
+- For the scope, a section header that lists the documents to lint (chosen) against `IgnoredPaths`, a key of Vale since
+  3.29.0 that lists the paths to leave out.
 - For distribution, vendoring the style at a pinned release with checksum and blob verification (chosen) against Vale's
   package download in the hook or in CI, which at adoption ran unpinned third-party content at lint time. Since 3.29.0
   Vale can pin a package to the digest of its archive.
@@ -56,6 +58,25 @@ planning artifacts under `.planning/` and the agent files under `.claude/` are n
 governed place: both entry points pass every Markdown file and Vale lints only the matched ones. Both run
 `vale --no-global --no-skip --config .vale.ini`. The global Vale configuration and every other configuration file name
 are ignored, and the run fails when a rule or a setting cannot run.
+
+`IgnoredPaths` is not set. It keeps a file out of the lint even when the command names it, and no file needs that today.
+A verbatim text of a third party is kept out by its place. A code of conduct, for example, can stand in the repository
+root: GitHub finds it there, and of the files in the root the section header selects only `README.md`. Linting every
+Markdown file and leaving paths out with the key would catch a new document in the root at once, but from adoption to
+2027-01-01 only `AGENTS.md` appeared there, which is written for an agent.
+
+**Distribution of the style.** The Google style stays a copy in the repository, and `.vale.ini` sets no `Packages`. Vale
+can also install a package that is pinned to the digest of its archive, with the command `vale sync`. Such a pin helps
+in neither place:
+
+- Instead of the copy, every new worktree and every CI Lint job would have to download the style before its first lint,
+  and a pull request with a new release would show a new address and digest instead of the changed rules.
+- Beside the copy, it would replace only the checksum and the extraction commands of an update, and it would not guard
+  the copy. A lint run compares the pin only with the record that `vale sync` leaves in the tree and git ignores, so in
+  a new checkout a pin and a copy of different releases pass.
+
+For the same reason no Renovate manager tracks the style. Its pull request would change the pin and not the copy, and
+the checks would pass with the old rules.
 
 **Scope of typos.** Every tracked file except the exclusions of `_typos.toml`: the GSD planning artifacts, the vendored
 copies (the DCB skill and the Google style), the TypeID test vectors, licence texts, generated files and lockfiles,
@@ -120,9 +141,8 @@ scope.
 - Bad, because `Vale.Terms` also reads the front matter values of a Markdown file and `TokenIgnores` does not reach
   them, so a name whose lowercase form is a literal value, such as `gradle` in an upstream record, is accepted in any
   case.
-- Bad, because the scope lists the documents to check, so it grows with each new root-level document, such as the
-  community files of GH-03. Verbatim third-party texts, such as a code of conduct, stay outside it. Vale has had a key
-  that excludes paths, `IgnoredPaths`, since 3.29.0, and the configuration does not use it.
+- Bad, because the scope lists the documents to check, so a new document in the repository root is not linted until
+  someone adds it to the section header.
 
 ### Confirmation
 
@@ -143,8 +163,7 @@ staged, so CI is the one that always notices such a line. These probes are never
 - Vale 3.27 installs tree-sitter grammars and non-English language models through its package download command; neither
   is needed for English Markdown, so nothing of the kind is vendored.
 - Revisit this decision when Harper matures for editor use, and when the documentation site adds MDX in Phase 4 or 5.
-  Vale's `IgnoredPaths` key and digest-pinned packages, both of 3.29.0, passed the cooldown on 2026-12-03. The open todo
-  "Decide on Vale's IgnoredPaths key and digest-pinned packages", of 2026-12-30, holds their review.
+  Revisit `IgnoredPaths` when a text that must not be linted has to live in a directory that the section header selects.
 - Quick task 261127-d2o took this number, so the Phase 3 decision records that plan 03-20 reserves move to ADR-0020
   through ADR-0024.
 - Updated on 2026-12-17 (quick task 261217-kf1): no decision changed. The exception for upstream issue drafts, decided
@@ -162,3 +181,11 @@ staged, so CI is the one that always notices such a line. These probes are never
   could therefore pass without having checked. The same task took in the Google style v0.8.0 with 14 new rules. Its four
   new warnings keep their level, and of its ten new suggestion-level rules two became warnings and eight are off. The
   statements on path exclusion, package pins and code spans describe Vale 3.33.1.
+- Updated on 2027-01-01 (quick task 270101-i7b): two features of Vale 3.29.0 had passed the cooldown, `IgnoredPaths` and
+  the digest of a package. Both were tried with Vale 3.33.1, and neither is used, for the reasons in the Decision
+  Outcome.
+  - `IgnoredPaths` works with the command of the `vale` step, for all files and for the staged ones. A misspelled word
+    failed under `docs/` and passed under an ignored path that the command named. The Contributor Covenant 3.0, a likely
+    code of conduct for GH-03, fails under `.github/` with two spelling errors and is not linted in the root.
+  - `vale sync` refused an archive with another digest and wrote the same bytes as the copy. With the pin of the style
+    v0.9.0 beside the copy of v0.8.0, the lint run of a new checkout passed.

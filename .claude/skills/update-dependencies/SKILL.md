@@ -312,7 +312,7 @@ pin fails the same way, so a new release reaches a checkout only through the pin
 ## Vendored copies
 
 No Renovate manager tracks a vendored copy. The reasons are in ADR-0014, in its two vendored sections, for the skills,
-and in ADR-0051 for the settings schema. ADR-0019 vendors the
+in ADR-0051 for the settings schema and in ADR-0019 for the
 Google style of Vale. Each copy holds the upstream bytes at a pinned commit or release (the Kotlin backend skills add
 one marked project note), and one provenance file per copy is the only place of its pin, so a subsection below names
 that file and never a pin value. The update is therefore a hand-made pull request that the author approves. Before that,
