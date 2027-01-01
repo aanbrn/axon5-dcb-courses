@@ -32,14 +32,14 @@ fi
 
 # claude_tracking_untracked <directory> <files>: the finding of check (b); the files are relative to the directory.
 claude_tracking_untracked() {
-  echo "claude-tracking: $(claude_tracking_safe "$CLAUDE_SKILLS_DIR$1") holds files that git does not track: $(claude_tracking_safe "$2")"
+  echo "claude-tracking: $(printable_path "$CLAUDE_SKILLS_DIR$1") holds files that git does not track: $(printable_path "$2")"
   echo "  commit them, and for a new skill first add its exception to .gitignore once the author has admitted it (ADR-0043); or delete them"
 }
 
 # claude_tracking_no_skill_md <directory>: the finding of check (c).
 claude_tracking_no_skill_md() {
   local shown
-  shown=$(claude_tracking_safe "$CLAUDE_SKILLS_DIR$1")
+  shown=$(printable_path "$CLAUDE_SKILLS_DIR$1")
   echo "claude-tracking: $shown has tracked files but no tracked SKILL.md"
   echo "  commit its SKILL.md, or untrack the directory with git rm -r --cached -- $shown and drop its exception from .gitignore"
 }
@@ -53,7 +53,7 @@ claude_tracking_check() {
   git ls-files -z --cached -- "$CLAUDE_SKILLS_DIR" >"$work/tracked" || return 1
 
   while IFS= read -r -d '' path; do
-    shown=$(claude_tracking_safe "$path")
+    shown=$(printable_path "$path")
     echo "claude-tracking: $shown is tracked, but .gitignore ignores it"
     echo "  untrack it with git rm --cached -- $shown, or, when ADR-0014 or ADR-0043 records its admission, add its exception to .gitignore"
     findings=$((findings + 1))

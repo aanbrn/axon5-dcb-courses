@@ -16,7 +16,7 @@ declare -rx GSD_SKILL_PREFIX=gsd-
 # reads the name of the skill from the rest.
 declare -rx CLAUDE_SKILLS_DIR=.claude/skills/
 
-# claude_tracking_safe <path>: the path for a message, with every control character replaced by a question mark.
-claude_tracking_safe() {
+# printable_path <path>: the path for a message, with every control character replaced by a question mark.
+printable_path() {
   printf '%s' "$1" | tr '[:cntrl:]' '?'
 }

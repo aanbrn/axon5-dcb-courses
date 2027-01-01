@@ -9,16 +9,16 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/harness.sh"
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Skill mapping: every tracked skill is mapped in agent_skills or listed with a reason, judged with the real git and jq on
-# the fixture repositories of the claude-tracking cases. The fixture tracks the skills whole and only.
+# the fixture repositories of make_skills_env, which track the skills whole and only.
 
 # skill_mapping_env <name>: a fresh case directory in D. The configuration maps whole for one agent (with a trailing
 # slash) and holds one global: entry, and the list names only under a reason, so the clean fixture passes.
 skill_mapping_env() {
-  claude_tracking_env "$1"
+  make_skills_env "$1"
   printf '{"agent_skills": {"gsd-executor": [".claude/skills/whole/", "global:plugin:skill"]}}\n' \
     >"$D/repo/.planning/config.json"
   printf '# The list.\n\n# Only the main session uses it.\nonly\n' >"$D/repo/governance/unmapped-skills.txt"
-  claude_tracking_commit "$D/repo" "the skill mapping inputs" .planning/config.json governance/unmapped-skills.txt
+  stage_and_commit "$D/repo" "the skill mapping inputs" .planning/config.json governance/unmapped-skills.txt
 }
 
 skill_mapping_env skill-mapping-clean
