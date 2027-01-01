@@ -2,14 +2,14 @@
 id: "UP-0043"
 product: "gsd"
 product-version: "1.25.0"
-status: "open"
+status: "reported"
 workaround: false
-upstream: []
-reported: null
+upstream: ["https://github.com/open-gsd/gsd-core/issues/8168"]
+reported: "2027-01-01"
 updated: "2027-01-01"
 ---
 
-# UP-0043: Verify gates that GSD recommends pass when the file they read is missing
+# UP-0043: Verify gates that follow the guidance of GSD pass when their files are missing
 
 ## Symptom
 
@@ -83,8 +83,8 @@ with 0.
 
 ## Prior reports
 
-Nothing is published for this record yet. `open-gsd/gsd-core` was searched twice on 2027-01-01, for the record and again
-for the issue draft. Nothing there reports one of these gates, so the draft is an issue of its own.
+`open-gsd/gsd-core` was searched on 2027-01-01, for the record, for the issue draft and, with a few of these queries,
+again right before the publication. Nothing there reported one of these gates, so the report is an issue of its own.
 
 - **Issues and pull requests** in every state, both times for `planner-antipatterns`, `planner-guidance`, `EN_KEYS`,
   `"let failure propagate"`, `"explicit guard"`, `"verify gate"`, `"verify block"`, `"missing file" gate`,
@@ -110,11 +110,14 @@ for the issue draft. Nothing there reports one of these gates, so the draft is a
 
 ## Upstream issue draft
 
-Not published. The draft waits for its reviews and for the approval of the author. It holds the fields of the Bug Report
-form, as `next` had it on 2027-01-01, as `### <label>` sections. It offers no pull request, and whether it should is for
-the author to decide.
+Published on 2027-01-01 at 09:11:30Z as [open-gsd/gsd-core#8168](https://github.com/open-gsd/gsd-core/issues/8168), with
+the author's approval and the fields of the Bug Report form as `### <label>` sections. The issue offers no pull request:
+the maintainer plans to change the rules about plans together in #7868, and the defect costs little here.
 
-Title: `bug(planner): recommended verify gates pass when the file they read is missing`
+Opus, Codex and two reader passes reviewed the draft and then, after the changes, the text below. The summary of quick
+task 270101-le3 holds their findings.
+
+Title: `bug(planner): verify gates that follow the guidance pass when their files are missing`
 
 <!-- prettier-ignore -->
 ````markdown
@@ -148,24 +151,24 @@ Updated from a previous version
 
 ### What happened?
 
-The planner writes verify gates into the tasks of a plan: shell commands that show whether a task is done. When the file
-that a gate reads is missing, because the path is wrong or the task did not write the file, the gate should fail. Two
-gates pass instead, although they follow GSD's own guidance for the planner:
+The planner writes verify gates into the tasks of a plan: shell commands that show whether a task is done. When the files
+that a gate reads are missing, because a path is wrong or the task did not write them, the gate should fail. Two gates
+pass instead, although they follow GSD's own guidance for the planner. I found this by running them by hand, and I have
+not seen it happen in a real plan.
 
-- **Two counts that must be equal.** #1479 was about such a gate, which passed although both paths were wrong. The
-  guidance now shows how to write it well, under "Good — let failure propagate". With both files missing, that version
-  passes too: both counts are empty, so they are equal.
-- **A count that must be zero.** For a count from `wc`, rule R5 recommends the comparison `test "$n" -eq 0`. With the
-  file missing, the count in my example below is 0, so the gate passes.
+- **Two counts that must be equal.** The guidance shows this gate as a good example, under "Good — let failure
+  propagate". When both files are missing, both counts are empty, so they are equal and the gate passes. In #1479 such a
+  gate passed because a fallback turned both errors into "0". The good example has no fallback, but it passes too.
+- **A count that must be zero.** Here the guidance recommends only the comparison: rule R5 says to compare a count from
+  `wc` with `test "$n" -eq 0`. In my example below the count comes from `grep ... | wc -l`. When the file is missing,
+  `grep` fails, but `wc` still runs and counts 0 lines, so the gate passes.
 
-Both gates print an error about the missing file, but end with exit status 0.
-
-I found this by running the gates by hand, and I have not seen a gate pass this way in a real plan. But
-`gsd-tools verify plan-structure` accepts a plan with both gates, without an error or a warning.
+`gsd-tools verify plan-structure` does not catch them either. It accepts a plan with both gates, without an error or a
+warning.
 
 ### What did you expect?
 
-A gate that follows the guidance fails when the file that it reads is missing.
+A gate that follows the guidance fails when the files that it reads are missing.
 
 ### Steps to reproduce
 
@@ -180,8 +183,8 @@ DE_KEYS=$(jq 'keys | length' src/i18n/de.json)
 [ "$EN_KEYS" = "$DE_KEYS" ] && echo "ok"
 ```
 
-The count of zero, with the comparison of rule R5 in `gsd-core/references/planner-guidance.md`. The line that counts is
-my own example:
+The count of zero. The first line is my own example, and the second is the comparison of rule R5 in
+`gsd-core/references/planner-guidance.md`:
 
 ```bash
 n=$(grep -v '^#' findings.txt | wc -l)
@@ -205,17 +208,18 @@ Every time (100% reproducible)
 
 ### Impact
 
-Minor — Cosmetic or edge case. A gate that passes this way reports a check that never took place.
+Minor — Cosmetic or edge case
 
 ### Workaround (if any)
 
-Test first whether the file exists. The guidance shows such a line right below the good example, under "Good — explicit
-guard". With such a line in front, both gates fail.
+Check first whether the files exist, and `exit 1` when one is missing. For the two counts the guidance shows such a line
+right below the good example, under "Good — explicit guard". With a line like that for its own files in front, each of
+the two gates fails.
 
 ### Additional context
 
-#7868 plans to turn the rules about plans into checks, so this may belong there. None of the issues that it lists is
-about these two gates.
+#7868 plans to turn the rules about plans into checks. A better example in the guidance, or a check for such gates, may
+belong there.
 
 ### Privacy Checklist
 
