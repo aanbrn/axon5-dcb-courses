@@ -25,7 +25,7 @@ must_haves:
       contains: "3. Change these places together"
     - path: "docs/upstream/0024-gsd-skill-description-folded-scalar.md"
       provides: "The record of the fixed defect, which names no user of it"
-      contains: "avoids the defect, but no existing file is"
+      contains: "avoids the defect"
     - path: ".planning/todos/completed/2026-12-23-drop-the-fixed-up-0024-defect-as-a-reason-in-add-project-ski.md"
       provides: "The closed todo with the result of the trial"
       contains: "## Outcome"

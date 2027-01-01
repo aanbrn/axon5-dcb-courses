@@ -462,15 +462,17 @@ assert_eq "eol: no temporary file is left after a second run" "$(find "$D/tmp" -
 
 D=$TMP/renovate
 make_env "$D"
-# This fake prints what the real validator would read a global config from.
+# This fake prints what the real validator would read of a global config and of the log settings.
 cat >"$D/bin/renovate-config-validator" <<'FAKE'
 #!/usr/bin/env bash
-env | sed -n -E 's/^(RENOVATE_[A-Z_]*|ENV_PREFIX|CODESPACES)=.*/variable \1/p'
+env | sed -n -E 's/^(RENOVATE_[A-Z_]*|ENV_PREFIX|CODESPACES|LOG_[A-Z_]*)=.*/variable \1/p'
 printf 'global config: %s\n' "$(cat "$RENOVATE_CONFIG_FILE")"
 FAKE
-EXTRA_ENV='RENOVATE_CONFIG_FILE=config.js RENOVATE_ALLOWED_ENV=[] ENV_PREFIX=MY_ CODESPACES=true' run_lint "$D" renovate
+log_settings='LOG_LEVEL=verbose LOG_FILE=x.log LOG_FILE_LEVEL=verbose'
+EXTRA_ENV="RENOVATE_CONFIG_FILE=config.js RENOVATE_ALLOWED_ENV=[] ENV_PREFIX=MY_ CODESPACES=true $log_settings" \
+  run_lint "$D" renovate
 assert_code "renovate: a machine with a global config" 0
-assert_eq "renovate: the validator gets no Renovate variable of the machine" "$(grep '^variable ' <<<"$OUT")" \
+assert_eq "renovate: the validator gets no setting of the machine" "$(grep '^variable ' <<<"$OUT")" \
   "variable RENOVATE_CONFIG_FILE"
 assert_out "renovate: the global config of the validator is empty" '^global config: \{\}$'
 

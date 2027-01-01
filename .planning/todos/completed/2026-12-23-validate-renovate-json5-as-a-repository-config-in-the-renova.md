@@ -40,8 +40,9 @@ Closed in quick task 270101-fvs on 2027-01-01.
 - The `renovate` step passes `--no-global`. With `platform: "github"` planted in a copy of `renovate.json5` it fails and
   names the option, and the unchanged file passes.
 - The validator does load the global config of a workstation, and that changed its verdict. A `config.js` in the current
-  directory or `RENOVATE_ALLOWED_ENV` let an `env` option pass that fails without them. A broken `config.js`, a
-  `RENOVATE_CONFIG_FILE` that does not exist or a bad value of a `RENOVATE_*` variable failed the unchanged file. With
+  directory or `RENOVATE_ALLOWED_ENV` let an `env` option pass that fails without them. A `config.js` with a
+  syntax error, a `RENOVATE_CONFIG_FILE` that does not exist, a bad value of a `RENOVATE_*` variable or a `LOG_LEVEL`
+  that Renovate does not know failed the unchanged file. With
   `CODESPACES=true` and no input it exited 0 without having validated anything. So the step gives the validator an empty
   config file and none of these variables, and a case of `scripts/test-lint.sh` proves it.
 - Confirmation of ADR-0046 says that the file is validated as a repository config. This todo did not name that place.

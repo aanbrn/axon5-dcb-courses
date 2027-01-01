@@ -256,12 +256,13 @@ step_eol() {
 # renovate_validate <work directory>: validates renovate.json5 as a repository config, so an option of a global config
 # is an error. The validator also loads the global config of the machine, which can turn its verdict either way:
 # config.js in the current directory or the file in RENOVATE_CONFIG_FILE, and the RENOVATE_* variables or those with the
-# prefix in ENV_PREFIX. With CODESPACES=true it asks for a repository name and can end without a verdict. So it gets an
-# empty config file and none of these variables. The others stay, because the mise shim that starts it in CI reads them.
-# The subshell of with_work_dir keeps the change from the later steps.
+# prefix in ENV_PREFIX. With CODESPACES=true it asks for a repository name and can end without a verdict, and a log level
+# or a log file of another program in LOG_* can stop it or hide the option it complains about. So it gets an empty config
+# file and none of these variables. The others stay, because the mise shim that starts it in CI reads them. The subshell
+# of with_work_dir keeps the change from the later steps.
 renovate_validate() {
   printf '{}\n' >"$1/global.json" || return 1
-  unset ENV_PREFIX CODESPACES "${!RENOVATE_@}"
+  unset ENV_PREFIX CODESPACES LOG_LEVEL LOG_FILE LOG_FILE_LEVEL "${!RENOVATE_@}"
   RENOVATE_CONFIG_FILE=$1/global.json renovate-config-validator --strict --no-global renovate.json5
 }
 
