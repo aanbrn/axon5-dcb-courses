@@ -40,7 +40,7 @@ uv = "0.14.0"
 "aqua:mvdan/sh" = "3.15.0"
 "aqua:tamasfe/taplo" = "0.10.0"
 # UPSTREAM: UP-0009 renovate pulls @yarnpkg/libzip@3.2.2, which was published without provenance.
-"npm:renovate" = { version = "45.51.1", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
+"npm:renovate" = { version = "45.53.0", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
 jq = "1.8.2"
 gh = "2.108.0"
 # Shared MCP servers for Claude Code (AIDEV-04, ADR-0014), started by `.mcp.json` through `mise x --`.
