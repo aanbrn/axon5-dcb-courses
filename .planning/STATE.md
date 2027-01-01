@@ -650,6 +650,7 @@ Recent decisions affecting current work:
 | 270101-fvu | The skill add-project-skill no longer asks for a one-line description because of a fixed defect | 2027-01-01 | 9ba9935f | ./quick/270101-fvu-step-3-of-the-skill-add-project-skill-gives-no-fixed-defect/ |
 | 270101-fvw | docs/tooling.md says how to create and renew the secrets of CI | 2027-01-01 | 0c437a98 | ./quick/270101-fvw-docs-tooling-md-has-one-short-section-on-the-secrets-of-ci-t/ |
 | 468 | The DOC-03 row of the roadmap cites the ADR template for the rule on coming from aggregates | 2027-01-01 | 7b49ff9d | — |
+| 270101-hyk | The upstream records state what happened up to 2027-01-01 | 2027-01-01 | 0db99c77 | [270101-hyk-the-upstream-records-state-what-happened](./quick/270101-hyk-the-upstream-records-state-what-happened/) |
 | 270101-i7b | ADR-0019 decides against two features of Vale | 2027-01-01 | f2c75444 | [270101-i7b-adr-0019-holds-a-decision-with-its-reaso](./quick/270101-i7b-adr-0019-holds-a-decision-with-its-reaso/) |
 
 ## Deferred Items
