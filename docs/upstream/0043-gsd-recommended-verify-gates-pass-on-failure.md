@@ -83,8 +83,9 @@ with 0.
 
 ## Prior reports
 
-`open-gsd/gsd-core` was searched on 2027-01-01, for the record, for the issue draft and, with a few of these queries,
-again right before the publication. Nothing there reported one of these gates, so the report is an issue of its own.
+`open-gsd/gsd-core` was searched twice on 2027-01-01, for the record and for the issue draft. Right before the publication
+#7868 and everything opened since were read again, with `"let failure propagate"`, `EN_KEYS`, `"missing input files"`,
+`verify gate` and `wc`. Nothing there reported one of these gates, so the report is an issue of its own.
 
 - **Issues and pull requests** in every state, both times for `planner-antipatterns`, `planner-guidance`, `EN_KEYS`,
   `"let failure propagate"`, `"explicit guard"`, `"verify gate"`, `"verify block"`, `"missing file" gate`,

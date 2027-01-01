@@ -5,6 +5,8 @@ area: upstream
 severity: minor
 files:
   - docs/upstream/0043-gsd-recommended-verify-gates-pass-on-failure.md
+completed: 2027-01-01
+status: completed
 ---
 
 ## Problem
