@@ -13,7 +13,7 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/issues/5421",
   ]
 reported: "2026-11-23"
-updated: 2026-12-31
+updated: "2027-01-01"
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -257,22 +257,28 @@ open pull requests. The only other open pull request that touched a tag resolver
 No search was recorded before the reply of 2026-12-29 on `box-impl`. It answers in the existing review thread. Nor was
 one recorded before the push of 23:50Z on that day, which takes in #5439 and changes one sentence of the body.
 
+Before the answers of 2026-12-31 the search ran at 12:27Z on that day, with the GitHub search API over the items of
+AxonIQ/AxonFramework created after 2026-12-20, for `kotlin value class tag`, `KotlinTagResolver`,
+`AnnotationBasedTagResolver` and `readValue tag`, and over the files of the open pull requests. The open
+[#5422](https://github.com/AxonIQ/AxonFramework/pull/5422) of MateuszNaKodach also touches the Kotlin extension, but
+only its tests for `@InjectEntity`. No competing report or change was found.
+
 ## Contract
 
-The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `88e376f211`. Core is
+The contract of the fix in AxonIQ/AxonFramework#5387 at the published head `b87991de24`. Core is
 `AnnotationBasedTagResolver`, which the opt-in `AnnotationBasedKotlinTagResolver` of the Kotlin extension extends.
 Below, a value class is one with `@JvmInline`. Kotlin 2.5 also has experimental full value classes without it. Kotlin
 does not inline them, so core already tags them right.
 
-- Core itself gets two `protected` methods: `readValue` reads the value of a tagged member, and `defaultKeyOf` returns
-  its default key. They do what core did before, so its tags stay the same.
+- Core itself gets two `protected` methods: `valueReaderOf` returns the function that reads the value of a tagged
+  member, and `defaultKeyOf` returns its default key. They do what core did before, so its tags stay the same.
 - Differences from core, which come from overriding these two methods:
   - the value: a property of a value class type, or a function that returns one, is tagged with the `toString()` of the
     value class instead of its unboxed value. A value class that only wraps an `Iterable`, a `Map`, an array or an
     `Optional` gives one tag;
   - the default key: a getter or function whose name Kotlin mangles gets the key without the `-<hash>`. The `$<module>`
     part of an `internal` member stays, as core keeps it for other getters.
-- Boundary rule, from the guide at `88e376f211`: "Everything else is tagged as `AnnotationBasedTagResolver` tags it."
+- Boundary rule, from the guide at `b87991de24`: "Everything else is tagged as `AnnotationBasedTagResolver` tags it."
 - Rejections, where core would tag the unboxed value without an error:
   - a value class without the method `box-impl` that the compiler generates, with a message that names the member and
     the value class;
@@ -293,6 +299,8 @@ does not inline them, so core already tags them right.
     are tagged now. The getter gives the same tag as the getter of the property.
   - `widens the contract`: `c74a511d22`, which the author approved on 2026-12-29, leaves a full value class to core. The
     resolver rejected one before, because it has no `box-impl`.
+  - `b87991de24`, which the author approved on 2026-12-31, replaces the hook `readValue` with `valueReaderOf`. It widens
+    nothing, and the tags stay the same except for a wrong one that it fixes (run 32 below).
 - Open questions to the maintainers: none.
 
 ## Local CodeRabbit review
@@ -435,6 +443,15 @@ commit that introduced the code.
 - Run 30, 2026-12-29: the same CLI, base and mode, head `a1cde6a799`, a local version of `88e376f211`. One major
   finding, inside the contract: the one of run 27 again, now with the defect of kotlin-reflect as its cause. It stays,
   as the section Contract says.
+- Run 31, 2026-12-31: the same CLI and mode, base `d94d8f7273165025eae84f7ac308baa6ec1f74b7`, head `5516a7cbc6`, a local
+  version of `b87991de24`. No verified finding and two unverified ones, both inside the contract: the one of run 27,
+  which stays, and whether a test with a type parameter bounded by a value class passes. It passes.
+- Run 32, 2026-12-31: the same CLI, base and mode, head `51d60b9ef9`, a local version of `b87991de24`. Two
+  findings, both inside the contract. The minor one: the resolver could take the getter of a property for that of a
+  companion object property with the same JVM name, and then gave the event a wrong tag. The published `88e376f211` had
+  the defect too. Fixed in `b87991de24`, with a test. The unverified one is that of run 27 again, which stays.
+- Run 33, 2026-12-31: the same CLI, base and mode, head `3bb81863ae`, a local version of `b87991de24`. "No new
+  findings", with 2 previous findings listed.
 
 ## Upstream issue draft
 
@@ -3769,7 +3786,7 @@ Its 44 tests pass, and the build of the guide reports no error on the pages of t
 ### New description of AxonIQ/AxonFramework#5387 (2026-12-26)
 
 The description was replaced at 06:27Z on 2026-12-26, after the author approved the text. The code stayed at
-`241723f188`. It described the resolver before the hook, so the body of 2026-12-29 replaces it here too (last section of
+`241723f188`. It described the resolver before the hook, so the body of 2026-12-31 replaces it here too (last section of
 this record).
 
 Two gaps were found while it was written, and the rework closed both. The guide did not say that a command handler
@@ -3863,10 +3880,57 @@ MateuszNaKodach [approved `88e376f211`](https://github.com/AxonIQ/AxonFramework/
 at 23:07:07Z on 2026-12-30, after a test in a Kotlin sample application with the resolver registered as a `TagResolver`
 bean. The stored tags of its value class events stay the same.
 
-The pull request waits for a new review of `smcvb`, who requested the changes on 2026-12-28 and was asked again on
-2026-12-29, and for the reviews of `schananas` and `hatzlj`. It is in the milestone Release 5.6.0 (due 2027-04-15).
+### Review of AxonIQ/AxonFramework#5387 by `smcvb` (2026-12-31)
 
-The published title and body, read back on 2026-12-29, without the notes that CodeRabbit keeps at its end:
+`smcvb` [requested changes](https://github.com/AxonIQ/AxonFramework/pull/5387#pullrequestreview-6572244689) at
+09:24:25Z, on `88e376f211`, with "some, I assume, final concerns". `b87991de24`, on the merge `c5f03d03eb` of upstream
+`main` at `d94d8f7273`, answers them. It was pushed with the replies and a new body at 12:28Z on the same day.
+
+- **[The cache](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5107596327).** The resolver kept its
+  own cache in a `ClassValue`. `smcvb` passed on the worry that it keeps the payload classes loaded, and had expected
+  the base class to own the cache. [Done](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5109119685):
+  the base class asks `valueReaderOf` once for each tagged member and keeps the answer in the cache it has. The reply
+  also says that a small program on JDK 21 and 25 unloaded the class with the `ClassValue`, but not with a plain map.
+- **[The guide](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5107720664).** The remark that the
+  criteria for a migration do not help with an aggregate-based engine was too short.
+  [Explained](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5109119919), with a link to the engines.
+- **[Spring in the KDoc](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5107770535).**
+  [Removed](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5109120160).
+- **[A place for the reflection methods](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5107817050).**
+  [Moved](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5109120378) to `common/reflect.kt`, as the
+  `internal` functions `boxMethod` and `mangledPart`.
+
+The hook is one method that returns a function, and not `readValue` with a second method for the lookup, because the
+base class would then hold a result that it does not understand. A [second
+reply](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5109265153) on the cache, at 12:50:45Z, says why
+the base class could not cache with `readValue`. The first one asks MateuszNaKodach, who sketched `readValue`, whether
+the new hook still looks good.
+
+The checks:
+
+- On `3bb81863ae`, a local version, the full build with the integration tests passes, the tests cover all new code, and
+  the samples compile. The Javadoc check and the build of the guide report nothing new. Qodana reports only test code,
+  with one new kind of finding: `@JvmInline` has no effect in the Java class `WithoutBoxMethod`. The author accepted it
+  for this pull request.
+- `b87991de24` differs from it only in tests, comments and the commit message, so only the tests and the checks that
+  these touch ran again. The author agreed to leave out the rest.
+- The CI passes on JDK 21 and 25. The public CodeRabbit review was skipped.
+
+Opus and Codex reviewed the change and the texts on local versions, last on `3bb81863ae`. Fixed:
+
+- The body said that the entity loads empty without an error. A required entity that is not found rejects the command.
+- The description of the lookup promised more than it did, and the guide did not say what goes wrong in a migration.
+- The commit message did not name the wrong tag of run 32.
+
+Declined: a rewrite of the section Verification of the body, and a doubt about the order in which an engine returns the
+events of two tags, because every Axon engine with several tags per event keeps the stored order.
+
+The pull request waits for a new review of `smcvb` and for the answer of MateuszNaKodach, whose approval is from before
+the new hook. The author asked both again at 12:52Z on 2026-12-31. The reviews of `schananas` and `hatzlj` are open too.
+It is in the milestone Release 5.6.0 (due 2027-04-15).
+
+The published title and body, last edited at 12:28:40Z on 2026-12-31 and read back on 2027-01-01, without the notes that
+CodeRabbit keeps at its end:
 
 Title: [#5328] Add `AnnotationBasedKotlinTagResolver` for Kotlin `value` class tag resolution
 
@@ -3874,7 +3938,7 @@ Title: [#5328] Add `AnnotationBasedKotlinTagResolver` for Kotlin `value` class t
 ````markdown
 Resolves #5328
 
-When a Kotlin application uses a value class as the id of an entity and tags its events with it, criteria built from that value class may not find these events: the entity loads empty, without an error, and its commands are decided on that empty state. This PR adds an opt-in tag resolver to the Kotlin extension that tags the value class itself, so the criteria match. For that, `AnnotationBasedTagResolver` in core gets two `protected` methods, and its own tags stay the same.
+When a Kotlin application uses a value class as the id of an entity and tags its events with it, criteria built from that value class may not find these events: the entity is then loaded without them, and its commands are decided on the wrong state or rejected because the entity is not found. This PR adds an opt-in tag resolver to the Kotlin extension that tags the value class itself, so the criteria match. For that, `AnnotationBasedTagResolver` in core gets two `protected` methods, and its own tags stay the same.
 
 ## Problem
 
@@ -3915,7 +3979,7 @@ The resolver extends `AnnotationBasedTagResolver` and changes two things:
 
 Everything else comes from core, so a fix there, such as a tag for each element of an array (#5433), reaches the Kotlin resolver too.
 
-The two new methods in core are the hook for this: `readValue` reads the value of a tagged member, and `defaultKeyOf` returns its default key. By default they do what core does today.
+The two new methods in core are the hook for this: `valueReaderOf` returns the function that reads the value of a tagged member, and `defaultKeyOf` returns its default key. By default they do what core does today. Core calls both when it first sees an event type, and caches the results.
 
 ## What to know before switching
 

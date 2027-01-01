@@ -6,7 +6,7 @@ status: "reported"
 workaround: false
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7297", "https://github.com/open-gsd/gsd-core/pull/7675"]
 reported: "2026-12-20"
-updated: "2026-12-31"
+updated: "2027-01-01"
 ---
 
 # UP-0036: GSD has no project setting that runs `/gsd-quick` and `/gsd-quick-batch` with `--validate` by default
@@ -127,6 +127,10 @@ The search ran again on 2026-12-26 before the code was written, with GET request
 for the default and no pull request for #7297. The search before the texts went to the author, later on the same day and
 with `quick_validate` added, had the same result.
 
+Before the answer of 2027-01-01 the search ran again on `open-gsd/gsd-core` in every state: `quick_validate` and `7297`
+for pull requests, `skip-validate` for issues. It found no other request for the default and no other pull request for
+#7297.
+
 ## Contract
 
 The contract of the change for open-gsd/gsd-core#7297. The author confirmed it on 2026-12-26 together with the pull
@@ -137,20 +141,25 @@ request. Core is the behaviour of `next` at
   `/gsd-quick-batch` run has the modes and the workflow sections of a run with `--validate`. Other mode flags add to it.
 - Differences from core:
   - `--skip-validate` removes the validation that the key adds, and nothing else. An explicit `--validate`
-    wins over it, and so does the `--full` of `/gsd-quick`; without the key it has no effect.
+    wins over it, and so does the `--full` of `/gsd-quick`; without the key it has no effect. It counts only before the
+    task text, so a text that names the flag is still validated, apart from the unusual input that the section on the
+    second review of #7675 declines.
   - `init.quick` and `init.quick-batch` report the modes of the run as `modes`, and both workflows take their modes from
-    there.
+    there. The calls for the hooks of `/gsd-quick`, which `next` has since #7237, also pass on the validation that the
+    key adds.
   - `init.quick-batch` accepts `--resume <id>`, which only says that the batch is not new, both init commands accept
     `--skip-validate`, and `quick-batch parse-args` reports it as `skip_validate`.
 - Boundary: everything else behaves as core. A project without the key sees no change, and a resumed task or batch uses
-  its own flags only. The row `workflow.quick_validate` of `docs/CONFIGURATION.md` says so, with commit `98f6617014`.
+  its own flags only. The row `workflow.quick_validate` of `docs/CONFIGURATION.md` says so, last changed
+  by `422f42d3bf`.
 - Rejection: `config-set workflow.quick_validate` stores only `true` or `false`, because init reads only the boolean
   `true`. `null` clears the key, as for every key. A string that someone writes into the file by hand leaves the
   validation off.
-- Limit: `--skip-validate` is read like every other flag of the two commands, so a task text that contains it as a word
-  of its own turns the added validation off. The author decided on 2026-12-26 to keep this, because a rule of its own
-  for one flag would be harder to understand, and a change for all flags is a separate matter of GSD.
-- No change of the contract against the decision of 2026-12-22, and no open question to the maintainer.
+- Change of the contract: since `422f42d3bf`, `--skip-validate` counts only before the task text. Before, a text with
+  this word turned the added validation off, a limit that the author had accepted on 2026-12-26. trek-e asked for the
+  change on 2026-12-31, and the author approved it on 2027-01-01. It widens nothing, because the flag turns off less
+  than before.
+- No other change against the decision of 2026-12-22, and no open question to the maintainer.
 
 ## Local CodeRabbit review
 
@@ -166,6 +175,24 @@ an organization of the account and used the free allowance. It reviewed 43 files
 
 There was no run on `7e1d798c30` and `3694d053e2`, the merge of `next` and the commit after it. The agent recommended to
 leave it out for these commits, and the author agreed on 2026-12-31.
+
+On 2027-01-01 it ran three times, with CLI 1.20261221.1, checked before and after each run, and again with the free
+allowance. No run had a verified finding:
+
+- `020fe373a8`, a local version of `422f42d3bf`, base `e9186217d229ccee8bb69a725e26ec187a1f2c15`, 48 files: four
+  unverified findings.
+- `cbb00b685c`, the next local version, with the same base and 48 files: four unverified findings.
+- `72c6a90cba`, base `87a7d731b1d7e4d59889600e6ea2e4126b9ef814`, 51 files: five unverified findings.
+
+All of them are inside the contract, and none led to a change:
+
+- **Is `gsd-tools` on the path of a user** (first run)? **Do the sections follow the key** (all runs, twice in the
+  second and third)? The table above answers both. `init quick-batch` in a project with the key returned the
+  verification section again.
+- **Does `init quick` itself take the flag out of the middle of a text** (all runs)? Yes, as it does with every flag
+  word. The workflow knows where the text starts and passes the flag on only when it stood before it.
+- **Can an escaped quote in the path of `--file` end the path too early** (all runs)? Such a path is not supported.
+- **Does the new test run in Git Bash on Windows** (third run)? Yes, the Windows jobs of the CI pass on the commit.
 
 ## Upstream issue draft
 
@@ -299,7 +326,8 @@ State at 2026-12-23T02:23Z: #7297 is open, labeled `enhancement` and `approved-e
 The author approved the diff, the contract, the title and the body on 2026-12-26, and later that day one more commit
 with the test of the instruction that hands the modes on, together with its place in the body. The branch
 `enhance/7297-quick-validate-default` of the fork aanbrn/gsd-core starts from `next` at
-`c8727bc0c710ec4b194f6dbf1151afdfded70921` and has had `next` at `9a68b8cefa` merged in since 2026-12-31.
+`c8727bc0c710ec4b194f6dbf1151afdfded70921`. `next` was merged in at `9a68b8cefa` on 2026-12-31, and at
+`e9186217d2` and `87a7d731b1` on 2027-01-01.
 
 It was published on `37980e4569` and first rebased on 2026-12-26 with the author's approval, because #7676 had changed the
 generated table `docs/reference/coverage-matrix.md` too and GitHub reported a conflict. The table was generated again.
@@ -320,6 +348,11 @@ the generated `docs/CLI-SURFACE-MANIFEST.json` was generated again. The commits 
 | `eef17fa968` | The test that both workflows take their modes from init, after the publication                    |
 | `7e1d798c30` | The merge of `next`, after the review of 2026-12-30                                               |
 | `3694d053e2` | What the new rules of `next` ask for, after the same review                                       |
+| `12b9d07e72` | The merge of `next` at `e9186217d2`, after the review of 2026-12-31                               |
+| `3a16f69cad` | The hooks of `/gsd-quick` get the validation that the key adds                                    |
+| `422f42d3bf` | `--skip-validate` counts only before the task text                                                |
+| `6e41326421` | The key in the list of settings whose value is no path and no command, for the MCP tools          |
+| `72c6a90cba` | The merge of `next` at `87a7d731b1`                                                               |
 
 The design in short:
 
@@ -368,7 +401,7 @@ The reviews before publication, every finding with its answer:
   `--full` and that the guard rejects every other edit. Declined over the rounds:
   - _A batch without worktrees skips its verification._ It does not. The text of the verification step names only merged
     items, but in two real runs of GSD 1.25.0 with `workflow.use_worktrees: false` the agent verified every item.
-  - _A task text that contains `--skip-validate` turns the validation off._ See the Limit in the Contract.
+  - _A task text that contains `--skip-validate` turns the validation off._ Changed on 2027-01-01 (section Contract).
   - _`--ws=<name>` is not passed on._ It was a gap of the two commands, and `next` has closed it since.
   - _The introduction of the table in `docs/CONFIGURATION.md` says that absent keys count as on._ It was wrong for other
     keys before; the row of the key gives its own default.
@@ -392,7 +425,7 @@ The reviews after publication, on the last commit and the sentence of the body a
   warned that pinning more prose makes a test brittle, and the test guards the reading of the modes from `init`, not
   every sentence of the workflow.
 
-The published title and body, last edited at 03:42:08Z on 2026-12-31 and read back on that day:
+The published title and body, last edited at 05:29:37Z on 2027-01-01 and read back on that day:
 
 Title: enhance(#7297): let a project validate quick tasks by default
 
@@ -437,13 +470,15 @@ A new flag, `--skip-validate`, turns this default off for one run:
 
 ## How it was implemented
 
-Both commands now learn the modes of a run (discuss, research, validate) from one place, the function `quickRunModes` in `src/init.cts`. It combines the flags with the key before the workflow sections are chosen, as ADR-1671 asks. The two init commands return the result in a new field, `modes`, and the workflows read it from there.
+Both init commands now work out the modes of a run (discuss, research, validate) in one function, `quickRunModes` in `src/init.cts`. It combines the flags with the key before the workflow sections are chosen, as ADR-1671 asks. They return the result in a new field, `modes`, and the workflows read it from there.
 
 `init.quick-batch` now also takes `--resume`, so that it knows when a batch is not new.
 
+The calls for the capability hooks of `/gsd-quick` (#6533) still read the typed flags. They now also pass on the validation that the key adds.
+
 ## Behavior to know when reviewing
 
-- **`--skip-validate` also counts inside the task text.** `/gsd-quick Document the --skip-validate flag` runs without the validation that the key adds. The other flags of the two commands are read the same way, so I kept one rule for all of them. Since this one turns a check off, I can make it stricter if you prefer.
+- **`--skip-validate` counts only before the task text.** `/gsd-quick Document the --skip-validate flag` is validated, because there the flag is a part of the text. The mode flags still count anywhere, because they only add steps.
 - **An existing guard has a new exception.** `tests/gsd-quick-batch-quick-regression.test.cjs` keeps work on `/gsd-quick-batch` from changing `/gsd-quick` by accident. This change edits both on purpose, so the test now has an exception for the lines it changes in `/gsd-quick`.
 
 ## Testing
@@ -451,12 +486,13 @@ Both commands now learn the modes of a run (discuss, research, validate) from on
 ### How I verified the enhancement works
 
 - **The modes of a run:** `tests/section-manifest-init-facts.test.cjs` runs both init commands with the combinations of the key and the flags, and separately a resume and a workstream with its own config.
-- **The workflows:** `tests/quick-validate-init-lines.process.test.cjs` runs the shell lines of both workflows that call init.
+- **The workflows:** `tests/quick-validate-init-lines.process.test.cjs` runs the shell lines of both workflows that call init, for `/gsd-quick` also with a task text that names `--skip-validate`. For `/gsd-quick-batch`, a property test in `tests/quick-batch-dispatch.property.test.cjs` covers the same rule.
+- **The hooks:** `tests/quick-execution-contexts.test.cjs` checks the mode set that each hook call of `/gsd-quick` passes on.
 - **The later steps:** `tests/quick-validate-modes.test.cjs` checks that both workflows still tell the agent to take the modes from init instead of the flags. Without that instruction, those steps would skip the validation that the key adds.
 - **The key:** `tests/config.test.cjs` covers its default and the values that `config-set` takes and refuses.
 - **Real runs in Claude Code**, in a small project with the key on: `/gsd-quick` and `/gsd-quick-batch` ran the plan checker and the verifier, and `/gsd-quick --skip-validate` ran neither.
 
-The full test suite passes on Linux (Node 24) on commit `3694d053e2`.
+The full test suite passes on Linux (Node 24) on commit `72c6a90cba`.
 
 ### Platforms tested
 
@@ -543,8 +579,60 @@ pattern, and approved the publication without a repeat review. The push, the bod
 [reply](https://github.com/open-gsd/gsd-core/pull/7675#issuecomment-8243295986) followed on 2026-12-31, the reply at
 03:42:10Z.
 
+### Second review of open-gsd/gsd-core#7675 (2026-12-31)
+
+[trek-e's review](https://github.com/open-gsd/gsd-core/pull/7675#pullrequestreview-6576903840) of 17:25:29Z,
+on `3694d053e2`, covers the whole change. It calls the code sound and asks for two things. The branch conflicted with
+`next` again, and a `--skip-validate` inside the task text turned the validation off (Finding 1). Finding 2, for
+awareness, was that a malformed `config.json` turns the validation off without a word. Once the first two are done, "the
+next round can approve".
+
+What changed:
+
+- **The conflict.** `12b9d07e72` merges `next`, by then with conflicts in five files. `next` had brought hooks for quick
+  tasks (#7237) that read only the typed flags, so with the key on they did not learn that the task is validated.
+  `3a16f69cad` tells them. The requirement is now REQ-QUICK-11, because `next` has a REQ-QUICK-10.
+- **Finding 1.** With `422f42d3bf` both commands count `--skip-validate` only before the task text, and the
+  documentation says so. A `--` in front of the text was not chosen, because a user would have to remember it.
+- **Finding 2.** Nothing changed, because GSD already warns about a `config.json` that it cannot read.
+- **Two gaps that the full suite found.** On `cbb00b685c` twelve tests failed. The list of settings for the MCP tools
+  lacked the key, which `6e41326421` adds, and the tests of the hooks did not set `VALIDATE_MODE`, which `3a16f69cad`
+  now does.
+- **The second merge.** `72c6a90cba` takes in #8141, which had changed the generated
+  `docs/reference/coverage-matrix.md` too.
+
+The checks on `72c6a90cba`:
+
+- `npm run lint:ci`, the language lint, the changeset and documentation lints and the three security scans pass.
+- The full suite, in the same container and halves with the base `87a7d731b1`: 91,687 tests, 91,326 passed, 0 failed,
+  360 skipped, 1 todo.
+- In the CI every check that ran passes, on Linux, Windows and macOS, except `Reviewed or maintainer`, which waits for
+  the approval of a maintainer.
+
+A fresh Opus agent and Codex reviewed the change and the texts on the local versions `576f1d4701` and `020fe373a8`
+and then on `72c6a90cba`, Codex also on `cbb00b685c`:
+
+- **Fixed in the code:** a text that starts with an unknown flag still turned the validation off, a `--file` with a
+  space in its path or with `=` was read wrongly, and the hooks got the wrong modes.
+- **Fixed in the texts:** a draft of the reply said that GSD does not warn about an unreadable config, and the
+  documentation for users did not say everywhere where the flag counts.
+- **Answered in the reply:** trek-e's pull request that does not know the flag yet (see "What is left" below), and a
+  `"true"` written into the file by hand, which leaves the validation off without a warning. Codex asked for more words
+  on both. The reply names both, so it stayed as it was.
+- **Declined:** a description that consists of the flag alone, a flag inside quotes, and paths with broken or partial
+  quotes. Such input is very unusual, and the command cannot read a path with partial quotes anyway.
+- **Left as it was:** the forms `--jobs=3` and `--resume=b1`, which the command did not read before either, and a
+  constant of the flag reader without a comment.
+
+The author reviewed `020fe373a8`, then saw what changed after it, the changes of the body and the whole reply, and
+approved the publication. The push, the body and the
+[reply](https://github.com/open-gsd/gsd-core/pull/7675#issuecomment-8273973383) followed on 2027-01-01, the reply at
+05:29:39Z. The author asked trek-e for a new review at 05:31:33Z.
+
 What is left:
 
-- The full review of trek-e.
-- The check `Reviewed or maintainer` fails until a maintainer approves the pull request.
+- The next review of trek-e, and with it the check `Reviewed or maintainer`.
+- [#8151](https://github.com/open-gsd/gsd-core/pull/8151), trek-e's own pull request, moves both commands to
+  `run start`, which does not know `--skip-validate` yet. Whichever of the two is merged second has to add the flag
+  there, and only before the task text.
 - When the maintainer requests changes, answer in time: gate 5 of `contribute-to-gsd-core`.
