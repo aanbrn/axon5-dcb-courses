@@ -33,8 +33,8 @@ the checks that enforce a rule are named where they exist.
   `backend/backend-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/backendrules/GoldenFileArchitectureTest.kt`).
 - Name an Event Modeling page after the kebab-case of its command class: `docs/event-model/<kebab>.md` with
   `<kebab>.mmd`, `<kebab>-light.svg` and `<kebab>-dark.svg` (`EventModelPageArchitectureTest.kt`).
-- Name shell tests `test-<script>.sh` next to the script (`scripts/governance/test-check-pr.sh`). CI runs every
-  tracked `scripts/test-*.sh` and `scripts/*/test-*.sh` (`.github/workflows/ci.yml`).
+- Name shell tests `test-<script>.sh` next to the script (`scripts/governance/test-check-governed-files.sh`). CI runs
+  every tracked `scripts/test-*.sh` and `scripts/*/test-*.sh` (`.github/workflows/ci.yml`).
 
 **Packages:**
 - Use the root package `io.github.aanbrn.courses.<module>`: `contracts.kernel`, `contracts.commands`,
@@ -458,17 +458,17 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
 
 **Shell scripts:**
 - Start with `#!/usr/bin/env bash`, the SPDX line and `set -euo pipefail`. Write shellcheck-clean code, and add a
-  self-contained `test-<name>.sh` (`scripts/governance/test-check-pr.sh`).
+  self-contained `test-<name>.sh` (`scripts/governance/test-check-governed-files.sh`).
 - Never let a failed read look like an empty result. `set -e` does not reach a command substitution, and it is
   suspended inside a function that is called from an `||` list, so end such a line with an explicit `|| exit 1` or
   `|| return 1`, or capture the status (`|| status=$?`) and fail with a message that names it. Run an API call as a
   plain command, never inside a pipeline, check its status, reject empty output, then count what the consumer saw, which
   also catches a producer that exits 0 but wrote a short or torn result
-  (`scripts/governance/list-pr-files.sh`, `scripts/governance/check-pr.sh`, `scripts/github-settings.sh`).
+  (`scripts/governance/list-pr-files.sh`, `scripts/governance/check-governed-files.sh`, `scripts/github-settings.sh`).
 - Keep temporary paths in script-level globals and remove them with an `EXIT` trap that `main` registers before it
   creates the first temporary file, because the trap runs after `main` has returned and no longer sees a `local`. Create
   a result next to its destination and rename it onto the destination, after removing a stale destination
-  (`scripts/governance/list-pr-files.sh`, `RECORDS_FILE` in `scripts/governance/check-pr.sh`).
+  (`scripts/governance/list-pr-files.sh`, `RECORDS_FILE` in `scripts/governance/check-governed-files.sh`).
 - Validate every input variable first, with a message that names the variable and not its value, so an unset or bad
   value stops the script instead of reaching the first command that uses it
   (`validate_inputs` in `scripts/governance/list-pr-files.sh`).
@@ -476,7 +476,7 @@ registries. Services expose nothing to other modules. Mark helpers that other fi
   of a pipeline is no longer invisible (`.github/workflows/governance.yml`).
 - Put the decision and parsing logic of a CI policy in a tested script, never in an inline `run:` body (event values
   reach it through `env`, ADR-0040). Use NUL-separated output of `jq` for file names that hold odd characters
-  (`scripts/governance/check-pr.sh`, `.github/workflows/governance.yml`).
+  (`scripts/governance/check-governed-files.sh`, `.github/workflows/governance.yml`).
 - Write for macOS bash 3.2 and for bash 5, because either can be first on the local `PATH`: no associative arrays, no
   expansion of a possibly empty array under `set -u`, and an unquoted replacement in a pattern substitution, because
   bash 3.2 keeps the quotes of a quoted replacement (`${content//"$old"/$new}`, `replace_in` in

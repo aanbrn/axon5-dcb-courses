@@ -183,7 +183,7 @@ check_files_api_limit() {
 # The status of a process substitution is lost and `set -e` does not see it, so a jq failure
 # part-way through the list used to end the loop quietly and drop the remaining entries (WR-05).
 read_records() {
-  RECORDS_FILE=$(mktemp "${TMPDIR:-/tmp}/check-pr-records.XXXXXX") || return 1
+  RECORDS_FILE=$(mktemp "${TMPDIR:-/tmp}/check-governed-files-records.XXXXXX") || return 1
   local jq_status=0
   jq --raw-output0 '.[] | (
       .filename, (.previous_filename // ""), (.status // ""),

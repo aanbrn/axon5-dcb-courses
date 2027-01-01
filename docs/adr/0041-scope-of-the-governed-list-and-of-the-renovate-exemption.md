@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-29"
+date: "2027-01-01"
 decision-makers:
   [
     "repository author (decisions of 2026-11-24 in quick tasks 261124-eum, 261124-gju and 261124-hbh, recorded in ADR-0003, moved by quick task 261216-k90, 2026-12-16)",
@@ -13,8 +13,9 @@ decision-makers:
 
 A pull request that touches a governed path fails `governance-success` until the maintainer adds the
 `governance-approved` label. That is the governance gate of [ADR-0003](0003-governance-gate-trust-boundary.md).
-`governance/governed-paths.txt` lists the governed paths. `scripts/governance/check-pr.sh` applies the label rule with
-one exemption: a `renovate[bot]` pull request whose governed diffs change only versions, as that script defines them.
+`governance/governed-paths.txt` lists the governed paths. `scripts/governance/check-governed-files.sh` applies the label
+rule with one exemption: a `renovate[bot]` pull request whose governed diffs change only versions, as that script
+defines them.
 
 The list was first drawn around the governance checks themselves, their policy files and their wiring. Two things were
 left open. The configuration of the other jobs that `ci-success` requires, the launchers those jobs run and the module
@@ -67,12 +68,12 @@ that CI runs them with. Three rules add to it, one for each option:
   adds a test suite, `courses.architecture-tests`, and every module's own build script stay outside, because under
   isolated projects they cannot reach the root project's governance tasks.
 - **A pin that `never_exempt_reason` names never takes the exemption.** The function sits in
-  `scripts/governance/check-pr.sh` and prints the reason of each pin it names, and a path it names needs the label
-  whatever its diff, so its bump waits for a human merge. `governance/gsd-version` is one of them because the pin
+  `scripts/governance/check-governed-files.sh` and prints the reason of each pin it names, and a path it names needs the
+  label whatever its diff, so its bump waits for a human merge. `governance/gsd-version` is one of them because the pin
   selects the GSD release whose hooks and agents run in the maintainer's Claude Code session, so the bump is adopted
   only after a human has reviewed the release. `.qodana/axon-plugin.properties` is the other, under the rule that
-  [ADR-0018](0018-qodana-profile-and-axon-framework-plugin.md#the-axon-framework-plugin) owns. Every other governed
-  path takes the exemption on a diff that `check-pr.sh` counts as version-only.
+  [ADR-0018](0018-qodana-profile-and-axon-framework-plugin.md#the-axon-framework-plugin) owns. Every other governed path
+  takes the exemption on a diff that `check-governed-files.sh` counts as version-only.
 
 ### Consequences
 
@@ -87,12 +88,12 @@ that CI runs them with. Three rules add to it, one for each option:
 
 ### Confirmation
 
-`scripts/governance/test-check-pr.sh` pins these rules. The `shell-tests-and-isolation` step of `scripts/lint.sh` runs
-it in the Lint job and locally. Its boundary cases pin governed and ungoverned paths: nested configuration files and the
-module convention plugins that wire a gate are governed, `courses.architecture-tests` and a module build script are not.
-Its Renovate cases pin the exemption: a version-only bump passes, a human author with a version-only diff needs the
-label, and a bump of either pin is told that the pin is never exempt. The `governance-success` job runs `check-pr.sh` on
-every pull request.
+`scripts/governance/test-check-governed-files.sh` pins these rules. The `shell-tests-and-isolation` step of
+`scripts/lint.sh` runs it in the Lint job and locally. Its boundary cases pin governed and ungoverned paths: nested
+configuration files and the module convention plugins that wire a gate are governed, `courses.architecture-tests` and a
+module build script are not. Its Renovate cases pin the exemption: a version-only bump passes, a human author with a
+version-only diff needs the label, and a bump of either pin is told that the pin is never exempt. The
+`governance-success` job runs `check-governed-files.sh` on every pull request.
 
 ## More Information
 
@@ -114,3 +115,6 @@ every pull request.
 - Updated on 2026-12-29 (quick task 261229-qay): no decision changed. The rule on what the governance checks themselves
   need, which opens the Decision Outcome, moved here from the header of `governance/governed-paths.txt`. The header now
   cites this ADR, so that the boundary has one owner (ADR-0029).
+- Updated on 2027-01-01 (quick task 270101-ikk): no decision changed. The script that applies the label rule is named
+  `check-governed-files.sh` after the rule it holds (ADR-0029, question 4), and its test `test-check-governed-files.sh`.
+  Their names were `check-pr.sh` and `test-check-pr.sh`, and the older notes keep them.
