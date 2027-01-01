@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # shellcheck shell=bash
-# The governed-path part of the Claude Code hooks ask-governed-edit.sh and ask-governed-merge.sh (ADR-0015): it reads
-# the governed list of the session's tree and matches a path against it, ignoring ASCII case.
+# The shared part of the Claude Code hooks on governed paths (ADR-0015): it reads the governed list of the session's
+# tree and matches a path against it, ignoring ASCII case.
 #
 # Callers export LC_ALL=C and source hook-protocol.sh, whose ask_author these functions call, and governed-paths.sh,
 # whose grammar and matcher they use, first. Everything runs under bash 3.2, the bash macOS ships, because Claude Code
