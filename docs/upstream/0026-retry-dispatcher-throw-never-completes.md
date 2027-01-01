@@ -407,8 +407,7 @@ to meet these criteria is therefore 5.5.0, unless the fix is backported to 5.4.x
 5.4.1 pin of ADR-0027, removes neither.
 
 State on 2027-01-01: the `axon` key is at 5.4.3. 5.5.0-RC1 of 2026-12-31 is the first release that contains #5380, and
-5.4.4 of 2026-12-30 does not contain it. By the author's decision, the marker and the decorator wait for the final
-5.5.0.
+5.4.4 of 2026-12-30 does not contain it. The marker and the decorator wait for the final 5.5.0.
 
 ## How to verify removal
 
