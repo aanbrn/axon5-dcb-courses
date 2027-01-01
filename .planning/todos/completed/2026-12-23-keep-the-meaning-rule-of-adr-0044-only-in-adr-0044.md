@@ -9,6 +9,8 @@ files:
   - .claude/skills/writing-for-readers/SKILL.md:85
   - .claude/skills/writing-for-readers/SKILL.md:113-116
   - docs/adr/0044-findings-by-meaning-and-clarity-by-the-author.md:41-48
+completed: 2027-01-01
+status: completed
 ---
 
 ## Problem
@@ -31,3 +33,16 @@ End state: the rule is written in ADR-0044 alone. A skill keeps what is its own,
 question or a triage case, and cites the ADR where the finding rule is meant. A brief that goes to a reviewer who
 cannot read the repository may need the words; decide that case and record why it is or is not a copy. Proof: each
 listed place is either a citation or a named instruction of the skill, and `mise x -- scripts/lint.sh` passes. Size S.
+
+## Outcome
+
+Done in quick task 270101-fvt. ADR-0044 did not change, and no `description` of a skill did. The line numbers above are
+those of 2026-12-23; the places are named here by what they are.
+
+- The brief of the fact pass (`independent-reviews`) was a copy. The skill now cites the ADR and has the brief quote it.
+  The agent that writes the brief can read the ADR, so the words belong in the brief and not in the skill.
+- Of the triage bullets (`writing-for-readers`) one was a copy, the one on a declined addition. It now names points 4
+  and 5 of the pattern. It had already drifted: on 2026-12-30 point 5 gained two kinds of addition that do not belong,
+  and the bullet did not. The other three bullets are cases of their own and stay.
+- Point 5 of the pattern and check question 5 stay. They tell the writer what to put into a text before any finding
+  exists, while the ADR judges findings. The same holds for point 4, which this todo did not list.
