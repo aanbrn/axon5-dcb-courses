@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-12-31T15:04:22.000Z"
-last_activity: 2026-12-31
-last_activity_desc: "Completed quick task 261231-sgs: The KDoc of a class says why it exists when its name does not tell"
-state_head: be3917bef558f315e97d25e5413825c5487cd866
+last_updated: "2027-01-01T05:41:59.000Z"
+last_activity: 2027-01-01
+last_activity_desc: "Completed quick task 270101-dc7: A trial shows that the GSD knowledge graph does not find the citations of a moved ADR rule, so git grep stays"
+state_head: c8aa43058839919fd3c4b0d8f30464f8625fe2ff
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-31 - Completed quick task 261231-sgs: The KDoc of a class says why it exists when its name does not tell
+Last activity: 2027-01-01 - Completed quick task 270101-dc7: A trial shows that the GSD knowledge graph does not find the citations of a moved ADR rule, so git grep stays
 
 Progress: [██░░░░░░░░] 23%
 
@@ -151,7 +151,6 @@ Recent decisions affecting current work:
 - [2026-12-15] [upstream] Offer detekt a fix for the hidden CLI argument error — [todo file](.planning/todos/pending/2026-12-15-offer-detekt-a-fix-for-the-hidden-cli-argument-error.md)
 - [2026-12-16] [upstream] Implement the GSD section fingerprint after PR 7103 merges — [todo file](.planning/todos/pending/2026-12-16-implement-the-gsd-section-fingerprint-after-pr-7103-merges.md)
 - [2026-12-16] [upstream] Resume the GSD embed-mode fix PR after 7103 and 7127 merge — [todo file](.planning/todos/pending/2026-12-16-resume-the-gsd-embed-mode-fix-pr-after-7103-and-7127-merge.md)
-- [2026-12-16] [tooling] Try the GSD knowledge graph against git grep — [todo file](.planning/todos/pending/2026-12-16-try-the-gsd-knowledge-graph-against-git-grep.md)
 - [2026-12-19] [planning] Close the milestone with archive-quick — [todo file](.planning/todos/pending/2026-12-19-close-the-milestone-with-archive-quick.md)
 - [2026-12-20] [docs] Document the CI secrets and how to rotate them — [todo file](.planning/todos/pending/2026-12-20-document-the-ci-secrets-and-how-to-rotate-them.md)
 - [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
@@ -650,6 +649,7 @@ Recent decisions affecting current work:
 | 261231-iik | The Testcontainers probe owns the colima settings, prints ones that work, and a variable exported after a failed run counts (UP-0040) | 2026-12-31 | a5f88ab7 | [261231-iik-colima-settings-of-testcontainers-have-o](./quick/261231-iik-colima-settings-of-testcontainers-have-o/) |
 | 261231-rat | The repository no longer checks or advises DNS servers of colima, and UP-0011 is closed as no defect of colima | 2026-12-31 | 13c766db | [261231-rat-the-repository-no-longer-checks-or-advis](./quick/261231-rat-the-repository-no-longer-checks-or-advis/) |
 | 261231-sgs | The KDoc of a class whose name does not tell why it exists says why, and ADR-0030 allows our habits in an upstream project where nothing contradicts them | 2026-12-31 | be3917be | [261231-sgs-the-kdoc-of-a-class-whose-name-does-not-](./quick/261231-sgs-the-kdoc-of-a-class-whose-name-does-not-/) |
+| 270101-dc7 | A trial shows that the GSD knowledge graph does not find the citations of a moved ADR rule, so git grep stays | 2027-01-01 | c8aa4305 | [270101-dc7-the-summary-of-this-task-reports-what-th](./quick/270101-dc7-the-summary-of-this-task-reports-what-th/) |
 
 ## Deferred Items
 
