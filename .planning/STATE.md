@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-01T07:19:27.000Z"
+last_updated: "2027-01-01T07:40:38.000Z"
 last_activity: 2027-01-01
-last_activity_desc: "Completed quick task 270101-ikk: The check of the governed files is named check-governed-files.sh after its rule"
-state_head: 609ab698166bd8fc5195b8390403a574cdf4a7f9
+last_activity_desc: "Completed quick task 270101-gxs: The GSD knowledge graph stays off for planning, and its failing commands are reported as UP-0042"
+state_head: e3a6aeacb93fcf8e08d3fb33dd950ce62afedbb3
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2027-01-01 - Completed quick task 270101-ikk: The check of the governed files is named check-governed-files.sh after its rule
+Last activity: 2027-01-01 - Completed quick task 270101-gxs: The GSD knowledge graph stays off for planning, and its failing commands are reported as UP-0042
 
 Progress: [██░░░░░░░░] 23%
 
@@ -653,6 +653,7 @@ Recent decisions affecting current work:
 | 270101-i7b | ADR-0019 decides against two features of Vale | 2027-01-01 | f2c75444 | [270101-i7b-adr-0019-holds-a-decision-with-its-reaso](./quick/270101-i7b-adr-0019-holds-a-decision-with-its-reaso/) |
 | 270101-i1o | The todo on verify gates is closed without a rule, and UP-0043 records two gates of GSD that pass on a missing file | 2027-01-01 | dde17bc3 | [270101-i1o-a-planner-of-a-quick-task-or-a-batch-ite](./quick/270101-i1o-a-planner-of-a-quick-task-or-a-batch-ite/) |
 | 270101-ikk | The check of the governed files is named check-governed-files.sh after its rule | 2027-01-01 | 609ab698 | [270101-ikk-the-script-that-decides-whether-a-pull-r](./quick/270101-ikk-the-script-that-decides-whether-a-pull-r/) |
+| 270101-gxs | The GSD knowledge graph stays off for planning, and its failing commands are reported as UP-0042 | 2027-01-01 | e3a6aeac | [270101-gxs-a-report-says-whether-the-gsd-knowledge-](./quick/270101-gxs-a-report-says-whether-the-gsd-knowledge-/) |
 
 ## Deferred Items
 
