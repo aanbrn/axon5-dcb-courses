@@ -6,7 +6,7 @@ status: "reported"
 workaround: true
 upstream: ["https://github.com/AxonIQ/axoniq-framework/issues/889"]
 reported: "2026-12-22"
-updated: "2026-12-30"
+updated: "2027-01-01"
 ---
 
 # UP-0037: `axoniq-spring-boot-autoconfigure` declares `axoniq-testcontainer` in compile scope, so test libraries ship in the application jar
@@ -218,10 +218,10 @@ release, not fixed: the record stays `reported`, and the Removal criteria are un
 State at 2026-12-23T09:24Z: open, type Enhancement, label `Priority 2: Should`, milestone `Release 5.6.0`, due on
 2027-04-15.
 
-State read on 2026-12-30: the same, with no new comment and no linked pull request. 5.4.3 is the newest release, and
-`main` at
-[`1918b744`](https://github.com/AxonIQ/axoniq-framework/blob/1918b744df057e23691fa4284a13decc612e5c31/dependency-injection/spring/spring-boot-autoconfigure/pom.xml#L246-L251)
-still declares the module in compile scope (lines 246 to 251).
+State read on 2027-01-01: the same, with no new comment and no linked pull request. The newest release, 5.4.4 of
+2026-12-30, still declares the module in compile scope, and so does `main` at
+[`1b72d03c`](https://github.com/AxonIQ/axoniq-framework/blob/1b72d03c0448a4ac7ac8274fca7414d1b7ab9f35/dependency-injection/spring/spring-boot-autoconfigure/pom.xml#L246-L251)
+(lines 246 to 251).
 
 Next step: wait for an Axoniq Framework release whose `axoniq-spring-boot-autoconfigure` POM meets the Removal criteria;
 until then the exclusion stays.

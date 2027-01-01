@@ -2,11 +2,11 @@
 id: "UP-0039"
 product: "axon"
 product-version: "5.4.3"
-status: "reported"
+status: "fixed-upstream"
 workaround: false
 upstream: ["https://github.com/AxonIQ/AxonFramework/issues/5446"]
 reported: "2026-12-30"
-updated: "2026-12-31"
+updated: "2027-01-01"
 ---
 
 # UP-0039: `ConflictDiagnosingEventStorageEngine` can lose the append rejection of an aggregate-based engine
@@ -130,11 +130,11 @@ None, and none is needed (section Symptom). No file carries a marker for this re
 Not applicable while there is no workaround. The record moves to `fixed-upstream` when an Axon Framework release gives
 the rejection in both cases.
 
-The fix is merged for Axon Framework 5.5.0 (milestone due 2027-01-14). The pull request
+The first release with the fix is 5.5.0-RC1 of 2026-12-31; 5.4.4 does not contain it. The pull request
 [AxonIQ/AxonFramework#5450](https://github.com/AxonIQ/AxonFramework/pull/5450) of the contributor `ducnt3` keeps the
 original rejection when the marker has no single position, with a test for each of the two cases. `smcvb` merged it on
-2026-12-30 as `d38c9eaba617611e37e41b562668e34041cd27ae`. Axon Framework 5.4.4, released later on that day, does not
-contain it.
+2026-12-30 as `d38c9eaba617611e37e41b562668e34041cd27ae`. The steps of the issue ran on 2027-01-01 against both releases,
+with the JPA event store on H2: in 5.5.0-RC1 both cases end in the rejection, and 5.4.4 loses it as 5.4.3 does.
 
 ## How to verify removal
 
