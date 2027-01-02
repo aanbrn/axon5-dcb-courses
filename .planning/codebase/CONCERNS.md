@@ -109,20 +109,20 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 
 **Axon Server in dev mode, without access control, in the default compose stack:**
 - Risk: `AXONIQ_AXONSERVER_DEVMODE_ENABLED=true` turns on dev-only operations such as purging the event store. No access control token is configured, and the gRPC port accepts any client.
-- Files: `compose/infra.yaml:10-35` (service `axonserver`)
+- Files: `compose/infra.yaml:6-30` (service `axonserver`)
 - Current mitigation: Ports are bound to loopback only (`127.0.0.1:8024`, `127.0.0.1:8124`), and a header comment explains why. The project is a non-production teaching reference with no authentication in v1 (`.planning/PROJECT.md`, "Out of Scope").
 - Recommendations: Enforce loopback binding rather than relying on convention. For example, add a governance check in a package of its concern under `build-logic/src/main/kotlin/io/github/aanbrn/courses/buildlogic/` that rejects a `0.0.0.0` or bare-port binding in `compose*.yaml` and `compose/*.yaml`. No such check exists today.
 
 **Default database passwords in compose:**
 - Risk: `POSTGRES_PASSWORD`, `QUERY_SERVICE_DB_PASSWORD` and `AUTOMATION_SERVICE_DB_PASSWORD` fall back to literal development defaults.
-- Files: `compose/infra.yaml:62-68` (service `postgres`), `compose/postgres/init/`
+- Files: `compose/infra.yaml:58-61` (service `postgres`), `compose/postgres/init/`
 - Current mitigation: The port is bound to loopback (`127.0.0.1:${POSTGRES_PORT:-5432}`). The values can be overridden through `.env`, which is git-ignored (`.gitignore:49`). `.env.example` is committed, and a local `.env` file is present.
 - Recommendations: This is acceptable for a local demo. A deployed profile (Phase 6) must never reuse these defaults.
 
 **Axon Server licence window:**
 - Risk: Without a Platform token, Axon Server requests its licence from Axoniq over the network. A server that starts without a connection to Axoniq shuts itself down after 24 hours unless the connection comes back (ADR-0005).
-- Files: `compose/infra.yaml:17-19` (`AXONIQ_PLATFORM_AUTHENTICATION`), `.env.example:10-12`, `docs/adr/0005-axon-server-licence-and-platform-token.md`
-- Current mitigation: The variable is passed by bare name, only when it is defined. CI uses short-lived Testcontainers.
+- Files: `compose/infra.yaml:15-17` (`AXONIQ_PLATFORM_AUTHENTICATION`), `.env.example:10-12`, `docs/adr/0005-axon-server-licence-and-platform-token.md`
+- Current mitigation: A contributor can give the server a Platform token. ADR-0005 decides how it is passed and why CI needs none.
 - Recommendations: Treat the window as a quick-start constraint. Never commit a token.
 
 **Commands carry no authentication:**
@@ -241,9 +241,9 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Migration plan: Keep the pin and let Renovate bump it after its cooldown. The fallback is `allWarningsAsErrors` plus ktfmt plus Konsist rules.
 
 **Axoniq commercial components:**
-- Risk: Axon Server and `io.axoniq.framework` (`axoniq-spring-boot-starter`, `axon-server-connector`, `axoniq-testcontainer`) are under Axoniq licence terms (ADR-0005, `governance/dependency-licences.json`).
+- Risk: Axon Server and `io.axoniq.framework` (`axoniq-spring-boot-starter`, `axon-server-connector`, `axoniq-testcontainer`) are under Axoniq licence terms: ADR-0005 for the server, ADR-0012 and `governance/dependency-licences.json` for the modules.
 - Impact: The licence model limits use beyond development, CI and demos. A change in the terms could break the quick start.
-- Migration plan: Revisit ADR-0005 when Axoniq changes the licence model (its More Information names the triggers).
+- Migration plan: Revisit ADR-0005 and ADR-0012 when Axoniq changes its terms (the More Information of each names the triggers).
 
 **Axon Framework paired with Spring Boot (catalog keys `axon` and `spring-boot`):**
 - Risk: Axon builds against an older Spring Boot line than the catalog's and covers the newer lines only in its compatibility matrix, and one Boot release broke Axon handler registration (`.planning/research/STACK.md`).

@@ -220,12 +220,9 @@ val buildOutput =
     (allprojects.map { it.projectDir } + includedBuildDirectories).map { it.resolve("build") } +
         (listOf(projectDir) + includedBuildDirectories).flatMap { listOf(it.resolve(".gradle"), it.resolve(".kotlin")) }
 
-// The Qodana gate may run only the committed profile and entry-point list of ADR-0018 (D-27): IntelliJ's `Default`
-// profile plus the SameParameterValue scope and the Annotator options, with LatestMinorVersion switched off because
-// Renovate owns Gradle version freshness (ADR-0018, amendment of 2026-12-02), and the two Spring entry points. No other
-// inspection may be switched off, and qodana.yaml may exclude nothing but the build output and .editorconfig. This
-// block is the policy; an edit to one of the three files that it does not mirror fails the build. Axon annotations are
-// covered by the pinned Axon Framework plugin and must never become an entry point.
+// The policy of the Qodana gate, which ADR-0018 decides: how the profile deviates from IntelliJ's `Default` profile,
+// the entry points and the exclude list of qodana.yaml. An edit to one of the three files that this block does not
+// mirror fails the build.
 val checkQodanaConfiguration =
     tasks.register<QodanaConfigurationCheck>("checkQodanaConfiguration") {
         group = "verification"

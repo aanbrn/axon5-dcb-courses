@@ -6,7 +6,7 @@ status: "workaround-removed"
 workaround: true
 upstream: ["https://github.com/moby/moby/issues/52193", "https://github.com/docker/cli/issues/6457"]
 reported: "2026-03-19"
-updated: "2026-12-31"
+updated: "2027-01-02"
 ---
 
 # UP-0012: Docker 29's containerd image store cannot `docker save --platform` the Paketo noble run image
@@ -57,8 +57,9 @@ repository's images.
 
 ## Workaround
 
-This repository used the classic image store and warned when the containerd store was active. Quick task 261124-uwn
-removed the workaround on 2026-11-24:
+This repository used the classic image store and warned when the containerd store was active. Spike 005 built its
+images on the classic store (item 7 of its investigation trail), and the Testcontainers probe of phase 2 ran on it too
+(`02-RESEARCH.md`, Environment Availability). Quick task 261124-uwn removed the workaround on 2026-11-24:
 
 - `scripts/doctor.sh`: the `image-store` check warned when the engine reported the `overlayfs` driver or the
   `io.containerd.snapshotter` entry, with the fix for colima and for Docker Desktop, and carried `UPSTREAM: UP-0012`.
