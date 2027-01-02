@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-01T17:52:22.612Z"
-last_activity: 2027-01-01
-last_activity_desc: "Completed quick task 270101-ofy: The places known to retell a decision cite its owner, and seven facts that stood only in comments moved to their ADRs"
-state_head: bb6408d72c5f68c6faa9e3e113f822510f659afc
+last_updated: "2027-01-02T03:32:29.000Z"
+last_activity: 2027-01-02
+last_activity_desc: "Completed quick task 270102-cdi: The places that the retelling todo listed as not compared cite their owner: CI, compose, Qodana, Renovate, scripts, seven ADRs and the Key Decisions"
+state_head: e1efee7ceb9d1b8b5939b64b6f073190217916ce
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2027-01-01 - Completed quick task 270101-ofy: The places known to retell a decision cite its owner, and seven facts that stood only in comments moved to their ADRs
+Last activity: 2027-01-02 - Completed quick task 270102-cdi: The places that the retelling todo listed as not compared cite their owner: CI, compose, Qodana, Renovate, scripts, seven ADRs and the Key Decisions
 
 Progress: [██░░░░░░░░] 23%
 
@@ -664,6 +664,7 @@ Recent decisions affecting current work:
 | 270101-ofy | The places known to retell a decision cite its owner, and seven facts that stood only in comments moved to their ADRs | 2027-01-01 | 402d24a3 | [270101-ofy-no-place-that-is-already-known-to-retell](./quick/270101-ofy-no-place-that-is-already-known-to-retell/) |
 | 487 | Record the cause and the proposed change of AxonIQ/AxonFramework#5461 and #5462 (UP-0044), and the answers on #5422 and #5387 | 2027-01-02 | 9ac47661 | — |
 | 487 | Add to the upstream skills how to read search hits, judge a trial and write a comment with a cause, and what the AxonIQ maintainers say about such changes | 2027-01-02 | bb6408d7 | — |
+| 270102-cdi | The places that the retelling todo listed as not compared cite their owner: CI, compose, Qodana, Renovate, scripts, seven ADRs and the Key Decisions | 2027-01-02 | e1efee7c | [270102-cdi-every-place-that-the-problem-section-of-](./quick/270102-cdi-every-place-that-the-problem-section-of-/) |
 
 ## Deferred Items
 
