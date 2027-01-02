@@ -154,9 +154,8 @@ val generateUpstreamIndex =
         index.set(reports.map { it.file("upstream-index.md") })
     }
 
-// Every workaround carries an `UPSTREAM` marker that names a record in docs/upstream/, and a record whose workaround is
-// gone leaves no marker behind (UPS-01, UPS-02). The records and the templates are the only places that may show the
-// marker syntax as an example.
+// The upstream records and the markers in the sources agree, as ADR-0013 decides (UPS-01, UPS-02). The records and the
+// templates are the only places that may show the marker syntax as an example.
 val checkUpstreamRecords =
     tasks.register<UpstreamRecordCheck>("checkUpstreamRecords") {
         group = "verification"

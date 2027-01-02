@@ -1,5 +1,5 @@
-# typos configuration of the spelling gate (ADR-0019). Every entry carries the reason it exists. The locale stays at the
-# default `en`, which accepts British and American spellings; the prose is British.
+# typos configuration of the spelling gate. ADR-0019 decides what the gate covers and that the locale stays at its
+# default. Every entry carries the reason it exists.
 
 [files]
 extend-exclude = [

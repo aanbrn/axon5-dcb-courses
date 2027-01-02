@@ -177,7 +177,7 @@ Rejected, with one reason each:
 - Bad, because release timestamps come from the mirror's `Last-Modified`, the time when Google copied the file. On
   2026-12-24 the `spring-boot-dependencies` 4.2.1 POM showed 2026-12-17 14:36:59 UTC on Maven Central and 2026-12-18
   02:21:21 UTC on the mirror, and the `detekt-core` 2.0.0-alpha.8 POM showed 2026-12-11 01:20:01 UTC and 2026-12-12
-  01:56:35 UTC. The seven days of [ADR-0046](0046-seven-day-renovate-cooldown-and-its-exceptions.md) count from that
+  01:56:35 UTC. The cooldown of [ADR-0046](0046-seven-day-renovate-cooldown-and-its-exceptions.md) counts from that
   later time, never from an earlier one, and the mirror's operator decides these timestamps on the same trust basis as
   the artifacts that CI downloads from it (amendment of 2026-12-24).
 - Bad, because two residuals of Renovate stay: a package that neither the mirror nor the Gradle Plugin Portal holds yet

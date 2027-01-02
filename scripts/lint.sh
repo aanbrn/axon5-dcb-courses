@@ -190,10 +190,7 @@ files_to_check() {
   fi
 }
 
-# typos reads only _typos.toml and applies its exclusions to the files git lists. Vale reads only .vale.ini, whose
-# section header selects the human-facing documents among the Markdown files; the Google style is vendored, so nothing
-# is downloaded at lint time (ADR-0019). --no-skip fails the step when a rule or a setting cannot run. Without it Vale
-# may only warn, so the step could pass without having checked.
+# ADR-0019 decides both commands, what they cover and why Vale runs with --no-skip.
 step_typos() {
   files_to_check | xargs -0 -r typos --isolated --config _typos.toml --force-exclude
 }

@@ -18,8 +18,8 @@ import org.gradle.api.tasks.TaskAction
  * [LicencePolicy] decides which components pass. The failure names the coordinates and the licence text of every other
  * component, sorted by `group:name:version`, so two runs report the same text.
  *
- * The SBOM format is the only source-specific part. A second source, such as the npm dependencies of the frontend,
- * joins by producing a CycloneDX document and registering another instance of this task against the same policy.
+ * The SBOM format is the only source-specific part, so a further instance of this task can check the npm half of
+ * ADR-0012.
  */
 @CacheableTask
 abstract class DependencyLicenceCheck : DefaultTask() {

@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-02T09:59:55.653Z"
+last_updated: "2027-01-02T10:50:53.000Z"
 last_activity: 2027-01-02
-last_activity_desc: "Completed quick task 270102-hd5: Cite the owner of each decision on the runtime and its tools, part 1 of the comparison with the ADRs"
-state_head: cfd3877b812c385bf21abc50090023484bd28230
+last_activity_desc: "Completed quick task 270102-hko: No tracked live artifact retells a decision of the ADRs on CI, linting and documents (second part of the comparison with the ADRs)"
+state_head: 864eaa9819dc637da636b3533beb3db9478821fd
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2027-01-02 - Completed quick task 270102-hd5: Cite the owner of each decision on the runtime and its tools, part 1 of the comparison with the ADRs
+Last activity: 2027-01-02 - Completed quick task 270102-hko: No tracked live artifact retells a decision of the ADRs on CI, linting and documents (second part of the comparison with the ADRs)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -167,7 +167,7 @@ Recent decisions affecting current work:
 - [Phase 2/3]: Decision-record capture relies on an `@Internal` Axon SPI; fallback is explicit per-slice stamping plus an architecture rule. The AxonFramework maintainer (#5326, UP-0001) states `@Internal` means "may change", not experimental, and `EventStorageEngine` stays in Axon Framework 5
 - [Phase 8/10]: `EventCriteria` expressiveness for schedule overlap and the waiting-list head is unverified; fallback is passing candidates in the command and re-validating in the decision
 - [Phases 2, 13]: Third-party skills/MCP servers and upstream issue publication need explicit author approval at execution time (Phase 1 repository settings and the `main` ruleset are applied)
-- [Optional hardening]: make `scripts/qodana.sh` refuse a `qodana.yml` (the Qodana CLI reads it before `qodana.yaml`; the path is governed since 261124-gju); once a `package.json` lands, decide on `minimumReleaseAgePackageManager: "7 days"` for the npm manager
+- [Optional hardening]: make `scripts/qodana.sh` refuse a `qodana.yml` (the Qodana CLI reads it before `qodana.yaml`; the path is governed since 261124-gju); once a `package.json` lands, decide on `minimumReleaseAgePackageManager` with the cooldown of ADR-0046 for the npm manager
 - [Upstream]: The pull requests to AxonIQ/AxonFramework that the author decided on (2026-11-24) are open: #5338 for #5326 (UP-0001) and #5387 for #5328 (UP-0004). The table "Waits on outside people" of `.planning/notes/2026-12-20-full-work-plan-to-phase-4.md` says what they wait for. The workarounds go only after a release that contains the changes
 - [Tooling]: GSD hooks fail in Claude Code sessions started inside a git worktree (hooks resolve under `$CLAUDE_PROJECT_DIR`, the worktree has no `.claude/hooks/`); deferred follow-up from UAT test 3
 
@@ -668,6 +668,7 @@ Recent decisions affecting current work:
 | 270102-f2l | A quick task or batch without the plan check and the verification is refused | 2027-01-02 | 8ce41bc1 | [270102-f2l-a-quick-task-never-starts-without-the-pl](./quick/270102-f2l-a-quick-task-never-starts-without-the-pl/) |
 | 270102-hd5 | Cite the owner of each decision on the runtime and its tools, part 1 of the comparison with the ADRs | 2027-01-02 | b625d5a3 | [270102-hd5-no-tracked-live-artifact-retells-a-decis](./quick/270102-hd5-no-tracked-live-artifact-retells-a-decis/) |
 | 493 | Record the callback in the pull request for the lost decorator and our second comment (UP-0044) | 2027-01-02 | cfd3877b | — |
+| 270102-hko | No tracked live artifact retells a decision of the ADRs on CI, linting and documents (second part of the comparison with the ADRs) | 2027-01-02 | 864eaa98 | [270102-hko-no-tracked-live-artifact-retells-a-decis](./quick/270102-hko-no-tracked-live-artifact-retells-a-decis/) |
 
 ## Deferred Items
 

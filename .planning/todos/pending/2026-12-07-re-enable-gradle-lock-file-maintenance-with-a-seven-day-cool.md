@@ -19,12 +19,12 @@ pending from 2026-11-23.
 
 The same task moved the cooldown for mise lock file maintenance into mise itself (`minimum_release_age` in
 `mise.toml`). Gradle has no release-age cooldown of its own, so lifting the minimum release age for Gradle lock file
-maintenance would drop the seven-day policy for its locked versions.
+maintenance would drop the cooldown of ADR-0046 for its locked versions.
 
 ## Solution
 
 When Phase 6 introduces Gradle dependency locking (`gradle.lockfile`), decide how Gradle lock file maintenance keeps the
-seven-day policy before turning it back on. Options to weigh: a separate branch or schedule for Gradle lock file
+cooldown of ADR-0046 before turning it back on. Options to weigh: a separate branch or schedule for Gradle lock file
 maintenance with a manual age review, or Renovate's `minimumReleaseAgePackageManagerSync` if it gains Gradle support.
 Then remove the `enabled: false` rule, update the `renovate.json5` comments and ADR-0046, and confirm that
 the first Gradle lock file maintenance PR reaches green `renovate/stability-days`.

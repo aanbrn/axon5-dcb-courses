@@ -1,16 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 # Waits, for a bounded time, until GitHub's dependency graph holds a snapshot of both commits that a pull request
-# compares, the base commit and the head commit.
-#
-# Why. The dependency review action compares the graphs of the two commits, and it passes on whatever graph GitHub has
-# once its own retry ends: a head commit without a snapshot lists no Maven change at all, so the review passes, and a
-# base commit without a snapshot lists every Maven package as added. Its input `retry-on-snapshot-warnings` waits as
-# well, but after its timeout the action logs that it proceeds and reviews what came back. This script waits first and
-# fails when the snapshots do not come, so the review never passes on a graph it did not see. The Dependency submission
-# workflow posts the snapshot of the head commit of a pull request from a branch of this repository, and the push to
-# main posts the one of the base commit. docs/adr/0057-required-dependency-review-of-pull-requests.md
-# decides the review.
+# compares, the base commit and the head commit. docs/adr/0057-required-dependency-review-of-pull-requests.md says why
+# the dependency review needs this wait and gives the reason for its bound.
 #
 # What it never does: treat a missing snapshot as success, or run, dispatch or re-run any workflow. It only reads.
 #
@@ -42,10 +34,6 @@
 #   GH_TOKEN                          needs `contents: read`
 #   DEPENDENCY_SNAPSHOT_ATTEMPTS      number of polls, a positive integer, default 180
 #   DEPENDENCY_SNAPSHOT_POLL_SECONDS  seconds between two polls, a non-negative integer, default 10
-#
-# The default bound is 180 polls 10 seconds apart, 30 minutes, which is at least the 20 + 10 minutes of the timeouts of
-# the two jobs of the submission workflow, so a submission that GitHub still lets run is never cut off. The runs of that
-# workflow on main took 70 to 160 seconds on 2026-12-17 and 2026-12-18.
 #
 # Exit codes: 0 both commits have a snapshot; 1 no complete graph within the attempts, or bash cannot load the helper;
 # 2 invalid input.

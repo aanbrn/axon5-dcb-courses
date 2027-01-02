@@ -9,11 +9,8 @@ plugins { base }
 
 val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()
 
-// Documentation diagrams are Mermaid sources (`.mmd`) rendered to a light and a dark SVG by the `mermaid-cli` image of
-// the catalog, pinned by tag and digest (D-36). `renderDiagrams` runs Docker on demand and is not part of `check`;
-// `checkDiagrams` needs no Docker and fails `check` when a source, an SVG or the pinned image no longer agree with the
-// stamp of the committed SVGs. `docker` is resolved from the build's `PATH` through `ExecutableOnPath`, like `node`,
-// and absent when Docker is not installed, which fails only `renderDiagrams`, with a hint.
+// The render task and the check of ADR-0017. `docker` is resolved from the build's `PATH` through `ExecutableOnPath`,
+// like `node`, and is absent when Docker is not installed, which fails only `renderDiagrams`, with a hint.
 val docsDirectory = layout.projectDirectory.dir("docs")
 val diagramSourcePattern = "**/*.${DiagramVariant.SOURCE_EXTENSION}"
 val diagramSources = docsDirectory.asFileTree.matching { include(diagramSourcePattern) }

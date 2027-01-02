@@ -379,10 +379,7 @@ jobs:
           tar -xzf "${tarball}" -C .claude --strip-components=1 package/gsd-core
           tar -xzOf "${tarball}" package/package.json | jq -j .version > .claude/gsd-core/VERSION
 
-      # Every check lints all tracked files, whatever the pull request changed. scripts/lint.sh, which developers run too,
-      # runs the checks, each repository check being a script under scripts/lint/, and `--ci` never skips one. Two steps
-      # run them, and a test keeps their union equal to the script's step list. Only the zizmor step gets the job token,
-      # as ADR-0036 decides.
+      # ADR-0036 decides the two steps and why only the zizmor step gets the job token.
       - name: Run the zizmor check
         env:
           GH_TOKEN: ${{ github.token }}
