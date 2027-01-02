@@ -1,21 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 # Runs a command and, when it fails with Gradle's HTTP 429 message, waits and runs the same command exactly once
-# more. The result of the second run is the result of this script.
+# more. The result of the second run is the result of this script. ADR-0016 says why a CI step needs this although
+# Gradle retries a 429 by itself.
 #
-# Why. Maven Central answers 429 (Too Many Requests) to a runner's egress IP when the window of its consumption
-# limit is exhausted. Gradle 9.9.2 already retries a 429 inside the request (NetworkingIssueVerifier treats 408
-# and 429 as transient and NetworkOperationBackOffAndRetry makes three attempts, with a back-off that starts at
-# one second and doubles, about three seconds in all), which is far shorter than the window. Gradle then disables
-# the repository for the rest of the build ("Repository ... is disabled due to earlier error") and does not
-# continue with the next repository unless that repository sets allowInsecureContinueWhenDisabled, an option
-# the Gradle user guide names insecure (Graph resolution, Repository disabling). So a transient 429 fails the
-# job although nothing in the repository is wrong. A pull-request run of a job that main does not run yet starts
-# with an empty Gradle cache, because the cache is written from main only, and downloads the whole classpath.
-# A delayed rerun of the step is the smallest mechanism that turns that failure into a wait.
-#
-# Gradle prints the same message whichever host answered (Maven Central, the CI mirror that ADR-0016 puts in front
-# of it, or the Gradle Plugin Portal), so neither the match nor the announcement names a host.
+# Gradle prints the same message whichever host answered, so neither the match nor the announcement names a host.
 #
 # What it never does: retry a failure whose output lacks the 429 message, run the command a third time, change
 # a dependency source or an option of Gradle, change the command's environment (its locale included), or evaluate

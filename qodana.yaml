@@ -9,9 +9,8 @@ version: "1.0"
 # year.minor follows the IDE parity rule of ADR-0018.
 linter: jetbrains/qodana-jvm-community:2026.3@sha256:68b958e80146950bbd4b45972ac319a74f564a29cb9d46ce016d81e6613ef663
 
-# The committed profile: the IDE's own `Default` plus the deviations of ADR-0018, so Qodana reports what
-# the IDE shows (`qodana.recommended` would hide inspections that are enabled by default in the IDE) and
-# an IDE that imports the same file agrees with the gate. checkQodanaConfiguration pins it.
+# The committed profile of ADR-0018, which checkQodanaConfiguration pins. `qodana.recommended` is no substitute,
+# because it would hide inspections that are enabled by default in the IDE.
 profile:
   path: .qodana/profiles/courses.xml
 

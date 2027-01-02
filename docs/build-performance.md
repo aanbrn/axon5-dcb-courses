@@ -26,26 +26,24 @@ The comment above each scenario in `build-performance.scenarios` says what it me
 
 ## Speed-ups in place
 
-Each of these is a deliberate choice.
+Each of these is a deliberate choice. A setting stands in `gradle.properties` unless its bullet names
+another place.
 
-- **Configuration cache**, with problems failing the build (`org.gradle.configuration-cache.problems=fail`
-  in `gradle.properties`). Every build logic change has to stay cacheable.
-- **Build cache** (`org.gradle.caching=true`), so an unchanged task output is restored instead of
-  rebuilt.
-- **Parallel execution** (`org.gradle.parallel=true`) and **isolated projects**
-  (`org.gradle.isolated-projects=true`), which keeps projects independent of each other's
+- **Configuration cache**, with problems failing the build, so every build logic change has to stay
+  cacheable.
+- **Build cache**, so an unchanged task output is restored instead of rebuilt.
+- **Parallel execution** and **isolated projects**, which keeps projects independent of each other's
   configuration.
-- **File-system watching** (`org.gradle.vfs.watch=true`), so a no-op build does not rescan the
-  tree.
+- **File-system watching**, so a no-op build does not rescan the tree.
 - **Daemon JVM criteria** in `gradle/gradle-daemon-jvm.properties`, generated from `.java-version`
   by `./gradlew updateDaemonJvm`, so every contributor's daemon runs the same JDK.
 - **Tuned JVM arguments** for the daemon and the Kotlin daemon (`org.gradle.jvmargs` and
-  `kotlin.daemon.jvmargs`: a 1 GiB heap and the parallel collector). Tune them against the baseline
-  below rather than by feel.
+  `kotlin.daemon.jvmargs`). Tune them against the baseline below rather than by feel.
 - **No `kapt`**: annotation processing would force a slow Java stub generation step on every Kotlin
   compile, so mapping and boilerplate are written in plain Kotlin.
-- **Parallel test forks**: the unit and architecture tests of the modules use half of the available
-  processors as forks. Their component and integration tests run in one fork.
+- **Parallel test forks**: `courses.kotlin-jvm` runs the unit and architecture tests of a module in
+  several forks. [ADR-0010](adr/0010-test-levels-as-jvm-test-suites.md) says why its component and
+  integration tests run in one.
 
 ## Build Scans
 

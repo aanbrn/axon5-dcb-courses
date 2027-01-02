@@ -6,20 +6,17 @@
 # package.json.
 #
 # Outside the boundary, on purpose:
-#   - module convention plugins that only add a test suite (courses.architecture-tests): under
-#     isolated projects they cannot reach the root project's tasks, and checkBuildScripts rejects
-#     allprojects, subprojects and afterEvaluate. The plugins that wire a required gate into every
-#     Kotlin module are governed below, and ADR-0041 names the gates of each. CI also names
-#     checkDependencyLicences, checkStaleSuppressions and checkTestFixtures on its command line, so
-#     a build in which no module registers one of them fails;
+#   - module convention plugins that only add a test suite (courses.architecture-tests): ADR-0041
+#     gives the reason, and checkBuildScripts rejects allprojects, subprojects and afterEvaluate.
+#     The plugins that wire a required gate into every Kotlin module are governed below;
 #   - functional tests: a deleted test cannot make a check pass;
 #   - the version catalog (gradle/libs.versions.toml): dependency integrity is CICD-05 in
 #     Phase 6, and the catalog carries the D-12 automerge updates;
 #   - gradlew.bat: CI runs on ubuntu only (D-10);
 #   - scripts/test-github-settings.sh: a test of the settings writer, not the writer;
-#   - module build scripts: they cannot reach the root project under isolated projects. The exception
-#     is tooling/doctor: its build script registers the `doctor` task that the required doctor job
-#     runs, so it is governed below with its probe;
+#   - module build scripts: ADR-0041 gives the reason. The exception is tooling/doctor: its build
+#     script registers the `doctor` task that the required doctor job runs, so it is governed below
+#     with its probe;
 #   - mise environment files (mise.<env>.toml, mise.<env>.local.toml) and their lockfiles
 #     (mise.<env>.lock, for example mise.upstream.lock): mise reads them only for a selected
 #     environment, and CI can select one only through a governed file, that is a workflow's
@@ -53,8 +50,7 @@
 #     the Prettier CLI), `_vale.ini`, `vale.ini`, `.config/vale.ini` and the global Vale configuration (the job passes
 #     `--no-global --config .vale.ini`), and `typos.toml`, `.typos.toml`, nested typos configuration files and the typos
 #     sections of `Cargo.toml` and `pyproject.toml` (the job passes `--isolated --config _typos.toml`);
-#   - the Vale vocabulary under `config/vale/styles/config/vocabularies`: adding a term needs no approval (author
-#     decision of 2026-11-27). Like a suppression marker, a broad entry shows in the reviewed diff, and a `Vale`
+#   - the Vale vocabulary under `config/vale/styles/config/vocabularies`: ADR-0019 gives the reason. A `Vale`
 #     directory in StylesPath does not override the built-in style;
 #   - .idea/: it is git-ignored, and scripts/qodana.sh refuses a project directory that contains it,
 #     so an inspection profile committed under `.idea/` fails the gate; the gate's own profile lives
@@ -66,12 +62,10 @@
 #
 # Accepted residual. Build code can always subvert in-build checks by other means, for example
 # through reflection or daemon-wide hooks. The list makes the direct routes visible changes, and
-# the maintainer's review covers the rest. A module's own build script can still switch off that
-# module's detekt task, licence task or compiler options, because module build scripts stay
-# outside the boundary; such a line shows in the reviewed diff. Suppression markers inside the files they suppress
-# (shellcheck directives, editorconfig-checker disable comments, `gitleaks:allow`, REUSE ignore
-# blocks, zizmor ignore comments) are not governed; they appear in the reviewed diff of the file
-# they suppress.
+# the maintainer's review covers the rest. ADR-0041 names what a module's own build script can
+# still switch off. Suppression markers inside the files they suppress (shellcheck directives,
+# editorconfig-checker disable comments, `gitleaks:allow`, REUSE ignore blocks, zizmor ignore
+# comments) are not governed; they appear in the reviewed diff of the file they suppress.
 
 # Project policy and agent settings. GitHub reads CODEOWNERS from the root, `.github/` and `docs/`.
 .planning/config.json
@@ -88,8 +82,7 @@ governance/**
 # are not locked) and set [env] entries such as `_.path`, which mise-action exports to later
 # steps. The rc files (.miserc.toml, .miserc.local.toml, .config/miserc.toml) decide which config
 # files mise reads at all. .mise/locks/** holds the sidecar lockfiles that mise.lock references
-# for the npm and pipx tools. A Renovate bump that rewrites a sidecar adds new files, which the
-# version-only exemption never covers, so that pull request needs the label.
+# for the npm and pipx tools. ADR-0041 says when a Renovate bump that moves one needs no label.
 # Source: the mise documentation (configuration, `mise trust`, mise.lock).
 mise.toml
 mise.lock

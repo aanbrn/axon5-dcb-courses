@@ -129,7 +129,7 @@
   packageRules: [
     // Only the update types that carry a release timestamp, because any other would wait for ever (ADR-0046).
     {
-      description: "npm packages: restore the seven-day cooldown that security:minimumReleaseAgeNpm lowers to three days",
+      description: "npm packages: restore the cooldown of ADR-0046, which security:minimumReleaseAgeNpm lowers",
       matchDatasources: ["npm"],
       matchUpdateTypes: ["major", "minor", "patch"],
       minimumReleaseAge: "7 days",
@@ -138,19 +138,19 @@
     // Drops Renovate's own check, which can never pass for these updates. mise holds them for the cooldown instead
     // (ADR-0046).
     {
-      description: "mise lock file maintenance: the seven-day cooldown is enforced by mise (minimum_release_age in mise.toml)",
+      description: "mise lock file maintenance: mise enforces the cooldown (minimum_release_age in mise.toml)",
       matchManagers: ["mise"],
       matchUpdateTypes: ["lockFileMaintenance"],
       minimumReleaseAge: null,
       prBodyNotes: [
-        "mise holds lock file maintenance to its own seven-day cooldown (`minimum_release_age` in `mise.toml`), so Renovate shows no stability check on this pull request (ADR-0046). Ask Claude Code to merge it: its update-dependencies skill checks `mise.lock` first.",
+        "mise holds lock file maintenance to its own cooldown (`minimum_release_age` in `mise.toml`), so Renovate shows no stability check on this pull request (ADR-0046). Ask Claude Code to merge it: its update-dependencies skill checks `mise.lock` first.",
       ],
     },
     // Off, because nothing could hold such an update for the cooldown (ADR-0046). The change that adds Gradle
     // lockfiles removes this rule, as the pending todo
     // `.planning/todos/pending/2026-12-07-re-enable-gradle-lock-file-maintenance-with-a-seven-day-cool.md` says.
     {
-      description: "Gradle lock file maintenance: off until Gradle lockfiles exist and a seven-day cooldown can be enforced",
+      description: "Gradle lock file maintenance: off until Gradle lockfiles exist and the cooldown can be enforced",
       matchManagers: ["gradle"],
       matchUpdateTypes: ["lockFileMaintenance"],
       enabled: false,
