@@ -192,7 +192,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 **CI guards gates by task name:**
 - Files: `.github/workflows/ci.yml` (step `Build`), `build-logic/src/main/kotlin/courses.detekt.gradle.kts:79-85,171`, `build-logic/src/main/kotlin/courses.test-suites.gradle.kts:139-171`, `build-logic/src/main/kotlin/courses.licences.gradle.kts:25-34`
 - Why fragile: CI names `checkDependencyLicences checkStaleSuppressions checkTestFixtures` on the command line, so that a lost gate fails with task-not-found. When no project has a task by the exact name, Gradle falls back to camel-case abbreviation matching. `checkStaleSuppressions` is a prefix of the per-source-set tasks `checkStaleSuppressions$suffix`. If the aggregate task disappeared, the name would be ambiguous, not missing. If exactly one per-source-set task remained, Gradle would silently run it alone. The guard also catches only a gate that is gone from every module. A gate removed from a single module goes unnoticed.
-- Safe modification: Add a root task that fails when any Kotlin module lacks one of the three gates. Alternatively, rename the per-source-set tasks so that their names do not extend the aggregate's name. Then correct the `ci.yml` comment, which promises task-not-found.
+- Safe modification: Add a root task that fails when any Kotlin module lacks one of the three gates. Alternatively, rename the per-source-set tasks so that their names do not extend the aggregate's name. Then correct the `ci.yml` comment, which promises that a build without one of them fails.
 - Test coverage: No test asserts that every Kotlin module registers the three gates.
 
 **The shared Axon Server in integration tests is never purged:**

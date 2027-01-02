@@ -87,8 +87,9 @@ Two problems on the local machine broke the spike's first builds. Neither is par
   repository asks for no DNS servers (UP-0011).
 - **Docker 29 containerd image store.** Neither `pack` nor `BootBuildImage` could export an image onto
   `ubuntu-noble-run` with this store. UP-0012 holds the error, the Docker Engine release that fixes it and the check of
-  a fixed engine. Both image stores are accepted since then. The CI image job (CICD-02) needs a fixed engine when its
-  runner uses the containerd store, because the defect can hit CI runners too.
+  a fixed engine. Both image stores are accepted, because a fixed engine exports the image with either. The CI image
+  job (CICD-02) needs a fixed engine when its runner uses the containerd store, because the defect can hit CI runners
+  too.
 
 ### Consequences
 
@@ -148,6 +149,6 @@ Two problems on the local machine broke the spike's first builds. Neither is par
 - Updated on 2026-12-31 (quick task 261231-rat): `doctor` no longer checks the DNS servers of colima or advises to set
   them. The agent proposed this and the closing of UP-0011, and the author approved it.
 - Updated on 2027-01-02 (quick task 270102-cdi): no decision changed. The error of the image store and the Docker Engine
-  versions were copied here, and they stand in UP-0012 only now.
+  versions were copied here, and this record cites UP-0012 for them now.
 - Revisit the settings when Paketo changes the Liberica or health-checker buildpacks, and when a Spring Boot or Paketo
   release makes `BPE_DEFAULT_JAVA_TOOL_OPTIONS` work.

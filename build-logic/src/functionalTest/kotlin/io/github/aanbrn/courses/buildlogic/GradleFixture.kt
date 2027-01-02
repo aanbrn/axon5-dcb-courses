@@ -59,8 +59,8 @@ class GradleFixture(
 ) {
     private val buildLogic = requiredProperty("buildLogic")
     private val repoRoot = Path.of(requiredProperty("repoRoot"))
-    // The flags of every run: the configuration cache, isolated projects, no file-system watching and the daemon JVM
-    // arguments (the class description says why), plus the mirror script when the switch is on.
+    // The flags of every run: the configuration cache, isolated projects, no file-system watching (the class
+    // description says why) and the daemon JVM arguments (ADR-0033), plus the mirror script when the switch is on.
     private val fixedArguments = buildList {
         add("--configuration-cache")
         add("--isolated-projects")
