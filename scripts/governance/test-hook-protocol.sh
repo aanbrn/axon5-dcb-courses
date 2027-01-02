@@ -125,6 +125,28 @@ protocol_case "without jq deny_call gives the fixed ask, never a deny" ask "$UNF
 # A hook calls its copy before it installs the trap.
 protocol_case "hook_fixed_ask prints the prefix, the text and the confirmation of the hook" ask \
   "^Test hook: the hook tried, $ASKS_AFTER" "trap - EXIT; hook_fixed_ask 'the hook tried'"
+
+# block_case <name> <whole reason> <script> [PATH]: a protocol case of a hook that answers UserPromptExpansion. It
+# requires exit 2, the reason on standard error and nothing else.
+block_case() {
+  local name=$1 reason=$2 script=$3 path=${4:-$TOOLS} output code=0
+  output=$(env -i PATH="$path" "$BASH_BIN" -uc "${PROTOCOL_SETUP}HOOK_EVENT=UserPromptExpansion; $script" \
+    2>"$TMP/stderr") || code=$?
+  if [[ $code -eq 2 && -z $output && $(<"$TMP/stderr") == "$reason" ]]; then
+    pass "$name"
+  else
+    fail "$name" "exit $code, expected exit 2 and the reason: $reason" "$output$(<"$TMP/stderr")"
+  fi
+}
+
+block_case "ask_author blocks a typed command" 'Test hook: the reason' 'ask_author "the reason"'
+block_case "deny_call blocks a typed command" 'Test hook: the reason' 'deny_call "the reason"'
+block_case "without jq a typed command is blocked with the same reason" 'Test hook: the reason' \
+  'deny_call "the reason"' "$NO_JQ"
+block_case "an undecided exit blocks a typed command" \
+  'Test hook: the hook stopped before it decided (exit status 3), so it blocks the command.' 'exit 3'
+protocol_case "no_decision lets a typed command go on" none '' 'HOOK_EVENT=UserPromptExpansion; no_decision'
+
 work_case "the EXIT trap removes HOOK_WORK after a decision" none '' 'no_decision'
 work_case "the EXIT trap removes HOOK_WORK after an undecided exit" ask 'exit status 3' 'exit 3'
 
@@ -164,7 +186,7 @@ answer_case() {
   fi
 }
 
-HOOKS='ask-governed-edit.sh ask-governed-merge.sh deny-claude-md-managed-edit.sh'
+HOOKS='ask-governed-edit.sh ask-governed-merge.sh deny-claude-md-managed-edit.sh deny-unvalidated-quick-task.sh'
 
 loading=()
 for script in "$SCRIPT_DIR"/*.sh; do
@@ -173,7 +195,7 @@ for script in "$SCRIPT_DIR"/*.sh; do
   *) ! grep -q -F "source \"\$SCRIPT_DIR/hook-protocol.sh\"" "$script" || loading+=("${script##*/}") ;;
   esac
 done
-name="the hooks that source the protocol are the three hooks of the repository"
+name="the hooks that source the protocol are the four hooks of the repository"
 if [[ ${loading[*]+"${loading[*]}"} == "$HOOKS" ]]; then
   pass "$name"
 else
@@ -216,6 +238,10 @@ fixed_reason() {
     printf '%s' '^CLAUDE\.md guard \(ADR-0028\): the hook could not load its shared scripts, so it asks\. ' \
       'Confirm that this call does not change the text between the GSD markers of a CLAUDE\.md\.$'
     ;;
+  deny-unvalidated-quick-task.sh)
+    printf '%s' '^Quick task guard \(ADR-0060\): the hook could not load its shared script, so it asks\. ' \
+      'Confirm that this call starts no quick task or batch without --validate or --full\.$'
+    ;;
   esac
 }
 
@@ -227,6 +253,12 @@ load_input() {
     jq -cn --arg c "$tree" \
       '{session_id: "s", hook_event_name: "PreToolUse", tool_name: "Bash",
         tool_input: {command: "git merge feature"}, cwd: $c}'
+    return
+    ;;
+  deny-unvalidated-quick-task.sh)
+    jq -cn --arg c "$tree" \
+      '{session_id: "s", hook_event_name: "PreToolUse", tool_name: "Skill",
+        tool_input: {skill: "gsd-quick", args: "fix it"}, cwd: $c}'
     return
     ;;
   ask-governed-edit.sh) file=$tree/governance/governed-paths.txt ;;
@@ -298,6 +330,8 @@ deny-claude-md-managed-edit.sh scripts/governance/hook-paths.sh missing guarded
 deny-claude-md-managed-edit.sh scripts/governance/hook-paths.sh empty guarded
 deny-claude-md-managed-edit.sh scripts/lib/claude-md-sections.sh missing lazy
 deny-claude-md-managed-edit.sh scripts/lib/gsd.sh missing lazy
+deny-unvalidated-quick-task.sh scripts/governance/hook-protocol.sh missing guarded
+deny-unvalidated-quick-task.sh scripts/governance/hook-protocol.sh empty guarded
 ROWS
 
 echo "$passed passed, $failed failed"

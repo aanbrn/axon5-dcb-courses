@@ -157,6 +157,32 @@
             "onFailure": "block"
           }
         ]
+      },
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/governance/deny-unvalidated-quick-task.sh"],
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "UserPromptExpansion": [
+      {
+        "matcher": "gsd-quick|gsd-quick-batch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/governance/deny-unvalidated-quick-task.sh"],
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
       }
     ]
   },
