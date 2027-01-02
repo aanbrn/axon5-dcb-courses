@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-02T06:49:52.000Z"
+last_updated: "2027-01-02T09:59:55.653Z"
 last_activity: 2027-01-02
 last_activity_desc: "Completed quick task 270102-hd5: Cite the owner of each decision on the runtime and its tools, part 1 of the comparison with the ADRs"
-state_head: b625d5a321ca7dac7835b58f4b5e36e822b95b36
+state_head: cfd3877b812c385bf21abc50090023484bd28230
 progress:
   total_phases: 13
   completed_phases: 3
@@ -667,6 +667,7 @@ Recent decisions affecting current work:
 | 490 | UP-0044: the pull request of another contributor for the lost decorator, what it does beside our change, and our comment there | 2027-01-02 | 06f1a1d5 | — |
 | 270102-f2l | A quick task or batch without the plan check and the verification is refused | 2027-01-02 | 8ce41bc1 | [270102-f2l-a-quick-task-never-starts-without-the-pl](./quick/270102-f2l-a-quick-task-never-starts-without-the-pl/) |
 | 270102-hd5 | Cite the owner of each decision on the runtime and its tools, part 1 of the comparison with the ADRs | 2027-01-02 | b625d5a3 | [270102-hd5-no-tracked-live-artifact-retells-a-decis](./quick/270102-hd5-no-tracked-live-artifact-retells-a-decis/) |
+| 493 | Record the callback in the pull request for the lost decorator and our second comment (UP-0044) | 2027-01-02 | cfd3877b | — |
 
 ## Deferred Items
 
