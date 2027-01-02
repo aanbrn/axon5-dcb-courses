@@ -22,18 +22,14 @@ user story, stop and ask the author. Going past the guard is a deviation. The fi
 ## Starting a quick task or batch
 
 1. Start `/gsd-quick` and `/gsd-quick-batch` with `--validate`, also when the Next Up block of a workflow, a todo or a
-   plan names the command without the flag. `/gsd-quick-batch` rejects `--full`, so a batch always takes `--validate`.
-2. When the author starts one of these commands without the flag, say so before the workflow goes on and ask whether to
-   start it again with `--validate`. The workflow reads its flags only from the command line, and turning the mode on
-   inside a run would be a deviation.
-3. The description, and each item of a batch, names the owner of each rule it touches. The planner derives the
+   plan names the command without the flag. A hook refuses a start without the checks (ADR-0060), and its reason gives
+   the command to start again.
+2. The description, and each item of a batch, names the owner of each rule it touches. The planner derives the
    `must_haves` from this text, and the plan checker and the verifier check against them, so a list of places lets work
    outside the list pass unseen.
 
-Reason: neither command reads a default from `.planning/config.json` (`workflow.plan_check` and `workflow.verifier`
-apply to phases), so only the flag turns the checks on. Batch 261219-gtj named the sections to move instead of its end
-state, and its executors found agent procedures that no item covered, which took batch 261219-p70 to finish; author
-decision of 2026-12-19.
+Reason: ADR-0060 for the flag. Batch 261219-gtj named the sections to move instead of its end state, and its executors
+found agent procedures that no item covered, which took batch 261219-p70 to finish; author decision of 2026-12-19.
 
 ## Parallel work
 

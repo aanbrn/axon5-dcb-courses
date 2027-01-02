@@ -257,7 +257,8 @@ The reviews of this repository cover different kinds of work, and none replaces 
   `/gsd-plan-review-convergence N` alternates review and planning rounds until no HIGH concern is left.
   [ADR-0055](adr/0055-codex-as-the-default-cross-ai-reviewer.md) gives the reasons for Codex and the limits of a review.
 - **Quick tasks.** `/gsd-quick --validate` adds the plan checker and a verification after the execution. `--full` adds
-  discussion and research on top.
+  discussion and research on top. Claude Code refuses a quick task that is started with neither
+  ([ADR-0060](adr/0060-quick-tasks-run-with-plan-check-and-verification.md)).
 - **Texts and patches that GSD does not review**, such as the draft of an upstream issue or a decision document. Ask
   Claude Code to review the draft. It follows its skill for independent reviews, and you get the findings of every
   reviewer side by side, each one fixed or answered with a reason. The author alone confirms that the text is

@@ -830,7 +830,7 @@ skill of a project before every new pull request to it
 | Offer detekt a fix for the hidden CLI argument error | detekt/detekt#9993 is merged or closed |
 | UG6 Resume the GSD embed-mode fix PR after 7103 and 7127 merge | open-gsd/gsd-core PR 7127 merged into `next` (PR 7103 merged on 2026-12-16): its reviews up to 2026-12-31 are answered (UG1), and trek-e's next review is awaited |
 | Adopt the Feature-Sliced Design skill and the frontend agent skills | The frontend phase starts; the licence is there since 2026-12-27 |
-| A2 GSD feature request for a `quick --validate` default | The pull request open-gsd/gsd-core#7675 of unit UG7 is published since 2026-12-26, and the full review of 2026-12-31 is answered since 2027-01-01 (UP-0036): the next review of trek-e, then a GSD release that contains it |
+| A2 GSD feature request for a `quick --validate` default | The pull request open-gsd/gsd-core#7675 of unit UG7 is published since 2026-12-26, and the full review of 2026-12-31 is answered since 2027-01-01 (UP-0036): the next review of trek-e, then a GSD release that contains it, by the Removal criteria of UP-0036 |
 | The keep-on-mismatch proposal of UP-0034 (without `--auto`, keep a section whose fingerprint does not match) | The maintainers' review of the fingerprint pull request of UG2 |
 | UP-0042, the graph commands of the GSD planner | Published as open-gsd/gsd-core#8167 on 2027-01-01: the triage of trek-e, then a GSD release that contains a fix, by the Removal criteria of UP-0042 |
 | UP-0043, the verify gates that pass without their files | Published as open-gsd/gsd-core#8168 on 2027-01-01: the triage of trek-e, then a GSD release that contains a fix, by the Removal criteria of UP-0043 |

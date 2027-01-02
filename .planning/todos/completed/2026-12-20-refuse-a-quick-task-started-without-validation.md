@@ -8,6 +8,8 @@ files:
   - .claude/skills/orchestrate-gsd/SKILL.md (section "Starting a quick task or batch")
   - .claude/settings.json (hooks)
   - docs/adr/0015-governance-hooks-for-worktrees-and-merges.md
+completed: 2027-01-02
+status: completed
 ---
 
 ## Problem
@@ -33,3 +35,16 @@ End state:
 
 Revisit when GSD ships a project setting for the default validation mode (UP-0036): the hook may then be replaced by the
 setting.
+
+## Outcome
+
+Closed in quick task 270102-f2l on 2027-01-02.
+
+- `scripts/governance/deny-unvalidated-quick-task.sh` refuses such a start for both events, and its test runs in the
+  `shell-tests-and-isolation` step.
+- A typed command fires `UserPromptExpansion` with its name and arguments, so the hook is registered for that event and
+  not for `UserPromptSubmit`, which fires for every message.
+- The decision has an ADR of its own, ADR-0060, because ADR-0015 is about governed paths. ADR-0015 names the hook only
+  as a user of the hook protocol.
+- The author decided the rule on 2026-12-19. The date in the problem section is the day of this todo.
+- The hook is the workaround of UP-0036 and carries its marker, so the record says when the hook goes.
