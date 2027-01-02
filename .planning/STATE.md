@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-02T10:50:53.000Z"
+last_updated: "2027-01-02T12:07:44.000Z"
 last_activity: 2027-01-02
-last_activity_desc: "Completed quick task 270102-hko: No tracked live artifact retells a decision of the ADRs on CI, linting and documents (second part of the comparison with the ADRs)"
-state_head: 864eaa9819dc637da636b3533beb3db9478821fd
+last_activity_desc: "Completed quick task 270102-hno: No tracked live artifact retells a decision of the ADRs on the build and the tests (third part of the comparison with the ADRs)"
+state_head: 131d2e4f1fc6ea304e90ab70868540af79e5626e
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2027-01-02 - Completed quick task 270102-hko: No tracked live artifact retells a decision of the ADRs on CI, linting and documents (second part of the comparison with the ADRs)
+Last activity: 2027-01-02 - Completed quick task 270102-hno: No tracked live artifact retells a decision of the ADRs on the build and the tests (third part of the comparison with the ADRs)
 
 Progress: [██░░░░░░░░] 23%
 
@@ -669,6 +669,7 @@ Recent decisions affecting current work:
 | 270102-hd5 | Cite the owner of each decision on the runtime and its tools, part 1 of the comparison with the ADRs | 2027-01-02 | b625d5a3 | [270102-hd5-no-tracked-live-artifact-retells-a-decis](./quick/270102-hd5-no-tracked-live-artifact-retells-a-decis/) |
 | 493 | Record the callback in the pull request for the lost decorator and our second comment (UP-0044) | 2027-01-02 | cfd3877b | — |
 | 270102-hko | No tracked live artifact retells a decision of the ADRs on CI, linting and documents (second part of the comparison with the ADRs) | 2027-01-02 | 864eaa98 | [270102-hko-no-tracked-live-artifact-retells-a-decis](./quick/270102-hko-no-tracked-live-artifact-retells-a-decis/) |
+| 270102-hno | No tracked live artifact retells a decision of the ADRs on the build and the tests (third part of the comparison with the ADRs) | 2027-01-02 | 131d2e4f | [270102-hno-no-tracked-live-artifact-retells-a-decis](./quick/270102-hno-no-tracked-live-artifact-retells-a-decis/) |
 
 ## Deferred Items
 
