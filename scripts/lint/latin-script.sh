@@ -2,9 +2,8 @@
 # SPDX-License-Identifier: MIT
 # The latin-script step enforces the rule that every artifact is in English (.claude/CLAUDE.md, Constraints). It flags a
 # letter, in Unicode category L, whose Script is none of Latin, Common and Inherited: Latin letters with diacritics pass,
-# and so do the Common letters (the micro sign U+00B5), punctuation, symbols and combining marks. The scope is every
-# tracked file and file name, the planning artifacts and the agent files included; ADR-0019 gives the reasons. A tracked
-# file that holds a NUL byte is binary and skipped; that is ripgrep's own test, applied here by a first pass because
+# and so do the Common letters (the micro sign U+00B5), punctuation, symbols and combining marks. ADR-0019 decides the
+# scope and gives the reasons. A binary file, by ripgrep's own test (a NUL byte), is skipped by a first pass, because
 # ripgrep searches a file named on its command line even when it looks binary. ripgrep decides with the Unicode tables
 # that are built into the pinned binary, so a local run and the Lint job give the same verdict; a Renovate update of
 # ripgrep can change the verdict only on its own pull request, where the step runs over the whole tree. jq only turns the

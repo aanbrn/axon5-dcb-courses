@@ -182,7 +182,7 @@ check only what is particular to this repository:
 
 | Step                        | What it checks                                                                              | Where the rule is                                                                                          |
 | --------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `latin-script`              | No file holds a letter outside the Latin script                                             | The header of `scripts/lint/latin-script.sh`                                                               |
+| `latin-script`              | No file holds a letter outside the Latin script                                             | [ADR-0019](adr/0019-prose-linting-and-spell-checking.md#decision-outcome)                                  |
 | `claude-tracking`           | The tracked files under `.claude/` are the ones that `.gitignore` admits                    | [ADR-0014](adr/0014-claude-code-skills-and-mcp-servers.md#tracked-files-d-39-amending-aidev-03)            |
 | `skill-mapping`             | Every skill is mapped to a GSD agent or listed in `governance/unmapped-skills.txt`          | [ADR-0004](adr/0004-gsd-configuration.md#decision-gsd-agents-load-skills-through-agent_skills)             |
 | `claude-md`                 | The generated sections of `.claude/CLAUDE.md` equal their sources                           | [ADR-0028](adr/0028-generated-claude-md-sections.md)                                                       |

@@ -6,9 +6,8 @@ name: Dependency submission
 # there are two jobs and why this is a workflow of its own and not a required context.
 #
 # The workflow also submits the graph of a pull request from a branch of this repository, so that the Dependency review
-# job of ci.yml can compare the graphs of both commits. A pull request from a fork gets no submission: both jobs are
-# skipped, and nothing here uses a trigger that would hand a fork a write token.
-# docs/adr/0057-required-dependency-review-of-pull-requests.md decides this part.
+# job of ci.yml can compare the graphs of both commits. docs/adr/0057-required-dependency-review-of-pull-requests.md
+# decides this part and says what happens to a pull request from a fork.
 on:
   push:
     branches: [main]
@@ -55,8 +54,7 @@ jobs:
           cache-read-only: true
           # As in every Gradle job of ci.yml.
           validate-wrappers: true
-          # ADR-0045 names the excluded projects. They are a list of what does not ship, so a new service or library
-          # is covered with no edit here.
+          # ADR-0045 names the excluded projects and says why this is a list of what to leave out.
           dependency-graph-include-configurations: runtimeClasspath
           dependency-graph-exclude-projects: ":(build-logic|test-support|backend-rules|catalogues|code-rules|doctor)"
 
@@ -68,8 +66,7 @@ jobs:
     permissions:
       contents: write # submit the snapshot through the dependency submission API
     steps:
-      # The write token reaches only this step, which downloads the graph of this run and posts it. No repository code
-      # runs in this job: it checks nothing out and runs no Gradle.
+      # Add no checkout and no Gradle run to this job, because it holds the write token (ADR-0045).
       - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           dependency-graph: download-and-submit

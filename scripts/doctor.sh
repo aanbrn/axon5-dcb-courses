@@ -244,10 +244,9 @@ check_docker() {
 # UP-0012). A requirement, not a workaround: the UP-0012 record is workaround-removed, so no UPSTREAM marker here.
 readonly CONTAINERD_STORE_MIN_DOCKER=29.9.0
 
-# image-store: which image store the engine uses. Both work: the classic store is the one on which the Testcontainers and
-# Paketo setup was verified, and the containerd store needs Docker 29.9.0 or newer, because older engines cannot export
-# the Paketo noble run image (docs/tooling.md, UP-0012). So below that, or on a version that cannot be compared, the
-# check warns. A `-` or `+` suffix of the server version (29.10.0+azure-1, 29.9.0-rc.1) is dropped before comparing.
+# image-store: which image store the engine uses. ADR-0008 accepts both. The classic store passes on every engine. The
+# containerd store passes from CONTAINERD_STORE_MIN_DOCKER on, and the check warns below it and on a version that cannot
+# be compared. A `-` or `+` suffix of the server version (29.10.0+azure-1, 29.9.0-rc.1) is dropped before comparing.
 # The containerd store reports the driver `overlayfs` and a snapshotter entry in the driver status. The server version
 # comes from check_docker, which only sets DOCKER_OK with a non-empty one.
 check_image_store() {
@@ -694,8 +693,8 @@ resolve_dir() {
 # clone with `claude plugin install <id> --scope project`. A project-scope record is keyed by the path of the checkout it was
 # made in, and a session in a linked git worktree resolves to the record of the main checkout (observed 2026-11-25, see
 # docs/tooling.md), so the paths that count are this checkout and the main worktree of its repository. A user-scope record
-# counts everywhere. The check reads Claude Code's records file and runs no `claude plugin` command: those can write
-# Claude Code's state, and doctor changes nothing. Only plugin ids and fixed messages are printed, never a record field.
+# counts everywhere. ADR-0034 (Another tool's state file) decides how the check reads Claude Code's records file and
+# what it prints.
 check_claude_plugins() {
   local_only claude-plugins && return
   if ! has claude; then

@@ -93,8 +93,7 @@ The diff is shortened to what changes. What ran with it:
   version.
 
 Two cases stay as they are: #4974 on Spring Boot 4.1.0, and a decorator that needs `applicationTaskExecutor` in an
-application without a web server. AOT and native images, DevTools, `spring-modulith` at run time and a connected Axon
-Server were not tried.
+application without a web server. AOT and native images, DevTools and `spring-modulith` at run time were not tried.
 
 ### The changes that were tried and not proposed
 
@@ -126,6 +125,20 @@ to comment there instead of opening a competing pull request. Its change, the ca
 
 So each change does what the other one cannot. On the branch of #5464 at `80edcc586e` with the callback added, the unit
 tests of `axon-spring` and `axon-spring-boot-autoconfigure` have no failure. CodeRabbit reported the `null` case there.
+
+On the same day `mvanhorn` added the callback in `92b56b1696`, named the author's comment as its source and made the
+lookup skip a `null` bean. That commit, applied to Axon 5.4.4, ran with Spring Boot 3.5.16 and 4.2.0:
+
+| Application                                                         | 5.4.4                 | #5464 at `92b56b1696`           |
+| ------------------------------------------------------------------- | --------------------- | ------------------------------- |
+| the example of #5462                                                | decorator lost        | decorator applied               |
+| a decorator that needs `applicationTaskExecutor`                    | decorator lost        | does not start, names decorator |
+| a decorator bean method that returns `null`                         | starts                | starts                          |
+| the example of #5461                                                | fails, cycle of #5461 | starts with the JPA engine      |
+| a plain `@SpringBootTest` of that application with a web server     | fails, cycle of #5461 | starts with the JPA engine      |
+| events in a connected Axon Server 2026.2.0, JPA only for other data | fails, cycle of #5461 | starts and publishes an event   |
+
+So the pull request cures every case that the two issues name, and a second comment there asks to close #5461 with it.
 
 ### What Spring lacks
 
@@ -454,6 +467,21 @@ So I think the two belong together. What do you think about adding mine to this 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
 
+### Second comment on AxonIQ/AxonFramework#5464 (2027-01-02)
+
+Published as [comment 8304262474](https://github.com/AxonIQ/AxonFramework/pull/5464#issuecomment-8304262474):
+
+<!-- prettier-ignore -->
+````markdown
+Thanks for adding it, and for the credit!
+
+I applied 92b56b16 to Axon 5.4.4 and ran both examples with Spring Boot 3.5.16 and 4.2.0. The decorator from #5462 is applied now, and the example from #5461 starts too, with its JPA event store.
+
+So this PR could close #5461 as well. Could you add that to the description, together with the second change: that Axon can now start right before Spring creates the regular singletons?
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
 ### Reviews of the comments
 
 A fact pass of a fresh Claude agent on Opus and of Codex and a cold reader pass of both read the successive versions.
@@ -484,3 +512,8 @@ now. Declined in the last round:
 - To leave out that the decorator still cannot be declared in the main class, because a `static` `@Bean` method works:
   the sentence is about the example as it stands, and #5462 names that workaround.
 - To ask whether the callback should rather be discussed in a follow-up: the question leaves the answer open already.
+
+The second comment on #5464 had the same passes once. Fixed: the draft asked for "the earlier start", although #5461
+calls the start too early, and it now names the moment. Declined: to leave out that the pull request could close #5461,
+because the two cases that Codex missed ran afterwards. The author agreed to publish the corrected text without another
+review.

@@ -9,10 +9,11 @@ decision-makers: ["repository author"]
 ## Context and Problem Statement
 
 The system ships container images for the Spring Boot services and for the frontend (CICD-02, CICD-10). The project
-decided to build them with Cloud Native Buildpacks (Paketo) and not with Jib or Dockerfiles. Spike 005 checked, on an
-Apple Silicon machine with colima, what that choice needs in practice: how a static single-page application is served
-with a client-route fallback and a proxy that streams server-sent events, how a Boot image gets sensible JVM defaults, and
-what the local container engine must provide.
+decided to build them with Cloud Native Buildpacks (Paketo) and not with Jib or Dockerfiles, because one approach then
+serves every image, and the buildpacks bring an SBOM, a rebase onto a new base image and a memory calculator for the
+JVM. Spike 005 checked, on an Apple Silicon machine with colima, what that choice needs in practice: how a static
+single-page application is served with a client-route fallback and a proxy that streams server-sent events, how a Boot
+image gets sensible JVM defaults, and what the local container engine must provide.
 
 The images themselves are built in Phase 6. This ADR records the constraints that the spike found, so Phase 6 starts from
 working settings (decision D-35).
@@ -150,5 +151,7 @@ Two problems on the local machine broke the spike's first builds. Neither is par
   them. The agent proposed this and the closing of UP-0011, and the author approved it.
 - Updated on 2027-01-02 (quick task 270102-cdi): no decision changed. The error of the image store and the Docker Engine
   versions were copied here, and this record cites UP-0012 for them now.
+- Updated on 2027-01-02 (quick task 270102-hd5): no decision changed. The Context gives the reasons for the buildpacks
+  now, which stood only in a Key Decision row of `.planning/PROJECT.md`.
 - Revisit the settings when Paketo changes the Liberica or health-checker buildpacks, and when a Spring Boot or Paketo
   release makes `BPE_DEFAULT_JAVA_TOOL_OPTIONS` work.

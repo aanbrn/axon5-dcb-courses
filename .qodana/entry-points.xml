@@ -1,11 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!--
-  The framework entry points of the Qodana gate. IntelliJ keeps entry-point annotations per project, not in an inspection
-  profile, so scripts/qodana.sh installs this file as `.idea/misc.xml` of the analysed directory before Qodana starts. A
-  member that carries one of these annotations is used by its framework, which creates or calls it reflectively.
-  Spring is listed because the Community image has no Spring plugin. No Axon annotation is ever listed: the pinned Axon
-  Framework plugin covers Axon, and a duplicate entry point would hide a plugin that fails to load. The names are fully
-  qualified and never wildcards; ADR-0018 explains the list and checkQodanaConfiguration pins it.
+  The framework entry points of the Qodana gate. ADR-0018 decides which annotations stand here and says why
+  none is Axon's, and checkQodanaConfiguration pins the list. The file has the form of `.idea/misc.xml`, because
+  scripts/qodana.sh installs it under that name.
 -->
 <project version="4">
   <component name="EntryPointsManager">

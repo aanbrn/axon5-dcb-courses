@@ -272,7 +272,7 @@ Plans:
   4. Playwright end-to-end tests run in CI against the composed system built from release images. Dependency and image scans fail the build on fixable high-severity vulnerabilities.
   5. Shared IntelliJ run configurations start each service, the compose stack and every test suite, and VS Code suggests the recommended extensions when the repository is opened.
 **Plans**: TBD
-**Research**: Light. Topics: Paketo Web Servers buildpack nginx config for SSE, Health Checker buildpack, whether buildpack environment defaults can appear in `Config.Env` (outcome of the Phase 2 spike).
+**Research**: Light. Topic: whether the settings of ADR-0008, which the Phase 2 spike found for nginx, the health checker and the environment defaults, still hold for the current Paketo releases.
 
 ### Phase 7: UI Foundation
 **Goal**: The frontend becomes a polished, accessible, real-time application built on a deliberate design system. It has a demo role switcher and complete screens for every operation delivered so far.

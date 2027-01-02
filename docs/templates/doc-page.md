@@ -12,8 +12,8 @@ Write for one named audience per page, in the order the sections below give. Kee
 to say, except Purpose and audience and Content. Link to the decisions and the tests instead of repeating them: an ADR
 owns the reasoning, a test owns the proof.
 
-Diagrams are text: use Mermaid blocks (a fenced block marked `mermaid`) and keep each one small enough to read without
-zooming. Name files and code in backticks, and write the full command when a page asks the reader to run something.
+Write and embed a diagram as ADR-0017 decides, and keep it small enough to read without zooming. Name files and code in
+backticks, and write the full command when a page asks the reader to run something.
 -->
 
 # <page title>
