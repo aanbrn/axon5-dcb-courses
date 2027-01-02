@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2027-01-01"
+date: "2027-01-02"
 decision-makers: ["repository author"]
 ---
 
@@ -34,7 +34,8 @@ missing, which is exactly when a contributor needs a diagnosis.
   through the Testcontainers library itself (`:doctor`) included. The tooling page lists the checks
   ([Environment check](../tooling.md#environment-check-doctor)).
 - **One implementation per check (D-48).** The shell delegates the checks Gradle already owns instead of repeating them. When
-  Java is missing, the shell reports that as the failure and the delegated checks as skipped.
+  Java is missing, the `java` check fails, and the `gradle` check, which runs the delegated ones, ends as `warn` and
+  says that it skipped them.
 - **Diagnose only.** One run reports every check and does not stop at the first check that fails, so a contributor sees
   every problem at once (D-28). Every check ends as `ok`, `warn`, `fail` or `skip` with the exact fix command, and the
   script exits non-zero on any `fail`. It installs, updates, starts and deletes nothing, and never prints a secret. A `--fix` mode was
@@ -97,5 +98,7 @@ missing, which is exactly when a contributor needs a diagnosis.
 - Updated on 2027-01-01 (quick task 270101-ofy): no decision changed. The lists of the checks left this record, because
   some of them had gaps: the tooling page lists the checks, and the script marks those that `--ci` skips. The Context no
   longer calls the container engine pinned, which it is not.
+- Updated on 2027-01-02 (quick task 270102-hd5): no decision changed. The sentence on a missing Java runtime read as if
+  each delegated check ended as `skip`. The script has ended them as one `warn` from the start.
 - Upstream record: [UP-0012](../upstream/0012-docker-containerd-platform-export.md) (the image-store check of `doctor`,
   ADR-0008).
