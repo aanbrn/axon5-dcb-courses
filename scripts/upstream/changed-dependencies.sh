@@ -6,8 +6,8 @@
 # Usage: changed-dependencies.sh <base-sha>
 #
 # It compares the base revision with HEAD. A key of a TOML file or an action counts as changed when its value differs or
-# when it was added or removed, so a moved line or a changed comment is no change. The Gradle wrapper, .java-version and
-# .nvmrc count as changed with any change of their file.
+# when it was added or removed, so a moved line or a changed comment is no change. gradle-wrapper.properties,
+# .java-version and .nvmrc count as changed with any change of the file.
 #
 # When a key changed, the script runs the Gradle task `exportUpstreamRecords`, which needs a Java runtime.
 #
