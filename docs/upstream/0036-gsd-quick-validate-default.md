@@ -20,11 +20,8 @@ once the workflow runs.
 
 The impact on this repository:
 
-- Quick tasks that ran without the checks left loose ends that were found later by hand, and the verifier of a
-  validated quick task catches such gaps while the task is open: in quick task 261220-ovo it found a rule restated in a
-  second document instead of cited, closed by commit `e28d2bea`.
-- So every quick task and batch here runs with `--validate`
-  ([ADR-0060](../adr/0060-quick-tasks-run-with-plan-check-and-verification.md)), and without a setting this repository
+- Every quick task and batch here runs with `--validate`, for the reasons of
+  [ADR-0060](../adr/0060-quick-tasks-run-with-plan-check-and-verification.md), and without a setting this repository
   needs a hook of its own to enforce it.
 - GSD's own hints and routes name the command without the flag (`/gsd-fast` redirect, `/gsd-add-tests` follow-up,
   `/gsd-do` dispatch), so each of them leads to a refused start here.

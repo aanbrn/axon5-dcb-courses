@@ -3,15 +3,15 @@
 # The protocol of a Claude Code PreToolUse hook, written once for the hooks of this repository (ADR-0015). Source this
 # file. A hook that serves UserPromptExpansion too says so in HOOK_EVENT, described below.
 #
-# A hook answers a call in one of three ways and exits 0 in each:
+# A hook answers a PreToolUse call in one of three ways and exits 0 in each:
 #   - ask_author <reason>: prints one JSON object with permissionDecision "ask", which sends the call to the author's
 #     permission prompt in every permission mode, auto mode included;
 #   - deny_call <reason>: the same with permissionDecision "deny";
 #   - no_decision: prints nothing, so the normal permission flow decides.
 # It never returns "allow". It fails closed: install_fail_closed makes any exit that did not go through one of these
-# functions, such as an unset variable or a failing command, an "ask" as well. Claude Code treats any other exit code,
-# or a hook that cannot start or times out, as a non-blocking error unless the registration sets onFailure to "block",
-# which .claude/settings.json does (checked by checkClaudeGovernanceSettings).
+# functions, such as an unset variable or a failing command, an "ask" as well. Claude Code blocks the call on exit 2. It
+# treats any other exit code, or a hook that cannot start or times out, as a non-blocking error unless the registration
+# sets onFailure to "block", which .claude/settings.json does (checked by checkClaudeGovernanceSettings).
 #
 # Each hook sets two parameters before it calls anything here:
 #   - HOOK_REASON_PREFIX: the start of every reason, which names the hook;

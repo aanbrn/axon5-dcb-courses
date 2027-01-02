@@ -81,6 +81,7 @@ input_string ARGUMENTS "$ARGUMENTS_PATH" ||
 
 readonly SKIPPED='so GSD would skip the plan check and the verification'
 readonly SUBCOMMAND='^(list|(status|resume) +[^[:space:]]+)[[:space:]]*$'
+# Claude Code gives the name without the leading slash and the spaces that an agent may have written.
 case $NAME in
 gsd-quick)
   if has_word --validate || has_word --full || [[ $ARGUMENTS =~ $SUBCOMMAND ]]; then no_decision; fi

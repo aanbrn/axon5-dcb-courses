@@ -157,9 +157,8 @@ only where the file lives.
   shared files cannot be loaded. It loads them in one guard that also checks that the functions it uses are
   defined, so a missing or empty file makes it ask too. `test-hook-protocol.sh` keeps every copy equal to the
   protocol's text. The deny answer of the protocol serves only the CLAUDE.md hook and the quick task hook. The quick task
-  hook also serves the event `UserPromptExpansion`, which a typed command fires and which has no ask. There every answer
-  of the protocol, an unexpected failure included, blocks the command: the reason goes to standard error and the hook
-  exits 2.
+  hook also serves the event `UserPromptExpansion`, which a typed command fires and which has no ask. There an ask, a
+  deny and an unexpected failure all block the command: the reason goes to standard error and the hook exits 2.
 - **Registration.** `.claude/settings.json` registers each hook in exec form, `"command": "bash"` with
   `"args": ["${CLAUDE_PROJECT_DIR}/scripts/governance/<hook>.sh"]`, and with `"onFailure": "block"`, so a hook that cannot
   start or times out blocks the call instead of letting it through. `${CLAUDE_PROJECT_DIR}` is the directory the session
