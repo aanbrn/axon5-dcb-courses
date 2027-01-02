@@ -44,5 +44,5 @@ uv = "0.14.0"
 jq = "1.8.2"
 gh = "2.108.0"
 # Shared MCP servers for Claude Code (AIDEV-04, ADR-0014), started by `.mcp.json` through `mise x --`.
-"npm:@upstash/context7-mcp" = "4.9.19"
+"npm:@upstash/context7-mcp" = "4.9.20"
 "npm:@playwright/mcp" = "0.0.88"
