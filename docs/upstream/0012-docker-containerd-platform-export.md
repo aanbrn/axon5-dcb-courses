@@ -58,8 +58,9 @@ repository's images.
 ## Workaround
 
 This repository used the classic image store and warned when the containerd store was active. Spike 005 built its
-images on the classic store (item 7 of its investigation trail), and the Testcontainers probe of phase 2 ran on it too
-(`02-RESEARCH.md`, Environment Availability). Quick task 261124-uwn removed the workaround on 2026-11-24:
+images on the classic store (item 7 of its investigation trail), and the engine that Testcontainers and Compose used in
+phase 2 had it too (`02-RESEARCH.md`, Environment Availability). Quick task 261124-uwn removed the workaround on
+2026-11-24:
 
 - `scripts/doctor.sh`: the `image-store` check warned when the engine reported the `overlayfs` driver or the
   `io.containerd.snapshotter` entry, with the fix for colima and for Docker Desktop, and carried `UPSTREAM: UP-0012`.
