@@ -5,6 +5,8 @@ area: upstream
 severity: minor
 files:
   - docs/upstream/0001-decision-capture-extension-point.md
+completed: 2027-01-02
+status: completed
 ---
 
 ## Problem

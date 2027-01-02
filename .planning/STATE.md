@@ -160,7 +160,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [backend] Rename retry/ConflictRetry.kt after its main declaration — [todo file](.planning/todos/pending/2026-12-20-rename-retry-conflictretry-kt-after-its-main-declaration.md)
 - [2026-12-24] [upstream] Check the GSD records whose fixes wait for a GSD release — [todo file](.planning/todos/pending/2026-12-24-check-the-gsd-records-whose-fixes-wait-for-a-gsd-release.md)
 - [2026-12-26] [upstream] Check a pull request for AxonFramework 3761 against stored tags — [todo file](.planning/todos/pending/2026-12-26-check-a-pull-request-for-axonframework-3761-against-stored-t.md)
-- [2026-12-28] [upstream] Report that a decorator bean can get lost silently to AxonFramework — [todo file](.planning/todos/pending/2026-12-28-report-that-a-decorator-bean-can-get-lost-silently-to-axonfr.md)
 - [2026-12-30] [docs] Check the pull request path of a contributor on the first one from a fork — [todo file](.planning/todos/pending/2026-12-30-check-the-pull-request-path-of-a-contributor-on-the-first-one-from-a-fork.md)
 - [2026-12-30] [docs] Remove every retelling of a decision that an ADR owns — [todo file](.planning/todos/pending/2026-12-30-remove-every-retelling-of-a-decision-that-an-adr-owns.md)
 
@@ -663,6 +662,7 @@ Recent decisions affecting current work:
 | 484 | The skill for gsd-core says which impact a report names when no real run met the problem | 2027-01-01 | 46e42823 | — |
 | 485 | UP-0014 records the published comment on the Javadoc of EntityCreator, and its todo is done | 2027-01-01 | 4b6ec77d | — |
 | 270101-ofy | The places known to retell a decision cite its owner, and seven facts that stood only in comments moved to their ADRs | 2027-01-01 | 402d24a3 | [270101-ofy-no-place-that-is-already-known-to-retell](./quick/270101-ofy-no-place-that-is-already-known-to-retell/) |
+| 487 | Record the cause and the proposed change of AxonIQ/AxonFramework#5461 and #5462 (UP-0044), and the answers on #5422 and #5387 | 2027-01-02 | 9ac47661 | — |
 | 487 | Add to the upstream skills how to read search hits, judge a trial and write a comment with a cause, and what the AxonIQ maintainers say about such changes | 2027-01-02 | bb6408d7 | — |
 
 ## Deferred Items

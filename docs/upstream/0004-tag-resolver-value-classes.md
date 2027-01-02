@@ -13,7 +13,7 @@ upstream:
     "https://github.com/AxonIQ/AxonFramework/issues/5421",
   ]
 reported: "2026-11-23"
-updated: "2027-01-01"
+updated: "2027-01-02"
 ---
 
 # UP-0004: AnnotationBasedTagResolver tags the raw UUID of a Kotlin value-class property
@@ -3926,9 +3926,8 @@ Opus and Codex reviewed the change and the texts on local versions, last on `3bb
 Declined: a rewrite of the section Verification of the body, and a doubt about the order in which an engine returns the
 events of two tags, because every Axon engine with several tags per event keeps the stored order.
 
-The pull request waits for a new review of `smcvb` and for the answer of MateuszNaKodach, whose approval is from before
-the new hook. The author asked both again at 12:52Z on 2026-12-31. The reviews of `schananas` and `hatzlj` are open too.
-It is in the milestone Release 5.6.0 (due 2027-04-15).
+The author asked `smcvb` and MateuszNaKodach for a new review at 12:52Z on 2026-12-31. The next section holds what
+followed.
 
 The published title and body, last edited at 12:28:40Z on 2026-12-31 and read back on 2027-01-01, without the notes that
 CodeRabbit keeps at its end:
@@ -3998,3 +3997,35 @@ The tests cover the value class cases, compare the resolver with `AnnotationBase
 
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
+
+### Approval of AxonIQ/AxonFramework#5387 by MateuszNaKodach (2027-01-01)
+
+MateuszNaKodach [approved](https://github.com/AxonIQ/AxonFramework/pull/5387#pullrequestreview-6583265748) the head
+`b87991de24` at 12:19:58Z. The new hook [still looks
+good](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5116492543): the Kotlin sample application of
+MateuszNaKodach stores the same tags as before on Axon Server and on PostgreSQL.
+
+One optional [remark](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5116492646) concerned the Javadoc of
+`valueReaderOf`. Threads that meet a new payload type at the same time can each call the method, and the returned
+function stays in memory as long as the type is loaded, with everything that it refers to. Commit
+`ae5f35cc61de447c636a56ada1b5bbfee3ff42dc` says both, and corrects "once per payload type" in the Javadoc of the class.
+The [reply](https://github.com/AxonIQ/AxonFramework/pull/5387#discussion_r5116711672) was published at 13:14:51Z after
+the author's approval:
+
+```markdown
+Thanks, you're right about both. In ae5f35cc61 I took most of your text and kept the part about several declarations of one member. The class Javadoc also said "once per payload type", so I corrected that too. The function of the Kotlin resolver doesn't refer to the resolver, so I left it as it is.
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+```
+
+The checks on that commit:
+
+- Without comments the code equals that of `b87991de24`. Formatter and line length are clean, and the Javadoc check
+  reports only the accepted kind, a default constructor without a comment.
+- Of the 431 tests of the package none fails, and 52 are skipped. The CI passes on JDK 21 and 25.
+- CodeRabbit reports nothing new, and Qodana only the planted probe. Opus found nothing. Two LOW findings of Codex were
+  declined: the sentences on the reuse of a function and on wrapped exceptions stay as they were.
+- The full build, the coverage, the guide and the samples did not run locally, because only comments changed.
+
+The pull request waits for `smcvb`, whose review still asks for changes, and for `schananas` and `hatzlj`. The author
+asked for the reviews again on 2027-01-01. It is in the milestone Release 5.6.0 (due 2027-04-15).
