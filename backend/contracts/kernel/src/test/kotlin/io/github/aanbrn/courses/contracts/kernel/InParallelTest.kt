@@ -26,8 +26,6 @@ import org.junit.jupiter.api.Test
  * A test addresses a task by its index, which is the order of submission. The pool of `inParallel` starts one thread
  * per task, and the factory of the pool numbers its threads in the order they are created, so the name of a thread
  * carries the index of the task it runs first.
- *
- * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
  */
 class InParallelTest {
 

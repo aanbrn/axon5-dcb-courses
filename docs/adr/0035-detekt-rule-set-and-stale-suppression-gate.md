@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-31"
+date: "2027-01-02"
 decision-makers:
   [
     "repository author (amendments of ADR-0018 of 2026-11-28 and 2026-12-07)",
@@ -265,8 +265,8 @@ D-27 says that a suppression exists only while it is needed, and nothing enforce
 
 A suppression of a Kotlin compiler diagnostic is forbidden outright, because once it silences nothing no tool reports
 it: Qodana, the Kotlin compiler with warnings as errors and detekt all stay silent (measured by quick task 261127-va6).
-`CompilerSuppressionArchitectureTest` therefore bans it, and a real exception goes into the allowlist of that rule with a
-reason.
+So it can outlive its cause and hide the next real diagnostic at the same place. `CompilerSuppressionArchitectureTest`
+therefore bans it, and a real exception goes into the allowlist of that rule with a reason.
 
 Two mechanisms close the gap for detekt ids.
 
@@ -278,12 +278,10 @@ Two mechanisms close the gap for detekt ids.
 - build-logic cannot apply its own task classes in its build script, so `BuildLogicDetektSuppressionArchitectureTest`
   forbids any detekt-id suppression below `build-logic/`, with an empty allowlist.
 
-Which ids count comes from the `default-detekt-config.yml` of `detekt-core`. The parser reads rule ids from every
-top-level key except `config` and `console-reports`, so it also reads `standard-library`, whose name contains a hyphen.
-An id that IntelliJ and detekt both honour (`unused`, `RedundantVisibilityModifier`, `ALL`) counts as a detekt id and
-must silence a detekt finding where it stands. The build scripts of the modules and `scripts/**/*.kts` are not analysed
-by detekt, so a detekt id there never takes effect and no gate reports it. That gap is not gated: do not write one
-there.
+Which ids count comes from the `default-detekt-config.yml` of `detekt-core`. An id that IntelliJ and detekt both honour
+(`unused`, `RedundantVisibilityModifier`, `ALL`) counts as a detekt id and must silence a detekt finding where it
+stands. The build scripts of the modules and `scripts/**/*.kts` are not analysed by detekt, so a detekt id there never
+takes effect and no gate reports it. That gap is not gated: do not write one there.
 
 The gate costs little. On 2026-11-28 a forced rerun of the two copies in the command service took about 8 seconds, and
 an unchanged rerun over the whole build about 2 seconds.
@@ -444,6 +442,10 @@ the stale-suppression copies. The comment at each one gives the reason.
   longer runs again for every new release of detekt or Qodana. Both gates keep every rule, so a changed verdict changes
   no configuration, and a contradiction between the two tools that bites in the code fails one of the gates. The corpus
   last ran on 2026-12-07, and its tables stay as the evidence of the decision.
+- Updated on 2027-01-02 (quick task 270102-hno): no decision changed. The comments of the detekt gates cite this record
+  and no longer repeat it. That a stale suppression of a compiler diagnostic can hide the next one stood only in the
+  KDoc of `CompilerSuppressionArchitectureTest` and is in section Stale suppressions now. How the code reads the rule
+  catalogue is not repeated here any more.
 
 ### Duplicates: the same defect in both tools (51 rules)
 

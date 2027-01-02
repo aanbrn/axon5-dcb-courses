@@ -14,7 +14,7 @@ rootProject.name = "axon5-dcb-courses"
 //   tooling/{code-rules,doctor}                                         flat projects named like their directories
 // `platform/`, `build-logic/`, `frontend/`, `docs-site/` and `tooling/` stay at the top level. Each phase adds the
 // modules it needs. Every project gets a flat name, and a project in a nested directory is mapped to its directory
-// through `projectDir`, so Gradle synthesizes no empty intermediate project such as `:tooling`.
+// through `projectDir` (ADR-0009).
 
 include(
     ":platform",

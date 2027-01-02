@@ -53,7 +53,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Fix approach: Add a check that every listed name resolves to a compiled class in the `functionalTest` output. Rebalance when the windows in the `functional-test-results` artifact diverge (ADR-0033).
 
 **Empty `contracts-queries` module:**
-- Issue: `backend/contracts/queries` holds only `build.gradle.kts` and has no `src/`. `settings.gradle.kts:23,38` still includes it.
+- Issue: `backend/contracts/queries` holds only `build.gradle.kts` and has no `src/`. `settings.gradle.kts:24,40` still includes it.
 - Files: `backend/contracts/queries/build.gradle.kts`, `settings.gradle.kts`
 - Impact: Every Kotlin-module task runs for a module with no code. That covers detekt, Dokka, `checkTestFixtures` and `checkStaleSuppressions*`. `checkTestFixtures` fails the module if it gains `testFixtures` before `main` (ADR-0058).
 - Fix approach: Put the first query contract into it in Phase 4. That code goes in `src/main`.
@@ -176,7 +176,7 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/CommandServiceConfigurationEnhancer.kt:158-201`
 - Why fragile: After `shutdown`, the executor rejects new retries, and the caller gets a `RejectedExecutionException` (`ConflictRetry.kt:152-157`). After `SHUTDOWN_WAIT_SECONDS = 10`, or on interrupt, `shutdownNow` drops pending retries, and their callers never complete, as the KDoc states. The pool size is fixed at `THREADS = 4` and cannot be configured through `ConflictRetryProperties`.
 - Safe modification: Keep the executor's shutdown at `Phase.EXTERNAL_CONNECTIONS`. When `shutdownNow` drops tasks, complete their futures exceptionally rather than leaving them pending. That requires keeping the `retried` futures reachable from the scheduled tasks. Expose the pool size through `ConflictRetryProperties` before anyone needs to change it.
-- Test coverage: `ConflictRetryTest.kt:174,185` covers retries rejected by a stopped executor. `ConflictRetryExecutorTest` covers `close`. No test covers tasks dropped after the timeout.
+- Test coverage: `ConflictRetryTest.kt:218,229` covers retries rejected by a stopped executor. `ConflictRetryExecutorTest` covers `close`. No test covers tasks dropped after the timeout.
 
 **Decision-record publisher drops queued records silently on close:**
 - Files: `backend/command-service/src/main/kotlin/io/github/aanbrn/courses/command/capture/DecisionRecordPublisher.kt:115-137`
@@ -190,13 +190,13 @@ Items already tracked elsewhere appear here only as cross-references. The tracke
 - Safe modification: Add every new command to `STATE_CHANGING_COMMANDS` and keep its result shape. `StateChangingCommandsTest` fails when a contracts command is missing from the list. `CommandContractArchitectureTest` fails when a `*Result` type is not a sealed interface of one `data object` and one `data class Rejected` that implements `Rejection`, but it does not count the parameters of `Rejected`, so keep the code as the only one yourself.
 
 **CI guards gates by task name:**
-- Files: `.github/workflows/ci.yml` (step `Build`), `build-logic/src/main/kotlin/courses.detekt.gradle.kts:79-85,171`, `build-logic/src/main/kotlin/courses.test-suites.gradle.kts:139-171`, `build-logic/src/main/kotlin/courses.licences.gradle.kts:25-34`
+- Files: `.github/workflows/ci.yml` (step `Build`), `build-logic/src/main/kotlin/courses.detekt.gradle.kts:77-83,165`, `build-logic/src/main/kotlin/courses.test-suites.gradle.kts:130-162`, `build-logic/src/main/kotlin/courses.licences.gradle.kts:25-34`
 - Why fragile: CI names `checkDependencyLicences checkStaleSuppressions checkTestFixtures` on the command line, so that a lost gate fails with task-not-found. When no project has a task by the exact name, Gradle falls back to camel-case abbreviation matching. `checkStaleSuppressions` is a prefix of the per-source-set tasks `checkStaleSuppressions$suffix`. If the aggregate task disappeared, the name would be ambiguous, not missing. If exactly one per-source-set task remained, Gradle would silently run it alone. The guard also catches only a gate that is gone from every module. A gate removed from a single module goes unnoticed.
 - Safe modification: Add a root task that fails when any Kotlin module lacks one of the three gates. Alternatively, rename the per-source-set tasks so that their names do not extend the aggregate's name. Then correct the `ci.yml` comment, which promises that a build without one of them fails.
 - Test coverage: No test asserts that every Kotlin module registers the three gates.
 
 **The shared Axon Server in integration tests is never purged:**
-- Files: `backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/AxonServerEnvironment.kt:18-33`, `backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/ConditionalAppendIntegrationTest.kt:59,78-79`
+- Files: `backend/test-support/src/main/kotlin/io/github/aanbrn/courses/testsupport/AxonServerEnvironment.kt:18-32`, `backend/command-service/src/integrationTest/kotlin/io/github/aanbrn/courses/command/ConditionalAppendIntegrationTest.kt:59,78-79`
 - Why fragile: Test isolation relies on fresh IDs. Course names are global criteria (the `COURSE_NAME` tag in `CreateCourseSlice.kt`). `ConditionalAppendIntegrationTest` seeds the fixed names `"Event Modeling"`, `"Aggregates"` and `"Dynamic Boundaries"` straight into the store, while other tests use `uniqueName()`. With local reuse (`testcontainers.reuse.enable=true`) or `-Pcourses.axonserver.external`, the store outlives the run. A future test that creates a course with one of those names would then be rejected as `COURSE_NAME_TAKEN`.
 - Safe modification: Always derive course names from a fresh ID in tests, seeded events included, the way `uniqueName()` does in `DecisionCaptureIntegrationTest.kt:174`.
 

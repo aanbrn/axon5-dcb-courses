@@ -11,11 +11,7 @@ import io.kotest.property.checkAll
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 
-/**
- * Tests of the capacity bounds (D-15).
- *
- * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
- */
+/** Tests of the capacity bounds (D-15). */
 class CapacityTest {
 
     @Test

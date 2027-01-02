@@ -7,13 +7,11 @@ import com.lemonappdev.konsist.api.verify.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * A test class carries the suffix of the suite it runs in (D-17, TEST-11), so a reader and the build tell the levels
- * apart by name, and no test function hides its return type behind an expression body (RESEARCH Pitfall 3).
+ * A test class carries the suffix of the suite it runs in, and a test function has a block body (ADR-0010).
  *
  * A class with `@Test` or `@ParameterizedTest` functions under `src/<suite>/kotlin` ends with the suffix of that suite
  * and with the suffix of no other suite. Helper classes without test functions are not subject to the rule, and nested
- * test classes follow their enclosing class. An expression-bodied test whose expression returns a value is not run by
- * JUnit and is skipped without a signal, which is why the body of a test is always a block.
+ * test classes follow their enclosing class.
  */
 class TestNamingArchitectureTest {
     private val testClasses: List<KoClassDeclaration> =

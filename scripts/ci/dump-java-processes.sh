@@ -2,14 +2,10 @@
 # SPDX-License-Identifier: MIT
 # Writes a snapshot of every JVM of the current user into a directory: the thread dump with lock information, the
 # command line, the Metaspace and the heap summary of each, the process table of those JVMs, and, when a TestKit home is
-# given, the TestKit daemon logs and fatal error logs. The `functional-test` job of .github/workflows/ci.yml runs it 18
-# minutes into the build-logic TestKit suite as a watchdog and again after a failed or cancelled suite, and uploads the
-# directory as the `functional-test-diagnostics` artifact.
-#
-# Why. CI run 282 hung for more than 29 minutes until the job timeout ended it, and left nothing that showed where:
-# Gradle writes the XML results only when a Test task ends, and the post-job cleanup killed the test workers and the
-# fixture daemons without a trace. A thread dump of every live JVM while the hang lasts shows which test waits on what;
-# docs/adr/0033-execution-of-the-build-logic-testkit-suite.md (The hang diagnostics) records the decision.
+# given, the TestKit daemon logs and fatal error logs. The `functional-test` job of .github/workflows/ci.yml runs it as
+# a watchdog beside the build-logic TestKit suite and again after a failed or cancelled suite, and uploads the directory
+# as the `functional-test-diagnostics` artifact. docs/adr/0033-execution-of-the-build-logic-testkit-suite.md (The hang
+# diagnostics) says why and when.
 #
 # What it never does: print the content of a dump or a log (standard output gets only fixed progress lines), ask a JVM
 # for its system properties or environment, copy a heap dump (`*.hprof`), let a failing or hanging jcmd call end the

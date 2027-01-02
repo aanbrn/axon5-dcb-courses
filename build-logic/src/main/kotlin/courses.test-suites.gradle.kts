@@ -9,30 +9,23 @@ plugins {
     id("org.jetbrains.kotlinx.kover")
 }
 
-// The three JVM test levels of a module (D-15), as Gradle JVM Test Suites:
-//   test            unit tests: no Spring context, no containers
-//   componentTest   one service: Spring context, a PostgreSQL container, Axon in memory
-//   integrationTest the real Axon Server (and whatever else the scenario needs)
-// Gradle wires only `test` into `check`; this convention wires all three, so that `check` is the one command that
-// runs every level (D-19). Every suite sees its module and the same assertion and polling libraries (Kotest, and
-// Awaitility for results that arrive eventually, D-21); the two infrastructure suites run on a single fork (D-22) and
-// after the preceding suite. The order uses `mustRunAfter`: `shouldRunAfter` is only a hint, and Gradle ran
-// `integrationTest` before `test` in a `check` build (TestSuitesFunctionalTest). `mustRunAfter` adds no dependency, so
-// running one suite alone still runs only that suite.
+// The three JVM test levels of a module, as Gradle JVM Test Suites. ADR-0010 decides what each level may use, its
+// libraries and its forks, and that `check` runs all three; Gradle itself wires only `test` into `check`. Each
+// infrastructure suite runs after the preceding suite. The order uses `mustRunAfter`: `shouldRunAfter` is only a hint,
+// and Gradle ran `integrationTest` before `test` in a `check` build (TestSuitesFunctionalTest). `mustRunAfter` adds no
+// dependency, so running one suite alone still runs only that suite.
 
 // Test fixtures are opt-in. A module that has fixtures applies `java-test-fixtures` in its own plugins block, and then
 // every suite of the module, including `architectureTest`, sees them. A module without fixtures gets no empty
 // `testFixtures` source set: a suite dependency on it would be a dependency nobody uses (D-21), and the IDE would
 // import it as an unused module dependency.
 
-// Coverage (TEST-11): Kover instruments every `Test` task of the module, so `test`, `componentTest` and
-// `integrationTest` all feed the module's report (`koverXmlReport`, `koverHtmlReport`). No test task is excluded and no
-// class filter is set here. Kover is a Gradle plugin, not a test library: it adds nothing to any suite's dependencies.
-// The cross-module aggregation, the thresholds, the class exclusions and the CI reporting are TEST-08 and live in
-// `courses.coverage`. One thing is decided here, because only the module that registers a suite knows its source set:
-// the source set of every suite is left out of the report. Kover treats only the built-in `test` source set as test
-// code, so without this the classes of `componentTest` and `integrationTest` would count as production code and the
-// tests would measure themselves. The set is derived from the suites, not listed, so a new suite is covered too.
+// Coverage: ADR-0010 decides which suites feed the module's report. The cross-module aggregation, the thresholds, the
+// class exclusions and the CI reporting live in `courses.coverage`. One thing is decided here, because only the module
+// that registers a suite knows its source set: the source set of every suite is left out of the report. Kover treats
+// only the built-in `test` source set as test code, so without this the classes of `componentTest` and
+// `integrationTest` would count as production code and the tests would measure themselves. The set is derived from the
+// suites, not listed, so a new suite is covered too.
 
 // Container images (INFRA-09, TOOL-04): the two infrastructure suites receive the images of the version catalog as
 // system properties through `ContainerImageArguments`, whose values are task inputs, so a new image re-runs the tests.
@@ -132,13 +125,7 @@ tasks.named("check") {
     dependsOn(testing.suites.withType<JvmTestSuite>().map { suite -> suite.targets.map { target -> target.testTask } })
 }
 
-// Test fixtures hold only test helpers that several test suites share (ADR-0058). Every production configuration
-// (`api`, `implementation`, `compileOnly`, `compileOnlyApi`, `runtimeOnly`) feeds the compile or the runtime classpath
-// of `main`, so reading the resolved graph of those two classpaths catches a test-fixtures variant whatever spelling
-// declared it: the `testFixtures(...)` helper, `requireCapability`, a variable, a bundle, a convention, or fixtures
-// that reach `main` through the `api` of another module. The task takes the graph as sorted strings from lazy
-// providers, so registering the check resolves nothing, and it runs per module, so it is safe under the configuration
-// cache and isolated projects. It is part of `check` and named on the CI command. It reads only `main`: a second
+// The check of ADR-0058, which says why it reads the resolved classpaths of `main`. It reads only `main`: a second
 // production source set must be added here when one appears.
 val checkTestFixtures =
     tasks.register<TestFixturesCheck>("checkTestFixtures") {
