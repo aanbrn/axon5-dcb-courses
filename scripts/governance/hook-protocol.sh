@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # shellcheck shell=bash
 # The protocol of a Claude Code PreToolUse hook, written once for the hooks of this repository (ADR-0015). Source this
-# file.
+# file. A hook that serves UserPromptExpansion too says so in HOOK_EVENT, described below.
 #
 # A hook answers a call in one of three ways and exits 0 in each:
 #   - ask_author <reason>: prints one JSON object with permissionDecision "ask", which sends the call to the author's
@@ -23,7 +23,11 @@
 # definition above the first file it loads, and the test of this file keeps each copy byte-equal to the text below.
 #
 # A hook may set HOOK_WORK to a temporary directory of its own, which the EXIT trap removes. read_hook_input,
-# input_string and input_file_path read the PreToolUse JSON.
+# input_string and input_file_path read the JSON of the call.
+#
+# A hook sets HOOK_EVENT to UserPromptExpansion, after it has loaded this file, when it answers that event, which a
+# typed command fires. That event has no "ask", so ask_author, deny_call and an undecided exit all block the command:
+# they print the reason on standard error, where Claude Code takes it from, and exit 2. This answer needs no program.
 #
 # Callers export LC_ALL=C first. Everything runs under bash 3.2, the bash macOS ships, because Claude Code starts the
 # hooks with the first bash on PATH.
@@ -32,6 +36,8 @@
 HOOK_DECIDED=0
 # The temporary directory of a hook, removed by the EXIT trap.
 HOOK_WORK=''
+# The event that the hook answers.
+HOOK_EVENT=PreToolUse
 
 # The jq filter behind input_string: an absent or null value reads as the empty string, any other non-string value and
 # a string with a NUL byte fail, and a sentinel protects trailing newlines from the command substitution.
@@ -46,9 +52,14 @@ hook_fixed_ask() {
 }
 
 # hook_answer <ask|deny> <reason>: prints one JSON object with the decision and the reason behind the prefix of the
-# hook, and exits 0. Without a working jq it gives the fixed "ask", whatever the decision was.
+# hook, and exits 0. Without a working jq it gives the fixed "ask", whatever the decision was. For UserPromptExpansion
+# it prints the reason on standard error and exits 2, whatever the decision was.
 hook_answer() {
   HOOK_DECIDED=1
+  if [[ $HOOK_EVENT == UserPromptExpansion ]]; then
+    printf '%s\n' "$HOOK_REASON_PREFIX$2" >&2
+    exit 2
+  fi
   if command -v jq >/dev/null 2>&1 &&
     jq -cn --arg decision "$1" --arg reason "$HOOK_REASON_PREFIX$2" \
       '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: $decision,
@@ -74,21 +85,22 @@ no_decision() {
   exit 0
 }
 
-# hook_on_exit: the EXIT trap. It removes HOOK_WORK and asks when no answer was given.
+# hook_on_exit: the EXIT trap. It removes HOOK_WORK and asks, or blocks a typed command, when no answer was given.
 hook_on_exit() {
-  local status=$?
+  local status=$? outcome="asks. $HOOK_CONFIRMATION"
   [[ -z $HOOK_WORK ]] || rm -rf "$HOOK_WORK"
   if [[ $HOOK_DECIDED -eq 0 ]]; then
-    ask_author "the hook stopped before it decided (exit status $status), so it asks. $HOOK_CONFIRMATION"
+    [[ $HOOK_EVENT != UserPromptExpansion ]] || outcome='blocks the command.'
+    ask_author "the hook stopped before it decided (exit status $status), so it $outcome"
   fi
 }
 
-# install_fail_closed: turns every undecided exit into an "ask".
+# install_fail_closed: turns every undecided exit into an "ask", or blocks a typed command.
 install_fail_closed() {
   trap hook_on_exit EXIT
 }
 
-# read_hook_input [text]: stores the PreToolUse JSON in HOOK_INPUT, the given text or else standard input, and checks
+# read_hook_input [text]: stores the JSON of the call in HOOK_INPUT, the given text or else standard input, and checks
 # that it is a JSON object.
 read_hook_input() {
   if [[ $# -gt 0 ]]; then
