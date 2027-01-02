@@ -111,8 +111,8 @@ included, only when it conflicts with `main` (`rebaseWhen: "conflicted"`):
 - Good, because a patch update of mise needs no person: eight were merged by hand from 2026-12-17 to 2026-12-26, and
   none of their CI runs failed.
 - Bad, because `min_version` rises without notice, and an older local mise then runs no tool of the repository until it
-  is upgraded by hand. The cooldown of ADR-0046 softens this: `min_version` names a release that is at least seven days
-  old, so an upgrade to the newest release is enough for the next seven days.
+  is upgraded by hand. The cooldown of ADR-0046 softens this: `min_version` names a release that has passed it, so an
+  upgrade to the newest release is enough for as long as the cooldown lasts.
 - Bad, because a minor update of mise can still merge without a person: when the first release of a month passes the
   cooldown while a patch update is open, Renovate puts it on the same pull request, which is already set to merge. The
   required checks run on it too, which makes this acceptable. The minor updates of the other mise tools have the same

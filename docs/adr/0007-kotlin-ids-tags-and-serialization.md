@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-29"
+date: "2027-01-02"
 decision-makers: ["repository author"]
 ---
 
@@ -9,8 +9,10 @@ decision-makers: ["repository author"]
 ## Context and Problem Statement
 
 Entity IDs must be the same string in DCB tags, events, the API and the UI (IDEM-04): a TypeID, that is a type prefix plus
-a UUIDv7 in Crockford base32, for example `course_01jdq8x6v2f3k9m4r7t5w0y1zb`. In Kotlin an ID is a value class that
-validates its prefix and format. Two questions follow:
+a UUIDv7 in Crockford base32, for example `course_01jdq8x6v2f3k9m4r7t5w0y1zb`. TypeID was chosen because a client can
+generate it, it sorts by time, a person can read it, and its prefix shows the type of the entity in the event explorer
+and in the logs. The choice was made before the first event, because an ID in a stored event never changes. In Kotlin an
+ID is a value class that validates its prefix and format. Two questions follow:
 
 - Which TypeID implementation do the JVM and the TypeScript frontend use? Decision D-07 asked for a mature library and
   allowed an own codec as the fallback.
@@ -142,3 +144,5 @@ Chosen options: the first of each pair above, for the reasons below.
   entities, with their consequences, confirmation and revisit criterion, moved to ADR-0056, which supersedes that part
   of this record. They change when Axon Framework fixes the defects, and the IDs and their JSON do not (ADR-0029,
   rule 1).
+- The update of 2027-01-02 (quick task 270102-cdi) changed no decision. Why the IDs are TypeIDs stood only in a Key
+  Decision row of `.planning/PROJECT.md`, and it stands in the Context now.

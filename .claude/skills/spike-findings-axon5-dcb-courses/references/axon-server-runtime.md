@@ -12,7 +12,7 @@
 
    ```yaml
    axonserver:
-     image: docker.axoniq.io/axoniq/axonserver:2026.1.8-nonroot
+     image: ${AXONSERVER_IMAGE}      # the catalog entry `image-axonserver`, through compose/versions.env
      hostname: axonserver            # fixed: the node name is persisted in the control DB
      environment:
        AXONIQ_AXONSERVER_STANDALONE_DCB: "true"   # creates the DCB `default` context at boot

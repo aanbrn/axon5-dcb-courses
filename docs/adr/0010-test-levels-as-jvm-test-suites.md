@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-30"
+date: "2027-01-02"
 decision-makers: ["repository author"]
 ---
 
@@ -84,8 +84,12 @@ settle the details:
   Awaitility. Awaitility joined every suite in Phase 3 with the first eventually consistent test, the publication of
   decision records. MockK and `AxonTestFixture` arrive in Phase 3 with the first decisions.
 - **Naming and style.** A test class ends with the suffix of its suite: `*Test`, `*ComponentTest`, `*IntegrationTest`,
-  `*ArchitectureTest`, `*FunctionalTest`. A test function has a block body, because an expression-bodied test that returns
-  a value is not run by JUnit and is skipped without a signal.
+  `*ArchitectureTest`, `*FunctionalTest`. One subject is tested at several levels, so the suffix keeps the class names
+  unique across the suites and shows the level in the IDE, the CI reports, Kover and stack traces. It is a full word,
+  which nobody has to decode, as in the `*FunctionalTest` that came first. A marker such as `IT` is not needed, because
+  Gradle selects tests by their suite. Playwright (`*.spec.ts`), Vitest (`*.test.ts(x)`) and Gatling (`*Simulation`)
+  keep the conventions of their runners. A test function has a block body, because an expression-bodied test that
+  returns a value is not run by JUnit and is skipped without a signal.
 - **Coverage (TEST-11).** Kover is applied inside `courses.test-suites` with no test task excluded and no class filter, so
   `test`, `componentTest` and `integrationTest` all feed the module's coverage report. Aggregation across modules,
   thresholds and the CI reporting are left to TEST-08 in Phase 3. Leaving Kover itself to Phase 3, as RESEARCH first
@@ -178,3 +182,6 @@ settle the details:
   fixtures may hold, to [ADR-0058](0058-test-fixtures-hold-only-test-helpers.md). The bullet on the parallel CI jobs no
   longer copies their commands, which `ci.yml` owns, and the one on the shared infrastructure names only test fixtures
   that exist.
+- The update of 2027-01-02 (quick task 270102-cdi) changed no decision. The reasons for the suffixes and the conventions
+  of the other test runners stood only in a Key Decision row of `.planning/PROJECT.md`, and they stand in the bullet on
+  naming now.
