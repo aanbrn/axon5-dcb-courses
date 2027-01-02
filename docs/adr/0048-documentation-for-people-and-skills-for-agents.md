@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-19"
+date: "2027-01-02"
 decision-makers:
   [
     "repository author (decision of 2026-12-19 in an exploration session, recorded by quick task 261219-f42)",
@@ -158,8 +158,8 @@ and the required checks of ADR-0001 run on every pull request.
 - The discussion forum of GitHub is switched off on 2026-12-19 (`has_discussions` is false). GH-09 of the requirements,
   planned for Phase 13, routes questions to it.
 - Update of 2026-12-19 (quick batch 261219-gtj): no decision changed. The procedures of ADR-0004, ADR-0030, the Agent
-  Git Workflow of `.claude/CLAUDE.md` and most of the tooling page moved into skills. The remaining ones are listed in a
-  pending todo, and the Bad consequence above says so.
+  Git Workflow of `.claude/CLAUDE.md` and most of the tooling page moved into skills. The remaining ones went to a todo,
+  which quick batch 261219-p70 closed.
 - Update of 2026-12-19 (quick task 261219-kdq): the data rule of Contributions covers every pull request from outside
   the repository, not only one made by hand. A contributor who works through their own Claude Code also sends text that
   the maintainer's agent did not write, and the planning files of such a pull request, its plan above all, are written
@@ -175,5 +175,7 @@ and the required checks of ADR-0001 run on every pull request.
 - Update of 2026-12-31 (quick task 261231-dwo): no decision changed. The tooling page now holds only the reference and
   the how-tos for people. Its last rules, reasons and records moved to their owners, and the duty to update the contributing
   guide moved from its Notes to the section Contributions.
+- Update of 2027-01-02 (quick task 270102-hko): no decision changed. The first note above says what became of the
+  remaining procedures. It cited a consequence that is gone since they moved.
 - Revisit when Claude Code stops loading project skills by description, when a second agent has to prepare changes, or
   when issues show that people who cannot use Claude Code want to contribute changes.

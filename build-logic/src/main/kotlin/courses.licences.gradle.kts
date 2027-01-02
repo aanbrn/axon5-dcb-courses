@@ -2,13 +2,10 @@
 import io.github.aanbrn.courses.buildlogic.licences.DependencyLicenceCheck
 import io.github.aanbrn.courses.buildlogic.licences.LicencePolicy
 
-// Dependency licences (CICD-09, D-30, D-31). Every Kotlin module writes a CycloneDX SBOM of its runtime classpaths and
-// checks each component against the dependency licence policy from `check`.
-//
-// The SBOM plugin is applied per module here and never from the root project or `allprojects`: that is the combination
-// that works under the configuration cache and isolated projects, and a root task cannot read the outputs of other
-// projects under isolated projects. The check therefore runs per module, and every task writes only below its own
-// module's build directory. The SBOMs are also the input Phase 6 reuses for image SBOMs.
+// Dependency licences (CICD-09). Every Kotlin module writes a CycloneDX SBOM of its runtime classpaths and checks each
+// component against the dependency licence policy from `check`. ADR-0012 decides the policy and why both tasks run per
+// module. Never apply the SBOM plugin from the root project or `allprojects`, and let every task write only below the
+// build directory of its own module.
 
 plugins { id("org.cyclonedx.bom") }
 

@@ -260,7 +260,7 @@ These steps carry out the policy decision of ADR-0004 for every change of `.plan
 3. Before each commit, read `git diff -- .planning/config.json` and reset to its committed value every key that a GSD
    run wrote at runtime, for example `workflow._auto_chain_active` set to `true` by a run with `--auto`, as ADR-0004
    decides for such keys.
-4. Ship the change in the pull request of its phase or quick task. Both files are governed paths (ADR-0001), so the
+4. Ship the change in the pull request of its phase or quick task. Both files are governed paths (ADR-0041), so the
    label rule of `merge-pull-request` applies to that pull request.
 5. When the change touches `effort`, run `node .claude/gsd-core/bin/gsd-tools.cjs effort sync --apply` in the main
    checkout once the change is there, and check the `effort:` line of the changed agent's file under `.claude/agents/`.

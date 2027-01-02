@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2027-01-01"
+date: "2027-01-02"
 decision-makers: ["repository author (decision of 2026-11-27, quick task 261127-d2o)"]
 ---
 
@@ -49,9 +49,10 @@ in the documentation are a quality risk of their own. The constraints that apply
 
 ## Decision Outcome
 
-Chosen: Vale 3.28.1 with Vale core and the Google style v0.7.2, and typos 1.52.2, both gating the pre-commit hook and
-the CI Lint job, from exact pins in `mise.toml` with checksums in `mise.lock`. Both were the newest releases at least
-seven days old at pinning time, the cooldown that Renovate enforces.
+Chosen: Vale with Vale core and the Google style, and typos, both gating the pre-commit hook and the CI Lint job, from
+exact pins in `mise.toml` with checksums in `mise.lock`. At adoption these were Vale 3.28.1, the style v0.7.2 and typos
+1.52.2, the newest releases that had passed the cooldown of
+[ADR-0046](0046-seven-day-renovate-cooldown-and-its-exceptions.md).
 
 **Scope of Vale.** The section header of `.vale.ini` selects `README.md`, `docs/**/*.md` and `.github/**/*.md`; the
 planning artifacts under `.planning/` and the agent files under `.claude/` are never linted. The scope lives in this one
@@ -92,8 +93,8 @@ exception: it keeps the conventions of the upstream project's issue template (de
 error, a warning or off, and the reason for each deviation from the defaults is a comment in `.vale.ini`:
 
 - Errors, at the defaults: `Vale.Spelling`, `Vale.Terms`, `Vale.Avoid`, `Vale.Repetition` and the Google rules for
-  spacing, slang, exclamation marks, periods, optional plurals, times, Latin abbreviations, gender and gender bias.
-  `Courses.Axoniq` is an error as well.
+  spacing, slang, exclamation marks, periods, optional plurals, times, Latin abbreviations (the prose writes "for
+  example"), gender and gender bias. `Courses.Axoniq` is an error as well.
 - Warnings: `Google.Will`, `Google.We`, `Google.FirstPerson`, `Google.HeadingPunctuation`, `Google.Ranges`,
   `Google.AltText`, `Google.LinkText`, `Google.TableHeadings`, `Google.TableHeadingPunctuation`, three rules lowered
   because their findings are a matter of taste or valid British usage (`Google.EmDash`, `Google.Units` and
@@ -190,3 +191,7 @@ staged, so CI is the one that always notices such a line. These probes are never
     code of conduct for GH-03, fails under `.github/` with two spelling errors and is not linted in the root.
   - `vale sync` refused an archive with another digest, and with the right one it wrote the same bytes as the copy. With
     the pin of the style v0.9.0 beside the copy of v0.8.0, the lint run of a new checkout passed.
+- Updated on 2027-01-02 (quick task 270102-hko): no decision changed. The versions of the Decision Outcome are those of
+  the adoption, because `mise.toml` and `config/vale/README.md` hold the present ones. `.vale.ini`, `_typos.toml`, the
+  vendor name rule, `scripts/lint.sh` and `scripts/lint/latin-script.sh` cite this record and no longer repeat it. That
+  the rule on Latin abbreviations agrees with the prose stood only in `.vale.ini`, and it stands here now.

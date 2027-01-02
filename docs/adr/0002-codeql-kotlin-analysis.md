@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-11-21"
+date: "2027-01-02"
 decision-makers: ["repository author (decision D-24)"]
 ---
 
@@ -13,9 +13,10 @@ spike proves that the extractor sees the Kotlin sources of this Gradle build. Co
 without observing a compile: `build-mode: none` does not cover Kotlin, so the language needs
 `build-mode: manual` and a Gradle command that really compiles the code.
 
-The build uses Gradle 9.9.2 with Isolated Projects (which forces the configuration cache on), a Gradle
-daemon JVM pinned by criteria, Kotlin 2.4.21 and JDK 25. The CodeQL bundle that matches the pinned
-`github/codeql-action` release v4.39.4 is `codeql-bundle-v2.27.5`; its Kotlin extractors cover 1.8.0 to 2.4.20.
+At the time of the spike the build used Gradle 9.9.2 with Isolated Projects (which forces the configuration cache on), a
+Gradle daemon JVM pinned by criteria, Kotlin 2.4.21 and JDK 25. The CodeQL bundle that matched the pinned
+`github/codeql-action` release v4.39.4 was `codeql-bundle-v2.27.5`, whose documentation gives Kotlin 1.8.0 to 2.4.2x for
+its extractors (UP-0010).
 
 ## Considered Options
 
@@ -30,7 +31,7 @@ request and weekly. The `java-kotlin` language is not in the matrix, because the
 single Kotlin file and a CodeQL leg that always fails or analyses nothing is noise, not assurance.
 
 The negative result is bounded: the spike ran on a macOS Apple Silicon machine, not on the Linux x86-64
-runner CI uses, and the repository contains a single Kotlin module (the convention sample), so a stronger
+runner CI uses, and the repository then contained a single Kotlin module (the convention sample), so a stronger
 conclusion about the Gradle setup in general is not justified.
 
 ### Consequences
@@ -41,6 +42,11 @@ conclusion about the Gradle setup in general is not justified.
   (ADR-0001).
 
 ## More Information
+
+- Updated on 2027-01-02 (quick task 270102-hko): no decision and no criterion changed. The versions and the single
+  Kotlin module are those of the spike, and the range of the extractors is the one that UP-0010 found later. The
+  section Re-enable criteria names UP-0010, which follows the retry up. Its removal criteria leave the first re-enable
+  criterion out, and it is not decided which of the two records is right.
 
 ### Spike
 
@@ -75,3 +81,5 @@ The retry must run on Linux x86-64 (a throwaway `workflow_dispatch` run of the m
 check that the extraction summary counts Kotlin files greater than zero before the language joins the matrix.
 Gradle flags that defeat caching must keep the configuration cache on (`--rerun-tasks` instead of
 `--no-configuration-cache`), because Isolated Projects rejects the latter.
+
+[UP-0010](../upstream/0010-codeql-kotlin-extractor.md) follows the retry up.

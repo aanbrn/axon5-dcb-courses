@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-23"
+date: "2027-01-02"
 decision-makers:
   [
     "repository author (decision of 2026-12-02, recorded in ADR-0003 by quick task 261202-9ls, moved by quick task 261216-dob, 2026-12-16)",
@@ -72,6 +72,11 @@ The file declares every parameter that GitHub returns for its rules, defaults in
 `required_reviewers` list and `do_not_enforce_on_create` false. A parameter that GitHub adds later is reported as drift
 and is decided here before the file declares it.
 
+The ruleset also requires an up-to-date branch: `strict_required_status_checks_policy` is true. So a pull request merges
+only when its required contexts ran on the newest `main`.
+[ADR-0033](0033-execution-of-the-build-logic-testkit-suite.md) and
+[ADR-0050](0050-routine-renovate-updates-cost-little-review-and-ci-time.md) rely on it.
+
 A change of these settings is a change of that file. It takes effect when the author applies it with
 `scripts/github-settings.sh --apply --only ruleset` after the merge; until then the Settings drift workflow
 reports the difference.
@@ -121,5 +126,7 @@ reports the difference.
 - Updated on 2026-12-23 (quick task 261223-ksh): no decision changed. The script that applies the ruleset and reports
   its drift is named `scripts/github-settings.sh`, because it also checks and reports, not only applies, and its test
   is `scripts/test-github-settings.sh`.
+- Updated on 2027-01-02 (quick task 270102-hko): no decision changed. The Decision Outcome names the up-to-date branch
+  that the ruleset has required since its first version, because other records rely on it and this one did not name it.
 - Revisit when a second person gets merge rights. A required approval, code-owner review and approval of the most recent
   push then become meaningful, and they are what raises the Branch-Protection score.
