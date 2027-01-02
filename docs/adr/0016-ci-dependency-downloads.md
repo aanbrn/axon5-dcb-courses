@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2027-01-01"
+date: "2027-01-02"
 decision-makers: ["repository author (gap G-02-1 decision, 2026-11-25; amendment decisions, 2026-12-17 and 2026-12-24)"]
 ---
 
@@ -16,8 +16,10 @@ build.
 The cause is structural. Pull-request runs of the jobs that `main` does not run yet start with an empty Gradle cache
 (`cache-read-only` keeps a pull request from ever writing the cache), so each downloads the whole plugin and dependency
 classpath from a shared runner IP address, which is what Maven Central rate-limits. Gradle retries a failed download
-internally, but it disables a repository after an HTTP 429 or 5xx and does not move on to the next repository, so the
-declared repository order gives no protection against it; only a 404 moves on.
+internally, but for about three seconds only, which is far shorter than the window of the rate limit. After an HTTP 429
+or 5xx it then disables the repository for the rest of the build ("Repository ... is disabled due to earlier error") and
+does not move on to the next repository, so the declared repository order gives no protection against it; only a 404
+moves on.
 
 The five required Gradle jobs (`build`, `integration-test`, `functional-test`, `compose-smoke`, `doctor`) must fail for
 repository reasons no more often than the shared infrastructure forces them to.
@@ -228,13 +230,16 @@ rebased.
 
 - Good, because Gradle would continue to the next repository after a disabled one.
 - Bad, because the resolved artifacts then depend on which repository happened to answer, which breaks reproducibility.
-  Rejected, and the property is not used anywhere.
+  The Gradle user guide itself names the option insecure (Graph resolution, Repository disabling). Rejected, and the
+  property is not used anywhere.
 
 ### Gradle's internal `org.gradle.internal.network.retry.*` properties
 
 - Good, because they tune the retry inside Gradle.
 - Bad, because they are unsupported internals that Gradle has renamed before, and a retry inside one repository does not
-  solve a rate limit that lasts longer than the retry.
+  solve a rate limit that lasts longer than the retry. In Gradle 9.9.2 `NetworkingIssueVerifier` treats 408 and 429 as
+  transient, and `NetworkOperationBackOffAndRetry` makes three attempts with a back-off that starts at one second and
+  doubles.
 
 ### Writing the cache from pull requests, or the enhanced cache provider
 
@@ -251,9 +256,8 @@ rebased.
 ## More Information
 
 - Gap G-02-1 of phase 02, the failure analysis in `.planning/debug/compose-smoke-ci-failure.md`.
-- `scripts/ci/maven-central-mirror.init.gradle.kts` and `scripts/ci/retry-on-rate-limit.sh` carry the same reasoning in
-  their header comments. Both live under the governed path `scripts/ci/**`, so a pull request that changes one needs the
-  `governance-approved` label (ADR-0003, ADR-0015).
+- `scripts/ci/maven-central-mirror.init.gradle.kts` and `scripts/ci/retry-on-rate-limit.sh` live under the governed path
+  `scripts/ci/**`, so a pull request that changes one needs the `governance-approved` label (ADR-0003, ADR-0015).
 - The amendment of 2026-12-17 (author decision, recorded by quick task 261217-hbb) brought the mirror and the one retry
   to the TestKit fixture builds. The evidence is run 49977514630 (attempt 1 failed 28 tests, the rerun passed) and the
   debug session `.planning/debug/testkit-429-after-dep-update.md`. The growth of the TestKit cache is not part of it
@@ -280,3 +284,6 @@ rebased.
 - Updated on 2027-01-01 (quick task 270101-ofy): no decision changed. The comments of `ci.yml`, `renovate.json5` and
   `build-logic/build.gradle.kts` cite this record and no longer repeat it. Why the `qodana` job has no retry stood only
   in the header of `ci.yml`, and it stands with the residuals now.
+- Updated on 2027-01-02 (quick task 270102-cdi): no decision changed. The headers of the two scripts cite this record
+  and no longer repeat its reasons. How long Gradle retries by itself, and that its user guide names
+  `allowInsecureContinueWhenDisabled` insecure, stood only in the header of the wrapper, and both stand here now.

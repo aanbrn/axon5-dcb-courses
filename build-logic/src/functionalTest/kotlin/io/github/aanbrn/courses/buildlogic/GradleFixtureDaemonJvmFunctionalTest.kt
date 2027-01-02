@@ -10,7 +10,7 @@ import org.junit.jupiter.api.io.TempDir
 
 /**
  * Proves that a fixture build runs in a daemon with a raised class-metadata ceiling, TestKit's heap defaults, no heap
- * dump and an exit at the first OutOfMemoryError; [GradleFixture] and ADR-0033 say why.
+ * dump and an exit at the first OutOfMemoryError; ADR-0033 says why.
  *
  * The values are the JVM's own, read from inside the daemon. The test does not repeat the ceiling that [GradleFixture]
  * sets; it asserts that the ceiling is above TestKit's default.

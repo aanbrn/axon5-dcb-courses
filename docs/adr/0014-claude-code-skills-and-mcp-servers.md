@@ -161,9 +161,9 @@ The output of a third-party skill can be wrong and still has to pass every quali
   files to MIT with the upstream and the project copyright, and `NOTICE` names them. `governance/unmapped-skills.txt`
   lists them as mapped to no agent, with the reason (ADR-0004).
 - **Updates.** No Renovate manager tracks the pin, for three reasons: the `git-refs` data source of Renovate has no
-  release timestamps, so the seven-day cooldown cannot apply; it would follow the head of a repository of 25 skills
-  although two are vendored; and it could change only the pin file, not the copies. The update is by hand, with a
-  seven-day cooldown, as the `update-dependencies` skill describes.
+  release timestamps, so the cooldown of ADR-0046 cannot apply; it would follow the head of a repository of 25 skills
+  although two are vendored; and it could change only the pin file, not the copies. The update is by hand, after the
+  same cooldown, as the `update-dependencies` skill describes.
 - **Deferred and rejected.** Three skills of the batch are deferred with triggers and four are rejected. Among them,
   `spring-kotlin-code-review` repeats what `gsd-code-reviewer` already applies, and
   `transaction-consistency-designer` gives advice that applies to neither the command side nor the read side. The

@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2027-01-01"
+date: "2027-01-02"
 decision-makers:
   [
     "repository author (decisions of 2026-11-24 in quick tasks 261124-eum, 261124-gju and 261124-hbh, recorded in ADR-0003, moved by quick task 261216-k90, 2026-12-16)",
@@ -73,7 +73,10 @@ that CI runs them with. Three rules add to it, one for each option:
   selects the GSD release whose hooks and agents run in the maintainer's Claude Code session, so the bump is adopted
   only after a human has reviewed the release. `.qodana/axon-plugin.properties` is the other, under the rule that
   [ADR-0018](0018-qodana-profile-and-axon-framework-plugin.md#the-axon-framework-plugin) owns. Every other governed path
-  takes the exemption on a diff that `check-governed-files.sh` counts as version-only.
+  takes the exemption on a diff that `check-governed-files.sh` counts as version-only. The move of a mise sidecar lock
+  file under `.mise/locks/` to the directory of the new version counts too, when its lines are version-only as well.
+  Every `npm:renovate` or `pipx:reuse` bump makes such a move. Before this rule each one needed the label by hand, which
+  also stopped the automerge of the mise patch updates.
 
 ### Consequences
 
@@ -82,8 +85,7 @@ that CI runs them with. Three rules add to it, one for each option:
 - Good, because Renovate's version-only bumps of every governed path other than the two pins still need no label.
 - Bad, because every governed path makes each later edit of it ask the author and need the label.
 - Bad, because a module's own build script can still switch off that module's detekt task, licence task or compiler
-  options. Such a line shows only in the diff the maintainer reads, and `governance/governed-paths.txt` records that
-  residual.
+  options. Such a line shows only in the diff the maintainer reads.
 - Bad, because a bump of either pin waits for a human merge.
 
 ### Confirmation
@@ -118,3 +120,7 @@ version-only diff needs the label, and a bump of either pin is told that the pin
 - Updated on 2027-01-01 (quick task 270101-ikk): no decision changed. The script that applies the label rule is named
   `check-governed-files.sh` after the rule it holds (ADR-0029, question 4), and its test `test-check-governed-files.sh`.
   Their names were `check-pr.sh` and `test-check-pr.sh`, and the older notes keep them.
+- Updated on 2027-01-02 (quick task 270102-cdi): no decision changed. The author decided on 2026-11-22 that the
+  exemption covers the move of a sidecar lock file. That stood only in a Key Decision row of `.planning/PROJECT.md`, and
+  a comment of `governance/governed-paths.txt` still denied it. The header of that file also repeated the residual on
+  module build scripts, which stands in the Consequences only now.

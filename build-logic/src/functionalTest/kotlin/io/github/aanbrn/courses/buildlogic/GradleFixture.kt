@@ -13,26 +13,16 @@ import org.gradle.testkit.runner.TaskOutcome
 import org.gradle.testkit.runner.UnexpectedBuildResultException
 
 /**
- * A throwaway Gradle build in [projectDir] that applies the real conventions from this repository, in one of two modes.
+ * A throwaway Gradle build in [projectDir] that applies the real conventions from this repository. ADR-0033 decides how
+ * it loads `build-logic`, which dependency caches and TestKit home it uses, and the JVM arguments of its daemon.
  *
- * By default the build-logic classes come from the frozen copy of the build-logic jar that the `syncPluginUnderTest`
- * task writes before the suite starts, followed by the runtime dependencies of build-logic, and the fixture injects
- * them with `GradleRunner.withPluginClasspath`. On Gradle 9.9.3 that resolves the typed `libs` accessor of the
- * precompiled script plugins too, because its classes are among those dependencies. No fixture build writes the copy,
- * so fixtures in this mode run in parallel test forks.
+ * By default it loads a frozen copy of the build-logic jar, so fixtures run in parallel test forks. A test opts into
+ * the included mode, which builds the actual `build-logic` directory and holds a lock across the forks (see
+ * [exclusively]), when it asserts something about the included build itself. A test about a JDK mismatch needs no
+ * included mode: it keeps the fixture daemon on the build JDK and creates the mismatch in the files it checks.
  *
- * A test opts into the included mode when it asserts something about the included build itself. The fixture then
- * includes the actual `build-logic` directory through `pluginManagement { includeBuild }`. Such builds compile that
- * directory into its own build directory, and two of them in different forks would write it at the same time, so every
- * included-mode run holds an exclusive lock across the test forks (see [exclusively]). A test about a JDK mismatch
- * needs no included mode: it keeps the fixture daemon on the build JDK and creates the mismatch in the files it checks.
- *
- * Every fixture build reads the outer Gradle user home's dependency cache read-only through `GRADLE_RO_DEP_CACHE`, so a
- * fresh TestKit home does not download what the outer build already has. Every fixture build uses the TestKit home that
- * the system property `testKitDir` names. The functional-test tasks always set it: on CI to `COURSES_TESTKIT_DIR`,
- * whose dependency cache the CI job restores, and otherwise to one default home under
- * `build-logic/build/tmp/functionalTest/work` that the lanes and `functionalTest` share. Without it, in a run outside
- * Gradle, TestKit keeps its own default home.
+ * The functional-test tasks always name the TestKit home in the system property `testKitDir`. Without it, in a run
+ * outside Gradle, TestKit keeps its own default home.
  *
  * No fixture build watches the file system (`--no-watch-fs`), so every build reads the files of its project anew. A
  * test writes or deletes a file and builds again within milliseconds, while a watching daemon keeps its snapshot of a
@@ -43,22 +33,15 @@ import org.gradle.testkit.runner.UnexpectedBuildResultException
  * add a dependency on when the operating system reports a change. The repository's own builds keep watching
  * (`gradle.properties`).
  *
- * Every fixture build runs in a TestKit daemon with the JVM arguments of [FIXTURE_DAEMON_JVM_ARGUMENTS], which raise
- * the class-metadata ceiling and end the daemon at its first OutOfMemoryError. The fixture passes them on the command
- * line, which outranks every `gradle.properties`, so a test that writes its own into the fixture cannot drop them;
- * ADR-0033 says why each one is there.
+ * The JVM arguments of [FIXTURE_DAEMON_JVM_ARGUMENTS] hold for every fixture build: a `gradle.properties` that a test
+ * writes into the fixture cannot drop them.
  *
- * On CI the functional-test job turns the Maven Central mirror switch on, so every fixture build puts the mirror in
- * front of the declared repositories, as every other Gradle build of the job does (ADR-0016). Locally and in an IDE the
- * switch is off and the fixtures resolve from exactly the repositories their settings declare. A test whose subject is
- * the declared repositories passes `mavenCentralMirror = false`.
+ * On CI every fixture build puts the Maven Central mirror in front of the declared repositories (ADR-0016). A test
+ * whose subject is the declared repositories passes `mavenCentralMirror = false`.
  *
- * A fixture build whose output carries Gradle's line for a request that a server answered with HTTP 429 always fails
- * its test, whether the build failed, was expected to fail or passed, because a rate-limited download proves nothing
- * about what the test asserts. The failure message names the line, and the line is also written to the standard error
- * of the test. The functional-test tasks print that standard error on the console, where
- * `scripts/ci/retry-on-rate-limit.sh` finds the line and reruns the CI step once (ADR-0016). Gradle's default console
- * format for a failed test prints no message, so without that echo the line would reach only the reports.
+ * A fixture build that met an HTTP 429 always fails its test, even when it passed or was expected to fail, because a
+ * rate-limited download proves nothing about what the test asserts. The fixture writes Gradle's line for it to the
+ * failure message and to the standard error of the test, where the retry of the CI step finds it (ADR-0016).
  *
  * @property projectDir the empty directory the fixture build is written to, normally a JUnit temporary directory.
  * @param includeBuildLogic whether the fixture includes the real `build-logic` directory as a build instead of loading
@@ -76,8 +59,8 @@ class GradleFixture(
 ) {
     private val buildLogic = requiredProperty("buildLogic")
     private val repoRoot = Path.of(requiredProperty("repoRoot"))
-    // The flags of every run: the configuration cache, isolated projects, no file-system watching and the daemon JVM
-    // arguments (the class description says why), plus the mirror script when the switch is on.
+    // The flags of every run: the configuration cache, isolated projects, no file-system watching (the class
+    // description says why) and the daemon JVM arguments (ADR-0033), plus the mirror script when the switch is on.
     private val fixedArguments = buildList {
         add("--configuration-cache")
         add("--isolated-projects")

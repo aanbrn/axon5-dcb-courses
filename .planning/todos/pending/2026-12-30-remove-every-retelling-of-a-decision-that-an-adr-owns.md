@@ -4,12 +4,12 @@ title: Remove every retelling of a decision that an ADR owns
 area: docs
 severity: minor
 files:
-  - .github/workflows/ci.yml
-  - compose.yaml
-  - qodana.yaml
-  - renovate.json5
-  - docs/build-performance.md
-  - .planning/PROJECT.md
+  - build-logic/src/main/kotlin/courses.detekt.gradle.kts
+  - docs/adr/0019-prose-linting-and-spell-checking.md
+  - scripts/ci/wait-for-dependency-snapshots.sh
+  - scripts/doctor.sh
+  - scripts/qodana.sh
+  - scripts/upstream/changed-dependencies.sh
 ---
 
 ## Problem
@@ -17,31 +17,17 @@ files:
 A decision has one owner, its ADR (question 2 of ADR-0029). Other artifacts still tell some decisions again, so a change
 of the ADR leaves them wrong unnoticed. The author decided on 2026-12-30 that all of these retellings go.
 
-Quick task 270101-ofy, the first slice, settled every place that was known until then. Its SUMMARY has the table, which
-also says which places keep their text and why. What is left is the comparison of the rest of the repository with the
-ADRs, which nobody has made yet. The planning of that slice met these places, which are not checked against their
-owners:
+Two quick tasks settled every place that was known until then: 270101-ofy, the first slice, and 270102-cdi, the second.
+Their SUMMARY files have the tables, which also say which places keep their text and why. What is left is the comparison
+of the rest of the repository with the ADRs, which nobody has made yet. The planning of the second slice met these
+places, which are not checked against their owners:
 
-- ADR-0011: the header of `compose.yaml` and the comment of the `compose-smoke` job in `.github/workflows/ci.yml`
-- ADR-0016: the headers of `scripts/ci/maven-central-mirror.init.gradle.kts` and `scripts/ci/retry-on-rate-limit.sh`,
-  which the ADR itself says carry the same reasoning
-- ADR-0018: the comments of `qodana.yaml` and of the `qodana` job in `ci.yml`
-- ADR-0031, ADR-0057, ADR-0058 and ADR-0059: the comments of the `upstream-records`, `dependency-review`, `build` and
-  `integration-test` jobs in `ci.yml`
-- ADR-0033 and ADR-0016: the KDoc of the class `GradleFixture`
-- ADR-0046: the number of days in the descriptions and pull request notes of `renovate.json5` and in ADR-0014, ADR-0045
-  and ADR-0050. ADR-0027 and ADR-0051 name it in dated records
-- UP-0012: the Docker Engine version in ADR-0008 and in the image store line of `docs/tooling.md`
-- the version catalog: the image tag of Axon Server in
-  `.claude/skills/spike-findings-axon5-dcb-courses/references/axon-server-runtime.md`, which is out of date
-- `gradle.properties`: the section on speed-ups in `docs/build-performance.md`
-- the Key Decision rows of `.planning/PROJECT.md` on INFRA-11, on the test suffixes (ADR-0010), on the exemption of the
-  sidecar lock files (ADR-0041) and on the TypeIDs (ADR-0007)
-- ADR-0041: the header of `governance/governed-paths.txt`
-- the "Why" lines of the `update-dependencies` skill
-
-One value has two homes, too: `18628`, the Marketplace number of the Axon plugin, stands in `renovate.json5` and in
-`.qodana/axon-plugin.properties`.
+- ADR-0018 and ADR-0053: the header of `scripts/qodana.sh`
+- ADR-0031 and ADR-0040: the header of `scripts/upstream/changed-dependencies.sh`
+- ADR-0035: the comment above `checkStaleSuppressions` in `build-logic/src/main/kotlin/courses.detekt.gradle.kts`
+- ADR-0046: the number of days in ADR-0019
+- ADR-0057: the header of `scripts/ci/wait-for-dependency-snapshots.sh`
+- UP-0012: the comments of the image store check in `scripts/doctor.sh`
 
 ## Solution
 

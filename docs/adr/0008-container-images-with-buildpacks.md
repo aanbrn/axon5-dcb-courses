@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-31"
+date: "2027-01-02"
 decision-makers: ["repository author"]
 ---
 
@@ -85,13 +85,11 @@ Two problems on the local machine broke the spike's first builds. Neither is par
 
 - **Slow name lookups.** The buildpacks timed out downloading the JRE. The cause was local to that machine, so the
   repository asks for no DNS servers (UP-0011).
-- **Docker 29 containerd image store.** Exporting an image onto `ubuntu-noble-run` fails with `no suitable export target
-found` on both `pack` and `BootBuildImage`. The fix is the classic image store (`overlay2`): in colima
-  `docker.features.containerd-snapshotter: false`. Tracked as UP-0012, which is fixed upstream in Docker 29.9.0. The
-  workaround was removed on 2026-11-24 after the export of the noble run image succeeded on a Docker 29.10.0 engine
-  with the containerd store: both image stores are accepted, and the containerd store needs Docker 29.9.0 or newer
-  (`docs/tooling.md`). The CI image job (CICD-02) needs such an engine when its runner uses the containerd store,
-  because the defect can hit CI runners too.
+- **Docker 29 containerd image store.** Neither `pack` nor `BootBuildImage` could export an image onto
+  `ubuntu-noble-run` with this store. UP-0012 holds the error, the Docker Engine release that fixes it and the check of
+  a fixed engine. Both image stores are accepted, because a fixed engine exports the image with either. The CI image
+  job (CICD-02) needs a fixed engine when its runner uses the containerd store, because the defect can hit CI runners
+  too.
 
 ### Consequences
 
@@ -112,7 +110,7 @@ found` on both `pack` and `BootBuildImage`. The fix is the classic image store (
   (fallback, immutable assets, 404 for a missing asset, `/healthz`, the streaming proxy), the health check and the
   labels. Until then the spike is the evidence, and no test in this repository builds an image.
 - `scripts/doctor.sh` has the `image-store` check, which reports the active image store and warns when the containerd
-  store runs on an engine older than 29.9.0.
+  store runs on an engine without the fix of UP-0012.
 - A Konsist rule keeps image names out of source literals, so every image comes from the version catalog.
 
 ## Pros and Cons of the Options
@@ -150,5 +148,7 @@ found` on both `pack` and `BootBuildImage`. The fix is the classic image store (
   [UP-0012](../upstream/0012-docker-containerd-platform-export.md) (containerd image store, workaround removed).
 - Updated on 2026-12-31 (quick task 261231-rat): `doctor` no longer checks the DNS servers of colima or advises to set
   them. The agent proposed this and the closing of UP-0011, and the author approved it.
+- Updated on 2027-01-02 (quick task 270102-cdi): no decision changed. The error of the image store and the Docker Engine
+  versions were copied here, and this record cites UP-0012 for them now.
 - Revisit the settings when Paketo changes the Liberica or health-checker buildpacks, and when a Spring Boot or Paketo
   release makes `BPE_DEFAULT_JAVA_TOOL_OPTIONS` work.
