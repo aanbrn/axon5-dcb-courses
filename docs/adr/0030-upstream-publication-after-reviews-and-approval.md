@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-31"
+date: "2027-01-02"
 decision-makers:
   [
     "repository author (decisions of 2026-11-25 to 2026-12-12 in the section Publication (UPS-03) of ADR-0013 and its amendments, moved by quick task 261216-ano, 2026-12-16)",
@@ -254,9 +254,8 @@ parity with the IDE (author decisions of 2026-12-08 and 2026-12-09).
   the first draft of the fix on. It states what the fix does differently from core, meaning the upstream code that the
   fix builds on or replaces, the boundary rule that everything else behaves as core, and every rejection that the fix
   adds where core would give a silent wrong result. `checkUpstreamRecords` does not check the section; the author
-  confirms it when approving the final diff and text, as for the section Local CodeRabbit review. The records of the
-  fix pull requests that still lack it (UP-0001, UP-0020 and UP-0022) get it, confirmed by the author, before the next
-  review finding on their pull request is triaged or the next text about it goes to the author. Why: the resolver of
+  confirms it when approving the final diff and text, as for the section Local CodeRabbit review. The three records that
+  lacked it at the time of this decision, UP-0001, UP-0020 and UP-0022, have it now. Why: the resolver of
   UP-0004 drifted. The author narrowed its contract on 2026-12-08; on 2026-12-10 the merit review of
   AxonIQ/AxonFramework#5387 triaged F-05 as "keep the rejection, it is the contract", yet the recommended bundle carried
   its option b (support companion object members) without saying that it widened the contract, and the author accepted
@@ -327,8 +326,8 @@ reports once a record leaves `open` ([ADR-0013](0013-upstream-records-and-workar
     then the CLI uses the OSS behaviour. The CLI documentation says: "If the repository matches an installed public
     repo but you do not have access to the owning org, the review uses OSS behavior." and "If the repository cannot be
     matched to an installed accessible repo, the CLI falls back to limited/free review behavior until CodeRabbit is
-    installed for that repo or org." (https://docs.coderabbit.ai/cli/index.md). AxonFramework/AxonFramework has the
-    CodeRabbit bot on every pull request, without a `.coderabbit.yaml`.
+    installed for that repo or org." (https://docs.coderabbit.ai/cli/index.md). AxonIQ/AxonFramework has the CodeRabbit
+    bot on every pull request, without a `.coderabbit.yaml`.
   - A local review reads `.coderabbit.yaml` (also `.yml`, `coderabbit.yaml` and `.coderabbit.config.ts`) from the
     working tree, the review directory before the repository root, and `--config` adds files
     (https://docs.coderabbit.ai/cli/reference.md), so a review inside the upstream clone honours the upstream
@@ -378,3 +377,5 @@ reports once a record leaves `open` ([ADR-0013](0013-upstream-records-and-workar
   the agent. The occasion was the comment of the Java test fixture `WithoutBoxMethod` in the patch for
   AxonIQ/AxonFramework#5387 (UP-0004). It first said only what the class is, and the author asked whether a maintainer
   would see why it exists at all. The comment was then rewritten to say that the class is a precaution.
+- Update of 2027-01-02 (quick task 270102-hko): no decision changed. The sentence on the three records without a section
+  Contract says that they have it now, and the repository of Axon Framework carries its present name.

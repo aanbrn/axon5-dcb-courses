@@ -1,36 +1,25 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Dependency-update advisory (UPS-04, D-32): when a change moves a pinned version, lists the upstream
-# records (docs/upstream/*.md) whose workaround that version might make removable, with their removal
-# criteria, in the job summary and as warning annotations. Advisory only: it never fails on a match.
+# The dependency-update advisory (UPS-04). ADR-0031 decides which versions it compares, which upstream records it names
+# and where it reports them, and ADR-0013 lists the keys.
 #
 # Usage: changed-dependencies.sh <base-sha>
 #
-# Changed keys, each compared between the base revision and HEAD (so a moved line or a comment change is
-# not a change):
-#   <key>             a changed, added or removed key of [versions] in gradle/libs.versions.toml
-#   <key>             a changed, added or removed key of [tools] in mise.toml (quotes removed)
-#   mise              the top-level `min_version` of mise.toml differs, the mise version that CI installs
-#   gradle            gradle/wrapper/gradle-wrapper.properties differs
-#   java              .java-version differs
-#   node              .nvmrc differs
-#   action:<o>/<r>    the set of `uses: <o>/<r>@<ref>` lines under .github/workflows/ and .github/actions/ differs for
-#                     <o>/<r>
+# It compares the base revision with HEAD. A key of a TOML file or an action counts as changed when its value differs or
+# when it was added or removed, so a moved line or a changed comment is no change. The Gradle wrapper, .java-version and
+# .nvmrc count as changed with any change of their file.
 #
-# The records come from the Gradle task `exportUpstreamRecords`, which checks the records of the working
-# tree and exports those that are not settled. It runs only when a key changed and needs a Java runtime.
-# The report names a record of the export when its `product` equals a changed key. Products without a pinned
-# key (colima, GSD) never match.
+# When a key changed, the script runs the Gradle task `exportUpstreamRecords`, which needs a Java runtime.
 #
-# Record text is repository-controlled, so no line of it that this script writes may begin a workflow
-# command. In the Markdown summary every line carries a prefix (`### `, `- `, `> `). In the warning
-# annotation `%`, CR and LF are escaped (and `:` and `,` in the title property). What Gradle prints reaches
-# the job log unchanged, as in every Gradle job: the build runs code of the change, which could print
-# anything, and the job holds no secret and no write permission (ADR-0040).
+# No line of record text that this script writes may begin a workflow command (ADR-0040). In the Markdown summary every
+# line carries a prefix (`### `, `- `, `> `). In the warning annotation `%`, CR and LF are escaped (and `:` and `,` in
+# the title property). What Gradle prints reaches the job log unchanged, as in every Gradle job: the build runs code of
+# the change, which could print anything. That is harmless, because the job holds no secret and no write permission
+# (ADR-0040).
 #
-# A missing, empty or all-zero base (a new branch, workflow_dispatch) or a base that is not in the
-# checkout (a force push) skips the advisory with exit 0. Exit codes: 0 success or skipped, 2 usage
-# error, any other a failed git, Gradle or jq command.
+# A missing, empty or all-zero base (a new branch, workflow_dispatch) or a base that is not in the checkout (a force
+# push) skips the advisory with exit 0. Exit codes: 0 success or skipped, 2 usage error, any other a failed git, Gradle
+# or jq command.
 set -euo pipefail
 
 # Byte-wise comparison and stable sorting regardless of the caller's locale.

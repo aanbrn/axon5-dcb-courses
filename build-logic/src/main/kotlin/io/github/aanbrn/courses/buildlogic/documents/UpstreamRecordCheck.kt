@@ -22,10 +22,7 @@ import org.gradle.api.tasks.TaskAction
  *
  * **Records.** Every record follows the [UpstreamRecordRules], and two records never share an `id`.
  *
- * **Markers.** A comment `UPSTREAM: UP-NNNN` next to a workaround must name an existing record, and a record whose
- * `workaround` is `true` has at least one marker unless its status is `workaround-removed`; a record with that status,
- * and a record with `workaround: false`, has none. A `wont-fix` record keeps its markers, because the workaround
- * becomes permanent (D-45). `UP-00010` and `UP-0001x` are malformed markers, not markers of another record.
+ * **Markers.** The markers in the sources and the records agree as the Markers rules of ADR-0013 say.
  */
 @CacheableTask
 abstract class UpstreamRecordCheck : DefaultTask() {

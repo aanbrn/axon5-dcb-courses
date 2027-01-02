@@ -1,28 +1,14 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# The link-cycles step. Low coupling and high cohesion for every repository artifact (ADR-0029) need dependencies that
-# point one way, so the step builds the graph of links between the Markdown artifacts of the tracked tree and fails on a
-# cycle. An artifact is a tracked Markdown file, except that a skill directory (.claude/skills/<name>/ with a tracked
-# SKILL.md) is one artifact. A link is one of three forms, resolved to an artifact (self links dropped):
-#   1. a Markdown link target, inline `](target)` or a reference definition `[label]: target`, without its #anchor, URL
-#      schemes and anchor-only targets skipped, a leading / meaning the repository root. The target is read as in
-#      CommonMark: the <...> form may hold spaces, an unescaped ( ) pair is part of a bare target, a title may follow,
-#      and %XX escapes are decoded;
-#   2. a code span that is only a path with a / in it, ending in .md (and perhaps an #anchor), read from the repository
-#      root first and then from the directory of the source; a bare file name is no link, because several tracked files
-#      share one (README.md);
-#   3. a code span that is only the name of a skill, or any occurrence of .claude/skills/<name> in a line.
-# Plain-text citations (ADR-0013, D-16, a date) match no form. Fenced code blocks are not read, because no reader sees
-# a link there: a fence opens with three or more backticks or tildes, indented by up to three spaces, and closes with at
-# least as many of the same character, as in CommonMark. That Markdown reading, the fences, the destinations and the
-# paths, comes from scripts/lib/markdown-links.awk, which link-anchors shares. In .claude/CLAUDE.md the lines between GSD
-# markers are skipped, as the claude-md step delimits them: their sources own that text (ADR-0028); a start marker with
-# no end marker fails the step, because it would hide every later line. The step reads the whole tracked
-# tree. The only path list is the record class below: a record stays an artifact, so a link into it counts as a
-# dependency, and the step reads no link out of it, because a link out of a record is a citation of its reason. ADR-0029
-# owns the class; a change of it amends the ADR and this list together. A path with a newline fails the step, because the
-# lists below hold one path per line. The report prints paths and line numbers only, never file contents. Tarjan's
-# algorithm runs in POSIX awk: `tsort` differs between BSD and GNU, and neither names the link that closes a loop.
+# The link-cycles step fails when the links between the Markdown artifacts of the tracked tree form a cycle. ADR-0029
+# owns the contract of the check, section "What the link check reads": what an artifact and a link are, what is not read
+# and which files are records. A change of the record class amends the ADR and link_cycles_is_record below together.
+#
+# The Markdown reading, the fences, the destinations and the paths, comes from scripts/lib/markdown-links.awk, which
+# link-anchors shares. The GSD markers of .claude/CLAUDE.md are delimited as the claude-md step delimits them
+# (ADR-0028). A path with a newline fails the step, because the lists below hold one path per line. The report prints
+# paths and line numbers only, never file contents. Tarjan's algorithm runs in POSIX awk: `tsort` differs between BSD
+# and GNU, and neither names the link that closes a loop.
 # The step needs no tool from mise: it lists the tracked files with git and reads them with awk, sort and sed (POSIX awk,
 # so BSD and GNU alike).
 #
