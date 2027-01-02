@@ -54,10 +54,10 @@
 
 - **Docker 29 containerd image store**: ADR-0008 (section Local prerequisites, UP-0012) and the `image-store` check of
   `doctor`.
-- Memory calculator fails fast when fixed regions exceed the limit (e.g. 200 threads at 512 MB), instead of OOMing.
+- Memory calculator: 200 threads do not fit a limit of 512 MB (ADR-0008, section Boot images).
 - SSE: events arrived every 0.5 s through nginx with `proxy_buffering off`; ADR-0008 (section Frontend image) says
   why `off` stays and what was not exercised.
-- Build times on colima: Boot image ~4 min cold / ~20 s warm; nginx image ~10 s warm.
+- Build times on colima: nginx image ~10 s warm; Boot image: ADR-0008 (Consequences).
 
 ## Origin
 

@@ -7,27 +7,16 @@
 # uncommitted changes are not analysed. Qodana writes `.idea/` into the directory it analyses, so the
 # IDE's working tree is never used. With an argument it analyses that directory as it is; CI passes its
 # fresh checkout. Either way the directory must not contain `.idea/`.
-# IntelliJ keeps entry-point annotations per project, in `.idea/misc.xml`, not in an inspection profile.
-# The launcher therefore installs the committed .qodana/entry-points.xml as `.idea/misc.xml` of the
-# analysed directory before Qodana starts (with an argument, in that directory). Qodana restores `.idea`
-# settings from its analysis cache before it reads the project (QD-13987), so the analysis cache is named
-# by the git blob of that file and emptied before every run: a warm one made Qodana skip the Gradle sync.
-# The Gradle home is shared and kept.
-# The Community image has no Axon support, so the launcher also mounts the Axon Framework IntelliJ plugin
-# pinned in .qodana/axon-plugin.properties: it downloads that exact version from the JetBrains Marketplace,
-# refuses a zip whose SHA-256 differs from the pin before unpacking it, and mounts it read-only. A bad or
-# malformed pin, or a different plugin id, stops the script before Docker starts.
-# The schema that validates .claude/settings.json is a vendored copy with a pin. Before Docker starts, the launcher runs
-# scripts/lint/settings-schema.sh on the analysed directory and refuses what that check refuses (ADR-0051).
-# Before the analysis the launcher pulls the pinned image unless the engine already holds it. Each attempt is bounded by
-# QODANA_PULL_TIMEOUT_SECONDS (default 300), the launcher tries once more after a failed or timed-out attempt, and the
-# analysis then runs with `--pull never`. The bound needs `timeout` on the PATH.
-# ADR-0053 gives the reasons.
+# Before the analysis the launcher writes the committed .qodana/entry-points.xml to `.idea/misc.xml` of the analysed
+# directory, also when that directory is the argument, and mounts the plugin that .qodana/axon-plugin.properties pins
+# (ADR-0018). It refuses a directory that fails scripts/lint/settings-schema.sh (ADR-0051). It pulls the image itself
+# when the engine does not hold it, and QODANA_PULL_TIMEOUT_SECONDS changes how many seconds one attempt may take
+# (ADR-0053).
 # QODANA_WORK_DIR defaults to ${XDG_CACHE_HOME:-$HOME/.cache}/axon5-dcb-courses/qodana and holds
 # `cache/analysis/<key>`, `cache/gradle`, `plugins/`, `results/` and `project/`. On colima it must be under $HOME,
 # the only directory the VM shares. The exit status is Qodana's own: 0 when clean, 255 when the problems
-# exceed `failThreshold`. The launcher itself exits 1 for a refusal or when no image could be pulled in two attempts,
-# and 2 for a usage error or a malformed QODANA_PULL_TIMEOUT_SECONDS.
+# exceed `failThreshold`. The launcher itself exits 1 for a refusal or when the image could not be pulled, and 2 for a
+# usage error or a malformed QODANA_PULL_TIMEOUT_SECONDS.
 set -euo pipefail
 
 # The one accepted form of the `linter:` value in qodana.yaml; it comes from pull request content.
@@ -247,10 +236,8 @@ run_analysis() {
   local analysis_cache="${work_dir}/cache/analysis/${cache_key}"
   local gradle_cache="${work_dir}/cache/gradle"
 
-  # The analysis cache is emptied before every run. Measured on this project: on a warm analysis cache Qodana
-  # skips the Gradle sync, keeps the cached project model and reports 93 false "Unresolved reference" findings in
-  # the precompiled script plugins of build-logic, while an empty one syncs Gradle in about two minutes and
-  # reports none. The Gradle home in `cache/gradle` is what makes a run cheap, and it is kept.
+  # The analysis cache of an earlier run gives false findings, so it goes. The Gradle home, which makes a run cheap,
+  # stays (ADR-0018).
   rm -rf -- "${work_dir}/results" "${analysis_cache}"
   mkdir -p "${work_dir}/results" "${analysis_cache}" "${analysis_cache}/gradle" "${gradle_cache}"
 
