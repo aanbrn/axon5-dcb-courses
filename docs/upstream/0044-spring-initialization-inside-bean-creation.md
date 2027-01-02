@@ -110,6 +110,23 @@ Server were not tried.
 A later split of the start into describing the components and creating them would cure #5461 in Axon itself. It is a
 redesign, and it would not remove the cycle of the main class.
 
+### The pull request of another contributor
+
+On 2027-01-02 `mvanhorn` opened [AxonIQ/AxonFramework#5464](https://github.com/AxonIQ/AxonFramework/pull/5464), which
+closes #5462. It looks up each decorator and each module by name, the second row of the table above. The author decided
+to comment there instead of opening a competing pull request. Its change, the callback and both together ran on Axon
+5.4.4 with Spring Boot 3.5.16 and 4.2.0, in applications without a web server:
+
+| Application                                        | 5.4.4          | #5464 alone    | The callback alone | Both              |
+| -------------------------------------------------- | -------------- | -------------- | ------------------ | ----------------- |
+| the example of #5462                               | decorator lost | does not start | decorator applied  | decorator applied |
+| the same with a `Module` in place of the decorator | module lost    | does not start | module applied     | module applied    |
+| a decorator that needs `applicationTaskExecutor`   | decorator lost | does not start | decorator lost     | does not start    |
+| a decorator bean method that returns `null`        | starts         | does not start | starts             | does not start    |
+
+So each change does what the other one cannot. On the branch of #5464 at `80edcc586e` with the callback added, the unit
+tests of `axon-spring` and `axon-spring-boot-autoconfigure` have no failure. CodeRabbit reported the `null` case there.
+
 ### What Spring lacks
 
 A callback right after Spring has registered the bean post-processors, before it creates the web server, would let Axon
@@ -418,6 +435,25 @@ So I think that comment and this issue are about the same problem. `@MockitoBean
 _Prepared with an AI coding agent; I reviewed and approved the text before posting._
 ````
 
+### Comment on AxonIQ/AxonFramework#5464 (2027-01-02)
+
+Published as [comment 8298771041](https://github.com/AxonIQ/AxonFramework/pull/5464#issuecomment-8298771041):
+
+<!-- prettier-ignore -->
+````markdown
+Thanks for picking this up! An application that fails to start is much better than a decorator that is silently lost.
+
+I applied your change to Axon 5.4.4 and ran the example from #5462 with Spring Boot 3.5.16 and 4.2.0. The application no longer starts, and Spring reports a cycle that consists of `demoApplication` alone. So the loss is no longer silent, but in this example the decorator still can't be declared in the main class, and the message doesn't mention the decorator.
+
+That is because Axon looks for the decorator while Spring is still creating `DemoApplication`. In [a comment on #5461](https://github.com/AxonIQ/AxonFramework/issues/5461#issuecomment-8286931210) I described a small change that also lets Axon start right before Spring creates the regular singletons, when `DemoApplication` isn't in creation yet. When I add it to yours, the example starts and the decorator is applied. A `Module` bean in its place works too.
+
+My change alone isn't enough either. In another application, without a web server, the decorator gets Spring Boot's `applicationTaskExecutor` injected. With my change alone, this decorator is still silently lost. With yours added, the application fails to start, and the message names the decorator.
+
+So I think the two belong together. What do you think about adding mine to this PR?
+
+_Prepared with an AI coding agent; I reviewed and approved the text before posting._
+````
+
 ### Reviews of the comments
 
 A fact pass of a fresh Claude agent on Opus and of Codex and a cold reader pass of both read the successive versions.
@@ -440,3 +476,11 @@ The second comment on #5461 had the same passes. All of them stumbled over one s
 example where the run had two. A new run with the one change gave the same cycle, and the text now describes that run.
 The invitation to merge the issues went, because the maintainers decide that. The author agreed to publish the corrected
 text without another review.
+
+The comment on #5464 had the same passes twice, before and after the corrections. They asked what the better moment for
+the start is, whether a `Module` behaves the same and that the second case is another application, and the text says so
+now. Declined in the last round:
+
+- To leave out that the decorator still cannot be declared in the main class, because a `static` `@Bean` method works:
+  the sentence is about the example as it stands, and #5462 names that workaround.
+- To ask whether the callback should rather be discussed in a follow-up: the question leaves the answer open already.
