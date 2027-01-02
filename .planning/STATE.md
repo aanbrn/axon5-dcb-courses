@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-01T17:41:34.813Z"
+last_updated: "2027-01-01T17:52:22.612Z"
 last_activity: 2027-01-01
 last_activity_desc: "Completed quick task 270101-ofy: The places known to retell a decision cite its owner, and seven facts that stood only in comments moved to their ADRs"
-state_head: 9ac4766185a751a35fe3485c0e21332bb23bf60e
+state_head: bb6408d72c5f68c6faa9e3e113f822510f659afc
 progress:
   total_phases: 13
   completed_phases: 3
@@ -663,6 +663,7 @@ Recent decisions affecting current work:
 | 485 | UP-0014 records the published comment on the Javadoc of EntityCreator, and its todo is done | 2027-01-01 | 4b6ec77d | — |
 | 270101-ofy | The places known to retell a decision cite its owner, and seven facts that stood only in comments moved to their ADRs | 2027-01-01 | 402d24a3 | [270101-ofy-no-place-that-is-already-known-to-retell](./quick/270101-ofy-no-place-that-is-already-known-to-retell/) |
 | 487 | Record the cause and the proposed change of AxonIQ/AxonFramework#5461 and #5462 (UP-0044), and the answers on #5422 and #5387 | 2027-01-02 | 9ac47661 | — |
+| 487 | Add to the upstream skills how to read search hits, judge a trial and write a comment with a cause, and what the AxonIQ maintainers say about such changes | 2027-01-02 | bb6408d7 | — |
 
 ## Deferred Items
 
