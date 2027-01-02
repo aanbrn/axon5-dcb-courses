@@ -51,8 +51,7 @@ import org.junit.jupiter.api.Test
  * The retry of conflicting commands, driven through a [ConflictRetryingCommandBus] over a bus that fails on demand.
  *
  * The jitter source is seeded and the delays are 1 ms at most, so no test depends on timing: the assertions count
- * dispatches and read the failure, never a clock. Every test has a block body, because JUnit silently skips a test that
- * returns a value other than `Unit`.
+ * dispatches and read the failure, never a clock.
  */
 class ConflictRetryTest {
     private val executor: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()

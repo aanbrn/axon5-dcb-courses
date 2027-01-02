@@ -15,8 +15,6 @@ import org.junit.jupiter.api.Test
 /**
  * Specification of what the service hands to Axon as its identifier factory: exactly one registration, the project
  * factory, no variant of the generator behind it, and identifiers that are time-ordered UUIDv7 in their canonical text.
- *
- * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
  */
 @Tag("IDEM-04")
 class UuidGeneratorIdentifierFactoryTest {

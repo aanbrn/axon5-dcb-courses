@@ -6,7 +6,6 @@ severity: minor
 files:
   - .claude/skills/select-agent-skills/SKILL.md
   - .planning/REQUIREMENTS.md
-  - build-logic/src/main/kotlin/courses.detekt.gradle.kts
   - docs/adr/0002-codeql-kotlin-analysis.md
   - docs/adr/0014-claude-code-skills-and-mcp-servers.md
   - docs/adr/0037-main-ruleset-binds-administrators-and-requires-no-approval.md
@@ -22,11 +21,9 @@ of the ADR leaves them wrong unnoticed. The author decided on 2026-12-30 that al
 
 Two quick tasks settled every place that was known until then: 270101-ofy, the first slice, and 270102-cdi, the second.
 After them the repository is compared with one group of ADRs after the other. Quick task 270102-hd5 did it for ADR-0005,
-ADR-0008, ADR-0011, ADR-0018, ADR-0034, ADR-0051 and ADR-0053 and for UP-0012. The SUMMARY files have the tables, which
-also say which places keep their text and why. What is left is the comparison with the other ADRs. The planning of the
-second slice met this place, which is not checked against its owner:
-
-- ADR-0035: the comment above `checkStaleSuppressions` in `build-logic/src/main/kotlin/courses.detekt.gradle.kts`
+ADR-0008, ADR-0011, ADR-0018, ADR-0034, ADR-0051 and ADR-0053 and for UP-0012. Quick task 270102-hno did it for
+ADR-0009, ADR-0010, ADR-0033, ADR-0035, ADR-0038, ADR-0042, ADR-0052, ADR-0058 and ADR-0059. The SUMMARY files have the
+tables, which also say which places keep their text and why. What is left is the comparison with the other ADRs.
 
 Two places contradict ADR-0008. An approved requirement stands behind each, so the author decides about them:
 

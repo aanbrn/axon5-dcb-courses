@@ -11,15 +11,8 @@ import kotlin.io.path.name
 import org.junit.jupiter.api.Test
 
 /**
- * The contracts modules carry metadata only (D-04, D-44, INFRA-02): no Spring, no Jackson runtime, and from Axon and
- * Jackson only the annotation packages, declared as `compileOnly` dependencies.
- *
- * The import rules for Axon, Jackson and `tools.jackson` look at the production sources (`src/main`) of the contracts,
- * because that is what a consumer receives. Test and fixture sources of a module may use test-only libraries, for
- * example the kernel's vector test reads YAML with `jackson-dataformat-yaml`; Spring is rejected in every source set.
- * For the same reason a build script may declare Axon and Jackson libraries as `compileOnly`, or as a
- * `testImplementation` or `testRuntimeOnly` dependency, which no consumer receives; any other configuration would ship
- * the framework.
+ * Checks the scope that ADR-0038 sets for the frameworks in the contracts modules: the imports of their sources and the
+ * configurations of their build scripts. It also checks that exactly the four modules of ADR-0009 have a build script.
  */
 class ContractsArchitectureTest {
     private val contractsProduction = ArchitectureScopes.contractsProduction()

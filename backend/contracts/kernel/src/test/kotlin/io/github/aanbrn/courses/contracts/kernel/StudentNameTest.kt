@@ -24,8 +24,6 @@ import org.junit.jupiter.api.Test
 /**
  * Property tests of the student name: it keeps the rule of a valid name (ADR-0022) and refuses exactly the code points
  * that a course name refuses.
- *
- * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
  */
 class StudentNameTest {
 

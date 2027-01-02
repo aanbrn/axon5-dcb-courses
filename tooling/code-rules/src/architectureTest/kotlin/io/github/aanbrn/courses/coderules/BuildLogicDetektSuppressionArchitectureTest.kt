@@ -15,16 +15,12 @@ import kotlin.io.path.readText
 import org.junit.jupiter.api.Test
 
 /**
- * No source or script under `build-logic/` suppresses a detekt rule (quick task 261128-j6u).
+ * No source or script under `build-logic/` suppresses a detekt rule; ADR-0035 says why.
  *
- * Every Kotlin module checks its detekt suppressions with `checkStaleSuppressions`, which applies the task classes of
- * build-logic. build-logic's own build script cannot apply task classes from build-logic's `main`, so that gate cannot
- * run on build-logic itself, and a suppression of a detekt rule there could go stale without any gate noticing. The
- * project therefore forbids such suppressions under `build-logic/` instead of trying to detect their staleness. The
- * rule scans two scopes below `build-logic/`: every Kotlin source (`main` and `functionalTest`) and every Kotlin script
- * (the build and settings scripts and the precompiled script plugins), which Konsist does not collect and the build
- * hands over to `ArchitectureScopes.kotlinScripts`. Both scopes must be non-empty, so a moved directory cannot turn the
- * rule into a pass over nothing.
+ * The rule scans two scopes below `build-logic/`: every Kotlin source (`main` and `functionalTest`) and every Kotlin
+ * script (the build and settings scripts and the precompiled script plugins), which Konsist does not collect and the
+ * build hands over to `ArchitectureScopes.kotlinScripts`. Both scopes must be non-empty, so a moved directory cannot
+ * turn the rule into a pass over nothing.
  *
  * Which ids count is decided by detekt's own catalogue, `default-detekt-config.yml` of the `detekt-core` jar on the
  * runtime classpath of this suite (see the build script of `:code-rules`): a rule id, an alias of a rule, a rule-set
@@ -32,16 +28,14 @@ import org.junit.jupiter.api.Test
  * `detekt:` prefix in any letter case, and the catch-all ids `ALL`, `all` and `All`. The matching follows
  * `dev/detekt/core/suppressors/Suppressions.kt` of detekt-core; the rule also reads a trimmed id, a qualified
  * annotation name and a named array, which detekt does not honour, because build-logic has no use for them either. An
- * id that IntelliJ and detekt both honour (`unused`, `RedundantVisibilityModifier`, `ALL`) is a detekt id: it has to
- * silence a detekt finding where it stands, so a finding that only IntelliJ reports is fixed in the code. An id that
- * only IntelliJ knows (`UnstableApiUsage`, `ConvertCallChainIntoSequence`) is none of this rule's business. The
- * catalogue reader fails closed: a missing resource, fewer than 100 rules or no `exceptions.TooGenericExceptionCaught`
- * fails the rule. It is the twin of `DetektRuleCatalogue` in build-logic, which this module cannot depend on.
+ * id that IntelliJ honours too counts as well (ADR-0035). An id that only IntelliJ knows (`UnstableApiUsage`,
+ * `ConvertCallChainIntoSequence`) is none of this rule's business. The catalogue reader fails closed: a missing
+ * resource, fewer than 100 rules or no `exceptions.TooGenericExceptionCaught` fails the rule. It is the twin of
+ * `DetektRuleCatalogue` in build-logic, which this module cannot depend on.
  *
  * The rule recognises `@Suppress`, `@kotlin.Suppress`, `@SuppressWarnings` and `@java.lang.SuppressWarnings`, with any
  * use-site target and in an array form. The build scripts of the backend and tooling modules and the scripts below
- * `scripts/` are not analysed by detekt at all, so a detekt id there never takes effect; they stay outside both this
- * rule and the module gate, and nobody should write such an id there.
+ * `scripts/` stay outside this rule and the module gate (ADR-0035).
  *
  * A real exception goes into [ALLOWED] as an entry of one path and one id with a reason. The entry admits only that
  * suppression, and an entry that no longer matches a suppression fails the rule. The annotations are read through

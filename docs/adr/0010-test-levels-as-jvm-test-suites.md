@@ -79,10 +79,12 @@ settle the details:
 - **Fork settings per level (D-22).** Unit tests keep several forks. `componentTest` and `integrationTest` use one fork
   per module, so the container singletons and the Spring context cache are reused. In-fork JUnit parallelism waits for
   measurements.
-- **Libraries (D-21).** Only what a suite uses is added: `kotest-property` and the assertion library of Kotest under the
-  JUnit runner (the Kotest runner is not used, so JUnit and `AxonTestFixture` stay the one style), Testcontainers and
-  Awaitility. Awaitility joined every suite in Phase 3 with the first eventually consistent test, the publication of
-  decision records. MockK and `AxonTestFixture` arrive in Phase 3 with the first decisions.
+- **Libraries (D-21).** JUnit 6 is the runner, because Spring Boot 4, Testcontainers and the Gradle test suites support
+  it natively and it runs suspend test functions. Kotest adds idiomatic Kotlin assertions and property testing. Only
+  what a suite uses is added: `kotest-property` and the assertion library of Kotest under the JUnit runner (the Kotest
+  runner is not used, so JUnit and `AxonTestFixture` stay the one style), Testcontainers and Awaitility. Awaitility
+  joined every suite in Phase 3 with the first eventually consistent test, the publication of decision records. MockK
+  and `AxonTestFixture` arrive in Phase 3 with the first decisions.
 - **Naming and style.** A test class ends with the suffix of its suite: `*Test`, `*ComponentTest`, `*IntegrationTest`,
   `*ArchitectureTest`, `*FunctionalTest`. One subject is tested at several levels, so the suffix keeps the class names
   unique across the suites and shows the level in the IDE, the CI reports, Kover and stack traces. It is a full word,
@@ -185,3 +187,5 @@ settle the details:
 - The update of 2027-01-02 (quick task 270102-cdi) changed no decision. The reasons for the suffixes and the conventions
   of the other test runners stood only in a Key Decision row of `.planning/PROJECT.md`, and they stand in the bullet on
   naming now.
+- The update of 2027-01-02 (quick task 270102-hno) changed no decision. The reason for JUnit 6 with Kotest stood only in
+  another row there, and it stands in the bullet on the libraries now.

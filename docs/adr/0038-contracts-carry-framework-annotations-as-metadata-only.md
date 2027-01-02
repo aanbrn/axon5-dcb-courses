@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2026-12-16"
+date: "2027-01-02"
 decision-makers: ["repository author"]
 ---
 
@@ -63,6 +63,7 @@ version and tags on its own type while the contracts carry no framework at runti
   it supersedes that part of ADR-0009, the rules are stated in their current form and no decision changed.
 - Decisions: D-04 and D-44 of Phase 2. Requirement: INFRA-02.
 - The author accepted the looser scope of the contracts rules (imports banned in `src/main` only, test-scope
-  declarations allowed) on 2026-11-23, when the Konsist suite of plan 02-11 was reviewed; the header comment of
-  `ContractsArchitectureTest` carries the same wording.
+  declarations allowed) on 2026-11-23, when the Konsist suite of plan 02-11 was reviewed.
 - Tighten the test-scope allowance if a contracts module ever needs a test library beyond the one the vector test uses.
+- Updated on 2027-01-02 (quick task 270102-hno): no decision changed. The KDoc of `ContractsArchitectureTest` cites this
+  record and no longer repeats it, so the clause that named its wording is gone.

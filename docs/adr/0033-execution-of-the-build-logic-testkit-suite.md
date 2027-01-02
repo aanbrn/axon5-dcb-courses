@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2027-01-01"
+date: "2027-01-02"
 decision-makers:
   ["repository author (decisions of 2026-12-01, 2026-12-02, 2026-12-17 and 2026-12-24, restated by 261216-anq)"]
 ---
@@ -40,8 +40,9 @@ The problems, in the order of the parts of the decision that answer them:
    1.3 to 1.8 times the balanced time. The decision is how the classes are split into lanes.
 4. Every fixture build downloaded its dependencies again on the runner. The decision is which dependency caches the
    fixture builds read.
-5. CI run 282 hung for more than 29 minutes until the job timeout ended it, and left nothing that showed where. The
-   decision is which diagnostics a hanging run leaves behind.
+5. CI run 282 hung for more than 29 minutes until the job timeout ended it, and left nothing that showed where: Gradle
+   writes the XML results only when a Test task ends, and the cleanup after the job killed the test workers and the
+   fixture daemons without a trace. The decision is which diagnostics a hanging run leaves behind.
 
 ## Decision Drivers
 
@@ -640,3 +641,6 @@ logs only then.
   no longer repeat it. Three facts that stood only there are above now: the other Gradle jobs configure the build
   scripts that are no inputs, several processes can share a TestKit home, and Gradle writes the XML results of a lane at
   its end.
+- Updated on 2027-01-02 (quick task 270102-hno): no decision changed. The comments of `junit-platform.properties` and of
+  `scripts/ci/dump-java-processes.sh` cite this record and no longer repeat it. Why run 282 left nothing stood only in
+  the script and is in the Context now.

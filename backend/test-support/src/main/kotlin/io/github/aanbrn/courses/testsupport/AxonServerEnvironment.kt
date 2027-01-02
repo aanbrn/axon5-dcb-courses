@@ -15,10 +15,9 @@ import org.testcontainers.utility.DockerImageName
  * UPSTREAM: UP-0007 The shared container holder of `axoniq-testcontainer` hard-codes the floating `:latest` image,
  * which would bypass the digest pin of the catalog (INFRA-09), so this object keeps its own singleton.
  *
- * Reuse across JVMs is opt-in and local only: with `testcontainers.reuse.enable=true` in `~/.testcontainers.properties`
- * the container survives the JVM and the next test run, even in another module, attaches to it. CI never enables it, so
- * every CI run starts a fresh server. Sharing a server is safe because no test purges the store and every test follows
- * the isolation rule of ADR-0010, so the events of one test never change the outcome of another.
+ * ADR-0010 decides when the container is reused across JVMs and how a test keeps its data apart on the shared server.
+ * With `testcontainers.reuse.enable=true` in `~/.testcontainers.properties` the container survives the JVM, and the
+ * next test run, even in another module, attaches to it.
  */
 object AxonServerEnvironment {
     private const val IMAGE_FAMILY = "docker.axoniq.io/axoniq/axonserver"

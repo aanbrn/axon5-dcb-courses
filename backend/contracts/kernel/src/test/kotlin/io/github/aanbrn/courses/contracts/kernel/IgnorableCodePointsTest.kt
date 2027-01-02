@@ -14,8 +14,6 @@ import org.junit.jupiter.api.Test
  * guarantee: a new Unicode version may add code points to it, as Unicode 14.0 added U+180F. Both lists hold Unicode
  * 16.0, the version of JDK 25, so these tests fail when the JDK moves to another version, when a sample stops matching
  * the Unicode data of the JDK or when the production predicate and the samples disagree on any code point.
- *
- * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
  */
 class IgnorableCodePointsTest {
 
