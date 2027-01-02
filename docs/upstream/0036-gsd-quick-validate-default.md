@@ -3,10 +3,10 @@ id: "UP-0036"
 product: "gsd"
 product-version: "1.25.0"
 status: "reported"
-workaround: false
+workaround: true
 upstream: ["https://github.com/open-gsd/gsd-core/issues/7297", "https://github.com/open-gsd/gsd-core/pull/7675"]
 reported: "2026-12-20"
-updated: "2027-01-01"
+updated: "2027-01-02"
 ---
 
 # UP-0036: GSD has no project setting that runs `/gsd-quick` and `/gsd-quick-batch` with `--validate` by default
@@ -20,14 +20,11 @@ once the workflow runs.
 
 The impact on this repository:
 
-- Quick tasks that ran without the checks left loose ends that were found later by hand, and the verifier of a
-  validated quick task catches such gaps while the task is open: in quick task 261220-ovo it found a rule restated in a
-  second document instead of cited, closed by commit `e28d2bea`.
-- So the Working Rule "Starting quick tasks" of `.claude/CLAUDE.md` requires `--validate` on every quick task and
-  batch (quick task 261220-ovo, author decision of 2026-12-19). Only that written rule enforces it.
+- Every quick task and batch here runs with `--validate`, for the reasons of
+  [ADR-0060](../adr/0060-quick-tasks-run-with-plan-check-and-verification.md), and without a setting this repository
+  needs a hook of its own to enforce it.
 - GSD's own hints and routes name the command without the flag (`/gsd-fast` redirect, `/gsd-add-tests` follow-up,
-  `/gsd-do` dispatch), so the orchestrating session must catch each omission and ask the author to restart the run
-  (`.claude/skills/orchestrate-gsd/SKILL.md`, section "Starting a quick task or batch").
+  `/gsd-do` dispatch), so each of them leads to a refused start here.
 
 This is a missing feature, not a defect: upstream requires the checks to stay off by default (REQ-QUICK-03), so the
 request is an opt-in setting. The product `gsd` is pinned by no version key that the dependency-update advisory
@@ -75,23 +72,34 @@ The quick workflows read their modes from the arguments only. At the v1.25.0 tag
 
 ## Workaround
 
-None in code, and no file carries a marker. The todo "Refuse a quick task started without validation"
-(`.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md`) plans a Claude Code hook that
-refuses such a run. The Working Rule "Starting quick tasks" of `.claude/CLAUDE.md` requires
-`--validate`, and the `orchestrate-gsd` skill (section "Starting a quick task or batch") has the session ask the author
-to restart a run started without it.
+A Claude Code hook refuses a quick task or batch that is started without the flag. ADR-0060 says what it refuses and
+what it cannot see.
+
+- `scripts/governance/deny-unvalidated-quick-task.sh`: the hook, which carries `UPSTREAM: UP-0036`.
 
 ## Removal criteria
 
-Not applicable while there is no workaround in code. When a GSD release ships an opt-in setting with this effect, this
-repository sets it in `.planning/config.json` and the Working Rule and the skill steps that only exist to catch a
-missing flag go.
+A GSD release ships an opt-in setting with this effect, and a batch that is resumed without the flag keeps the checks as
+well. The setting of #7675 does not reach a resume. #6532 and its epic #7855 are about that, so when only the setting
+ships, the hook stays for the resumed batch.
+
+When both hold, this repository sets the key in `.planning/config.json`, and these go:
+
+- the hook with its test and its two entries in `.claude/settings.json`
+- what `hook-protocol.sh` holds for `UserPromptExpansion`
+- the cases for that event and the entries of the hook in `test-hook-protocol.sh`
+- the sentences on the hook and on that event in the section "The hooks" of ADR-0015
+- the sentences on the flag and the hook in the Working Rule "Starting quick tasks", in the `orchestrate-gsd` skill and
+  in `docs/tooling.md`
+
+ADR-0060 then names the setting as what enforces the decision.
 
 ## How to verify removal
 
 On the release with the setting, set it in `.planning/config.json` and run `gsd-tools query init.quick "<task>"` and
 `gsd-tools query init.quick-batch` without flags: the section manifests include `plan-checker-loop`,
-`quick-verification` and `verification-wave`.
+`quick-verification` and `verification-wave`. Then resume a batch without the flag: its plans are checked and its items
+are verified.
 
 ## Prior reports
 

@@ -500,9 +500,9 @@ Rules of the build that every plan and change must follow from the start; each h
 Short rules that nearly every session needs. The routing of the knowledge reconciliation decides which rules belong
 here ([ADR-0032](../docs/adr/0032-knowledge-reconciliation-before-a-phase-ships.md)).
 
-- **Starting quick tasks.** Start every `/gsd-quick` and `/gsd-quick-batch` with `--validate` (the `--full` of
-  `/gsd-quick` includes it), and write the task description as the end state: what is true when the work is done and
-  how it is proven, not a list of places to edit.
+- **Starting quick tasks.** Start every quick task and batch with `--validate`; a hook refuses a start without the checks
+  ([ADR-0060](../docs/adr/0060-quick-tasks-run-with-plan-check-and-verification.md)). Write the task description as the
+  end state: what is true when the work is done and how it is proven, not a list of places to edit.
 - **Shipping.** `/gsd-ship` ships a verified phase only. A quick-task or docs branch ships through a pull request,
   as `ship-pull-request` says.
 - **Branches.** Every change reaches `main` through a pull request. A branch of this repository is named

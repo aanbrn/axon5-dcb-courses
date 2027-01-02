@@ -1,6 +1,6 @@
 ---
 status: "accepted"
-date: "2027-01-01"
+date: "2027-01-02"
 decision-makers: ["repository author (debug session ask-rules-skip-worktree-agents)", "repository author (2026-11-24)"]
 ---
 
@@ -141,8 +141,9 @@ only where the file lives.
     out of the prompt.
 - **Shared code.** `governed-paths.sh` holds the grammar and the glob matcher and is also sourced by
   `check-governed-files.sh`. Three files hold what the hooks share, each with one purpose: `hook-protocol.sh` the
-  protocol below, which the CLAUDE.md hook of [ADR-0028](0028-generated-claude-md-sections.md) uses too, with its own
-  reason prefix and confirmation sentence; `governed-hook.sh` the governed-path part of the two hooks of this decision,
+  protocol below, which the CLAUDE.md hook of [ADR-0028](0028-generated-claude-md-sections.md) and the quick task hook of
+  [ADR-0060](0060-quick-tasks-run-with-plan-check-and-verification.md) use too, each with its own reason prefix and
+  confirmation sentence; `governed-hook.sh` the governed-path part of the two hooks of this decision,
   which reads the governed list from the session's tree and matches a path in folded ASCII case; and `hook-paths.sh` the
   reading of a path as written and with its symbolic links followed, by one helper.
   [ADR-0003](0003-governance-gate-trust-boundary.md) does not require the gate to be self-contained: `governed-paths.sh`
@@ -155,7 +156,9 @@ only where the file lives.
   Each hook keeps a copy of the fixed answer of `hook-protocol.sh` above its first `source`, so it asks even when the
   shared files cannot be loaded. It loads them in one guard that also checks that the functions it uses are
   defined, so a missing or empty file makes it ask too. `test-hook-protocol.sh` keeps every copy equal to the
-  protocol's text. The deny answer of the protocol serves only the CLAUDE.md hook.
+  protocol's text. The deny answer of the protocol serves only the CLAUDE.md hook and the quick task hook. The quick task
+  hook also serves the event `UserPromptExpansion`, which a typed command fires and which has no ask. There an ask, a
+  deny and an unexpected failure all block the command: the reason goes to standard error and the hook exits 2.
 - **Registration.** `.claude/settings.json` registers each hook in exec form, `"command": "bash"` with
   `"args": ["${CLAUDE_PROJECT_DIR}/scripts/governance/<hook>.sh"]`, and with `"onFailure": "block"`, so a hook that cannot
   start or times out blocks the call instead of letting it through. `${CLAUDE_PROJECT_DIR}` is the directory the session
@@ -289,3 +292,5 @@ only where the file lives.
 - Update of 2027-01-01 (quick task 270101-ikk): no decision changed. The gate script that also sources
   `governed-paths.sh` is named `check-governed-files.sh` after the rule it holds
   ([ADR-0029](0029-low-coupling-and-high-cohesion-for-every-artifact.md), question 4). Its name was `check-pr.sh`.
+- Update of 2027-01-02 (quick task 270102-f2l): no decision changed. A fourth hook, the quick task hook of ADR-0060, uses
+  the protocol, which now also answers the event `UserPromptExpansion` for it.
