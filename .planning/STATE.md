@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-02T03:32:29.000Z"
+last_updated: "2027-01-02T04:24:42.781Z"
 last_activity: 2027-01-02
 last_activity_desc: "Completed quick task 270102-cdi: The places that the retelling todo listed as not compared cite their owner: CI, compose, Qodana, Renovate, scripts, seven ADRs and the Key Decisions"
-state_head: e1efee7ceb9d1b8b5939b64b6f073190217916ce
+state_head: 06f1a1d540299c3461840964e88623c7c2f55659
 progress:
   total_phases: 13
   completed_phases: 3
@@ -665,6 +665,7 @@ Recent decisions affecting current work:
 | 487 | Record the cause and the proposed change of AxonIQ/AxonFramework#5461 and #5462 (UP-0044), and the answers on #5422 and #5387 | 2027-01-02 | 9ac47661 | — |
 | 487 | Add to the upstream skills how to read search hits, judge a trial and write a comment with a cause, and what the AxonIQ maintainers say about such changes | 2027-01-02 | bb6408d7 | — |
 | 270102-cdi | The places that the retelling todo listed as not compared cite their owner: CI, compose, Qodana, Renovate, scripts, seven ADRs and the Key Decisions | 2027-01-02 | e1efee7c | [270102-cdi-every-place-that-the-problem-section-of-](./quick/270102-cdi-every-place-that-the-problem-section-of-/) |
+| 490 | UP-0044: the pull request of another contributor for the lost decorator, what it does beside our change, and our comment there | 2027-01-02 | 06f1a1d5 | — |
 
 ## Deferred Items
 
