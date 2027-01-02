@@ -74,8 +74,6 @@ and is decided here before the file declares it.
 
 The ruleset also requires an up-to-date branch: `strict_required_status_checks_policy` is true. So a pull request merges
 only when its required contexts ran on the newest `main`.
-[ADR-0033](0033-execution-of-the-build-logic-testkit-suite.md) and
-[ADR-0050](0050-routine-renovate-updates-cost-little-review-and-ci-time.md) rely on it.
 
 A change of these settings is a change of that file. It takes effect when the author applies it with
 `scripts/github-settings.sh --apply --only ruleset` after the merge; until then the Settings drift workflow
