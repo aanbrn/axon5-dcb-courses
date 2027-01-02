@@ -33,13 +33,12 @@ import org.gradle.workers.WorkerExecutor
  * Writes one mutated copy of a Kotlin file for every detekt suppression id in a compilation, so that detekt itself can
  * decide whether the suppression is still needed.
  *
- * A suppression that no longer silences anything is invisible to detekt, which drops suppressed findings before any
- * extension can see them. Each variant is the file with exactly one id literal prefixed by `-`, which names no rule or
- * alias; a finding that detekt reports in the variant is a finding the suppression was hiding. The task writes variant
- * `<n>` below the [variantsDirectory] at the module-relative path of the file, so `src/<set>/kotlin/...` is kept and
- * the `excludes` globs of the shared detekt configuration match the variant as they match the original. Which ids count
- * is decided by the catalogue of `default-detekt-config.yml`, which the task finds in the jar of [detektClasspath] that
- * holds it (see [DetektRuleCatalogue]).
+ * ADR-0035 says why the check works by mutation. Each variant is the file with exactly one id literal prefixed by `-`,
+ * which names no rule or alias; a finding that detekt reports in the variant is a finding the suppression was hiding.
+ * The task writes variant `<n>` below the [variantsDirectory] at the module-relative path of the file, so
+ * `src/<set>/kotlin/...` is kept and the `excludes` globs of the shared detekt configuration match the variant as they
+ * match the original. Which ids count is decided by the catalogue of `default-detekt-config.yml`, which the task finds
+ * in the jar of [detektClasspath] that holds it (see [DetektRuleCatalogue]).
  *
  * The suppressions are found with the parser of the Kotlin compiler, so the work runs in a class loader of its own that
  * holds [compilerClasspath]; the task itself never touches a class of the compiler.

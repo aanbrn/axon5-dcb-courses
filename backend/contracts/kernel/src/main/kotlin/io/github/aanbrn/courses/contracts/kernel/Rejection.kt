@@ -19,9 +19,8 @@ interface Rejection {
  *
  * A code never changes meaning once it has been released, because API clients and decision records match on it.
  *
- * It is a regular immutable class, not a value class, because the Qodana gate reported public `Rejected(code)`
- * constructors of command results while it was one (ADR-0052). Equality is by [value], and [toString] returns [value],
- * which the JSON form depends on.
+ * It is a regular immutable class and not a value class; ADR-0052 says why. Equality is by [value], and [toString]
+ * returns [value], which the JSON form depends on.
  *
  * @property value the code text
  * @throws IllegalArgumentException if [value] is not lower-case kebab-case

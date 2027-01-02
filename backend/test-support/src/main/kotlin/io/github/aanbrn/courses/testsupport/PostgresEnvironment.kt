@@ -8,10 +8,9 @@ import org.testcontainers.utility.DockerImageName
  * The PostgreSQL every component test of the JVM talks to: one per JVM, started on first use from the catalog image,
  * and stopped when the JVM ends, when Testcontainers' Ryuk reaper removes it.
  *
- * Reuse across JVMs is opt-in and local only, exactly as for [AxonServerEnvironment]: with
- * `testcontainers.reuse.enable=true` in `~/.testcontainers.properties` the container survives the JVM, and CI never
- * enables it. The database is shared by every test of the JVM, so a test creates its own tables or schemas under unique
- * names instead of assuming an empty database.
+ * The container is reused across JVMs exactly as the one of [AxonServerEnvironment]. The database is shared by every
+ * test of the JVM, so a test creates its own tables or schemas under unique names instead of assuming an empty
+ * database.
  *
  * Nothing here knows Spring: the Spring wiring of a datasource (`@ServiceConnection`) belongs to the service that needs
  * it (Phase 4), and reads the same singleton.

@@ -67,10 +67,8 @@ fun testFixturesConsumers(classpath: String, root: ResolvedComponentResult): Lis
  * code (ADR-0058).
  *
  * Two things trip it. The first is a finding in [productionConsumers]: the compile or runtime classpath of `main`
- * reaches a variant with a test-fixtures capability, whichever way the dependency was declared (the `testFixtures(...)`
- * helper, `requireCapability`, a bundle, a convention, or another module's `api`). The second is a module whose
- * `testFixtures` source set holds code while `main` holds none. Test configurations never reach those classpaths, so
- * they consume test fixtures freely.
+ * reaches a variant with a test-fixtures capability, whichever way the dependency was declared. The second is a module
+ * whose `testFixtures` source set holds code while `main` holds none.
  *
  * The task reads no `Project`, and its inputs are plain strings and file collections, so it is cacheable and safe under
  * the configuration cache and isolated projects.

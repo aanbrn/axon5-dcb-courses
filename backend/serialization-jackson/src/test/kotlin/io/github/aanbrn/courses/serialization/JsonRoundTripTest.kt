@@ -33,11 +33,7 @@ import tools.jackson.databind.exc.InvalidFormatException
 import tools.jackson.databind.exc.MismatchedInputException
 import tools.jackson.module.kotlin.readValue
 
-/**
- * Round trips of the contract messages through the shared Jackson mapper (INFRA-06).
- *
- * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
- */
+/** Round trips of the contract messages through the shared Jackson mapper (INFRA-06). */
 class JsonRoundTripTest {
     private val mapper = coursesJsonMapper()
 

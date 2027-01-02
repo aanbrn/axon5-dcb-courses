@@ -20,11 +20,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
-/**
- * Property tests of the entity ID codec, driven by the kernel's `testFixtures`.
- *
- * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
- */
+/** Property tests of the entity ID codec, driven by the kernel's `testFixtures`. */
 class TypeIdPropertyTest {
 
     @Test

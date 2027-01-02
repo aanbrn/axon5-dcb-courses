@@ -15,8 +15,6 @@ import org.junit.jupiter.api.Test
 /**
  * Specification of the default UUID generator: both operations return RFC 9562 version 7 UUIDs, the time-ordered one
  * increases strictly and is derivable from its predecessor, the unguessable one is not.
- *
- * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
  */
 @Tag("IDEM-04")
 class Version7UuidGeneratorTest {

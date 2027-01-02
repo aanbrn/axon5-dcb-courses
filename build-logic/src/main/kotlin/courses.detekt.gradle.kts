@@ -66,16 +66,14 @@ fun Detekt.takeTypeResolutionFrom(typeResolved: Provider<Detekt>) {
 
 // endregion
 
-// A suppression of a detekt rule that no longer silences a finding is caught by nothing else: Qodana ignores detekt
-// ids, detekt has no unused-suppression rule, and detekt drops suppressed findings before any extension can see them.
-// So detekt itself decides, by mutation. Per Kotlin compilation, `staleSuppressionVariants<Name>` writes one copy of a
-// file per detekt suppression id with only that id switched off, the stock `detektStaleSuppression<Name>` analyses
-// the copies with the compilation's own classpath, type resolution and the shared config, and
-// `checkStaleSuppressions<Name>` requires a finding of the named rule in each copy. Every compilation gets its own
-// set, because the shared config excludes rules per source set. A module without such a suppression has no copies, so
-// the analysis task reports NO-SOURCE and costs nothing; an unchanged rerun comes from the build cache. The module
-// task `checkStaleSuppressions` bundles the compilations, is part of `check`, and is named on the CI command so that a
-// build in which no module registers it fails with task-not-found instead of skipping the gate.
+// The stale-suppression check; ADR-0035 says why it works by mutation. Per Kotlin compilation,
+// `staleSuppressionVariants<Name>` writes one copy of a file per detekt suppression id with only that id switched off,
+// the stock `detektStaleSuppression<Name>` analyses the copies with the compilation's own classpath, type resolution
+// and the shared config, and `checkStaleSuppressions<Name>` requires a finding of the named rule in each copy. Every
+// compilation gets its own set, because the shared config excludes rules per source set. A module without such a
+// suppression has no copies, so the analysis task reports NO-SOURCE and costs nothing; an unchanged rerun comes from
+// the build cache. The module task `checkStaleSuppressions` bundles the compilations. CI names it for the reason that
+// ADR-0058 gives.
 val checkStaleSuppressions =
     tasks.register("checkStaleSuppressions") {
         group = LifecycleBasePlugin.VERIFICATION_GROUP
@@ -106,12 +104,8 @@ kotlin.target.compilations.configureEach {
     val suffix = compilationName.replaceFirstChar { it.uppercase() }
     val typeResolvedDetekt = tasks.named<Detekt>("detekt$suffix")
 
-    // The detekt plugin hands detekt a Kotlin language and API version only when the compile task sets one, and the
-    // modules set none, so detekt's own compiler analyses the code at its own version, which can be older than the
-    // module compiler's. Code written for the newer language (name-based destructuring, the Uuid factories that need no
-    // opt-in at API 2.5) then comes back as compiler errors in detekt's analysis. So detekt gets the versions the
-    // compile task uses: the explicit ones, or the plugin default, and an API version that follows the language
-    // version as the compiler defaults it.
+    // detekt analyses a compilation with the versions its compile task uses (ADR-0035): the explicit ones, or the
+    // plugin default, and an API version that follows the language version as the compiler defaults it.
     val compileOptions = compilation.compileTaskProvider.map { it.compilerOptions }
     val effectiveLanguageVersion: Provider<KotlinVersion> =
         compileOptions.flatMap { it.languageVersion }.orElse(KotlinVersion.DEFAULT)

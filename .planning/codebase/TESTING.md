@@ -91,8 +91,7 @@ scripts/qodana.sh                                              # Zero-problem ga
   `*FunctionalTest`
   (`tooling/code-rules/src/architectureTest/kotlin/io/github/aanbrn/courses/coderules/TestNamingArchitectureTest.kt`).
 - Name test functions with backticked prose in business language, and always give them a block body, never an
-  expression body. JUnit silently skips a test that returns a value (`TestNamingArchitectureTest.kt`, rule
-  `a test function has a block body`).
+  expression body (ADR-0010; `TestNamingArchitectureTest.kt`, rule `a test function has a block body`).
 - Name helper classes and files that are not tests without a suite suffix (`IgnorableSamples.kt`, `UuidV7Bits.kt` in
   `backend/contracts/kernel/src/test/kotlin/io/github/aanbrn/courses/contracts/kernel/`).
 
@@ -353,8 +352,8 @@ class NoticeCheckFunctionalTest {
   fixture that needs another catalog edits a copy of the real one through `changeCatalog`, which fails when the edit
   changes nothing. A fixture that must prove a source set is analysed adds it to detekt in the fixture build file.
 - Use the default injected-classpath mode. Opt into `includeBuildLogic = true` only when the test asserts something
-  about the included build itself (`DiagramsFunctionalTest`, `CiMavenMirrorFunctionalTest`). Such runs hold a
-  cross-fork lock (`GradleFixture.exclusively`).
+  about the included build itself (`CiMavenMirrorFunctionalTest`). Such runs hold a cross-fork lock
+  (`GradleFixture.exclusively`).
 - Prove every quality gate three ways: it fails on a violation, its fix (`spotlessApply` for formatting) repairs the
   file and the gate then passes, and a second apply changes nothing (`FormattingFunctionalTest`).
 - Assert configuration-cache reuse text only in the test that proves the reuse (`ConventionsFunctionalTest`). Gradle can

@@ -14,11 +14,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
-/**
- * Property tests of the idempotency key: its text is the canonical lower-case UUID, and only that text parses.
- *
- * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
- */
+/** Property tests of the idempotency key: its text is the canonical lower-case UUID, and only that text parses. */
 class IdempotencyKeyTest {
 
     @Test

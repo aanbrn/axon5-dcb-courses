@@ -21,11 +21,7 @@ import java.util.Locale
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 
-/**
- * Tests of the course name and of the one function that defines the uniqueness key (ADR-0022, ADR-0039).
- *
- * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
- */
+/** Tests of the course name and of the one function that defines the uniqueness key (ADR-0022, ADR-0039). */
 class CourseNameTest {
 
     @Test

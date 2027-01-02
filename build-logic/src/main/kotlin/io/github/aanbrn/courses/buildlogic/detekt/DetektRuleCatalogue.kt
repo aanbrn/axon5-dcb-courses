@@ -8,8 +8,7 @@ import org.gradle.api.GradleException
  * `detekt-core` ships.
  *
  * Which ids count is decided by detekt's own catalogue, so a detekt upgrade needs no list maintained here. An id is a
- * detekt id when [accepts] returns a non-empty set. An id that IntelliJ and detekt both honour (`unused`,
- * `RedundantVisibilityModifier`, `ALL`) is a detekt id by design: it must silence a detekt finding where it stands.
+ * detekt id when [accepts] returns a non-empty set, also when IntelliJ honours it (ADR-0035).
  *
  * The matching follows `dev/detekt/core/suppressors/Suppressions.kt` of detekt-core. The gate reads more than detekt on
  * purpose: [accepts] trims an id, and [SuppressionSites] also reads a qualified annotation name, such as

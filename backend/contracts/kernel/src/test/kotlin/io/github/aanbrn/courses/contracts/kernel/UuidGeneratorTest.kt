@@ -11,8 +11,6 @@ import org.junit.jupiter.api.Test
 /**
  * Specification of how a process selects its UUID generator: the UUIDv7 default, one registered variant that replaces
  * it, and the refusal of two.
- *
- * Every test has a block body: a test that returns a value other than `Unit` is silently skipped by JUnit.
  */
 @Tag("IDEM-04")
 class UuidGeneratorTest {
