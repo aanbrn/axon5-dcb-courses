@@ -58,16 +58,8 @@ jobs:
         uses: ./.github/actions/maven-central-mirror # zizmor: ignore[self-repository]
 
       # Compile, unit and component tests (Testcontainers needs only the runner's Docker), Spotless, detekt,
-      # Dokka and the governance checks. The integration tests run in the parallel `integration-test` job and
-      # the TestKit tests of build-logic in the parallel `functional-test` job (D-20); locally, `check` still
-      # runs both (D-19). Build Scans are never published from CI.
-      # `checkDependencyLicences` is named although `check` already runs it in every module: Gradle fails
-      # with "Task 'checkDependencyLicences' not found" when no module registers it, so a build that lost
-      # the licence gate fails instead of skipping it. The check does not run a second time.
-      # `checkStaleSuppressions` is named for the same reason: no module registering it fails the build with
-      # task-not-found instead of skipping the gate, and it runs once, because `check` already depends on it.
-      # `checkTestFixtures` is named for the same reason, so a build that lost the test-fixtures gate of ADR-0058
-      # fails instead of skipping it, and it runs once.
+      # Dokka and the governance checks. ADR-0010 decides which suites run in the parallel jobs instead (D-20).
+      # Three checks are named although `check` runs them too, so that a build that lost one of them fails (ADR-0058).
       # The aggregated coverage verification (`:koverVerify` and `:checkCoverageTiers`, TEST-08) is excluded: it merges
       # every suite of every module and this job skips the integration suite, so it would measure an incomplete report.
       # It runs in the `integration-test` job, where all suites run.
@@ -88,16 +80,11 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # The integration tests against a real Axon Server, in their own job so that they run in parallel with
-  # `build` (D-20). The image is pinned by tag and digest in gradle/libs.versions.toml and pulled
-  # anonymously, so the job needs no registry login, no token and no .env file. The same job computes the backend
-  # coverage (TEST-08, D-32): the aggregated Kover report needs the binary results of every suite of every module, so it
-  # belongs where all suites run, and Gradle runs the `test` and `componentTest` suites of each module here as well.
+  # The integration tests against a real Axon Server, in a job of their own (ADR-0010), and the backend coverage
+  # (TEST-08, D-32). The aggregated Kover report needs the binary results of every suite of every module, so it belongs
+  # where all suites run, and Gradle runs the `test` and `componentTest` suites of each module here as well.
   # The tasks name the report and the summary first and the two verifications last, so a failed bound still leaves the
-  # table and the HTML report behind. No external coverage service is involved: the table goes to the job summary and
-  # the HTML report is kept as an artifact. The command service's suite re-runs on every job run, because the job
-  # restores a build cache written from main, and a replayed pass of a suite that races a real Axon Server proves
-  # nothing. Every other task stays cacheable (ADR-0059).
+  # table and the HTML report behind. ADR-0059 says why the command service's suite re-runs on every job run.
   integration-test:
     name: Integration tests and coverage
     runs-on: ubuntu-latest
@@ -296,11 +283,8 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # Proves both connection scenarios (D-26, D-46) against the compose stack exactly as a contributor starts it: the
-  # host scenario through the conditional-append integration test against localhost:8124, and the in-network scenario
-  # through the `probe` service on the compose network. No token, no .env file and no secret: an unregistered Axon
-  # Server is enough for a job that lives a few minutes. The test re-runs on every job run, because the running stack is
-  # no task input, so a replay from the restored build cache would skip the host scenario.
+  # Proves the two connection scenarios of ADR-0011 against the compose stack exactly as a contributor starts it.
+  # ADR-0005 says why the stack needs no token here, and ADR-0059 why the test re-runs on every job run.
   compose-smoke:
     name: Compose smoke test
     runs-on: ubuntu-latest
@@ -443,13 +427,8 @@ jobs:
       - name: Diagnose the environment
         run: scripts/ci/retry-on-rate-limit.sh scripts/doctor.sh --ci
 
-  # Advisory only (UPS-04, D-32): when a change moves a pinned version, lists the upstream records of that product
-  # (docs/upstream) with their removal criteria in the job summary and as warnings, so a reviewer can see which
-  # workarounds might now be removable. It never fails on a match, posts no comment and has no write permission or
-  # secret. The base commit reaches the script through the environment, never through the script text; an empty or
-  # all-zero base (workflow_dispatch, a new branch) makes the script skip. When a key changed, the script reads the
-  # records through the Gradle task `exportUpstreamRecords`, so the job sets up Java and Gradle. It never writes the
-  # cache, because a home that holds only what one task resolves must not be the entry that the build jobs restore.
+  # The advisory of ADR-0031 (UPS-04). Its script reads the records through a Gradle task, so the job sets up Java and
+  # Gradle, and ADR-0016 says why the job never writes the cache.
   upstream-records:
     name: Upstream records advisory
     runs-on: ubuntu-latest
@@ -500,10 +479,9 @@ jobs:
       - name: Scan the full history for secrets
         run: gitleaks git --redact --no-banner
 
-  # Runs the IntelliJ IDEA inspections of the committed profile of qodana.yaml over the whole tree; any problem
-  # fails the job. The image is pinned once, in qodana.yaml, and scripts/qodana.sh runs it exactly as a
-  # local run does. The cache holds the container's Gradle home and, like the Gradle cache, is written from main
-  # only; the launcher empties Qodana's own analysis cache before every run, so that one is not saved.
+  # The gate of ADR-0018, which scripts/qodana.sh runs exactly as a local run does. The cache holds the container's
+  # Gradle home and, like the Gradle cache, is written from main only. Qodana's own analysis cache is not saved, because
+  # the launcher empties it before every run.
   qodana:
     name: Qodana
     runs-on: ubuntu-latest
@@ -544,16 +522,9 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # Fails a pull request that brings a version that an advisory covers, before the merge, instead of the Dependabot alert
-  # after it (docs/adr/0057-required-dependency-review-of-pull-requests.md decides the review). It is
-  # a need of `ci-success`, so it is required, and an automerged update cannot bring a vulnerable version either. The
-  # steps carry the conditions and the job does not, because a skipped job fails `ci-success`, as for `functional-test`:
-  # on a push or a dispatch there is nothing to compare and the job ends with `success`. The review compares the
-  # dependency graphs of the base and the head commit. A pull request from a branch of this repository has a snapshot of
-  # the head commit once the Dependency submission workflow has run, so the wait step holds the review back until
-  # GitHub has both snapshots and fails when they do not come (scripts/ci/wait-for-dependency-snapshots.sh says why the
-  # action's own retry is not enough). A fork pull request gets no submission, so waiting would never end: it skips the
-  # wait and is reviewed for what GitHub reads from the tree, the pins of the workflows.
+  # The required review of docs/adr/0057-required-dependency-review-of-pull-requests.md. The steps carry the conditions
+  # and the job does not, because a skipped job fails `ci-success`. A pull request from a fork skips the wait, because
+  # GitHub never gets the snapshot that the wait step waits for.
   dependency-review:
     name: Dependency review
     runs-on: ubuntu-latest
@@ -567,8 +538,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # The wait of up to 30 minutes is at least the timeouts of the two submission jobs. The runner image provides gh
-      # and jq, and the runner sets GITHUB_REPOSITORY.
+      # The runner image provides gh and jq, and the runner sets GITHUB_REPOSITORY.
       - name: Wait for the dependency snapshots of both commits
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:
