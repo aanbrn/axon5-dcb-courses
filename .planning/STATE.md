@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-02T04:24:42.781Z"
+last_updated: "2027-01-02T05:41:09.000Z"
 last_activity: 2027-01-02
-last_activity_desc: "Completed quick task 270102-cdi: The places that the retelling todo listed as not compared cite their owner: CI, compose, Qodana, Renovate, scripts, seven ADRs and the Key Decisions"
-state_head: 06f1a1d540299c3461840964e88623c7c2f55659
+last_activity_desc: "Completed quick task 270102-f2l: A quick task or batch without the plan check and the verification is refused"
+state_head: 8ce41bc1c251e88643d9281f2e103af0dd8ea215
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2027-01-02 - Completed quick task 270102-cdi: The places that the retelling todo listed as not compared cite their owner: CI, compose, Qodana, Renovate, scripts, seven ADRs and the Key Decisions
+Last activity: 2027-01-02 - Completed quick task 270102-f2l: A quick task or batch without the plan check and the verification is refused
 
 Progress: [██░░░░░░░░] 23%
 
@@ -155,7 +155,6 @@ Recent decisions affecting current work:
 - [2026-12-20] [backend] Give the DCB conflict test of a failure one owner — [todo file](.planning/todos/pending/2026-12-20-give-the-dcb-conflict-test-of-a-failure-one-owner.md)
 - [2026-12-20] [backend] Make FullJitterRetryPolicy the one owner of the back-off validity rule — [todo file](.planning/todos/pending/2026-12-20-make-fulljitterretrypolicy-the-one-owner-of-the-back-off-val.md)
 - [2026-12-20] [backend] Move ConflictRetryExecutor into the command.retry package — [todo file](.planning/todos/pending/2026-12-20-move-conflictretryexecutor-into-the-command-retry-package.md)
-- [2026-12-20] [tooling] Refuse a quick task started without validation — [todo file](.planning/todos/pending/2026-12-20-refuse-a-quick-task-started-without-validation.md) — Needs End state:.
 - [2026-12-20] [backend] Remove the workarounds of UP-0018, UP-0021 and UP-0026 — [todo file](.planning/todos/pending/2026-12-20-remove-the-workarounds-of-up-0018-up-0021-and-up-0026.md)
 - [2026-12-20] [backend] Rename retry/ConflictRetry.kt after its main declaration — [todo file](.planning/todos/pending/2026-12-20-rename-retry-conflictretry-kt-after-its-main-declaration.md)
 - [2026-12-24] [upstream] Check the GSD records whose fixes wait for a GSD release — [todo file](.planning/todos/pending/2026-12-24-check-the-gsd-records-whose-fixes-wait-for-a-gsd-release.md)
@@ -666,6 +665,7 @@ Recent decisions affecting current work:
 | 487 | Add to the upstream skills how to read search hits, judge a trial and write a comment with a cause, and what the AxonIQ maintainers say about such changes | 2027-01-02 | bb6408d7 | — |
 | 270102-cdi | The places that the retelling todo listed as not compared cite their owner: CI, compose, Qodana, Renovate, scripts, seven ADRs and the Key Decisions | 2027-01-02 | e1efee7c | [270102-cdi-every-place-that-the-problem-section-of-](./quick/270102-cdi-every-place-that-the-problem-section-of-/) |
 | 490 | UP-0044: the pull request of another contributor for the lost decorator, what it does beside our change, and our comment there | 2027-01-02 | 06f1a1d5 | — |
+| 270102-f2l | A quick task or batch without the plan check and the verification is refused | 2027-01-02 | 8ce41bc1 | [270102-f2l-a-quick-task-never-starts-without-the-pl](./quick/270102-f2l-a-quick-task-never-starts-without-the-pl/) |
 
 ## Deferred Items
 
