@@ -63,8 +63,6 @@ Axon Server needs no licence and no configuration from you for development:
   the placeholder with `<environment-id>:<token>`. Then run `docker compose up -d --wait` again. To run without the
   token again, comment the line out or remove it.
 
-CI uses no token: its jobs are short-lived.
-
 The observations behind these rules, the options that were weighed and the checks that guard them are recorded in
 [ADR-0005](adr/0005-axon-server-licence-and-platform-token.md).
 

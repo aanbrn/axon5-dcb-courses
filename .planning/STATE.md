@@ -4,10 +4,10 @@ current_phase: 4
 current_phase_name: Read Side & Live Queries
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2027-01-02T05:41:09.000Z"
+last_updated: "2027-01-02T06:49:52.000Z"
 last_activity: 2027-01-02
-last_activity_desc: "Completed quick task 270102-f2l: A quick task or batch without the plan check and the verification is refused"
-state_head: 8ce41bc1c251e88643d9281f2e103af0dd8ea215
+last_activity_desc: "Completed quick task 270102-hd5: Cite the owner of each decision on the runtime and its tools, part 1 of the comparison with the ADRs"
+state_head: b625d5a321ca7dac7835b58f4b5e36e822b95b36
 progress:
   total_phases: 13
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-01)
 Phase: 4 — Read Side & Live Queries
 Plan: Not started
 Status: Ready to plan
-Last activity: 2027-01-02 - Completed quick task 270102-f2l: A quick task or batch without the plan check and the verification is refused
+Last activity: 2027-01-02 - Completed quick task 270102-hd5: Cite the owner of each decision on the runtime and its tools, part 1 of the comparison with the ADRs
 
 Progress: [██░░░░░░░░] 23%
 
@@ -666,6 +666,7 @@ Recent decisions affecting current work:
 | 270102-cdi | The places that the retelling todo listed as not compared cite their owner: CI, compose, Qodana, Renovate, scripts, seven ADRs and the Key Decisions | 2027-01-02 | e1efee7c | [270102-cdi-every-place-that-the-problem-section-of-](./quick/270102-cdi-every-place-that-the-problem-section-of-/) |
 | 490 | UP-0044: the pull request of another contributor for the lost decorator, what it does beside our change, and our comment there | 2027-01-02 | 06f1a1d5 | — |
 | 270102-f2l | A quick task or batch without the plan check and the verification is refused | 2027-01-02 | 8ce41bc1 | [270102-f2l-a-quick-task-never-starts-without-the-pl](./quick/270102-f2l-a-quick-task-never-starts-without-the-pl/) |
+| 270102-hd5 | Cite the owner of each decision on the runtime and its tools, part 1 of the comparison with the ADRs | 2027-01-02 | b625d5a3 | [270102-hd5-no-tracked-live-artifact-retells-a-decis](./quick/270102-hd5-no-tracked-live-artifact-retells-a-decis/) |
 
 ## Deferred Items
 
